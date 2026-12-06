@@ -206,7 +206,7 @@ body{
   <div class="card" id="c-ios">
     <h2>iPhone / iPad（iOS 12 以上）</h2>
     <p>不用上架商店。装一个「桌面图标」，点开全屏，没有地址栏。</p>
-    <a class="btn alt" href="/%E6%A9%99%E8%8A%BD%E5%AD%A6%E5%A0%82-iOS%E6%8F%8F%E8%BF%B0%E6%96%87%E4%BB%B6.mobileconfig">安装桌面图标</a>
+    <a class="btn alt" href="chengya-ios.mobileconfig">安装桌面图标</a>
     <div class="tip">必须用 <b>Safari</b> 打开本页（微信里点会失败）。弹出「此网站正尝试下载配置描述文件」→ 允许 → 到「设置」顶部点「已下载描述文件」→ 安装。<br>万一没反应：Safari 打开页面 → 底部「分享」→「添加到主屏幕」，效果一样。</div>
   </div>
 
@@ -253,7 +253,7 @@ body{
   (function(){
     var o = location.origin || '';
     if (!o || o === 'null' || o.indexOf('file:') === 0) return;
-    var appUrl = o + '/', apkUrl = 'https://github.com/cby663700/chengya-xuetang/releases/latest/download/chengya.apk';
+    var appUrl = location.href.split('?')[0].split('#')[0], apkUrl = 'https://github.com/cby663700/chengya-xuetang/releases/latest/download/chengya.apk';
     var qa = document.getElementById('qrApp');
     if (qa) qa.src = 'https://quickchart.io/qr?text=' + encodeURIComponent(appUrl) + '&size=320';
     var qb = document.getElementById('qrApk');
