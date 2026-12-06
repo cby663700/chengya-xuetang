@@ -2609,11 +2609,17 @@ html.night .wkbig{color:#7fe3c8}
         <input id="aiKeyIn" type="text" placeholder="粘贴 Key"/></div>
       <div class="row"><div><div class="k">保存 Key</div><div class="d">存在这台电脑上，不上传</div></div>
         <button class="iconbtn" id="aiKeySave">保存</button></div>
+      <div class="row"><div><div class="k">AI 中转地址</div><div class="d" id="aiEpTip">网页版必填；APK 和家里局域网留空即可</div></div>
+        <input id="aiEpIn" type="text" placeholder="https://xxx.workers.dev"/></div>
+      <div class="row"><div><div class="k">保存中转地址</div><div class="d">只存在这台设备上，清空即恢复自动</div></div>
+        <button class="iconbtn" id="aiEpSave">保存</button></div>
       <div class="row"><div><div class="k">立即生成 5 道</div><div class="d">大约 10–30 秒，需要电脑联网</div></div>
         <button class="iconbtn" id="aiGen">生成</button></div>
       <div class="row"><div><div class="k">自动补题</div><div class="d">每 5 分钟自检，题库偏少时自动加</div></div>
         <select id="setAiAuto"><option value="1">开</option><option value="0">关</option></select></div>
       <div class="row"><div><div class="k">孩子容易错的类型</div><div class="d" id="aiWeak">—</div></div></div>
+        <div class="row"><div><div class="k">AI 帮我定练习范围</div><div class="d" id="aiPlanTx">按最近对错和答题速度给建议，点了直接生效</div></div>
+          <button class="iconbtn" id="aiPlanBtn">算一下</button></div>
     </div>
 
     <div class="sec-t">声音与朗读</div>
@@ -3640,7 +3646,31 @@ function sfxOk(){ tone(784,0.13,0); tone(1046,0.20,0.12); }
 function sfxNo(){ tone(233,0.20,0); tone(175,0.25,0.15); }
 
 /* ---------- AI 题库 ---------- */
-var AI = { base:0, added:0, ok:false, hasKey:false, last:0, weak:'' };
+var AI = { base:0, added:0, ok:false, hasKey:false, last:0, weak:'', ev:null, plan:null, ep:'', staticTried:0, staticCount:0 };
+/* v34.4：AI 通道解析。优先级：家长填的中转 → SVC → 同源 8090/8091/8099 → null（静态降级）
+   返回 '' 表示同源相对路径，返回 null 表示这台设备上没有任何可用通道 */
+function aiEp(){
+  try{
+    var c = (window.localStorage && window.localStorage.getItem('ai_ep')) || '';
+    if (c) return String(c).replace(/\/+$/, '');
+  }catch(e){}
+  var b = apiBase();
+  if (b) return String(b).replace(/\/+$/, '');
+  try{
+    if (location.protocol === 'http:' &&
+        (location.port === '8090' || location.port === '8091' || location.port === '8099')) return '';
+  }catch(e){}
+  return null;
+}
+function aiUsable(){ return aiEp() !== null; }
+function aiQ(o){
+  var a = [];
+  for (var k in o){
+    if (o[k] === undefined || o[k] === null) continue;
+    a.push(encodeURIComponent(k) + '=' + encodeURIComponent(o[k]));
+  }
+  return a.join('&');
+}
 function apiBase(){
   /* v26.1：同源优先；换端口用同 IP 的 8090；CDN / file:// 直接回局域网服务，
      否则 /api/tts 与 /aud16 都会 404，孩子听到的就是 2-5 秒才出声的设备 TTS */
@@ -3740,40 +3770,63 @@ function apiUsable(){
   if (apiBase()) return true;
   try{ return location.protocol === 'http:' || location.protocol === 'https:'; }catch(e){ return false; }
 }
+function aiAbsorb(j){
+  if (!j || !j.items) return 0;
+  var added = 0;
+  for (var i = 0; i < j.items.length; i++){
+    var it = j.items[i];
+    if (!it || !it.q || !it.a || typeof it.k !== 'number') continue;
+    var dup = false;
+    for (var k = 0; k < Q.length; k++){ if (Q[k].q === it.q) { dup = true; break; } }
+    if (dup) continue;
+    var opts = [], m;
+    for (m = 0; m < it.a.length; m++){
+      if (typeof it.a[m] !== 'string' || !it.a[m]) continue;
+      opts.push({t: it.a[m], g: ''});
+    }
+    if (opts.length < 2 || it.k >= opts.length) continue;
+    Q.push({q: it.q, img:'', o:opts, k:it.k, tip: it.tip || '', s: it.subject || '常识',
+            say: it.say || it.q, idx: Q.length, ai:1,
+            lv: it.lv || '', sub: it.sub || ''});
+    added++;
+  }
+  AI.added += added;
+  AI.ok = true;
+  if (added) { renderHome(); }
+  aiStatusRender();
+  return added;
+}
+/* 网页版没有服务端时的退路：读随页面一起发布的静态题池 */
+function aiFetchStatic(){
+  if (AI.staticTried) return;
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+  AI.staticTried = 1;
+  try{
+    var x = new XMLHttpRequest();
+    x.open('GET', 'ai_bank.json?t=' + new Date().getTime(), true);
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      if (x.status !== 200 && x.status !== 0) return;
+      var j = null;
+      try{ j = JSON.parse(x.responseText); }catch(e){ return; }
+      if (!j) return;
+      aiAbsorb(j);
+      AI.staticCount = (j.items && j.items.length) || 0;
+      aiStatusRender();
+    };
+    x.send();
+  }catch(e){}
+}
 function aiFetchBank(force){
   var now = new Date().getTime();
   if (!force && AI.last && (now - AI.last) < 60000) return;
   AI.last = now;
-  if (!apiBase()) return;
-  xget(apiBase() + '/api/bank', function(t){
-    var j = jsonOf(t);
-    if (!j || !j.items) return;
-    var added = 0;
-    for (var i = 0; i < j.items.length; i++){
-      var it = j.items[i];
-      if (!it || !it.q || !it.a || typeof it.k !== 'number') continue;
-      var dup = false;
-      for (var k = 0; k < Q.length; k++){ if (Q[k].q === it.q) { dup = true; break; } }
-      if (dup) continue;
-      var opts = [], m;
-      for (m = 0; m < it.a.length; m++){
-        if (typeof it.a[m] !== 'string' || !it.a[m]) continue;
-        opts.push({t: it.a[m], g: ''});
-      }
-      if (opts.length < 2 || it.k >= opts.length) continue;
-      Q.push({q: it.q, img:'', o:opts, k:it.k, tip: it.tip || '', s: it.subject || '常识',
-              say: it.say || it.q, idx: Q.length, ai:1});
-      added++;
-    }
-    AI.added += added;
-    AI.ok = true;
-    if (added) { renderHome(); }
-    aiStatusRender();
-  });
+  if (!aiUsable()){ aiFetchStatic(); return; }
+  xget(aiEp() + '/api/bank', function(t){ aiAbsorb(jsonOf(t)); });
 }
 function aiStatus(force){
-  if (!apiBase()) return;
-  xget(apiBase() + '/api/status', function(t){
+  if (!aiUsable()){ aiStatusRender(); return; }
+  xget(aiEp() + '/api/status', function(t){
     var j = jsonOf(t);
     if (!j) { AI.ok = false; aiStatusRender(); return; }
     AI.ok = true;
@@ -3788,7 +3841,16 @@ function aiStatusRender(){
   var n = el('aiState');
   if (!n) return;
   if (!AI.ok){
-    n.innerHTML = '连不上电脑上的 AI 服务（8090）。双击「启动练习页.bat」时会一起起来。';
+    if (!aiUsable()){
+      if (AI.staticCount){
+        n.innerHTML = '已载入随页面发布的 AI 题池 ' + AI.staticCount + ' 道 · 当前可用 ' + Q.length +
+                      ' 道。想用实时评估就在下面填中转地址。';
+      } else {
+        n.innerHTML = '这台设备没有接 AI 通道。在下面填一个中转地址，或回家里 WiFi 用 8090 打开。';
+      }
+    } else {
+      n.innerHTML = 'AI 服务没响应。家里电脑的「启动练习页.bat」有没有在跑？';
+    }
     return;
   }
   if (!AI.hasKey){
@@ -3801,8 +3863,91 @@ function aiStatusRender(){
   if (w) w.innerHTML = AI.weak ? AI.weak : '还没有足够数据';
 }
 function aiReport(kind, sub){
-  if (!apiBase() || !sub) return;
-  xget(apiBase() + '/api/report?type=' + encodeURIComponent(kind) + '&sub=' + encodeURIComponent(sub), function(){});
+  if (!aiUsable() || !sub) return;
+  xget(aiEp() + '/api/report?type=' + encodeURIComponent(kind) + '&sub=' + encodeURIComponent(sub), function(){});
+}
+
+/* v34.4：把本地学情整理成一段结构化数据交给 AI。
+   只读 S 里已有的东西，不额外采集，保证离线也不报错。 */
+function aiStuInfo(){
+  var qt = [], slow = [], days = [], ks = [], i, k, t, dk, arr;
+  arr = (S && S.qt) ? S.qt : [];
+  for (i = Math.max(0, arr.length - 30); i < arr.length; i++){
+    if (typeof arr[i] === 'number' && arr[i] > 0 && arr[i] < 600) qt.push(Math.round(arr[i] * 10) / 10);
+  }
+  if (S && S.wrong){
+    for (k in S.wrong){ if (S.wrong[k] && S.wrong[k].n > 0) ks.push(k); }
+    ks.sort(function(a, b){ return (S.wrong[b].n || 0) - (S.wrong[a].n || 0); });
+    for (i = 0; i < ks.length && i < 3; i++){
+      slow.push(String((S.wrong[ks[i]] && S.wrong[ks[i]].q) || ks[i]).slice(0, 24));
+    }
+  }
+  for (i = 6; i >= 0; i--){
+    t = new Date(new Date().getTime() - i * 86400000);
+    dk = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+    days.push({d: dk.slice(5), n: (S.days[dk] && S.days[dk].n) || 0});
+  }
+  return {
+    total: (S && S.total) || 0, right: (S && S.totalRight) || 0,
+    sub: (S && S.sub) || {}, wrong: (S && S.wrong) || {},
+    qt: qt, slow: slow, days: days,
+    pick: (S && S.set && S.set.pick) || {st: 'k', sub: 'all'}
+  };
+}
+
+function aiEvalRun(){
+  var tx = el('aiEvalTx');
+  if (!aiUsable()){
+    if (tx) tx.innerHTML = '这台设备没接 AI 通道。回家里 WiFi 用 8090 打开，或在家长端设一个中转地址。';
+    return;
+  }
+  if (tx) tx.innerHTML = 'AI 正在看数据…';
+  var d = aiQ({d: JSON.stringify(aiStuInfo())});
+  xget(aiEp() + '/api/ai/eval?' + d, function(t){
+    var j = jsonOf(t);
+    if (!j || !j.ok){
+      if (tx) tx.innerHTML = '分析失败：' + ((j && j.msg) ? j.msg : 'AI 服务没响应');
+      return;
+    }
+    var h = '<b>' + (j.text || '') + '</b>', i;
+    if (j.dirs && j.dirs.length){
+      for (i = 0; i < j.dirs.length; i++){
+        h += '<div style="margin-top:6px">· ' +
+             (j.dirs[i].area ? '[' + j.dirs[i].area + '] ' : '') +
+             (j.dirs[i].act || '') + '</div>';
+      }
+    }
+    AI.ev = h;
+    if (tx) tx.innerHTML = h;
+  });
+}
+
+function aiPlanRun(){
+  var tx = el('aiPlanTx');
+  if (!aiUsable()){
+    if (tx) tx.innerHTML = '这台设备没接 AI 通道';
+    return;
+  }
+  if (tx) tx.innerHTML = 'AI 正在算…';
+  var pp0 = (S.set && S.set.pick) || {};
+  var d = aiQ({d: JSON.stringify(aiStuInfo()), st: pp0.st || 'k'});
+  xget(aiEp() + '/api/ai/plan?' + d, function(t){
+    var j = jsonOf(t);
+    if (!j || !j.ok){
+      if (tx) tx.innerHTML = '失败：' + ((j && j.msg) ? j.msg : 'AI 服务没响应');
+      return;
+    }
+    var p = j.pick || {};
+    S.set.pick = {st: p.st || 'k', sub: p.sub || 'all', u: 'all', num: p.num || 20};
+    S.set.level = S.set.pick.st;
+    if (typeof syncFromPick === 'function') syncFromPick();
+    saveS();
+    if (el('pickNow')) el('pickNow').innerHTML = pickSummary();
+    renderHome();
+    if (typeof remotePost === 'function') remotePost({set: {pick: S.set.pick}}, null);
+    if (tx) tx.innerHTML = '已改成 ' + stageNameOf(p.st) + ' · ' +
+      (SUBNAME[p.sub] || '全部学科') + ' · 每轮 ' + (p.num || 20) + ' 题。' + (j.why || '');
+  });
 }
 
 /* ---------- 练习 ---------- */
@@ -4172,10 +4317,16 @@ function unitMap(){
 function qStage(q){
   if (q.lv === 'zx') return '';          /* v21：专项题不进练一练 */
   if (q.lv === 'study'){ var a = unitMap()[q.unit]; return a ? a.st : ''; }
+  /* v34.4：AI 题自带学段，直接认，否则三年级的题会被错归到幼小衔接 */
+  if (q.lv === 'k' || q.lv === 'g1' || q.lv === 'g2' || q.lv === 'g3' ||
+      q.lv === 'g4' || q.lv === 'g5' || q.lv === 'g6') return q.lv;
   return (q.lv === 'p') ? 'g1' : 'k';
 }
 function qSub(q){
   if (q.lv === 'zx') return '';
+  /* v34.4：AI 题自带学科 id（cn/ma/po/en），直接认；
+     旧逻辑只能归到 cn/ma/ot，古诗和英语的 AI 题根本进不了对应的范围 */
+  if (q.sub === 'cn' || q.sub === 'ma' || q.sub === 'po' || q.sub === 'en') return q.sub;
   if (q.lv === 'study'){ var a = unitMap()[q.unit]; return a ? a.sub : ''; }
   if (q.s === '数学') return 'ma';
   if (q.s === '颜色' || q.s === '图形' || q.s === '图片') return 'ot';
@@ -6013,10 +6164,21 @@ function bind(){
   };
 
   el('aiRefresh').onclick = function(){ aiStatus(true); aiFetchBank(true); };
+  try{ if (el('aiEpIn')) el('aiEpIn').value = (window.localStorage && window.localStorage.getItem('ai_ep')) || ''; }catch(e){}
+  if (el('aiEpSave')) el('aiEpSave').onclick = function(){
+    var v = (el('aiEpIn').value || '').trim().replace(/\/+$/, '');
+    try{
+      if (v) window.localStorage.setItem('ai_ep', v);
+      else window.localStorage.removeItem('ai_ep');
+    }catch(e){}
+    el('aiEpTip').innerHTML = v ? '已保存，正在重连…' : '已清空，回到自动探测';
+    aiStatus(true); aiFetchBank(true);
+  };
   el('aiKeySave').onclick = function(){
     var v = (el('aiKeyIn').value || '').trim();
     if (!v){ alert('先粘贴 Key'); return; }
-    xget(apiBase() + '/api/setkey?key=' + encodeURIComponent(v), function(t){
+    if (aiEp() === null){ el('aiKeyTip').innerHTML = '这台设备还没有 AI 通道，先在上面填中转地址'; return; }
+    xget(aiEp() + '/api/setkey?key=' + encodeURIComponent(v), function(t){
       var j = jsonOf(t);
       if (j && j.ok){
         el('aiKeyIn').value = '';
@@ -6029,12 +6191,16 @@ function bind(){
   };
   el('aiGen').onclick = function(){
     el('aiState').innerHTML = '正在生成，请稍等…';
-    xget(apiBase() + '/api/gen?n=5', function(t){
+    if (aiEp() === null){ el('aiState').innerHTML = '这台设备没有 AI 通道，先去上面填中转地址'; return; }
+    var p0 = (S.set && S.set.pick) || {};
+    var qs = aiQ({n:5, st: p0.st || 'k', sub: p0.sub || 'all'});
+    xget(aiEp() + '/api/gen?' + qs, function(t){
       var j = jsonOf(t);
       if (j && j.ok){ aiFetchBank(true); aiStatus(true); }
       else { el('aiState').innerHTML = '生成失败：' + ((j && j.msg) ? j.msg : '连不上服务或 Key 无效'); }
     });
   };
+  if (el('aiPlanBtn')) el('aiPlanBtn').onclick = aiPlanRun;
 
   el('resetToday').onclick = function(){
     if (!confirm('重置今天的数据？')) return;
@@ -6239,7 +6405,13 @@ function renderReport(){
     h += '</div>';
   }
   h += '<div style="height:16px"></div>';
+  h += '<div class="sec-t">AI 学情分析</div><div class="card">' +
+       '<div class="d" id="aiEvalTx">' + (AI.ev || '点下面按钮，让 AI 看一遍最近的对错和答题速度。') + '</div>' +
+       '<button class="act sec" id="aiEvalBtn" style="margin-top:8px;width:100%">让 AI 分析一下</button>' +
+       '</div>';
   el('repBody').innerHTML = h;
+  var _ae = el('aiEvalBtn');
+  if (_ae) _ae.onclick = aiEvalRun;
 }
 
 /* ---------- 数据上传（家长手机端看） ---------- */
