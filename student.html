@@ -6196,7 +6196,11 @@ function bind(){
     var qs = aiQ({n:5, st: p0.st || 'k', sub: p0.sub || 'all'});
     xget(aiEp() + '/api/gen?' + qs, function(t){
       var j = jsonOf(t);
-      if (j && j.ok){ aiFetchBank(true); aiStatus(true); }
+      if (j && j.ok){
+        /* 有的中转（例如云端 Worker）不落盘，直接把新题带回来，这里就地吞掉 */
+        if (j.items && j.items.length) aiAbsorb(j);
+        aiFetchBank(true); aiStatus(true);
+      }
       else { el('aiState').innerHTML = '生成失败：' + ((j && j.msg) ? j.msg : '连不上服务或 Key 无效'); }
     });
   };
