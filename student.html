@@ -3569,6 +3569,16 @@ function _hasKeys(o){
 }
 function snapPull(){
   if (!S || !apiUsable()){ SN.ready = 1; return; }
+  /* v37：刚用备份恢复过就先别拉 —— 合并规则是"取大"，旧设备的数字会掺进来，
+     恢复出来的成绩就比原来多了。恢复后第一次开机只推不拉。 */
+  var imp = 0;
+  try{ imp = parseInt(window.localStorage.getItem('yaya_import_at') || '0', 10) || 0; }catch(e0){ imp = 0; }
+  if (imp && (new Date().getTime() - imp) < 180000){
+    SN.ready = 1;
+    SN.got = 1;
+    setTimeout(function(){ try{ snapPush(true); }catch(e1b){} }, 400);
+    return;
+  }
   xget(apiBase() + '/api/snap?t=' + new Date().getTime(), function(t){
     var d = jsonOf(t);
     SN.ready = 1;
@@ -3863,7 +3873,7 @@ function dataName(){
 }
 function dataPack(){
   return JSON.stringify({t:'chengya-backup', v:1, at:new Date().getTime(),
-                         ver:APP_VER, child:(S.child && S.child.name) || '', data:S});
+                         ver:APP_VER, who:(S.child && S.child.name) || '', data:S});
 }
 function dataShow(txt){
   var m = el('dataBox');
@@ -3924,12 +3934,19 @@ function dataImport(){
   }
   f.click();
 }
-/* 备份文件/云端返回有好几种包法，统一剥到真正那份存档 */
+/* 备份文件/云端返回有好几种包法，统一剥到真正那份存档。
+   注意：备份包外层有个 child 字段存的是名字（字符串），别把它当成存档认了 */
+function isState(d){
+  if (!d || typeof d !== 'object') return false;
+  if (d.days && typeof d.days === 'object' && typeof d.days.length !== 'number') return true;
+  if (d.child && typeof d.child === 'object' && typeof d.child.length !== 'number') return true;
+  return false;
+}
 function dataUn(j){
   var g = 0, d = j;
   while (d && g < 4){
-    if (d.child || d.days) return d;
-    d = d.data;
+    if (isState(d)) return d;
+    d = (d.data && typeof d.data === 'object') ? d.data : null;
     g++;
   }
   return null;
@@ -3949,14 +3966,29 @@ function dataSure(d, where){
 function dataApply(d){
   try{
     window.localStorage.setItem(KEY, JSON.stringify(d));
+    /* 记一下刚恢复过：重启后的那一次拉快照先跳过，别把旧设备的「取大」数字掺进来 */
+    window.localStorage.setItem('yaya_import_at', String(new Date().getTime()));
   }catch(e){
     toast('这台设备存储空间不够，先清一下浏览器缓存');
     return;
   }
+  /* 顺手把家里电脑上的快照改成这份（reset=1 表示原样覆盖，不合并），
+     不然下次开机又会被旧数字盖回去 */
+  try{
+    if (apiUsable()){
+      var bd = d;
+      bd.reset = 1;
+      var x = new XMLHttpRequest();
+      x.open('POST', apiBase() + '/api/snap', true);
+      x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+      x.timeout = 6000;
+      x.send(JSON.stringify(bd));
+    }
+  }catch(e3){}
   toast('恢复好了，正在重新加载');
   window.setTimeout(function(){
     try{ location.reload(); }catch(e2){ location.href = location.href; }
-  }, 700);
+  }, 900);
 }
 function dataImportGo(f){
   var file = f.files && f.files[0];
