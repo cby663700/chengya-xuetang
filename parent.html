@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>学习报告 · 橙芽学堂</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+ background:#eef3fb;color:#16233b;-webkit-text-size-adjust:100%;padding-bottom:28px}
+.top{position:-webkit-sticky;position:sticky;top:0;z-index:5;
+ background:rgba(238,243,251,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ padding:14px 16px 10px;border-bottom:1px solid rgba(22,35,59,.07);
+ display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+ -webkit-justify-content:space-between;justify-content:space-between}
+.top .t{font-size:18px;font-weight:800;letter-spacing:.4px}
+.top .s{font-size:11px;color:#8a97ad;margin-top:3px}
+.refresh{border:1px solid rgba(22,35,59,.12);background:#fff;border-radius:12px;
+ padding:8px 12px;font-size:13px;color:#41506b;font-family:inherit}
+.wrap{padding:14px 16px 0;max-width:680px;margin:0 auto}
+.hero{background:-webkit-linear-gradient(135deg,#5b83ff,#2fc3a8);background:linear-gradient(135deg,#5b83ff,#2fc3a8);
+ border-radius:22px;padding:20px;color:#fff;box-shadow:0 14px 30px rgba(70,120,255,.28)}
+.hero .n{font-size:15px;opacity:.92}
+.hero .big{font-size:44px;font-weight:800;line-height:1.1;margin-top:8px;letter-spacing:1px}
+.hero .sub{font-size:13px;opacity:.9;margin-top:6px}
+.grid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:12px -5px 0}
+.cell{-webkit-flex:0 0 47%;flex:0 0 47%;margin:0 5px 10px;background:#fff;border-radius:18px;
+ padding:14px;border:1px solid rgba(22,35,59,.06);box-shadow:0 8px 20px rgba(28,50,95,.06)}
+.cell b{display:block;font-size:26px;font-weight:800;line-height:1}
+.cell span{display:block;font-size:12px;color:#8a97ad;margin-top:7px}
+.card{background:#fff;border-radius:20px;padding:16px 16px 6px;margin-top:14px;
+ border:1px solid rgba(22,35,59,.06);box-shadow:0 8px 22px rgba(28,50,95,.06)}
+.card h3{font-size:13px;font-weight:800;color:#7b8aa3;letter-spacing:1px;margin-bottom:4px}
+.rep{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:12px 0 2px}
+.rep .nm{width:52px;flex:0 0 52px;font-size:14px;font-weight:700}
+.rep .tk{-webkit-box-flex:1;-webkit-flex:1;flex:1;height:12px;background:rgba(22,35,59,.08);
+ border-radius:99px;overflow:hidden;margin:0 8px}
+.rep .fl{height:100%;border-radius:99px;
+ background:-webkit-linear-gradient(90deg,#5b83ff,#2fc3a8);background:linear-gradient(90deg,#5b83ff,#2fc3a8)}
+.rep .fl.bad{background:-webkit-linear-gradient(90deg,#f59e0b,#ef4444);
+ background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.rep .pc{width:42px;flex:0 0 42px;text-align:right;font-size:13px;font-weight:800}
+.adv{font-size:12px;color:#8a97ad;line-height:1.6;margin:2px 0 10px 60px}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;margin-left:4px}
+.tag.good{background:#eafaf2;color:#0f7a4d}
+.tag.ok{background:#fff4e0;color:#9a6100}
+.tag.bad{background:#fdeef0;color:#c02434}
+.tag.mid{background:#eef2f9;color:#7b8aa3}
+.chart{display:table;table-layout:fixed;width:100%;
+ height:126px;padding:16px 0 4px}
+.bar{display:table-cell;vertical-align:bottom;text-align:center;position:relative;width:14.28%}
+.bar i{display:block;margin:0 auto;width:62%;min-height:0;border-radius:8px 8px 0 0;
+ background:-webkit-linear-gradient(180deg,#7c9dff,#5b83ff);background:linear-gradient(180deg,#7c9dff,#5b83ff)}
+.bar span{display:block;font-size:9px;color:#9aa6ba;margin-top:6px;white-space:nowrap}
+.bar em{position:absolute;left:0;right:0;bottom:100%;font-size:10px;color:#6d7c96;font-style:normal}
+.bar i.z{background:none}
+.tips{font-size:13px;color:#5b6b85;line-height:1.8;padding:6px 0 12px}
+.warn{background:#fff6e5;border:1px solid #ffe0a8;color:#8a5a00;border-radius:14px;
+ padding:12px 14px;font-size:13px;line-height:1.7;margin-top:12px}
+.foot{text-align:center;font-size:11px;color:#a3aec2;margin-top:20px;line-height:1.7}
+.unit{display:block;padding:8px 0 9px;border-bottom:1px dashed rgba(22,35,59,.07)}
+.unit:last-child{border-bottom:none}
+.unit .un{display:inline;font-size:13.5px;font-weight:700;line-height:1.6}
+.unit .ut{display:inline;font-size:11.5px;color:#8a97ad;margin-left:7px;line-height:1.6;white-space:nowrap}
+.unit .ut.done{color:#0f7a4d;font-weight:800}
+.qrw{text-align:center;padding:8px 0 6px}
+.qrw .qrrow{display:flex;gap:10px;align-items:center;text-align:left;padding:9px 0;
+ border-bottom:1px dashed rgba(22,35,59,.09)}
+.qrw .qrrow:last-child{border-bottom:none}
+.qrw .qrrow img{width:86px;height:86px;flex:0 0 auto;display:block;margin:0;padding:4px;
+ border-radius:10px;box-shadow:0 3px 10px rgba(28,50,95,.1);background:#fff}
+.qrw .qrrow .qi{flex:1 1 auto;min-width:0}
+.qrw .qrrow .qn{font-size:12.5px;font-weight:800;color:#22304a;line-height:1.5}
+.qrw .qrrow .qu{font-size:10.5px;color:#7d8da6;line-height:1.5;margin-top:3px;
+ word-break:break-all;white-space:normal}
+.qrw img{width:168px;height:168px;display:block;margin:6px auto 10px;background:#fff;
+ border-radius:14px;padding:8px;box-shadow:0 6px 18px rgba(28,50,95,.1)}
+.qrw .u{font-size:12px;color:#41506b;line-height:1.7;white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis;max-width:100%;padding:0 6px}
+.qrw .abtn{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:#2b62ff;
+ border:1px solid rgba(43,98,255,.3);background:rgba(43,98,255,.07);border-radius:10px;padding:7px 14px}
+@media (prefers-color-scheme:dark){
+ body{background:#0c1420;color:#e6ecf7}
+ .top{background:rgba(12,20,32,.92);border-bottom-color:rgba(255,255,255,.08)}
+ .refresh{background:#162131;border-color:rgba(255,255,255,.12);color:#c9daf0}
+ .cell,.card{background:#162131;border-color:rgba(255,255,255,.08)}
+ .rep .tk{background:rgba(255,255,255,.12)}
+ .cell span,.card h3,.adv{color:#8fa1bb}
+ .tips{color:#b9c7db}
+ .tag.mid{background:#1d2b3e;color:#8fa1bb}
+ .tag.good{background:#10312a;color:#8fe3bb}
+ .tag.ok{background:#3a2f12;color:#ffd98c}
+ .tag.bad{background:#3a1620;color:#ff9aa3}
+ .warn{background:#3a2f12;border-color:#6d5417;color:#ffd98c}
+ .qrw .qrrow{border-bottom-color:rgba(255,255,255,.08)}
+ .qrw .qrrow .qn{color:#e6ecf7}
+ .qrw .qrrow .qu{color:#8fa1bb}
+ .unit{border-bottom-color:rgba(255,255,255,.08)}
+ .tabs{background:rgba(12,20,32,.9);border-bottom-color:rgba(255,255,255,.08)}
+ .tab{color:#8fa1bb}
+ .tab.on{color:#4d7cfe;background:rgba(77,124,254,.14)}
+ .chip{background:#162131;border-color:rgba(255,255,255,.1);color:#c9daf0}
+ .chip.on{background:#4d7cfe;border-color:#4d7cfe;color:#fff}
+ .tin{background:#162131;border-color:rgba(255,255,255,.12);color:#e6ecf7}
+ .tsel{background:#162131;border-color:rgba(255,255,255,.12);color:#e6ecf7}
+ .tkrow{background:#101a28;border-color:rgba(255,255,255,.08)}
+ .tkrow .tkd{color:#7d8da6}
+ .swi{background:#26364d}
+}
+
+/* ---------- v13：标签页 / 任务 / 设置 ---------- */
+.tabs{position:-webkit-sticky;position:sticky;top:0;z-index:6;display:-webkit-flex;display:flex;
+ background:rgba(238,243,251,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ padding:8px 12px 8px;border-bottom:1px solid rgba(22,35,59,.07)}
+.tab{-webkit-flex:1;flex:1;text-align:center;font-size:13.5px;font-weight:800;color:#7b8aa3;
+ padding:9px 0;border-radius:12px;margin:0 3px}
+.tab.on{color:#2b62ff;background:rgba(77,124,254,.12)}
+.pane{display:none}
+.pane.on{display:block}
+.pkl{font-size:12px;font-weight:800;color:#7b8aa3;letter-spacing:.5px;margin:14px 0 8px 2px}
+.chips{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}
+.chip{display:inline-block;font-size:13px;font-weight:700;color:#41506b;background:#fff;
+ border:1px solid rgba(22,35,59,.1);border-radius:11px;padding:8px 12px;margin:0 4px 8px;
+ font-family:inherit;line-height:1.2}
+.chip.on{background:#4d7cfe;border-color:#4d7cfe;color:#fff}
+.chip em{font-style:normal;font-size:11px;opacity:.75;margin-left:4px}
+.tin{display:block;width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;color:#16233b;
+ background:#fff;border:1px solid rgba(22,35,59,.12);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.tsel{width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;color:#16233b;background:#fff;
+ border:1px solid rgba(22,35,59,.12);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.tbtn{display:block;width:100%;border:none;font-family:inherit;font-size:15px;font-weight:800;color:#fff;
+ border-radius:14px;padding:14px 0;margin-top:6px;
+ background:-webkit-linear-gradient(135deg,#5b83ff,#2fc3a8);background:linear-gradient(135deg,#5b83ff,#2fc3a8);
+ box-shadow:0 10px 22px -10px rgba(70,120,255,.9)}
+.gbtn{display:block;width:100%;border:1px solid rgba(70,120,255,.35);font-family:inherit;font-size:14px;
+ font-weight:800;color:#3a63d8;background:#f4f7ff;border-radius:14px;padding:12px 0;margin-top:6px}
+.gbtn:active{background:#e8eefe}
+.tkrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+ background:#f7f9ff;border:1px solid rgba(22,35,59,.07);border-radius:14px;padding:11px 12px;margin-top:9px}
+.tkrow .tkm{-webkit-flex:1;flex:1;min-width:0}
+.tkrow .tkt{font-size:14px;font-weight:800;line-height:1.4}
+.tkrow .tkd{font-size:11.5px;color:#8a97ad;margin-top:3px}
+.tkrow .tks{font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;margin-left:6px}
+.tkrow .tks.w{background:#eafaf2;color:#0f7a4d}
+.tkrow .tks.d{background:#eef2f9;color:#7b8aa3}
+.tkrow .del{border:none;background:rgba(239,68,68,.1);color:#c02434;font-size:12px;font-weight:800;
+ border-radius:10px;padding:8px 10px;margin-left:8px;font-family:inherit}
+.row2{display:-webkit-flex;display:flex;margin:0 -4px}
+.row2>div{-webkit-flex:1;flex:1;margin:0 4px}
+.saved{font-size:12px;color:#0f7a4d;font-weight:800;margin-top:8px;text-align:center;min-height:16px}
+/* ===== v27：奖励增删 + 课本作业解析 ===== */
+.rwdel{width:38px;height:38px;flex:0 0 auto;border:0;border-radius:11px;background:#fdecef;color:#c2415c;
+  font-size:15px;font-weight:900;line-height:1}
+.rwdel:active{background:#f9d6dd}
+.hwbox{margin-top:12px}
+.hwq{padding:12px 13px;border-radius:13px;background:#f7f9ff;border:1px solid #e4ecfb;margin-top:10px}
+.hwq .hqn{font-size:14.5px;font-weight:800;color:#1d2b42;line-height:1.6}
+.hwq .hqo{margin-top:8px}
+.hwq .hqo div{font-size:13px;color:#5b6b85;line-height:1.9;padding-left:2px}
+.hwq .hqo div.ok{color:#0f7a4d;font-weight:900}
+.hwq .hqa{margin-top:8px;padding:9px 11px;border-radius:10px;background:#eafaf3;color:#0d6b4c;
+  font-size:13px;line-height:1.8}
+.hwq .hqa b{color:#0a5a40}
+.hwq .hqt{margin-top:6px;font-size:12.5px;color:#7b8aa3;line-height:1.8}
+.hwq .hqt b{color:#c25a3a}
+.hwcnt{font-size:12px;font-weight:800;color:#2b62ff;margin-top:10px}
+
+/* ===== v15：家长端动画（切页 / 卡片错峰 / 按下反馈） ===== */
+@-webkit-keyframes paneIn{from{opacity:0;-webkit-transform:translateY(14px)}to{opacity:1;-webkit-transform:translateY(0)}}
+@keyframes paneIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@-webkit-keyframes upIn{from{opacity:0;-webkit-transform:translateY(16px) scale(.99)}to{opacity:1;-webkit-transform:translateY(0) scale(1)}}
+@keyframes upIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.pane.on{-webkit-animation:paneIn .3s cubic-bezier(.22,.61,.36,1) backwards;
+ animation:paneIn .3s cubic-bezier(.22,.61,.36,1) backwards}
+.pane.on .wrap > *{-webkit-animation:upIn .32s cubic-bezier(.22,.61,.36,1) backwards;
+ animation:upIn .32s cubic-bezier(.22,.61,.36,1) backwards}
+.pane.on .wrap > *:nth-child(1){-webkit-animation-delay:0s;animation-delay:0s}
+.pane.on .wrap > *:nth-child(2){-webkit-animation-delay:.05s;animation-delay:.05s}
+.pane.on .wrap > *:nth-child(3){-webkit-animation-delay:.1s;animation-delay:.1s}
+.pane.on .wrap > *:nth-child(4){-webkit-animation-delay:.15s;animation-delay:.15s}
+.pane.on .wrap > *:nth-child(5){-webkit-animation-delay:.2s;animation-delay:.2s}
+.pane.on .wrap > *:nth-child(n+6){-webkit-animation-delay:.25s;animation-delay:.25s}
+.tab,.chip,.tbtn,.refresh,.del,.cell{-webkit-transition:-webkit-transform .12s ease,background .2s,box-shadow .2s;
+ transition:transform .12s ease,background .2s,box-shadow .2s}
+.tab:active,.chip:active,.tbtn:active,.refresh:active,.del:active{-webkit-transform:scale(.955);transform:scale(.955)}
+.tbtn:active{box-shadow:0 4px 12px -8px rgba(70,120,255,.9)}
+.tkrow{-webkit-transition:-webkit-transform .14s ease,background .2s;transition:transform .14s ease,background .2s}
+
+/* ================= v34 家长端：响应式 + 动效 ================= */
+@media (min-width:700px){
+  .pane.on > .wrap{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;
+   align-items:start;max-width:1040px}
+  .pane.on > .wrap > .hero,
+  .pane.on > .wrap > .grid,
+  .pane.on > .wrap > .warn,
+  .pane.on > .wrap > .foot,
+  .pane.on > .wrap > .full{grid-column:1 / -1}
+  .pane.on > .wrap > .card{margin-top:14px}
+  .top .t{font-size:20px}
+}
+@media (min-width:700px){
+  /* v34fix2：宽屏下学情四宫格一行四个，别把格子拉得太宽 */
+  .mini{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:700px) and (orientation:landscape){
+  .pane.on > .wrap{max-width:1180px}
+}
+@media (min-width:600px) and (orientation:portrait){
+  .cell b{font-size:30px}
+  .hero .big{font-size:52px}
+  .tips{font-size:14px}
+}
+/* 动效 */
+.card,.cell{transition:box-shadow .24s ease,transform .24s ease}
+.tab{transition:color .2s ease,background .2s ease,transform .12s ease}
+.tab:active{transform:scale(.95)}
+.tbtn,.gbtn,.refresh,.cpy{transition:transform .12s ease,box-shadow .2s ease}
+.tbtn:active,.gbtn:active,.refresh:active,.cpy:active{transform:scale(.97)}
+.pane.on{animation:paneIn .32s cubic-bezier(.22,.9,.3,1) both}
+@keyframes paneIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pane.on > .wrap > .card{animation:cardIn .46s cubic-bezier(.22,.9,.3,1) both}
+.pane.on > .wrap > .card:nth-child(2){animation-delay:.04s}
+.pane.on > .wrap > .card:nth-child(3){animation-delay:.08s}
+.pane.on > .wrap > .card:nth-child(4){animation-delay:.12s}
+.pane.on > .wrap > .card:nth-child(5){animation-delay:.16s}
+.pane.on > .wrap > .card:nth-child(6){animation-delay:.2s}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{animation:heroIn .5s ease both}
+@keyframes heroIn{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+.rep .fl{transition:width .7s cubic-bezier(.22,.9,.3,1)}
+.bar i{transition:height .55s cubic-bezier(.22,.9,.3,1)}
+/* 学情 */
+.mini{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+.mini .m{flex:1 1 42%;background:rgba(91,131,255,.08);border-radius:14px;padding:11px 13px;
+ border:1px solid rgba(91,131,255,.1)}
+.mini .m b{display:block;font-size:23px;font-weight:800;line-height:1.1;letter-spacing:.5px}
+.mini .m span{display:block;font-size:11px;color:#8a97ad;margin-top:5px}
+.trow{display:flex;align-items:center;padding:10px 0;
+ border-bottom:1px dashed rgba(22,35,59,.08);font-size:13.5px}
+.trow:last-child{border-bottom:none}
+.trow .k{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.trow .v{flex:0 0 auto;font-size:12px;color:#7b8aa3;margin-left:10px}
+.pill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;margin:0 4px 0 0}
+.pill.s1{background:#eafaf2;color:#0f7a4d}
+.pill.s2{background:#fff4e0;color:#9a6100}
+.pill.s3{background:#fdeef0;color:#c02434}
+/* 连接卡 */
+.qrc{display:flex;gap:14px;align-items:flex-start;margin-top:10px}
+.qrc img{width:108px;height:108px;border-radius:12px;background:#fff;padding:6px;flex:0 0 auto;
+ box-shadow:0 4px 14px rgba(28,50,95,.1)}
+.qrc .qi{flex:1 1 auto;min-width:0}
+.qrc .qi .lb{font-size:12px;font-weight:800;color:#22304a}
+.qrc .qi .u{font-size:12px;color:#5b6b85;word-break:break-all;line-height:1.5;margin-top:3px}
+.cpy{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#2b62ff;
+ border:1px solid rgba(43,98,255,.3);background:rgba(43,98,255,.07);border-radius:10px;padding:6px 12px}
+/* 拍照 */
+.ph{display:block;max-width:100%;border-radius:14px;margin-top:10px;
+ box-shadow:0 6px 18px rgba(28,50,95,.12)}
+.phr{font-size:12.5px;color:#5b6b85;line-height:1.75;margin-top:10px}
+@media (prefers-color-scheme:dark){
+  .mini .m{background:rgba(77,124,254,.14);border-color:rgba(77,124,254,.2)}
+  .mini .m span{color:#8fa1bb}
+  .trow{border-bottom-color:rgba(255,255,255,.08)}
+  .qrc .qi .lb{color:#e6ecf7}
+  .qrc .qi .u{color:#8fa1bb}
+  .phr{color:#b9c7db}
+  .cpy{color:#7ea2ff;border-color:rgba(126,162,255,.34);background:rgba(126,162,255,.12)}
+}
+
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <div class="t" id="tname">孩子的学习报告</div>
+    <div class="s" id="tupd">正在读取…</div>
+  </div>
+  <button class="refresh" onclick="load()">刷新</button>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-p="rep">报告</div>
+  <div class="tab" data-p="deep">学情</div>
+  <div class="tab" data-p="task">任务</div>
+  <div class="tab" data-p="work">作业</div>
+  <div class="tab" data-p="set">设置</div>
+</div>
+
+<!-- ========== 1 学习报告 ========== -->
+<div class="pane on" id="pane-rep">
+<div class="wrap">
+  <div class="hero">
+    <div class="n" id="heroN">今天还没有开始</div>
+    <div class="big" id="heroBig">0 题</div>
+    <div class="sub" id="heroSub">正确率 — · 练习 0 分钟</div>
+  </div>
+
+  <div class="grid">
+    <div class="cell"><b id="cTot">0</b><span>累计答题</span></div>
+    <div class="cell"><b id="cAcc">--</b><span>累计正确率</span></div>
+    <div class="cell"><b id="cStreak">0</b><span>连续天数</span></div>
+    <div class="cell"><b id="cGame">0</b><span>小游戏场次</span></div>
+  </div>
+
+  <div class="card">
+    <h3>能力评估</h3>
+    <div id="evalBox"></div>
+  </div>
+
+  <div class="card">
+    <h3>最近 7 天</h3>
+    <div class="chart" id="chart"></div>
+  </div>
+
+  <div class="card">
+    <h3>学一学 · 幼小衔接 + 小学 1-6 年级</h3>
+    <div id="studyBox"><div class="tips">还没有开始学一学。</div></div>
+  </div>
+
+  <div class="card">
+    <h3>智能更新 · 系统自查</h3>
+    <div class="tips" id="advWhen">读取中…</div>
+    <div id="advBar" style="margin:8px 0 2px"></div>
+    <div id="advBox"></div>
+    <div id="advRes"></div>
+    <div style="margin-top:12px"><button class="tbtn" id="advApply">执行勾选的更新</button></div>
+    <div style="margin-top:8px"><button class="gbtn" id="advGo">重新自查（需在家里的 WiFi）</button></div>
+    <div class="tips" style="margin-top:8px">系统按孩子最近 7 天的做题量、正确率、薄弱学科自己算出该调什么，AI 只能从「改目标 / 改范围 / 改口算 / 改锁屏 / 布置任务 / 生成新题」这些它能真正执行的项里选。勾哪条你定，不勾就不动。</div>
+  </div>
+
+  <div class="card">
+    <h3>给家长的建议</h3>
+    <div class="tips" id="tips">—</div>
+  </div>
+
+  <div class="warn" id="emptyTip" style="display:none">
+    还没有收到平板的数据。请在平板上打开练习页，连着同一个 WiFi 做几道题，数据会自动上传。
+  </div>
+
+  <div class="foot">数据来自平板的练习页 · 每 60 秒自动同步一次<br>局域网、公网都能看 · 公网地址由电脑上的隧道提供</div>
+</div>
+</div>
+
+
+<!-- ========== 1.5 学情（单题耗时 / 卡壳 / 难度 / 错题） ========== -->
+<div class="pane" id="pane-deep">
+<div class="wrap">
+  <div class="card full">
+    <h3>做题节奏 · 单题耗时</h3>
+    <div class="mini">
+      <div class="m"><b id="ddAvg">—</b><span>平均每题（秒）</span></div>
+      <div class="m"><b id="ddSlow">—</b><span>最慢一题（秒）</span></div>
+      <div class="m"><b id="ddTotal">0</b><span>已采集题次</span></div>
+      <div class="m"><b id="ddTrend">—</b><span>最近 7 天</span></div>
+    </div>
+    <div class="tips" id="ddTip">还没有采集到耗时。孩子用新版做几道题就会自动记录，不用他点任何东西。</div>
+  </div>
+
+  <div class="card">
+    <h3>卡壳知识点</h3>
+    <div id="ddKnot"><div class="tips">还没有卡壳记录。</div></div>
+    <div class="tips" style="margin-top:8px">平均每题超过 25 秒、或者连着做错的知识点会排到这里。同一类反复出现，就值得单独拎出来练。</div>
+  </div>
+
+  <div class="card">
+    <h3>难度档位 · 自动适配</h3>
+    <div class="chips" id="ddDiff">
+      <div class="chip" data-d="0">自动</div>
+      <div class="chip" data-d="1">简单</div>
+      <div class="chip" data-d="2">标准</div>
+      <div class="chip" data-d="3">挑战</div>
+    </div>
+    <div class="tips" id="ddDiffTip" style="margin-top:10px">自动：最近 7 天正确率高于 85% 升一档，低于 60% 降一档；标准档是默认。</div>
+    <button class="tbtn" id="ddDiffSave">保存难度到平板</button>
+    <div class="saved" id="ddDiffSaved"></div>
+  </div>
+
+  <div class="card">
+    <h3>错题复盘</h3>
+    <div id="ddWrong"><div class="tips">错题本是空的。</div></div>
+    <button class="tbtn" id="ddWrongGo" style="margin-top:12px">布置一次错题重练</button>
+    <div class="saved" id="ddWrongSaved"></div>
+    <div class="tips" style="margin-top:10px">错题会一直留在这里，做对一次就自动移出。下面按错得最多的排，反复出现的就点上面的按钮单独练一次。</div>
+  </div>
+</div>
+</div>
+
+<!-- ========== 1.6 作业（拆分 / 拍照） ========== -->
+<div class="pane" id="pane-work">
+<div class="wrap">
+  <div class="card full">
+    <h3>今日作业拆分 · 时长预估</h3>
+    <div class="tips" style="padding:2px 0 8px">把今天要做的题按科目拆开，按「先易后难、口算放最后」排顺序，每段给出预估时长。</div>
+    <div id="hwSplit"><div class="tips">点下面按钮，按当前任务拆一次。</div></div>
+    <button class="tbtn" id="hwSplitGo">按今天任务拆一遍</button>
+    <div class="saved" id="hwSplitSaved"></div>
+  </div>
+
+  <div class="card">
+    <h3>拍照录作业</h3>
+    <div class="tips" style="padding:2px 0 8px">拍课本或作业本，系统认出大致题型并给出练哪个知识点的建议。照片只留在这一台设备上，不上传。</div>
+    <input type="file" id="hwPhoto" accept="image/*" style="display:none">
+    <button class="tbtn" id="hwPhotoBtn">拍一张 / 从相册选</button>
+    <div id="hwPhotoBox" style="margin-top:12px"></div>
+    <div class="saved" id="hwPhotoSaved"></div>
+  </div>
+
+  <div class="card">
+    <h3>作业记录</h3>
+    <div id="hwHistory"><div class="tips">还没有记录。</div></div>
+    <div class="tips" style="margin-top:8px">拍照和拆分记录只保存在这台设备，换设备不会同步。</div>
+  </div>
+</div>
+</div>
+
+<!-- ========== 2 布置任务 ========== -->
+<div class="pane" id="pane-task">
+<div class="wrap">
+  <div class="card" style="padding-bottom:14px">
+    <h3>给孩子布置今天的任务</h3>
+    <div class="tips" style="padding:2px 0 4px">布置后，孩子在平板上打开就会看到一张「家长布置的练习」卡片，点一下就开始做；做完自动打勾。</div>
+    <div class="pkl">选学段</div>
+    <div class="chips" id="tkStage"></div>
+    <div class="pkl">选学科</div>
+    <div class="chips" id="tkSub"></div>
+    <div class="pkl">做多少题</div>
+    <div class="chips" id="tkNum"></div>
+    <div class="pkl">一句话说明（可不填）</div>
+    <input class="tin" id="tkNote" maxlength="20" placeholder="例：把 6 的分成练一遍">
+    <button class="tbtn" id="tkAdd">布置下去</button>
+    <div class="saved" id="tkSaved"></div>
+  </div>
+
+  <div class="card">
+    <h3>已布置的任务</h3>
+    <div id="tkList"><div class="tips">还没有布置任务。</div></div>
+  </div>
+  <div class="foot">平板每 45 秒拉一次；也可以让他在平板上点一下「刷新」</div>
+</div>
+</div>
+
+<!-- ========== 3 设置 ========== -->
+<div class="pane" id="pane-set">
+<div class="wrap">
+  <div class="card full">
+    <h3>怎么连上孩子端</h3>
+    <div class="tips" style="padding:2px 0 8px">和孩子设备连同一个 WiFi 用局域网地址；在外面用外网地址。能扫码就扫，扫不了直接点网址。</div>
+    <div class="qrc">
+      <img id="connQr" alt="二维码">
+      <div class="qi">
+        <div class="lb">局域网（同一个 WiFi）</div>
+        <div class="u" id="connLan">读取中…</div>
+        <span class="cpy" id="connLanCpy">复制局域网地址</span>
+        <div class="lb" style="margin-top:12px">外网（不同网络也能连）</div>
+        <div class="u" id="connWan">未配置</div>
+        <span class="cpy" id="connWanCpy">复制外网地址</span>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="padding-bottom:16px">
+    <h3>练一练范围（孩子点「开始练习」就直接做）</h3>
+    <div class="pkl">学段</div>
+    <select class="tsel" id="stPickSt"></select>
+    <div class="pkl">学科</div>
+    <select class="tsel" id="stPickSub"></select>
+    <div class="pkl">单元</div>
+    <select class="tsel" id="stPickUnit"></select>
+    <div class="pkl">每轮做多少题</div>
+    <select class="tsel" id="stPickNum">
+      <option value="10">10 题</option>
+      <option value="20">20 题</option>
+      <option value="30">30 题</option>
+      <option value="0">全部做完</option>
+    </select>
+    <div class="tips" id="stPickTip" style="margin-top:8px">这里是孩子点「开始练习」时直接出的范围。</div>
+    <button class="tbtn" id="stPickSave">保存范围到平板</button>
+    <div class="saved" id="stPickSaved"></div>
+  </div>
+  <div class="card" style="padding-bottom:16px">
+    <h3>口算题海（孩子点「口算题海」直接开做）</h3>
+    <div class="pkl">练什么</div>
+    <select class="tsel" id="stDrOp">
+      <option value="add">加法</option>
+      <option value="sub">减法</option>
+      <option value="mix">加减混合</option>
+      <option value="md">表内乘除</option>
+      <option value="all">什么都来</option>
+    </select>
+    <div class="pkl">数字多大</div>
+    <select class="tsel" id="stDrMax">
+      <option value="10">10 以内</option>
+      <option value="20">20 以内</option>
+      <option value="50">50 以内</option>
+      <option value="100">100 以内</option>
+    </select>
+    <div class="pkl">刷多少题</div>
+    <select class="tsel" id="stDrNum">
+      <option value="20">20 题</option>
+      <option value="30">30 题</option>
+      <option value="60">60 题</option>
+      <option value="0">一直刷（做到点「不刷了」）</option>
+    </select>
+    <div class="tips" id="stDrTip" style="margin-top:8px">每题会自动念出来，答错会把正确答案再念一遍。</div>
+    <button class="tbtn" id="stDrSave">保存模式到平板</button>
+    <div class="saved" id="stDrSaved"></div>
+  </div>
+  <div class="card" style="padding-bottom:16px">
+    <h3>平板上的设置（改完自动同步）</h3>
+    <div class="pkl">每天做多少题</div>
+    <select class="tsel" id="stGoal">
+      <option value="10">10 题（轻松）</option>
+      <option value="20">20 题（标准）</option>
+      <option value="30">30 题（加量）</option>
+      <option value="40">40 题（冲一冲）</option>
+    </select>
+    <div class="pkl">朗读声音</div>
+    <select class="tsel" id="stRead">
+      <option value="1">开（题目会念出来）</option>
+      <option value="0">关（安静做题）</option>
+    </select>
+    <div class="pkl">老师声线</div>
+    <div class="tips" style="padding:8px 0 2px">清亮活泼（固定）· 全站朗读统一用这一条声线，不再单独选</div>
+    <div class="pkl">晚上锁屏</div>
+    <select class="tsel" id="stLockOn">
+      <option value="1">开（到点锁住，输密码才能玩）</option>
+      <option value="0">关（不锁）</option>
+    </select>
+    <div class="row2">
+      <div>
+        <div class="pkl">从</div>
+        <input class="tsel" id="stLockS" type="time" value="21:00">
+      </div>
+      <div>
+        <div class="pkl">到</div>
+        <input class="tsel" id="stLockE" type="time" value="07:00">
+      </div>
+    </div>
+    <button class="tbtn" id="stSave">保存到平板</button>
+    <div class="saved" id="stSaved"></div>
+  </div>
+  <div class="card">
+    <h3>奖励库 · 做题攒分换奖励</h3>
+    <div class="tips" style="padding:2px 0 8px">孩子做 1 道题攒 1 分（练一练、口算题海都算），读表 1 句 1 分。
+      攒够就能在平板「我的奖励」里换，换了立刻在这里看到，用掉后自动标记。</div>
+    <div id="rwRows"></div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button class="tbtn" id="rwAdd" style="flex:1;margin:0;background:#eef3ff;color:#2b62ff;box-shadow:none">＋ 再加一条奖励</button>
+      <button class="tbtn" id="rwSave" style="flex:1;margin:0">保存奖励库</button>
+    </div>
+    <div class="saved" id="rwSaved"></div>
+    <div class="pkl" style="margin-top:16px">孩子换过的</div>
+    <div id="rwLog" class="tips" style="padding:6px 0 0">还没有换过</div>
+  </div>
+  <div class="card">
+    <h3>课本作业与解析 · 只有家长看得到</h3>
+    <div class="tips" style="padding:2px 0 8px">平板上的作业只有题目，孩子看不到答案和讲解。
+      这里是人教版每课配套的作业，点开就能看到正确答案和怎么讲给孩子听。</div>
+    <div class="row2">
+      <div><div class="pkl">哪一册</div><select class="tsel" id="hwVol"></select></div>
+      <div><div class="pkl">哪一课</div><select class="tsel" id="hwUnit"></select></div>
+    </div>
+    <div id="hwBox" class="hwbox"><div class="tips">上面选一册、一课，这里会列出这一课的作业和解析。</div></div>
+  </div>
+  <div class="card">
+    <h3>说明</h3>
+    <div class="tips">
+      · 保存后平板最多 45 秒生效（回到主页时也会立刻拉一次）。<br>
+      · 锁屏只显示「锁屏时间」和「请输入密码」，孩子看不到密码。<br>
+      · 密码在平板「家长控制」里改，建议进站后立刻改掉。<br>
+      · 想让孩子现在就用上，在平板上点一下右上角的刷新或回主页。
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+var DATA = __SYNC__;
+
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function tk(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function fmt(ts){
+  if (!ts) return '还没有数据';
+  var d = new Date(ts * 1000);
+  return '更新于 ' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function evalOf(o){
+  var n = (o && o.n) || 0, c = (o && o.c) || 0;
+  if (n < 5) return {lv:'样本少', cls:'mid', pct: n ? Math.round(c / n * 100) : 0};
+  var p = c / n;
+  if (p >= 0.9) return {lv:'强项', cls:'good', pct: Math.round(p * 100)};
+  if (p >= 0.75) return {lv:'较稳', cls:'ok', pct: Math.round(p * 100)};
+  return {lv:'待加强', cls:'bad', pct: Math.round(p * 100)};
+}
+function advice(g, e){
+  if (e.cls === 'mid') return '再多做几道才看得准。';
+  if (e.cls === 'good') return g === '数学' ? '数数又快又准，可以试 20 以内。'
+    : (g === '语文' ? '认字很牢，可以开始练拼读。' : '认颜色形状很稳，可以换新玩法。');
+  if (e.cls === 'ok') return g === '数学' ? '基本会了，进位退位再多练。'
+    : (g === '语文' ? '大体会认，个别字要复习。' : '大体认得，偶尔会混。');
+  return g === '数学' ? '错得偏多，先用掰手指巩固 10 以内。'
+    : (g === '语文' ? '建议每天复习错题本里的字。' : '建议多陪他看实物认颜色形状。');
+}
+
+function streak(days){
+  var c = 0, d = new Date();
+  for (var i = 0; i < 400; i++){
+    var r = days[tk(d)];
+    if (r && ((r.n || 0) > 0 || (r.g || 0) > 0)) c++;
+    else if (i > 0) break;
+    d = new Date(d.getTime() - 86400000);
+  }
+  return c;
+}
+
+function render(d){
+  DATA = d || {};
+  var days = DATA.days || {}, sub = DATA.sub || {};
+  var t = tk(new Date());
+  var today = days[t] || {n:0, c:0, sec:0, g:0};
+  var n = today.n || 0, c = today.c || 0;
+  var acc = n ? Math.round(c / n * 100) : null;
+
+  /* v34fix2：child 是对象，直接拼会变成 [object Object]；时间字段是 ts（毫秒） */
+  document.getElementById('tname').textContent =
+    ((DATA.child && DATA.child.name) ? DATA.child.name : '孩子') + '的学习报告';
+  document.getElementById('tupd').textContent = fmt(DATA.ts ? Math.round(DATA.ts / 1000) : 0);
+
+  document.getElementById('heroN').textContent =
+    n > 0 ? '今天已经做了 ' + n + ' 题' : '今天还没有开始';
+  document.getElementById('heroBig').textContent = n + ' 题';
+  document.getElementById('heroSub').textContent =
+    '正确率 ' + (acc === null ? '—' : acc + '%') +
+    ' · 练习 ' + Math.round((today.sec || 0) / 60) + ' 分钟' +
+    ((today.g || 0) ? ' · 小游戏 ' + today.g + ' 场' : '');
+
+  var tot = DATA.total || 0, rt = DATA.totalRight || 0;
+  document.getElementById('cTot').textContent = tot;
+  document.getElementById('cAcc').textContent = tot ? Math.round(rt / tot * 100) + '%' : '--';
+  document.getElementById('cStreak').textContent = streak(days);
+  document.getElementById('cGame').textContent = DATA.games || 0;
+
+  var names = ['语文', '数学', '认知'], h = '';
+  for (var i = 0; i < names.length; i++){
+    var g = names[i], e = evalOf(sub[g]), has = !!sub[g];
+    h += '<div class="rep"><div class="nm">' + g + '</div>' +
+         '<div class="tk"><div class="fl' + (e.cls === 'bad' ? ' bad' : '') +
+         '" style="width:' + (has ? e.pct : 0) + '%"></div></div>' +
+         '<div class="pc">' + (has ? e.pct + '%' : '—') + '</div></div>' +
+         '<div class="adv">' + advice(g, e) +
+         '<span class="tag ' + e.cls + '">' + e.lv + '</span></div>';
+  }
+  document.getElementById('evalBox').innerHTML = h;
+
+  var arr = [], max = 1, dt = new Date();
+  for (var j = 6; j >= 0; j--){
+    var dd = new Date(dt.getTime() - j * 86400000);
+    var rec = days[tk(dd)] || {n:0};
+    arr.push({lbl:(dd.getMonth() + 1) + '/' + dd.getDate(), n: rec.n || 0});
+    if ((rec.n || 0) > max) max = rec.n || 0;
+  }
+  var ch = '';
+  for (var k = 0; k < arr.length; k++){
+    var hh = arr[k].n ? (Math.round(arr[k].n / max * 92) + 6) : 0;
+    ch += '<div class="bar"><em>' + arr[k].n + '</em><i class="' + (arr[k].n ? '' : 'z') +
+          '" style="height:' + hh + 'px"></i>' + '<span>' + arr[k].lbl + '</span></div>';
+  }
+  document.getElementById('chart').innerHTML = ch;
+
+  var eY = evalOf(sub['语文']), eS = evalOf(sub['数学']), eR = evalOf(sub['认知']);
+  var tips = [];
+  if (eS.cls === 'bad') tips.push('数学是目前的短板，建议每天陪他掰手指做 10 道 10 以内加减，做完马上讲一遍。');
+  else if (eS.cls === 'good') tips.push('数学已经很稳，可以开始试 20 以内进位加法。');
+  if (eY.cls === 'bad') tips.push('认字偏弱，建议把错题本里的字做成卡片，每天认 5 个。');
+  else if (eY.cls === 'good') tips.push('识字量不错，可以开始读带拼音的短句。');
+  if (eR.cls === 'good') tips.push('认颜色形状很稳，可以玩「找不一样」这类观察游戏。');
+  if ((DATA.wrongCnt || 0) > 0) tips.push('错题本里还有 ' + DATA.wrongCnt + ' 道要复习，让他点「错题本 → 练这些错题」。');
+  if ((DATA.games || 0) < 3) tips.push('小游戏玩得少，每天一两个小游戏对专注力有帮助。');
+  if (!tips.length) tips.push('数据还不多，多做几天就能看出强项和弱项。');
+  document.getElementById('tips').innerHTML = tips.join('<br>');
+
+  document.getElementById('studyBox').innerHTML = studyHTML();
+  if (DATA.pub) PUB = DATA.pub;
+  if (DATA.lan) LAN = DATA.lan;
+  qrRender();
+
+  document.getElementById('emptyTip').style.display =
+    (tot === 0 && !DATA.updated) ? 'block' : 'none';
+}
+
+function studyHTML(){
+  var ss = (DATA && (DATA.studyBy || DATA.stages)) || [], i, h = '', all = 0, alld = 0;
+  if (ss.length){
+    for (i = 0; i < ss.length; i++){
+      var s = ss[i], t = s.t || 0, d = s.d || 0;
+      all += t; alld += d;
+      var p = t ? Math.round(d / t * 100) : 0;
+      h += '<div class="unit"><div class="un">' + s.n + '</div>' +
+           '<div class="ut' + (d >= t && t ? ' done' : '') + '">' + (t ? (d + '/' + t + ' 单元') : '未开始') + '</div>' +
+           '<div style="height:6px;background:#e8edf7;border-radius:4px;margin-top:6px;overflow:hidden">' +
+           '<div style="width:' + p + '%;height:6px;background:#4d7cfe;border-radius:4px"></div></div></div>';
+    }
+    return '<div class="tips" style="padding:2px 0 6px">共完成 ' + alld + ' / ' + all + ' 个学习单元（幼小衔接 + 小学 1-6 年级）</div>' + h +
+           '<div style="height:10px"></div>';
+  }
+  var st = DATA.study || {}, n = 0, dn = 0, kk;
+  for (kk in st){ n++; if (st[kk] && st[kk].done) dn++; }
+  if (!n) return '<div class="tips">还没有开始学一学，让他去平板上点「学一学」。</div>';
+  return '<div class="tips">已完成 ' + dn + ' / ' + n + ' 个单元（旧版数据，平板升级后会自动变成分年级统计）</div>';
+}
+
+var PUB = (typeof DATA !== 'undefined' && DATA.pub) || '';
+var LAN = (typeof DATA !== 'undefined' && DATA.lan) ||
+          (location.protocol + '//' + location.host + '/parent');
+function qrUrl(u){ return '/qr.png?u=' + encodeURIComponent(u) + '&s=190'; }
+function qrRender(){
+  var box = document.getElementById('qrbox');
+  var tx = document.getElementById('qrurl');
+  var u = '', tip = '';
+  if (!box) return;
+  /* v13：只留一张家长端码 —— 有公网用公网（流量也能扫），否则局域网 */
+  if (PUB){ u = PUB + '/parent'; tip = '外网 · 手机流量也能开'; }
+  else if (LAN){ u = LAN; tip = '局域网 · 要连同一个 WiFi'; }
+  if (!u){
+    box.innerHTML = '<div class="u">还没拿到地址，等电脑上的服务起来再刷新</div>';
+    if (tx) tx.style.display = 'none';
+    return;
+  }
+  box.innerHTML = '<img alt="qr" src="' + qrUrl(u) + '"/>' +
+    '<div class="qn" style="font-size:13px;font-weight:800;color:#22304a">家长端 · ' + tip + '</div>' +
+    '<div class="u" style="white-space:normal;word-break:break-all;margin-top:4px">' + u + '</div>';
+  if (tx) tx.style.display = 'none';
+}
+var QRD = '';
+(function(){
+  if (typeof DATA !== 'undefined' && DATA && DATA.pub) QRD = DATA.pub + '/parent';
+  else if (typeof DATA !== 'undefined' && DATA && DATA.lan) QRD = DATA.lan;
+})();
+(function(){
+  var b = document.getElementById('qrcopy');
+  if (!b) return;
+  b.onclick = function(){
+    var u = PUB || LAN, ta = document.createElement('textarea');
+    ta.value = u;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); b.textContent = '已复制'; }catch(e){ b.textContent = '长按上面的地址复制'; }
+    setTimeout(function(){ document.body.removeChild(ta); }, 300);
+    setTimeout(function(){ b.textContent = '复制地址'; }, 2200);
+  };
+})();
+
+function load(){
+  var x = new XMLHttpRequest();
+  x.open('GET', '/api/sync?t=' + new Date().getTime(), true);
+  x.timeout = 8000;
+  x.onreadystatechange = function(){
+    if (x.readyState === 4){
+      if (x.status === 200){
+        try{ render(JSON.parse(x.responseText)); }catch(e){}
+        try{ renderDeep(); renderWork(); }catch(e){}
+      }
+    }
+  };
+  x.send();
+}
+
+render(DATA);
+setInterval(load, 20000);
+
+/* ================= v13：任务 / 设置 ================= */
+var RS = {st:'k', sub:'all', num:10, set:null, tasks:[]};
+var STAGES2 = [['k','幼小衔接'],['g1','一年级'],['g2','二年级'],['g3','三年级'],
+               ['g4','四年级'],['g5','五年级'],['g6','六年级']];
+var SUBS2 = [['all','全部学科'],['cn','语文'],['ma','数学'],['po','古诗'],
+             ['ot','认图认色'],['en','英语']];
+
+(function(){
+  var tb = document.querySelectorAll('.tab');
+  for (var i = 0; i < tb.length; i++){
+    tb[i].onclick = function(){
+      var p = this.getAttribute('data-p'), k;
+      for (k = 0; k < tb.length; k++){ tb[k].className = (tb[k] === this) ? 'tab on' : 'tab'; }
+      var ps = ['rep', 'deep', 'task', 'work', 'set'];
+      for (k = 0; k < ps.length; k++){
+        var elx = document.getElementById('pane-' + ps[k]);
+        if (elx) elx.className = (ps[k] === p) ? 'pane on' : 'pane';
+      }
+      if (p === 'deep') renderDeep();
+      if (p === 'work') renderWork();
+      if (p === 'task'){ renderTaskForm(); renderTaskList(); }
+      if (p === 'set') renderSet();
+      window.scrollTo ? window.scrollTo(0, 0) : null;
+    };
+  }
+})();
+
+function chipsHTML(list, onV, dataK, withCount){
+  var h = '', i;
+  for (i = 0; i < list.length; i++){
+    h += '<div class="chip' + (list[i][0] === onV ? ' on' : '') + '" ' + dataK +
+         '="' + list[i][0] + '">' + list[i][1] + '</div>';
+  }
+  return h;
+}
+function renderTaskForm(){
+  document.getElementById('tkStage').innerHTML = chipsHTML(STAGES2, RS.st, 'data-st');
+  var subs = SUBS2, i, hs = '';
+  if (RS.st === 'k' || RS.st === 'g1' || RS.st === 'g2'){
+    subs = [['all','全部学科'],['cn','语文'],['ma','数学'],['po','古诗'],['ot','认图认色']];
+  }
+  var okSub = false;
+  for (i = 0; i < subs.length; i++){ if (subs[i][0] === RS.sub) okSub = true; }
+  if (!okSub) RS.sub = 'all';
+  document.getElementById('tkSub').innerHTML = chipsHTML(subs, RS.sub, 'data-sb');
+  document.getElementById('tkNum').innerHTML =
+    chipsHTML([['10','10 题'],['20','20 题'],['30','30 题']], String(RS.num), 'data-num');
+}
+document.getElementById('tkStage').onclick = function(e){
+  var t = e.target || e.srcElement;
+  if (!t || !t.getAttribute || t.getAttribute('data-st') === null) return;
+  RS.st = t.getAttribute('data-st'); renderTaskForm();
+};
+document.getElementById('tkSub').onclick = function(e){
+  var t = e.target || e.srcElement;
+  if (!t || !t.getAttribute || t.getAttribute('data-sb') === null) return;
+  RS.sub = t.getAttribute('data-sb'); renderTaskForm();
+};
+document.getElementById('tkNum').onclick = function(e){
+  var t = e.target || e.srcElement;
+  if (!t || !t.getAttribute || t.getAttribute('data-num') === null) return;
+  RS.num = parseInt(t.getAttribute('data-num'), 10) || 10; renderTaskForm();
+};
+
+function stName(id){
+  for (var i = 0; i < STAGES2.length; i++){ if (STAGES2[i][0] === id) return STAGES2[i][1]; }
+  return id;
+}
+function sbName(id){
+  for (var i = 0; i < SUBS2.length; i++){ if (SUBS2[i][0] === id) return SUBS2[i][1]; }
+  return id;
+}
+function renderTaskList(){
+  var box = document.getElementById('tkList'), h = '', i, t, n = 0;
+  if (!box) return;
+  for (i = 0; i < RS.tasks.length; i++){
+    t = RS.tasks[i];
+    n++;
+    h += '<div class="tkrow"><div class="tkm">' +
+         '<div class="tkt">' + (t.note ? t.note : (stName(t.st) + ' · ' + sbName(t.sub))) +
+         '<span class="tks ' + (t.done ? 'd' : 'w') + '">' + (t.done ? '已完成' : '待完成') + '</span></div>' +
+         '<div class="tkd">' + stName(t.st) + ' · ' + sbName(t.sub) + ' · ' + t.num + ' 题' +
+         (t.when ? ' · ' + whenTxt(t.when) : '') + '</div></div>' +
+         '<button class="del" data-del="' + t.id + '">删除</button></div>';
+  }
+  if (!n) h = '<div class="tips">还没有布置任务。</div>';
+  box.innerHTML = h;
+}
+function whenTxt(ts){
+  var d = new Date(ts * 1000);
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+document.getElementById('tkList').onclick = function(e){
+  var t = e.target || e.srcElement;
+  if (!t || !t.getAttribute || !t.getAttribute('data-del')) return;
+  if (!confirm('删掉这条任务？')) return;
+  post({del: t.getAttribute('data-del')}, function(){ renderTaskList(); });
+};
+document.getElementById('tkAdd').onclick = function(){
+  var b = this, note = (document.getElementById('tkNote').value || '').slice(0, 20);
+  b.textContent = '布置中…';
+  post({task:{st:RS.st, sub:RS.sub, num:RS.num, note:note}}, function(d){
+    b.textContent = '布置下去';
+    if (d && d.ok){
+      document.getElementById('tkNote').value = '';
+      document.getElementById('tkSaved').textContent = '已布置：' + stName(RS.st) + ' · ' +
+        sbName(RS.sub) + ' · ' + RS.num + ' 题';
+      renderTaskList();
+    } else {
+      document.getElementById('tkSaved').textContent = '没保存成功，检查电脑上的服务';
+    }
+  });
+};
+
+/* ---------- v17：练一练范围（孩子端点开始就直接做） ---------- */
+var CAT = (DATA && DATA.units && DATA.units.stages) ? DATA.units.stages : [];
+var PICK = {st:'k', sub:'all', u:'all', num:20};
+var PKTOT = 0;
+function pkStages(st){
+  var out = [], i;
+  for (i = 0; i < CAT.length; i++){ if (st === 'all' || CAT[i].id === st) out.push(CAT[i]); }
+  return out;
+}
+function pkFill(pre){
+  var sS = document.getElementById('stPickSt'),
+      bS = document.getElementById('stPickSub'),
+      uS = document.getElementById('stPickUnit');
+  var ps = pre ? pre.st : sS.value, pb = pre ? pre.sub : bS.value, pu = pre ? pre.u : uS.value;
+  var h = '', i, j, k, ss, sb, sid, sbs, subs;
+  h = '<option value="all">混合（各年级都出）</option>';
+  for (i = 0; i < CAT.length; i++) h += '<option value="' + CAT[i].id + '">' + CAT[i].name + '</option>';
+  sS.innerHTML = h;
+  sS.value = ps || 'k';
+  if (!sS.value) sS.value = 'all';
+
+  h = '<option value="all">全部学科</option>';
+  sbs = []; subs = {};
+  ss = pkStages(sS.value);
+  for (i = 0; i < ss.length; i++){
+    for (j = 0; j < ss[i].subs.length; j++){
+      sid = ss[i].subs[j].id;
+      if (!subs[sid]){ subs[sid] = ss[i].subs[j].name; sbs.push(sid); }
+    }
+  }
+  for (i = 0; i < sbs.length; i++) h += '<option value="' + sbs[i] + '">' + subs[sbs[i]] + '</option>';
+  bS.innerHTML = h;
+  bS.value = pb || 'all';
+  if (!bS.value) bS.value = 'all';
+
+  h = '<option value="all">全部单元</option>';
+  PKTOT = 0;
+  ss = pkStages(sS.value);
+  for (i = 0; i < ss.length; i++){
+    for (j = 0; j < ss[i].subs.length; j++){
+      sb = ss[i].subs[j];
+      if (bS.value !== 'all' && sb.id !== bS.value) continue;
+      for (k = 0; k < sb.units.length; k++){
+        h += '<option value="' + sb.units[k].id + '">' +
+             (bS.value === 'all' ? sb.name + ' · ' : '') + sb.units[k].name + '</option>';
+        PKTOT += sb.units[k].n;
+      }
+    }
+  }
+  uS.innerHTML = h;
+  uS.value = pu || 'all';
+  if (!uS.value) uS.value = 'all';
+  pkTip();
+}
+function pkTip(){
+  var uS = document.getElementById('stPickUnit'), o = uS.options[uS.selectedIndex];
+  document.getElementById('stPickTip').innerHTML = (uS.value === 'all')
+    ? ('这个范围共 <b>' + pkCount() + '</b> 道题，孩子点「开始练习」就从里面随机出')
+    : ('只练这一个单元：<b>' + (o ? o.text : '') + '</b>');
+}
+/* 当前范围一共多少题：单元题 + 不属于任何单元的老题 */
+function pkCount(){
+  var st = document.getElementById('stPickSt').value,
+      sub = document.getElementById('stPickSub').value,
+      u = document.getElementById('stPickUnit').value;
+  var ss = pkStages(st), fr = (DATA && DATA.units && DATA.units.free) ? DATA.units.free : {};
+  var i, j, k, sb, n = 0;
+  if (u === 'all'){
+    for (i = 0; i < ss.length; i++){
+      for (j = 0; j < ss[i].subs.length; j++){
+        sb = ss[i].subs[j];
+        if (sub !== 'all' && sb.id !== sub) continue;
+        for (k = 0; k < sb.units.length; k++) n += sb.units[k].n;
+      }
+      var f = fr[ss[i].id];
+      if (f) n += (sub === 'all') ? (f.all || 0) : (f[sub] || 0);
+    }
+  } else {
+    for (i = 0; i < ss.length; i++){
+      for (j = 0; j < ss[i].subs.length; j++){
+        sb = ss[i].subs[j];
+        for (k = 0; k < sb.units.length; k++){ if (sb.units[k].id === u) n += sb.units[k].n; }
+      }
+    }
+  }
+  return n;
+}
+function pkVal(){
+  return {st: document.getElementById('stPickSt').value || 'k',
+          sub: document.getElementById('stPickSub').value || 'all',
+          u: document.getElementById('stPickUnit').value || 'all',
+          num: parseInt(document.getElementById('stPickNum').value, 10) === 0 ? 0 : (parseInt(document.getElementById('stPickNum').value, 10) || 20)};
+}
+document.getElementById('stPickSt').onchange = function(){ pkFill(null); };
+document.getElementById('stPickSub').onchange = function(){ pkFill(null); };
+document.getElementById('stPickUnit').onchange = function(){ pkTip(); };
+document.getElementById('stPickSave').onclick = function(){
+  var b = this;
+  b.textContent = '保存中…';
+  post({set:{pick: pkVal()}}, function(d){
+    b.textContent = '保存范围到平板';
+    document.getElementById('stPickSaved').textContent = (d && d.ok)
+      ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) + '，平板 45 秒内生效')
+      : '没保存成功，检查电脑上的服务';
+  });
+};
+
+/* ---------- v19：口算题海模式 ---------- */
+function drVal(){
+  var op = document.getElementById('stDrOp').value || 'add';
+  var mx = parseInt(document.getElementById('stDrMax').value, 10) || 10;
+  var nm = parseInt(document.getElementById('stDrNum').value, 10) || 0;
+  return {op:op, max:mx, num:nm};
+}
+function drTip(){
+  var d = drVal(), nm = {add:'加法', sub:'减法', mix:'加减混合', md:'表内乘除', all:'什么都来'};
+  document.getElementById('stDrTip').innerHTML =
+    ('现在：<b>' + (nm[d.op] || '加法') + '</b>' +
+     (d.op === 'md' ? '' : (' · ' + d.max + ' 以内')) + ' · ' +
+     (d.num ? (d.num + ' 题') : '一直刷')) +
+    '<br>每题会自动念出来，答错会把正确答案再念一遍。';
+}
+document.getElementById('stDrOp').onchange = drTip;
+document.getElementById('stDrMax').onchange = drTip;
+document.getElementById('stDrNum').onchange = drTip;
+document.getElementById('stDrSave').onclick = function(){
+  var b = this;
+  b.textContent = '保存中…';
+  post({set:{drill: drVal()}}, function(d){
+    b.textContent = '保存模式到平板';
+    document.getElementById('stDrSaved').textContent = (d && d.ok)
+      ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) + '，平板 45 秒内生效')
+      : '没保存成功，检查电脑上的服务';
+  });
+};
+
+function renderSet(){
+  var s = RS.set;
+  if (!s) return;
+  document.getElementById('stGoal').value = String(s.goal || 20);
+  document.getElementById('stRead').value = String(s.read ? 1 : 0);
+  document.getElementById('stLockOn').value = String(s.lockOn ? 1 : 0);
+  document.getElementById('stLockS').value = s.lockStart || '21:00';
+  document.getElementById('stLockE').value = s.lockEnd || '07:00';
+  /* v17：练一练范围 */
+  PICK = s.pick || {st:'k', sub:'all', u:'all', num:20};
+  pkFill(PICK);
+  document.getElementById('stPickNum').value = String(typeof PICK.num === 'number' ? PICK.num : 20);
+  /* v19：口算题海模式 */
+  var dr = s.drill || {op:'add', max:10, num:30};
+  document.getElementById('stDrOp').value = dr.op || 'add';
+  document.getElementById('stDrMax').value = String(dr.max || 10);
+  document.getElementById('stDrNum').value = String(typeof dr.num === 'number' ? dr.num : 30);
+  drTip();
+}
+document.getElementById('stSave').onclick = function(){
+  var b = this;
+  var o = {goal: parseInt(document.getElementById('stGoal').value, 10) || 20,
+           read: parseInt(document.getElementById('stRead').value, 10) || 0,
+           voice: 'b',
+           lockOn: parseInt(document.getElementById('stLockOn').value, 10) || 0,
+           lockStart: document.getElementById('stLockS').value,
+           lockEnd: document.getElementById('stLockE').value};
+  b.textContent = '保存中…';
+  post({set:o}, function(d){
+    b.textContent = '保存到平板';
+    document.getElementById('stSaved').textContent =
+      (d && d.ok) ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes())) :
+      '没保存成功，检查电脑上的服务';
+  });
+};
+
+/* ===== v25：奖励库 ===== */
+function rwDefList(){
+  var d = DATA.rewards;
+  if (d && d.length) return d;
+  return [{id:'tv', n:'看电视 30 分钟', pt:30, min:30, ic:'tv'},
+          {id:'gm', n:'玩游戏 20 分钟', pt:20, min:20, ic:'gm'},
+          {id:'sk', n:'挑一个零食', pt:15, min:0, ic:'sk'}];
+}
+function rwEsc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function rwRowsRender(){
+  var list = rwDefList(), i, h = '';
+  for (i = 0; i < list.length; i++){
+    var r = list[i];
+    h += '<div class="rwrow" data-id="' + rwEsc(r.id || ('r' + (i + 1))) + '"' +
+         ' data-ic="' + rwEsc(r.ic || '') + '" style="margin-top:12px">' +
+         '<div style="display:flex;gap:8px;align-items:center">' +
+         '<input class="tsel rn" maxlength="16" style="flex:1" value="' + rwEsc(r.n) + '">' +
+         '<button class="rwdel" type="button" title="删掉这条">✕</button></div>' +
+         '<div class="row2" style="margin-top:8px">' +
+         '<div><div class="pkl">需要积分</div>' +
+         '<input class="tsel rp" type="number" min="5" max="200" value="' + (r.pt || 30) + '"></div>' +
+         '<div><div class="pkl">时长（分钟，0=不用）</div>' +
+         '<input class="tsel rm" type="number" min="0" max="180" value="' + (r.min || 0) + '"></div>' +
+         '</div></div>';
+  }
+  document.getElementById('rwRows').innerHTML = h;
+}
+/* v27：家长想加什么奖励就加什么 —— 加一条空行，填好点保存 */
+document.getElementById('rwAdd').onclick = function(){
+  var list = rwDefList(), h, i;
+  h = document.getElementById('rwRows').innerHTML;
+  h += '<div class="rwrow" data-id="r' + (list.length + 1) + '" data-ic="" style="margin-top:12px">' +
+       '<div style="display:flex;gap:8px;align-items:center">' +
+       '<input class="tsel rn" maxlength="16" style="flex:1" placeholder="比如：去公园玩一次">' +
+       '<button class="rwdel" type="button" title="删掉这条">✕</button></div>' +
+       '<div class="row2" style="margin-top:8px">' +
+       '<div><div class="pkl">需要积分</div>' +
+       '<input class="tsel rp" type="number" min="5" max="200" value="25"></div>' +
+       '<div><div class="pkl">时长（分钟，0=不用）</div>' +
+       '<input class="tsel rm" type="number" min="0" max="180" value="0"></div>' +
+       '</div></div>';
+  document.getElementById('rwRows').innerHTML = h;
+  var ns = document.getElementById('rwRows').getElementsByClassName('rn');
+  if (ns.length) ns[ns.length - 1].focus();
+};
+/* 删掉某一条 */
+document.getElementById('rwRows').onclick = function(e){
+  var t = e.target || e.srcElement;
+  if (t && t.className && t.className.indexOf('rwdel') >= 0){
+    var row = t.parentNode ? t.parentNode.parentNode : null;
+    if (row && row.parentNode) row.parentNode.removeChild(row);
+  }
+};
+function rwLogRender(){
+  var list = DATA.redeem || [], i, h = '';
+  for (i = 0; i < list.length; i++){
+    var x = list[i];
+    h += '<div style="padding:7px 0;border-bottom:1px dashed rgba(22,35,59,.10);display:flex;' +
+         'align-items:center;justify-content:space-between">' +
+         '<div>' + (x.used ? '✓ ' : '· ') + rwEsc(x.n) + '　' + rwEsc(x.when || '') +
+         '　<b style="color:' + (x.used ? '#9aa6ba' : '#c25a3a') + '">' +
+         (x.used ? '已用掉' : '还没用') + '</b></div>' +
+         (x.used ? '' : '<button class="tbtn" style="width:auto;padding:0 14px;height:34px;' +
+                        'font-size:13px;margin:0" data-at="' + x.at + '">标记已用</button>') +
+         '</div>';
+  }
+  document.getElementById('rwLog').innerHTML = h || '还没有换过';
+}
+document.getElementById('rwLog').onclick = function(e){
+  var b = e.target || e.srcElement;
+  while (b && b.tagName !== 'BUTTON') b = b.parentNode;
+  if (!b) return;
+  var at = b.getAttribute('data-at');
+  if (!at) return;
+  b.textContent = '处理中…';
+  post({useRedeem: parseInt(at, 10)}, function(d){
+    if (d && d.redeem) DATA.redeem = d.redeem;
+    rwLogRender();
+  });
+};
+rwRowsRender();
+rwLogRender();
+document.getElementById('rwSave').onclick = function(){
+  var b = this, rows = document.querySelectorAll('#rwRows .rwrow'), arr = [], i;
+  for (i = 0; i < rows.length; i++){
+    var nm = rows[i].querySelector('.rn').value;
+    if (!String(nm).replace(/\s+/g, '')) continue;
+    arr.push({id: rows[i].getAttribute('data-id'),
+              ic: rows[i].getAttribute('data-ic') || '',
+              n: nm,
+              pt: parseInt(rows[i].querySelector('.rp').value, 10) || 30,
+              min: parseInt(rows[i].querySelector('.rm').value, 10) || 0});
+  }
+  if (!arr.length){ document.getElementById('rwSaved').textContent = '至少留一条奖励'; return; }
+  b.textContent = '保存中…';
+  post({rewards: arr}, function(d){
+    b.textContent = '保存奖励库';
+    document.getElementById('rwSaved').textContent =
+      (d && d.ok) ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) +
+                     ' · 平板最多 45 秒生效') : '没保存成功，检查电脑上的服务';
+  });
+};
+
+/* ===== v27：课本作业与解析（老师视角，孩子端看不到） ===== */
+function hwUnits(){ return (DATA.hw && DATA.hw.units) || []; }
+/* v27：册的顺序必须是人教版的顺序（一上、一下、二上……），不能跟着数据来的先后乱排 */
+var HWORD = ['k','g1a','g1b','g2a','g2b','g3a','g3b','g4a','g4b','g5a','g5b','g6a','g6b'];
+function hwVols(){
+  var us = hwUnits(), out = [], seen = {}, i, j, t;
+  for (i = 0; i < us.length; i++){
+    if (us[i].vol && !seen[us[i].vol]){
+      seen[us[i].vol] = 1;
+      out.push({id: us[i].vol, name: us[i].volName || us[i].vol, r: HWORD.indexOf(us[i].vol)});
+    }
+  }
+  for (i = 1; i < out.length; i++){
+    t = out[i]; j = i - 1;
+    while (j >= 0 && out[j].r > t.r){ out[j + 1] = out[j]; j--; }
+    out[j + 1] = t;
+  }
+  return out;
+}
+function hwFillVol(){
+  var vs = hwVols(), sel = document.getElementById('hwVol'), h = '', i;
+  for (i = 0; i < vs.length; i++){
+    h += '<option value="' + rwEsc(vs[i].id) + '">' + rwEsc(vs[i].name) + '</option>';
+  }
+  sel.innerHTML = h;
+}
+function hwFillUnit(){
+  var v = document.getElementById('hwVol').value, us = hwUnits(), sel = document.getElementById('hwUnit'),
+      h = '', i;
+  for (i = 0; i < us.length; i++){
+    if (us[i].vol !== v) continue;
+    h += '<option value="' + rwEsc(us[i].uid) + '">' + rwEsc(us[i].subName + ' · ' + us[i].name) +
+         '（' + us[i].qs.length + ' 题）</option>';
+  }
+  sel.innerHTML = h;
+}
+function hwRender(){
+  var uid = document.getElementById('hwUnit').value, us = hwUnits(), u = null, i, j, h = '';
+  for (i = 0; i < us.length; i++){ if (us[i].uid === uid){ u = us[i]; break; } }
+  if (!u){ document.getElementById('hwBox').innerHTML = '<div class="tips">这一册下面还没有作业。</div>'; return; }
+  h = '<div class="hwcnt">' + rwEsc(u.volName + ' · ' + u.name) + '　共 ' + u.qs.length + ' 题　' +
+      rwEsc(u.book || '') + '</div>';
+  for (j = 0; j < u.qs.length; j++){
+    var q = u.qs[j], o = q.o || [], k, oh = '';
+    for (k = 0; k < o.length; k++){
+      oh += '<div' + (k === q.k ? ' class="ok"' : '') + '>' +
+            String.fromCharCode(65 + k) + '. ' + rwEsc(o[k]) + (k === q.k ? '　✓' : '') + '</div>';
+    }
+    h += '<div class="hwq">' +
+         '<div class="hqn">' + (j + 1) + '. ' + rwEsc(q.q) + '</div>' +
+         '<div class="hqo">' + oh + '</div>' +
+         '<div class="hqa"><b>答案：</b>' + rwEsc(q.a || '') + '</div>' +
+         (q.tip ? '<div class="hqt"><b>怎么讲：</b>' + rwEsc(q.tip) + '</div>' : '') +
+         '</div>';
+  }
+  document.getElementById('hwBox').innerHTML = h;
+}
+hwFillVol();
+hwFillUnit();
+hwRender();
+document.getElementById('hwVol').onchange = function(){ hwFillUnit(); hwRender(); };
+document.getElementById('hwUnit').onchange = hwRender;
+
+function post(obj, cb){
+  var x = new XMLHttpRequest();
+  x.open('POST', '/api/remote', true);
+  x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+  x.timeout = 9000;
+  x.onreadystatechange = function(){
+    if (x.readyState === 4){
+      var d = null;
+      try{ d = JSON.parse(x.responseText); }catch(e){}
+      if (d && d.tasks) RS.tasks = d.tasks;
+      if (d && d.set) RS.set = d.set;
+      if (cb) cb(d);
+    }
+  };
+  x.send(JSON.stringify(obj));
+}
+function loadRemote(){
+  var x = new XMLHttpRequest();
+  x.open('GET', '/api/remote?t=' + new Date().getTime(), true);
+  x.timeout = 8000;
+  x.onreadystatechange = function(){
+    if (x.readyState === 4 && x.status === 200){
+      try{
+        var d = JSON.parse(x.responseText);
+        if (d && d.ok){
+          RS.set = d.set; RS.tasks = d.tasks || [];
+          renderSet(); renderTaskList();
+        }
+      }catch(e){}
+    }
+  };
+  x.send();
+}
+pkFill({st:'k', sub:'all', u:'all'});
+loadRemote();
+setInterval(loadRemote, 25000);
+renderTaskForm();
+renderTaskList();
+
+/* ---------- v23 智能更新：可勾选执行 ---------- */
+var ADV = [];
+function advPicked(){
+  var out = [], i, b;
+  for (i = 0; i < ADV.length; i++){
+    b = document.getElementById('cb_' + ADV[i].id);
+    if (b && b.checked && !b.disabled) out.push(ADV[i].id);
+  }
+  return out;
+}
+function advCount(){
+  var n = advPicked().length;
+  var el = document.getElementById('advApply');
+  if (el) el.textContent = n ? ('执行选中的 ' + n + ' 项') : '执行勾选的更新';
+}
+function advToggle(all){
+  var i, b;
+  for (i = 0; i < ADV.length; i++){
+    b = document.getElementById('cb_' + ADV[i].id);
+    if (!b || b.disabled) continue;
+    b.checked = all;
+  }
+  advCount();
+}
+function advRender(d){
+  var box = document.getElementById('advBox');
+  var when = document.getElementById('advWhen');
+  var bar = document.getElementById('advBar');
+  ADV = (d && d.items) ? d.items : [];
+  if (!ADV.length){
+    when.textContent = '还没有生成过更新建议，点下面「重新自查」生成一份。';
+    box.innerHTML = '';
+    bar.innerHTML = '';
+    return;
+  }
+  var st = (d.stat || {});
+  var line = '上次自查：' + (d.when || '—');
+  if (st.n !== undefined){
+    line += ' · 最近7天 ' + (st.n || 0) + ' 题';
+    if (st.acc !== null && st.acc !== undefined) line += '，正确率 ' + Math.round(st.acc * 100) + '%';
+    if (st.act !== undefined) line += '，活跃 ' + (st.act || 0) + ' 天';
+  }
+  if (d.err) line += ' · 注意：' + d.err;
+  when.textContent = line;
+  bar.innerHTML = '<span class="abtn" id="advAll" style="background:#eef2f8;color:#334;margin-right:6px">全选</span>' +
+                  '<span class="abtn" id="advNone" style="background:#eef2f8;color:#334">全不选</span>';
+  var h = '', i, it, pc, tg;
+  for (i = 0; i < ADV.length; i++){
+    it = ADV[i];
+    pc = (it.p === 1) ? '#ef4444' : (it.p === 2 ? '#f0a020' : '#12b76a');
+    tg = it.kind === 'dev'
+      ? '<span style="font-size:11px;color:#8a5a00;background:#fff4d6;border-radius:20px;padding:1px 7px;margin-left:6px">需开发</span>'
+      : '<span style="font-size:11px;color:#0f6b3a;background:#e7f7ee;border-radius:20px;padding:1px 7px;margin-left:6px">可立即生效</span>';
+    h += '<div style="padding:10px 0;border-bottom:1px dashed rgba(22,35,59,.10);display:flex;gap:9px">' +
+         '<input type="checkbox" id="cb_' + it.id + '" data-id="' + it.id + '"' +
+         (it.done ? ' checked disabled' : '') +
+         ' style="width:19px;height:19px;margin-top:3px;flex:0 0 auto">' +
+         '<div style="flex:1;min-width:0">' +
+         '<div style="font-weight:800;font-size:14px;line-height:1.5">' +
+         '<span style="display:inline-block;font-size:11px;font-weight:800;color:#fff;background:' + pc +
+         ';border-radius:20px;padding:1px 7px;margin-right:6px">P' + (it.p || 3) + '</span>' +
+         it.title + tg + '</div>' +
+         '<div class="tips" style="margin-top:2px">' + (it.why || '') + '</div>' +
+         '<div style="font-size:11px;color:#7a8699;margin-top:2px">' +
+         (it.actName || '') + '　来源：' + (it.src || '规则') +
+         (it.done ? '　· 已更新' + (it.res ? '：' + it.res : '') : '') + '</div>' +
+         '</div></div>';
+  }
+  box.innerHTML = h;
+  var a1 = document.getElementById('advAll'), a2 = document.getElementById('advNone');
+  if (a1) a1.onclick = function(){ advToggle(true); };
+  if (a2) a2.onclick = function(){ advToggle(false); };
+  var ii;
+  for (ii = 0; ii < ADV.length; ii++){
+    (function(id){
+      var b = document.getElementById('cb_' + id);
+      if (b) b.onchange = advCount;
+    })(ADV[ii].id);
+  }
+  advCount();
+}
+function loadAdv(){
+  var x = new XMLHttpRequest();
+  x.open('GET', '/api/advice?t=' + new Date().getTime(), true);
+  x.timeout = 12000;
+  x.onreadystatechange = function(){
+    if (x.readyState === 4 && x.status === 200){
+      try{ advRender(JSON.parse(x.responseText)); }catch(e){}
+    }
+  };
+  x.send();
+}
+(function(){
+  var b = document.getElementById('advApply');
+  if (!b) return;
+  b.onclick = function(){
+    var ids = advPicked();
+    if (!ids.length){ alert('先在下面勾选要更新的项'); return; }
+    var old = b.textContent;
+    b.textContent = '执行中…';
+    var x = new XMLHttpRequest();
+    x.open('POST', '/api/advice/apply?t=' + new Date().getTime(), true);
+    x.timeout = 90000;
+    x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      b.textContent = old;
+      if (x.status !== 200){ alert('没连上服务'); return; }
+      var j = null;
+      try{ j = JSON.parse(x.responseText); }catch(e){}
+      if (!j){ alert('返回格式不对'); return; }
+      if (!j.ok){ alert(j.msg || '执行失败'); loadAdv(); return; }
+      var h = '<div style="margin-top:10px;padding:9px 10px;background:#f5f9ff;border-radius:10px">' +
+              '<div style="font-weight:800;font-size:13px;margin-bottom:4px">执行结果</div>', k, r;
+      for (k = 0; k < j.results.length; k++){
+        r = j.results[k];
+        h += '<div style="font-size:13px;line-height:1.6">' + (r.ok ? '✅ ' : '⚠️ ') +
+             (r.title || '') + ' —— ' + (r.msg || '') + '</div>';
+      }
+      h += '</div>';
+      document.getElementById('advRes').innerHTML = h;
+      if (j.set) RS.set = j.set;
+      loadAdv();
+    };
+    x.send(JSON.stringify({ids: ids}));
+  };
+})();
+(function(){
+  var b = document.getElementById('advGo');
+  if (!b) return;
+  b.onclick = function(){
+    var old = b.textContent;
+    b.textContent = '分析中…约 20 秒';
+    document.getElementById('advRes').innerHTML = '';
+    var x = new XMLHttpRequest();
+    x.open('GET', '/api/upgrade?t=' + new Date().getTime(), true);
+    x.timeout = 90000;
+    x.onreadystatechange = function(){
+      if (x.readyState === 4){
+        b.textContent = old;
+        if (x.status === 200){
+          try{
+            var j = JSON.parse(x.responseText);
+            if (!j.ok) alert(j.msg || '生成失败');
+            else if (j.err) alert('只生成了规则建议：' + j.err);
+          }catch(e){}
+          loadAdv();
+        } else { alert('没连上电脑上的服务'); }
+      }
+    };
+    x.send();
+  };
+})();
+loadAdv();
+loadAdv();
+
+/* ================= v34 渲染：学情 / 作业 / 连接 ================= */
+function v34Esc(s){
+  return ('' + (s == null ? '' : s)).replace(/[<>&"]/g, function(c){
+    return ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c];
+  });
+}
+function v34El(id){ return document.getElementById(id); }
+
+function renderDeep(){
+  var o = DATA || {}, qt = o.qt || [], i, s, sum = 0, cnt = 0, slow = 0, rs = 0, rc = 0;
+  var now = Math.round(new Date().getTime() / 1000);
+  var bk = {}, ord = [];
+  for (i = 0; i < qt.length; i++){
+    s = +(qt[i].s || 0);
+    if (s <= 0 || s > 900) continue;
+    cnt++; sum += s;
+    if (s > slow) slow = s;
+    if (now - (+qt[i].t || 0) < 604800){ rs += s; rc++; }
+    var k = qt[i].k || '综合';
+    if (!bk[k]){ bk[k] = {n:0, ss:0, bad:0}; ord.push(k); }
+    bk[k].n++; bk[k].ss += s;
+    if (qt[i].ok === 0 || qt[i].ok === false) bk[k].bad++;
+  }
+  if (v34El('ddAvg')){
+    var a = cnt ? Math.round(sum / cnt) : 0;
+    v34El('ddAvg').textContent = cnt ? a : '—';
+    v34El('ddSlow').textContent = cnt ? Math.round(slow) : '—';
+    v34El('ddTotal').textContent = cnt;
+    v34El('ddTrend').textContent = rc ? (Math.round(rs / rc) + ' 秒') : '—';
+    v34El('ddTip').textContent = !cnt
+      ? '还没有采集到耗时。孩子用新版做几道题就会自动记录，不用他点任何东西。'
+      : (a <= 12 ? '整体节奏偏快，可以适当加难度或加题量。'
+        : (a <= 25 ? '节奏正常，保持现在的题量就合适。'
+          : '整体偏慢，建议先减题量，把卡壳的知识点单独拎出来练。'));
+  }
+  var rows = [], k2, b;
+  for (i = 0; i < ord.length; i++){
+    k2 = ord[i]; b = bk[k2];
+    var av = b.ss / b.n;
+    if (b.n >= 2 && (av >= 25 || b.bad / b.n >= 0.4)) rows.push({k:k2, av:av, bad:b.bad, n:b.n});
+  }
+  rows.sort(function(x, y){ return (y.bad * 12 + y.av * 0.6) - (x.bad * 12 + x.av * 0.6); });
+  var h = '';
+  for (i = 0; i < rows.length && i < 5; i++){
+    h += '<div class="trow"><div class="k">' + v34Esc(rows[i].k) + '</div><div class="v">均 ' +
+         Math.round(rows[i].av) + ' 秒 · 错 ' + rows[i].bad + '/' + rows[i].n + '</div></div>';
+  }
+  if (v34El('ddKnot')) v34El('ddKnot').innerHTML = h ||
+    '<div class="tips">还没有卡壳记录，目前节奏和正确率都还行。</div>';
+
+  var d = (o.set && +o.set.diff) || 0;
+  var ch = document.querySelectorAll('#ddDiff .chip'), j;
+  for (j = 0; j < ch.length; j++){
+    ch[j].className = 'chip' + (+ch[j].getAttribute('data-d') === d ? ' on' : '');
+    ch[j].onclick = function(){
+      var v = +this.getAttribute('data-d'), m;
+      for (m = 0; m < ch.length; m++) ch[m].className = 'chip' + (ch[m] === this ? ' on' : '');
+      post({set:{diff:v}}, function(r){
+        if (v34El('ddDiffSaved')) v34El('ddDiffSaved').textContent =
+          (r && r.ok !== false) ? '已下发，孩子端最多 25 秒生效' : '下发失败，检查连接';
+      });
+    };
+  }
+  /* v34fix2：保存按钮读当前选中的档位再下发 */
+  if (v34El('ddDiffSave')){
+    v34El('ddDiffSave').onclick = function(){
+      var cur2 = 0, m2;
+      for (m2 = 0; m2 < ch.length; m2++){
+        if (ch[m2].className.indexOf(' on') >= 0) cur2 = +ch[m2].getAttribute('data-d');
+      }
+      post({set:{diff:cur2}}, function(r){
+        if (v34El('ddDiffSaved')) v34El('ddDiffSaved').textContent =
+          (r && r.ok !== false) ? '已保存，孩子端下道题就按新档位出' : '保存失败，检查连接';
+      });
+    };
+  }
+  /* v34fix2：一键布置错题重练，走的是家长端原有的任务通道 */
+  if (v34El('ddWrongGo')){
+    v34El('ddWrongGo').onclick = function(){
+      var g = (DATA && DATA.child && DATA.child.grade) ? DATA.child.grade : 'k';
+      post({task:{st:g, sub:'all', num:5, note:'错题重练 5 题'}}, function(r){
+        if (v34El('ddWrongSaved')) v34El('ddWrongSaved').textContent =
+          (r && r.ok !== false) ? '已布置，孩子端首页会出现这张任务卡' : '布置失败，检查连接';
+      });
+    };
+  }
+  if (v34El('ddDiffTip')) v34El('ddDiffTip').textContent =
+    d === 1 ? '当前：简单。数字范围收窄，少进位少借位。'
+    : d === 2 ? '当前：标准。按年级正常范围出题。'
+    : d === 3 ? '当前：挑战。会加入两步计算和跨十进位。'
+    : '当前：自动。最近 7 天正确率高于 85% 升一档，低于 60% 降一档。';
+
+  var wr = o.wrong || {}, ids = [], k3;
+  for (k3 in wr){ if (wr[k3] && (wr[k3].n || 0) > 0) ids.push(k3); }
+  ids.sort(function(x, y){ return (wr[y].n || 0) - (wr[x].n || 0); });
+  var wh = '';
+  for (i = 0; i < ids.length && i < 8; i++){
+    var it = wr[ids[i]];
+    wh += '<div class="trow"><div class="k">' + v34Esc(it.q || ids[i]) + '</div><div class="v">错 ' +
+          (it.n || 1) + ' 次</div></div>';
+  }
+  if (v34El('ddWrong')) v34El('ddWrong').innerHTML = wh ||
+    '<div class="tips">错题本是空的，说明最近做得挺稳。</div>';
+}
+
+function doSplit(){
+  var o = DATA || {}, set = o.set || {};
+  var goal = +(set.goal || 20);
+  var names = {all:'综合', cn:'语文', ma:'数学', po:'古诗', ot:'认图认色', en:'英语'};
+  var su = names[set.pickSub] || '综合';
+  var per = Math.max(3, Math.round(goal * 0.4));
+  var wc = 0, k;
+  var wr = o.wrong || {};
+  for (k in wr){ if (wr[k] && (wr[k].n || 0) > 0) wc++; }
+  var items = [
+    {n:'先热身：' + su + ' ' + per + ' 题', m: Math.max(2, Math.round(per * 14 / 60)), why:'刚坐下注意力最好，先做要动脑的'},
+    {n:'中间：错题重做 ' + Math.max(2, Math.min(wc, 5)) + ' 题', m: 2, why:'趁精神好把薄弱点过一遍，比重做新题划算'},
+    {n:'最后：口算 ' + Math.max(5, Math.round(goal * 0.4)) + ' 题', m: Math.max(2, Math.round(goal * 0.4 * 6 / 60)), why:'口算靠熟练，放最后不占脑力'}
+  ];
+  var total = 0, h = '', i;
+  for (i = 0; i < items.length; i++) total += items[i].m;
+  for (i = 0; i < items.length; i++){
+    h += '<div class="trow"><div class="k">' + (i + 1) + '. ' + v34Esc(items[i].n) + '</div>' +
+         '<div class="v">约 ' + items[i].m + ' 分钟</div></div>' +
+         '<div class="adv" style="margin:2px 0 8px">' + v34Esc(items[i].why) + '</div>';
+  }
+  h += '<div class="tips" style="padding-top:10px"><b>合计约 ' + total + ' 分钟</b>。每 15 分钟让孩子起来动一下，比一口气做完效率高。</div>';
+  if (v34El('hwSplit')) v34El('hwSplit').innerHTML = h;
+  post({set:{hwSplit:items}}, function(r){
+    if (v34El('hwSplitSaved')) v34El('hwSplitSaved').textContent =
+      (r && r.ok !== false) ? '已拆好并下发，孩子端「今日作业」里能看到' : '已拆好，但没连上孩子端';
+  });
+  try{
+    var rec = JSON.parse(localStorage.getItem('cy_hwrec') || '[]');
+    rec.unshift({t:Math.round(new Date().getTime() / 1000), g:goal, m:total});
+    rec = rec.slice(0, 20);
+    localStorage.setItem('cy_hwrec', JSON.stringify(rec));
+    renderHwHistory();
+  }catch(e){}
+}
+
+var PH_TYPE = {
+  ma:{n:'口算 / 竖式', t:'让孩子先说出「先算什么再算什么」，再动笔。竖式题重点看有没有对齐、进位有没有标。', s:'建议布置：口算题海 20 以内 15 题'},
+  cn:{n:'识字 / 写字', t:'先认读再描红，写 3 遍就够，多了会烦。重点看笔顺，不看写得像不像。', s:'建议布置：学写字 5 个字'},
+  py:{n:'拼音', t:'拼读比书写重要。先让他拼出来，再写。声调标错是最常见的。', s:'建议布置：专项训练 拼音 10 题'},
+  pic:{n:'看图说话', t:'让他先说三句话：谁、在哪、做什么。说出来再写，不要直接写。', s:'建议布置：专项训练 看图 5 题'},
+  rd:{n:'短文阅读', t:'先读一遍不答题，再读一遍带着问题读。答不上的回去找原句。', s:'建议布置：专项训练 短文 3 篇'}
+};
+function bindPhType(){
+  var ch = document.querySelectorAll('#phType .chip'), i;
+  for (i = 0; i < ch.length; i++){
+    ch[i].onclick = function(){
+      var k = this.getAttribute('data-t'), j, o = PH_TYPE[k];
+      for (j = 0; j < ch.length; j++) ch[j].className = 'chip' + (ch[j] === this ? ' on' : '');
+      var box = v34El('phr');
+      if (box && o){
+        box.innerHTML = '<b>' + o.n + '</b><br>' + o.t + '<br><span class="pill s1">' + o.s + '</span>';
+      }
+      try{
+        var rec = JSON.parse(localStorage.getItem('cy_phrec') || '[]');
+        rec.unshift({t:Math.round(new Date().getTime() / 1000), k:o.n});
+        localStorage.setItem('cy_phrec', JSON.stringify(rec.slice(0, 20)));
+        renderHwHistory();
+      }catch(e){}
+    };
+  }
+}
+function onPhoto(){
+  var f = this.files && this.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev){
+    var box = v34El('hwPhotoBox');
+    if (!box) return;
+    box.innerHTML = '<img class="ph" src="' + ev.target.result + '" alt="作业照片">' +
+      '<div class="phr" id="phr">先选一下这是哪一类，下面的建议会更准。</div>' +
+      '<div class="pkl" style="margin-top:12px">这是哪一类</div>' +
+      '<div class="chips" id="phType">' +
+      '<div class="chip" data-t="ma">口算 / 竖式</div>' +
+      '<div class="chip" data-t="cn">识字 / 写字</div>' +
+      '<div class="chip" data-t="py">拼音</div>' +
+      '<div class="chip" data-t="pic">看图说话</div>' +
+      '<div class="chip" data-t="rd">短文阅读</div></div>' +
+      '<div class="tips" style="margin-top:10px;font-size:12px">照片只留在这台设备，不上传。要自动认出题的内容需要联网的 AI，这一步先按你选的类型给建议。</div>';
+    bindPhType();
+  };
+  r.readAsDataURL(f);
+}
+function renderHwHistory(){
+  var box = v34El('hwHistory');
+  if (!box) return;
+  var h = '', i, a = [], b = [];
+  try{ a = JSON.parse(localStorage.getItem('cy_hwrec') || '[]'); }catch(e){}
+  try{ b = JSON.parse(localStorage.getItem('cy_phrec') || '[]'); }catch(e){}
+  for (i = 0; i < a.length && i < 3; i++){
+    h += '<div class="trow"><div class="k">拆分 ' + a[i].g + ' 题</div><div class="v">约 ' + a[i].m + ' 分钟</div></div>';
+  }
+  for (i = 0; i < b.length && i < 3; i++){
+    h += '<div class="trow"><div class="k">拍照 ' + v34Esc(b[i].k) + '</div><div class="v">已记录</div></div>';
+  }
+  box.innerHTML = h || '<div class="tips">还没有记录。</div>';
+}
+function renderWork(){
+  if (v34El('hwSplitGo')) v34El('hwSplitGo').onclick = doSplit;
+  if (v34El('hwPhotoBtn')){
+    v34El('hwPhotoBtn').onclick = function(){
+      var i = v34El('hwPhoto');
+      if (i) i.click();
+    };
+  }
+  if (v34El('hwPhoto')) v34El('hwPhoto').onchange = onPhoto;
+  renderHwHistory();
+}
+
+function v34Copy(txt, elx){
+  function done(ok){
+    if (!elx) return;
+    var old = elx.textContent;
+    elx.textContent = ok ? '已复制' : '请长按上面的网址手动复制';
+    setTimeout(function(){ elx.textContent = old; }, 1600);
+  }
+  try{
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt);
+      done(true); return;
+    }
+  }catch(e){}
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.cssText = 'position:fixed;left:-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    done(ok);
+  }catch(e){ done(false); }
+}
+function renderConnect(){
+  var host = location.hostname || '127.0.0.1';
+  var port = location.port ? (':' + location.port) : '';
+  var base = location.protocol + '//' + host + port;
+  var kid = base + '/quiz.html';
+  if (v34El('connLan')) v34El('connLan').textContent = kid;
+  if (v34El('connLanCpy')){
+    v34El('connLanCpy').onclick = function(){ v34Copy(kid, this); };
+  }
+  var img = v34El('connQr');
+  if (img && !img.getAttribute('data-done')){
+    img.setAttribute('data-done', '1');
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=216x216&margin=6&data=' + encodeURIComponent(kid);
+    img.onerror = function(){
+      this.style.display = 'none';
+      if (this.parentNode){
+        var n = document.createElement('div');
+        n.className = 'tips';
+        n.style.cssText = 'width:108px;font-size:11px;color:#c02434;line-height:1.5';
+        n.textContent = '二维码生成失败（没网），直接看右边的网址';
+        this.parentNode.insertBefore(n, this.nextSibling);
+      }
+    };
+  }
+  var wan = '';
+  try{ wan = localStorage.getItem('cy_wan') || ''; }catch(e){}
+  if (v34El('connWan')){
+    v34El('connWan').textContent = wan || '还没填。在外面要用的话，把外网地址填在下面的设置里。';
+  }
+  if (v34El('connWanCpy')){
+    v34El('connWanCpy').onclick = function(){ if (wan) v34Copy(wan, this); };
+  }
+}
+
+renderDeep(); renderWork(); renderConnect();
+setTimeout(function(){ try{ renderDeep(); renderWork(); renderConnect(); }catch(e){} }, 900);
+
+</script>
+</body>
+</html>
