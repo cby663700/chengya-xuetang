@@ -3054,6 +3054,9 @@ html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
       <div class="qrwrap" id="entryQR"><div class="d">点「刷新入口」生成</div></div>
       <div class="row"><div><div class="k">刷新入口</div><div class="d">电脑和 8090 要开着；断了点码下面的按钮</div></div>
         <button class="iconbtn" id="qrFresh" style="white-space:nowrap">刷新</button></div>
+      <div class="row" style="border-top:1px dashed rgba(22,35,59,.10)"><div><div class="k">电脑关机也能看</div>
+        <div class="d">云快照地址：cby663700.github.io/chengya-xuetang/parent.html（只读，最近一次同步的数据）</div></div>
+        <button class="iconbtn" id="qrCloudCp" style="white-space:nowrap">复制</button></div>
     </div>
   </div>
 
@@ -3432,7 +3435,7 @@ function audURL(o){ return o ? (AUDROOT + o.f) : ''; }
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v38';
+var APP_VER = 'v39';
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -9722,6 +9725,12 @@ function renderEntryQR(){
   });
 }
 if (el('qrFresh')) el('qrFresh').onclick = renderEntryQR;
+if (el('qrCloudCp')) el('qrCloudCp').onclick = function(){
+  copyTx('https://cby663700.github.io/chengya-xuetang/parent.html');
+  var b = el('qrCloudCp'), t = b.innerHTML;
+  b.innerHTML = '已复制';
+  setTimeout(function(){ b.innerHTML = t; }, 1500);
+};
 
 /* ---------- 启动 ---------- */
 loadS();

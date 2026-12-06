@@ -593,7 +593,86 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
 </div>
 
 <script>
-var DATA = __SYNC__;
+/* v39：这台页面到底是「家里电脑的 8090」在发，还是 GitHub Pages 的静态版。
+   静态版没有后端，只能读云快照 parent_data.json —— 好处是电脑关机也能打开。 */
+var LOCALHOST_SVC = (function(){
+  try{
+    var p = location.port, h = location.hostname;
+    if (location.protocol === 'file:') return true;
+    if (p === '8090' || p === '8099') return true;
+    if (/^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true;
+    return false;
+  }catch(e){ return false; }
+})();
+var DATA = null;
+/* 8090 服务会把下面这行的占位换成真数据；Pages 或 APK 上换不了，就会报错被吃掉，DATA 留空走云快照 */
+try{ DATA = __SYNC__; }catch(e){ DATA = null; }
+var CLOUD_WAIT = !DATA;
+
+function cloudBanner(){
+  if (LOCALHOST_SVC) return;
+  var bar = document.getElementById('cloudBar');
+  if (!bar){
+    bar = document.createElement('div');
+    bar.id = 'cloudBar';
+    bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:#fff4d6;color:#8a5a13;' +
+      'font-size:12px;padding:8px 12px;text-align:center;line-height:1.6';
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+  var ts = '';
+  try{ ts = (DATA && DATA.stamp) ? fmt(DATA.stamp) : ''; }catch(e){}
+  bar.innerHTML = '云端快照 · ' + (ts || '还没同步过') + '　|　能看，改设置要家里电脑开着';
+}
+
+function bootAll(){
+  if (DATA){ try{ render(DATA); }catch(e){} }
+  try{ renderDeep(); }catch(e){}
+  try{ renderWork(); }catch(e){}
+  try{ renderTaskForm(); renderTaskList(); }catch(e){}
+  try{ renderSet(); }catch(e){}
+  try{ renderConnect(); }catch(e){}
+  try{ hwFillVol(); hwFillUnit(); hwRender(); }catch(e){}
+}
+
+var CLOUD_JSON = 'https://cby663700.github.io/chengya-xuetang/parent_data.json';
+
+function cloudTry(u, done){
+  var x = new XMLHttpRequest();
+  x.open('GET', u + (u.indexOf('?') < 0 ? ('?t=' + new Date().getTime()) : ''), true);
+  x.timeout = 15000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var ok = false;
+    if (x.status === 200){
+      try{ DATA = JSON.parse(x.responseText); ok = true; }catch(e){ ok = false; }
+    }
+    done(ok);
+  };
+  x.send();
+}
+
+function bootCloud(){
+  /* 先看同目录（Pages 上就是它自己），拿不到再去 GitHub 上的那份（APK 内置页面走这条） */
+  cloudTry('parent_data.json', function(ok){
+    if (ok){ CLOUD_WAIT = false; cloudBanner(); bootAll(); return; }
+    cloudTry(CLOUD_JSON, function(ok2){
+      CLOUD_WAIT = !DATA;
+      cloudBanner();
+      bootAll();
+      if (!ok2 && !LOCALHOST_SVC) cloudDead();
+    });
+  });
+}
+
+function cloudDead(){
+  var box = document.getElementById('pane-rep') || document.body;
+  var n = document.createElement('div');
+  n.style.cssText = 'margin:16px;padding:16px;border-radius:14px;background:#fff1f0;color:#a8071a;' +
+    'font-size:13px;line-height:1.8';
+  n.innerHTML = '连不上家里电脑，也没取到云端快照。<br>1) 电脑开着时用 8090 打开这个页面；<br>' +
+    '2) 电脑关着时打开 <b>cby663700.github.io/chengya-xuetang/parent.html</b>（云端快照版）。';
+  box.insertBefore(n, box.firstChild);
+}
 
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
 function tk(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -727,8 +806,8 @@ function studyHTML(){
   return '<div class="tips">已完成 ' + dn + ' / ' + n + ' 个单元（旧版数据，平板升级后会自动变成分年级统计）</div>';
 }
 
-var PUB = (typeof DATA !== 'undefined' && DATA.pub) || '';
-var LAN = (typeof DATA !== 'undefined' && DATA.lan) ||
+var PUB = (DATA && DATA.pub) || '';
+var LAN = (DATA && DATA.lan) ||
           (location.protocol + '//' + location.host + '/parent');
 function qrUrl(u){ return '/qr.png?u=' + encodeURIComponent(u) + '&s=190'; }
 function qrRender(){
@@ -785,8 +864,9 @@ function load(){
   x.send();
 }
 
-render(DATA);
-setInterval(load, 20000);
+if (CLOUD_WAIT){ bootCloud(); } else { render(DATA); }
+setInterval(function(){ if (LOCALHOST_SVC && !CLOUD_WAIT){ load(); } }, 20000);
+setInterval(function(){ if (!LOCALHOST_SVC){ bootCloud(); } }, 90000);
 
 /* ================= v13：任务 / 设置 ================= */
 var RS = {st:'k', sub:'all', num:10, set:null, tasks:[]};
@@ -1076,7 +1156,7 @@ document.getElementById('stSave').onclick = function(){
 
 /* ===== v25：奖励库 ===== */
 function rwDefList(){
-  var d = DATA.rewards;
+  var d = DATA ? DATA.rewards : null;
   if (d && d.length) return d;
   return [{id:'tv', n:'看电视 30 分钟', pt:30, min:30, ic:'tv'},
           {id:'gm', n:'玩游戏 20 分钟', pt:20, min:20, ic:'gm'},
@@ -1131,7 +1211,7 @@ document.getElementById('rwRows').onclick = function(e){
   }
 };
 function rwLogRender(){
-  var list = DATA.redeem || [], i, h = '';
+  var list = (DATA && DATA.redeem) || [], i, h = '';
   for (i = 0; i < list.length; i++){
     var x = list[i];
     h += '<div style="padding:7px 0;border-bottom:1px dashed rgba(22,35,59,.10);display:flex;' +
@@ -1237,13 +1317,20 @@ function hwRender(){
   }
   document.getElementById('hwBox').innerHTML = h;
 }
-hwFillVol();
-hwFillUnit();
-hwRender();
+if (!CLOUD_WAIT){
+  hwFillVol();
+  hwFillUnit();
+  hwRender();
+}
 document.getElementById('hwVol').onchange = function(){ hwFillUnit(); hwRender(); };
 document.getElementById('hwUnit').onchange = hwRender;
 
 function post(obj, cb){
+  if (!LOCALHOST_SVC || CLOUD_WAIT){
+    alert('现在是云端快照版，只能看。\n改设置、布置任务要家里电脑开着，用 http://192.168.1.250:8090/parent 打开再改。');
+    if (cb) cb(null);
+    return;
+  }
   var x = new XMLHttpRequest();
   x.open('POST', '/api/remote', true);
   x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
@@ -1277,10 +1364,12 @@ function loadRemote(){
   x.send();
 }
 pkFill({st:'k', sub:'all', u:'all'});
-loadRemote();
-setInterval(loadRemote, 25000);
-renderTaskForm();
-renderTaskList();
+if (LOCALHOST_SVC && !CLOUD_WAIT){
+  loadRemote();
+  setInterval(loadRemote, 25000);
+  renderTaskForm();
+  renderTaskList();
+}
 
 /* ---------- v23 智能更新：可勾选执行 ---------- */
 var ADV = [];
@@ -1807,8 +1896,10 @@ function renderConnect(){
   }
 }
 
-renderDeep(); renderWork(); renderConnect();
-setTimeout(function(){ try{ renderDeep(); renderWork(); renderConnect(); }catch(e){} }, 900);
+if (!CLOUD_WAIT){
+  renderDeep(); renderWork(); renderConnect();
+  setTimeout(function(){ try{ renderDeep(); renderWork(); renderConnect(); }catch(e){} }, 900);
+}
 
 </script>
 </body>
