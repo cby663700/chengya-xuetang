@@ -4016,7 +4016,7 @@ function cloudOk(){
   return false;
 }
 function cloudNo(){
-  toast('云端要能连到家里电脑（192.168.31.154:8090 或隧道链接）。这台设备连不上，先用「导出备份文件」');
+  toast('云端要连家里电脑：用 8090 地址打开，或先用「导出备份文件」');
 }
 function cloudSave(){
   if (!cloudOk()){ cloudNo(); return; }
