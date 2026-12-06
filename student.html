@@ -2348,15 +2348,29 @@ body{background:#eef2f9;color:#101828;
 .dock .ditem .dkico{width:34px;height:34px;line-height:34px;text-align:center;border-radius:11px;
  border:0;background:#f1f4fa;font-size:17px;margin-right:11px;padding:0;color:#41506b;
  position:static;right:auto;top:auto;box-shadow:none}
-.dock .fab{position:absolute;right:0;bottom:0;width:60px;height:60px;border-radius:22px;border:0;
- background:-webkit-linear-gradient(140deg,#3b6bff,#22c9ac);background:linear-gradient(140deg,#3b6bff,#22c9ac);
- color:#fff;font-size:26px;line-height:60px;font-weight:300;
- box-shadow:0 18px 36px -14px rgba(45,110,255,.9);
- -webkit-transition:-webkit-transform .28s cubic-bezier(.34,1.5,.64,1);transition:transform .28s cubic-bezier(.34,1.5,.64,1)}
-.dock .fab span{display:block;line-height:58px;-webkit-transition:-webkit-transform .28s;transition:transform .28s}
-.dock.open .fab{-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.dock .fab{position:absolute;right:0;bottom:0;width:62px;height:62px;border-radius:20px;border:0;padding:0;
+ background:-webkit-linear-gradient(145deg,#4f7bff,#2c63f5 46%,#22c9ac);
+ background:linear-gradient(145deg,#4f7bff,#2c63f5 46%,#22c9ac);
+ box-shadow:0 20px 40px -14px rgba(45,110,255,.92),0 4px 12px -4px rgba(16,36,80,.45),
+ inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 6px rgba(0,0,0,.14);
+ -webkit-transition:-webkit-transform .3s cubic-bezier(.34,1.5,.64,1),box-shadow .3s;
+ transition:transform .3s cubic-bezier(.34,1.5,.64,1),box-shadow .3s}
+/* v36：三条圆角横杠的菜单图标，展开收成 X */
+.dock .fab i{position:absolute;left:50%;top:50%;width:24px;height:3px;margin:-1.5px 0 0 -12px;border-radius:3px;
+ background:#fff;box-shadow:0 1px 2px rgba(10,30,80,.28)}
+.dock .fab .fb1{-webkit-transform:translateY(-8px);transform:translateY(-8px)}
+.dock .fab .fb2{opacity:1}
+.dock .fab .fb3{-webkit-transform:translateY(8px);transform:translateY(8px)}
+.dock .fab i{-webkit-transition:-webkit-transform .3s cubic-bezier(.34,1.5,.64,1),opacity .18s;
+ transition:transform .3s cubic-bezier(.34,1.5,.64,1),opacity .18s}
+.dock.open .fab{-webkit-transform:none;transform:none;
+ box-shadow:0 16px 34px -14px rgba(45,110,255,.85),0 3px 10px -4px rgba(16,36,80,.4),
+ inset 0 1px 0 rgba(255,255,255,.35)}
+.dock.open .fab .fb1{-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.dock.open .fab .fb2{opacity:0;-webkit-transform:scaleX(.3);transform:scaleX(.3)}
+.dock.open .fab .fb3{-webkit-transform:rotate(-45deg);transform:rotate(-45deg)}
 .dock .fab:active{-webkit-transform:scale(.92);transform:scale(.92)}
-.dock.open .fab:active{-webkit-transform:rotate(45deg) scale(.92);transform:rotate(45deg) scale(.92)}
+.dock.open .fab:active{-webkit-transform:scale(.92);transform:scale(.92)}
 .dockMask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:59;background:rgba(12,20,38,.28);
  opacity:0;visibility:hidden;-webkit-transition:opacity .2s,visibility .2s;transition:opacity .2s,visibility .2s}
 .dockMask.on{opacity:1;visibility:visible}
@@ -2439,16 +2453,25 @@ html.night .v36h .wkbar.done .wt{color:#c9d5e6}
 #home #thTip{top:auto;bottom:104px;left:18px;right:18px;text-align:center;
  border-radius:16px;padding:12px 16px;white-space:normal;line-height:1.45;
  box-shadow:0 18px 40px -18px rgba(10,20,45,.75)}
+/* 分组标题 + 数据项变多后限高滚动 */
+.dock .dl{max-height:64vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dock .dgrp{padding:9px 10px 5px;font-size:10.5px;font-weight:900;letter-spacing:1.2px;color:#94a2b8;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .dgrp:first-child{padding-top:2px}
+html.night .dock .dgrp{color:#6d7d95}
 /* 悬浮菜单逐条弹入，比整块一起跳更有层次 */
 .dock .dl .ditem{opacity:0;-webkit-transform:translateY(8px);transform:translateY(8px);
  -webkit-transition:opacity .18s,background .15s,-webkit-transform .22s cubic-bezier(.34,1.4,.64,1);
  transition:opacity .18s,background .15s,transform .22s cubic-bezier(.34,1.4,.64,1)}
 .dock.open .dl .ditem{opacity:1;-webkit-transform:none;transform:none}
-.dock.open .dl .ditem:nth-child(1){-webkit-transition-delay:.02s;transition-delay:.02s}
-.dock.open .dl .ditem:nth-child(2){-webkit-transition-delay:.05s;transition-delay:.05s}
-.dock.open .dl .ditem:nth-child(3){-webkit-transition-delay:.08s;transition-delay:.08s}
-.dock.open .dl .ditem:nth-child(4){-webkit-transition-delay:.11s;transition-delay:.11s}
-.dock.open .dl .ditem:nth-child(5){-webkit-transition-delay:.14s;transition-delay:.14s}
+.dock.open .dl .ditem:nth-of-type(1){-webkit-transition-delay:.02s;transition-delay:.02s}
+.dock.open .dl .ditem:nth-of-type(2){-webkit-transition-delay:.05s;transition-delay:.05s}
+.dock.open .dl .ditem:nth-of-type(3){-webkit-transition-delay:.08s;transition-delay:.08s}
+.dock.open .dl .ditem:nth-of-type(4){-webkit-transition-delay:.11s;transition-delay:.11s}
+.dock.open .dl .ditem:nth-of-type(5){-webkit-transition-delay:.14s;transition-delay:.14s}
+.dock.open .dl .ditem:nth-of-type(6){-webkit-transition-delay:.17s;transition-delay:.17s}
+.dock.open .dl .ditem:nth-of-type(7){-webkit-transition-delay:.20s;transition-delay:.20s}
+.dock.open .dl .ditem:nth-of-type(8){-webkit-transition-delay:.23s;transition-delay:.23s}
 /* 封面竖屏遮罩加深，顶部压暗到能做状态栏，底部收进纯色 */
 @media (orientation:portrait){
  #cover .cvshade{background:-webkit-linear-gradient(top,rgba(8,12,24,.62) 0%,rgba(8,12,24,.16) 16%,rgba(8,12,24,0) 30%,rgba(8,12,24,.42) 54%,rgba(8,12,24,.93) 80%,#0a1020 100%);
@@ -2465,6 +2488,42 @@ html.night .v36h .wkbar.done .wt{color:#c9d5e6}
 html.night .v36h .q5 .qi:after{color:#54637b}
 /* 常用 7 个格子，最后一格通栏，避免单吊一格 */
 .v36h #tileParent{width:100%}
+/* 头像：18 个动物 + 自己传一张，六列排下来不挤 */
+.pfava b{width:44px;height:44px;line-height:44px;font-size:22px;border-radius:13px;margin:4px}
+.pfava b.up{background:#eef3ff;color:#3b6bff;font-size:24px;font-weight:400;
+ border:2px dashed rgba(59,107,255,.45);overflow:hidden;position:relative}
+.pfava b.up img{width:100%;height:100%;display:block;object-fit:cover;-webkit-object-fit:cover}
+.pfava b.up.on{border-style:solid;border-color:#2fc3a8;background:#e8f7f1}
+html.night .pfava b.up{background:#1d2740;color:#8fb0ff;border-color:rgba(120,160,255,.45)}
+/* 首页头像：上传照片时铺满圆形底板 */
+.v36h .ava{overflow:hidden}
+.v36h .ava img{width:100%;height:100%;display:block;object-fit:cover;-webkit-object-fit:cover;border-radius:inherit}
+/* 不能直接存文件时的文本备份弹层（老 WebView 兜底） */
+.dbox{position:fixed;left:0;top:0;right:0;bottom:0;z-index:88;background:rgba(10,16,30,.62);
+ padding:22px;opacity:0;visibility:hidden;
+ -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+ display:-webkit-flex;display:flex;
+ -webkit-transition:opacity .2s,visibility .2s;transition:opacity .2s,visibility .2s}
+.dbox.on{opacity:1;visibility:visible}
+.dbcard{width:100%;max-width:430px;background:#fff;border-radius:24px;padding:22px;
+ box-shadow:0 30px 70px -24px rgba(8,20,50,.7)}
+.dbcard b{display:block;font-size:16.5px;font-weight:900;color:#1b2740;letter-spacing:.3px}
+.dbcard p{margin:8px 0 12px;font-size:13px;line-height:1.6;color:#6b7a90}
+.dbcard textarea{width:100%;height:168px;box-sizing:border-box;padding:10px;border-radius:14px;
+ border:1px solid #dfe6f2;background:#f7f9fd;color:#41506b;font-size:11.5px;line-height:1.55;
+ resize:none;font-family:Menlo,Consolas,monospace}
+.dbbtns{display:-webkit-flex;display:flex;margin-top:14px}
+.dbbtns button{-webkit-flex:1 1 0;flex:1 1 0;height:46px;border-radius:14px;border:0;
+ font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.5px}
+.dbbtns .dbok{background:-webkit-linear-gradient(140deg,#4f7bff,#22c9ac);
+ background:linear-gradient(140deg,#4f7bff,#22c9ac);color:#fff;
+ box-shadow:0 14px 28px -14px rgba(45,110,255,.9)}
+.dbbtns .dbno{background:#f1f4fa;color:#5a6a84;margin-left:10px}
+html.night .dbcard{background:#18202f}
+html.night .dbcard b{color:#e8eefc}
+html.night .dbcard p{color:#8b9ab2}
+html.night .dbcard textarea{background:#111826;border-color:#26324a;color:#c9d6ea}
+html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
 </style>
 </head>
 <body>
@@ -2478,9 +2537,9 @@ html.night .v36h .q5 .qi:after{color:#54637b}
     <div class="cvimg"></div>
     <div class="cvshade"></div>
     <div class="cvbox">
-      <div class="cvbadge">人教版 · 一年级起</div>
+      <div class="cvbadge">人教版 · 从启蒙 · 幼小衔接开始</div>
       <div class="cvt" id="cvT"><em>每天 20 题</em>橙芽学堂</div>
-      <div class="cvs">跟着课本学，错了有人教<br>作业拆成三段做，家长在手机上看得见</div>
+      <div class="cvs">孩子不能输在起点，一步跟不上，后面步步都在追<br>每天 20 分钟跟住课本，比周末补一天更扎实</div>
       <div class="cvchips"><span>学一学</span><span>口算题海</span><span>读表跟读</span><span>拍作业</span></div>
       <button class="cvbtn" id="cvGo">开始今天的学习</button>
       <div class="cvby" id="cvBy">今天也要加油哦</div>
@@ -2598,19 +2657,26 @@ html.night .v36h .q5 .qi:after{color:#54637b}
   </div>
 </section>
 
-<!-- v36：悬浮收纳菜单。锁屏 / 夜间 / 刷新这些工具收起来，首页只留内容 -->
+<!-- v36：悬浮收纳菜单。数据备份、锁屏、夜间这些工具收起来，首页只留内容 -->
 <div class="dockMask" id="dockMask"></div>
 <div class="dock" id="dock">
   <div class="dockList">
     <div class="dl">
+      <div class="dgrp">数据 · 换设备也不丢</div>
+      <button class="ditem" id="dkExp" type="button"><i class="dkico">&#128228;</i><span>导出备份文件</span></button>
+      <button class="ditem" id="dkImp" type="button"><i class="dkico">&#128229;</i><span>导入备份文件</span></button>
+      <button class="ditem" id="dkCUp" type="button"><i class="dkico">&#9729;</i><span>备份到云端</span></button>
+      <button class="ditem" id="dkCDn" type="button"><i class="dkico">&#8635;</i><span>从云端恢复</span></button>
+      <div class="dgrp">工具</div>
       <button class="ditem" id="dkLock" type="button"><i class="dkico">&#128274;</i><span>锁屏</span></button>
       <button class="ditem" id="dkNight" type="button"><i class="dkico">&#127769;</i><span>夜间模式</span></button>
       <button class="ditem" id="dkRF" type="button"><i class="dkico">&#128260;</i><span>刷新数据</span></button>
-      <button class="ditem" id="dkTop" type="button"><i class="dkico">&#8593;</i><span>回到顶部</span></button>
       <button class="ditem" id="dkSet" type="button"><i class="dkico">&#9881;</i><span>设置</span></button>
     </div>
   </div>
-  <button class="fab" id="dockFab" type="button"><span>&#43;</span></button>
+  <button class="fab" id="dockFab" type="button" aria-label="菜单">
+    <i class="fb1"></i><i class="fb2"></i><i class="fb3"></i>
+  </button>
 </div>
 
 <!-- ================= 今日作业（v34 孩子端） ================= -->
@@ -3360,7 +3426,7 @@ function audURL(o){ return o ? (AUDROOT + o.f) : ''; }
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v36';
+var APP_VER = 'v37';
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -3778,6 +3844,176 @@ function dockHide(){
   if (!d) return;
   d.className = 'dock';
   if (el('dockMask')) el('dockMask').className = 'dockMask';
+}
+/* ================= v36：数据搬家用（导出 / 导入 / 云备份） =================
+   换设备最稳的办法是把整份存档落成一个 json 文件：不走网络、不怕清缓存。
+   云备份走家里电脑的 8090（/api/backup 原样存、原样取），
+   但页面挂在 github 那种 https 上时不发这个请求，会提示改用文件。 */
+function avaView(){
+  var c = S.child || {};
+  if (c.avaImg) return '<img src="' + c.avaImg + '" alt="">';
+  if (c.ava) return c.ava;
+  return (c.name ? String(c.name).charAt(0) : '芽');
+}
+function d2(n){ return n < 10 ? ('0' + n) : ('' + n); }
+function dataName(){
+  var d = new Date();
+  return '橙芽学堂备份-' + d.getFullYear() + d2(d.getMonth() + 1) + d2(d.getDate()) +
+         '-' + d2(d.getHours()) + d2(d.getMinutes()) + '.json';
+}
+function dataPack(){
+  return JSON.stringify({t:'chengya-backup', v:1, at:new Date().getTime(),
+                         ver:APP_VER, child:(S.child && S.child.name) || '', data:S});
+}
+function dataShow(txt){
+  var m = el('dataBox');
+  if (!m){
+    m = document.createElement('div');
+    m.id = 'dataBox';
+    m.className = 'dbox';
+    m.innerHTML = '<div class="dbcard"><b>备份内容已生成</b>' +
+      '<p>这台设备不能直接存文件。点下面全选，复制后存到微信收藏或备忘录，换设备时贴回来即可。</p>' +
+      '<textarea id="dbTa" readonly></textarea>' +
+      '<div class="dbbtns"><button class="dbok" id="dbSel" type="button">全选复制</button>' +
+      '<button class="dbno" id="dbX" type="button">关闭</button></div></div>';
+    document.body.appendChild(m);
+    el('dbX').onclick = function(){ m.className = 'dbox'; };
+    el('dbSel').onclick = function(){
+      var t = el('dbTa');
+      t.focus();
+      t.select();
+      var ok2 = false;
+      try{ ok2 = document.execCommand('copy'); }catch(e){ ok2 = false; }
+      toast(ok2 ? '已复制，去存起来吧' : '长按文本框，选全选再复制');
+    };
+  }
+  el('dbTa').value = txt;
+  m.className = 'dbox on';
+}
+function dataExport(){
+  var txt = dataPack(), nm = dataName(), ok = false;
+  try{
+    var blob = new Blob([txt], {type:'application/json;charset=utf-8'});
+    var url = (window.URL || window.webkitURL).createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nm;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    ok = true;
+    window.setTimeout(function(){
+      try{ document.body.removeChild(a); (window.URL || window.webkitURL).revokeObjectURL(url); }catch(e){}
+    }, 6000);
+  }catch(e){ ok = false; }
+  if (ok) toast('已导出 ' + nm);
+  else dataShow(txt);
+  blip(760, .07, .12);
+}
+function dataImport(){
+  var f = el('dataFile');
+  if (!f){
+    f = document.createElement('input');
+    f.type = 'file';
+    f.id = 'dataFile';
+    f.accept = '.json,application/json,text/plain';
+    f.style.position = 'fixed';
+    f.style.left = '-999px';
+    f.onchange = function(){ dataImportGo(f); };
+    document.body.appendChild(f);
+  }
+  f.click();
+}
+/* 备份文件/云端返回有好几种包法，统一剥到真正那份存档 */
+function dataUn(j){
+  var g = 0, d = j;
+  while (d && g < 4){
+    if (d.child || d.days) return d;
+    d = d.data;
+    g++;
+  }
+  return null;
+}
+function dataSure(d, where){
+  var c = d.child || {}, days = d.days || {}, cnt = 0, k;
+  for (k in days){ if (days[k]) cnt++; }
+  var nm = c.name || '（没名字）';
+  var gr = c.grade || '';
+  var tip = '将从' + where + '恢复：\n\n' +
+            '小朋友：' + nm + (gr ? ('　' + gr) : '') + '\n' +
+            '有记录的天数：' + cnt + ' 天\n' +
+            '累计答题：' + (d.total || 0) + ' 道\n\n' +
+            '这台设备现在的记录会被覆盖，确定吗？';
+  return window.confirm(tip);
+}
+function dataApply(d){
+  try{
+    window.localStorage.setItem(KEY, JSON.stringify(d));
+  }catch(e){
+    toast('这台设备存储空间不够，先清一下浏览器缓存');
+    return;
+  }
+  toast('恢复好了，正在重新加载');
+  window.setTimeout(function(){
+    try{ location.reload(); }catch(e2){ location.href = location.href; }
+  }, 700);
+}
+function dataImportGo(f){
+  var file = f.files && f.files[0];
+  if (!file){ return; }
+  var rd = new FileReader();
+  rd.onload = function(){
+    var j = null, d = null;
+    try{ j = JSON.parse(String(rd.result || '')); }catch(e){ j = null; }
+    d = j ? dataUn(j) : null;
+    f.value = '';
+    if (!d){ toast('这个文件不是橙芽的备份'); return; }
+    if (!dataSure(d, '文件')){ return; }
+    dataApply(d);
+  };
+  rd.onerror = function(){ f.value = ''; toast('文件读不出来，换一个试试'); };
+  rd.readAsText(file);
+}
+/* 云端：只有能连到家里那台 8090 才走这条路（github 的 https 页面上会被混合内容拦） */
+function cloudOk(){
+  try{
+    if (apiBase()) return true;
+    var h = location.hostname, p = location.port;
+    if (h === '127.0.0.1' || h === 'localhost' || p === '8090' || p === '8099') return true;
+  }catch(e){}
+  return false;
+}
+function cloudNo(){
+  toast('云端要能连到家里电脑（192.168.31.154:8090 或隧道链接）。这台设备连不上，先用「导出备份文件」');
+}
+function cloudSave(){
+  if (!cloudOk()){ cloudNo(); return; }
+  toast('正在传到家里电脑…');
+  try{
+    var x = new XMLHttpRequest();
+    x.open('POST', apiBase() + '/api/backup', true);
+    x.timeout = 20000;
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      var j = jsonOf(x.responseText);
+      if (j && j.ok) toast('已存到云端，换设备可以拉回来');
+      else toast('没传上去，检查电脑上的服务是不是开着');
+    };
+    x.send(dataPack());
+  }catch(e){ toast('没传上去，检查电脑上的服务是不是开着'); }
+  blip(820, .07, .12);
+}
+function cloudLoad(){
+  if (!cloudOk()){ cloudNo(); return; }
+  toast('正在从家里电脑取…');
+  xget(apiBase() + '/api/backup', function(t){
+    var j = jsonOf(t);
+    var d = j ? dataUn(j) : null;
+    if (!d){ toast('云端还没有备份'); return; }
+    if (!dataSure(d, '云端')){ return; }
+    dataApply(d);
+  });
 }
 /* v19：每次切页把 .wrap 的错峰进场重放一遍，全站每一屏都有进场动画 */
 function animIn(id){
@@ -6581,7 +6817,7 @@ function renderHome(){
   el('stD').innerHTML = streak();
   var nm = S.child.name || '小朋友';
   el('hiTx').innerHTML = '你好，' + nm;
-  el('avaTx').innerHTML = (S.child && S.child.ava) || nm.charAt(0) || '芽';
+  el('avaTx').innerHTML = avaView();
   var wc = wrongCount();
   var wn = el('wrongNum');
   wn.innerHTML = wc;
@@ -6836,10 +7072,18 @@ function bind(){
   dockTap('dkNight', 'themeBtn');
   dockTap('dkRF', 'rfBtn');
   dockTap('dkSet', 'tileParent');
-  if (el('dkTop')) el('dkTop').onclick = function(){
-    dockClose();
-    scrollTop('home');
-  };
+  /* v36：数据搬家四件 */
+  function dockDo(id, fn){
+    if (!el(id)) return;
+    el(id).onclick = function(){
+      dockClose();
+      setTimeout(function(){ fn(); }, 90);
+    };
+  }
+  dockDo('dkExp', dataExport);
+  dockDo('dkImp', dataImport);
+  dockDo('dkCUp', cloudSave);
+  dockDo('dkCDn', cloudLoad);
   if (el('hNight')) el('hNight').onclick = function(){ themeNext(); };
   dockHide();
 
@@ -7133,7 +7377,7 @@ function renderHome(){
   el('stD').innerHTML = streak();
   var nm = S.child.name || '小朋友';
   el('hiTx').innerHTML = '你好，' + nm;
-  el('avaTx').innerHTML = (S.child && S.child.ava) || nm.charAt(0) || '芽';
+  el('avaTx').innerHTML = avaView();
   var wc = wrongCount(), wn = el('wrongNum');
   wn.innerHTML = wc;
   wn.className = wc > 0 ? 'on' : '';
@@ -10262,20 +10506,70 @@ function wkRender(){
    怎么做：名字 / 头像 / 年级直接写进本机 localStorage 的 S.child，
    不注册、不上传、不需要服务器。换设备或清缓存 = 一份全新的数据。
    内网那套完全不动，家长端照样能改名字。 */
-var ME_AVA = ['🐶','🐱','🐰','🐻','🐼','🐵'];
+var ME_AVA = ['🐶','🐱','🐰','🐻','🐼','🐵','🦊','🐯','🦁','🐷','🐸','🐨',
+              '🐮','🐔','🐧','🦄','🐳'];
 var ME_GR = [['k','幼小衔接'],['g1','一年级'],
              ['g2','二年级'],['g3','三年级'],
              ['g4','四年级'],['g5','五年级'],
              ['g6','六年级']];
-var pfSel = {a:0, g:0};
+var pfSel = {a:0, g:0, img:''};
 
 function pfMark(id, k){
   var box = el(id);
   if (!box) return;
-  var bs = box.getElementsByTagName('b'), i;
+  var bs = box.getElementsByTagName('b'), i, base;
   for (i = 0; i < bs.length; i++){
-    bs[i].className = (i === k) ? 'on' : '';
+    base = (String(bs[i].className).indexOf('up') >= 0) ? 'up' : '';
+    if (i === k) bs[i].className = base ? (base + ' on') : 'on';
+    else bs[i].className = base;
   }
+}
+/* v36：头像支持自己传一张（压到 192×192，省空间） */
+function pfPickImg(){
+  var f = el('pfImgFile');
+  if (!f){
+    f = document.createElement('input');
+    f.type = 'file';
+    f.id = 'pfImgFile';
+    f.accept = 'image/*';
+    f.style.position = 'fixed';
+    f.style.left = '-999px';
+    f.onchange = function(){ pfImgGo(f); };
+    document.body.appendChild(f);
+  }
+  f.click();
+}
+function pfImgGo(f){
+  var file = f.files && f.files[0];
+  if (!file) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var S2 = 192, cv = document.createElement('canvas'), d = '';
+      cv.width = S2; cv.height = S2;
+      try{
+        var c2 = cv.getContext('2d');
+        var s2 = Math.min(img.width, img.height);
+        c2.drawImage(img, (img.width - s2) / 2, (img.height - s2) / 2, s2, s2, 0, 0, S2, S2);
+        d = cv.toDataURL('image/jpeg', 0.82);
+      }catch(e){ d = ''; }
+      if (!d){ toast('这张图读不出来，换一张'); return; }
+      pfSel.img = d;
+      var up = el('pfAvaUp');
+      if (up){
+        up.className = 'up on';
+        up.innerHTML = '<img src="' + d + '">';
+      }
+      var bs = el('pfAva').getElementsByTagName('b'), i;
+      for (i = 0; i < bs.length; i++){ if (bs[i].id !== 'pfAvaUp') bs[i].className = ''; }
+      blip(980, .08, .12);
+    };
+    img.onerror = function(){ toast('这张图读不出来，换一张'); };
+    img.src = String(rd.result);
+  };
+  rd.readAsDataURL(file);
+  f.value = '';
 }
 function pfCheck(){
   var b = el('pfGo');
@@ -10291,6 +10585,8 @@ function pfRender(){
     for (i = 0; i < ME_AVA.length; i++){
       s += '<b data-k="' + i + '">' + ME_AVA[i] + '</b>';
     }
+    /* v36：最后一个格子是「自己传一张」，孩子可以用自己的照片当头像 */
+    s += '<b class="up" data-k="-1" id="pfAvaUp" title="上传照片">&#43;</b>';
     a.innerHTML = s;
     a.onclick = function(e){
       var n = e.target || e.srcElement;
@@ -10298,8 +10594,14 @@ function pfRender(){
       var tag = String(n.tagName || '').toLowerCase();
       if (tag !== 'b'){ n = n.parentNode; tag = String((n && n.tagName) || '').toLowerCase(); }
       if (tag !== 'b') return;
-      pfSel.a = parseInt(n.getAttribute('data-k'), 10) || 0;
-      pfMark('pfAva', pfSel.a);
+      var k = parseInt(n.getAttribute('data-k'), 10);
+      if (k === -1){ pfPickImg(); return; }
+      if (isNaN(k)) k = 0;
+      pfSel.a = k;
+      pfSel.img = '';
+      pfMark('pfAva', k);
+      var up = el('pfAvaUp');
+      if (up){ up.className = 'up'; up.innerHTML = '&#43;'; }
       blip(880, .06, .10);
     };
   }
@@ -10328,7 +10630,7 @@ function pfOpen(canClose){
   pfRender();
   var c = (S && S.child) || {};
   if (el('pfName')) el('pfName').value = c.name || '';
-  pfSel.a = 0; pfSel.g = 0;
+  pfSel.a = 0; pfSel.g = 0; pfSel.img = '';
   var i;
   for (i = 0; i < ME_AVA.length; i++){
     if (c.ava && ME_AVA[i] === c.ava) pfSel.a = i;
@@ -10338,6 +10640,17 @@ function pfOpen(canClose){
   }
   pfMark('pfAva', pfSel.a);
   pfMark('pfGr', pfSel.g);
+  var up = el('pfAvaUp');
+  if (up){
+    if (c.avaImg){
+      pfSel.img = c.avaImg;
+      up.className = 'up on';
+      up.innerHTML = '<img src="' + c.avaImg + '">';
+    } else {
+      up.className = 'up';
+      up.innerHTML = '&#43;';
+    }
+  }
   pfCheck();
   if (el('prof')) el('prof').className = 'prof on';
   setTimeout(function(){
@@ -10360,7 +10673,13 @@ function pfSave(){
   if (!S.child) S.child = {};
   var firstTime = !S.child.name;
   S.child.name = n;
-  S.child.ava = ME_AVA[pfSel.a] || '';
+  if (pfSel.img){
+    S.child.avaImg = pfSel.img;
+    S.child.ava = '';
+  } else {
+    S.child.ava = ME_AVA[pfSel.a] || '';
+    S.child.avaImg = '';
+  }
   S.child.grade = ME_GR[pfSel.g] ? ME_GR[pfSel.g][0] : '';
   S.child.gradeN = ME_GR[pfSel.g] ? ME_GR[pfSel.g][1] : '';
   /* 第一次建档：顺手把孩子选的年级设成默认学段，
