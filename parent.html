@@ -258,6 +258,22 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
 .ph{display:block;max-width:100%;border-radius:14px;margin-top:10px;
  box-shadow:0 6px 18px rgba(28,50,95,.12)}
 .phr{font-size:12.5px;color:#5b6b85;line-height:1.75;margin-top:10px}
+/* v35：截图识别出来的作业清单 */
+.hwo{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;gap:8px;
+ padding:10px 0;border-bottom:1px solid rgba(28,50,95,.08)}
+.hwo input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;flex:none;-webkit-flex:none}
+.hwoN{flex:1;-webkit-flex:1;font-size:14px;line-height:1.65;color:#1c2b45;min-height:24px;
+ outline:none;border-bottom:1px dashed rgba(43,98,255,.35);padding-bottom:2px}
+.hwoM{width:52px;flex:none;-webkit-flex:none;font-size:14px;text-align:center;padding:5px 4px;border-radius:9px;
+ border:1px solid rgba(28,50,95,.16);background:#fff;color:#1c2b45}
+.hwoDel{flex:none;-webkit-flex:none;width:26px;height:26px;line-height:24px;text-align:center;border-radius:8px;
+ border:1px solid rgba(255,92,92,.35);background:rgba(255,92,92,.08);color:#d9534f;font-size:15px}
+.hwoSub{flex:none;-webkit-flex:none;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;
+ background:rgba(43,98,255,.1);color:#2b62ff;margin-top:3px}
+@media (prefers-color-scheme:dark){
+  .hwoN{color:#e6ecf7;border-bottom-color:rgba(126,162,255,.4)}
+  .hwoM{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#e6ecf7}
+  .hwoSub{background:rgba(126,162,255,.16);color:#9db9ff}
 @media (prefers-color-scheme:dark){
   .mini .m{background:rgba(77,124,254,.14);border-color:rgba(77,124,254,.2)}
   .mini .m span{color:#8fa1bb}
@@ -399,12 +415,13 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
   </div>
 
   <div class="card">
-    <h3>拍照录作业</h3>
-    <div class="tips" style="padding:2px 0 8px">拍课本或作业本，系统认出大致题型并给出练哪个知识点的建议。照片只留在这一台设备上，不上传。</div>
+    <h3>截图 / 拍照 自动录作业</h3>
+    <div class="tips" style="padding:2px 0 8px">老师发在班级群里的作业截图，拍下来或直接选图，系统会自动认成一条条作业、标好科目和预估时间，你核对一下就能一键发给孩子。</div>
     <input type="file" id="hwPhoto" accept="image/*" style="display:none">
-    <button class="tbtn" id="hwPhotoBtn">拍一张 / 从相册选</button>
+    <button class="tbtn" id="hwPhotoBtn">选截图 / 拍一张</button>
     <div id="hwPhotoBox" style="margin-top:12px"></div>
     <div class="saved" id="hwPhotoSaved"></div>
+    <div class="tips" style="margin-top:10px;font-size:12px">识别要联网，照片会发到 AI 接口认字；认完只把文字留在你手机里，原图不上传保存。</div>
   </div>
 
   <div class="card">
@@ -1588,26 +1605,123 @@ function bindPhType(){
     };
   }
 }
+var HWOC = [];
 function onPhoto(){
   var f = this.files && this.files[0];
   if (!f) return;
-  var r = new FileReader();
-  r.onload = function(ev){
-    var box = v34El('hwPhotoBox');
+  var fr = new FileReader();
+  fr.onload = function(ev){
+    var src = ev.target.result, box = v34El('hwPhotoBox');
     if (!box) return;
-    box.innerHTML = '<img class="ph" src="' + ev.target.result + '" alt="作业照片">' +
-      '<div class="phr" id="phr">先选一下这是哪一类，下面的建议会更准。</div>' +
-      '<div class="pkl" style="margin-top:12px">这是哪一类</div>' +
-      '<div class="chips" id="phType">' +
-      '<div class="chip" data-t="ma">口算 / 竖式</div>' +
-      '<div class="chip" data-t="cn">识字 / 写字</div>' +
-      '<div class="chip" data-t="py">拼音</div>' +
-      '<div class="chip" data-t="pic">看图说话</div>' +
-      '<div class="chip" data-t="rd">短文阅读</div></div>' +
-      '<div class="tips" style="margin-top:10px;font-size:12px">照片只留在这台设备，不上传。要自动认出题的内容需要联网的 AI，这一步先按你选的类型给建议。</div>';
-    bindPhType();
+    box.innerHTML = '<img class="ph" src="' + src + '" alt="作业截图">' +
+      '<div class="phr" id="phr">正在认字…第一次要等 5-15 秒，别切页面。</div>';
+    var im = new Image();
+    im.onload = function(){
+      var w = im.width, h = im.height, mx = 1280, r;
+      if (w > mx || h > mx){ r = Math.min(mx / w, mx / h); w = Math.round(w * r); h = Math.round(h * r); }
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var cx = cv.getContext('2d');
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+      cx.drawImage(im, 0, 0, w, h);
+      hwOcrSend(cv.toDataURL('image/jpeg', 0.72));
+    };
+    im.onerror = function(){ hwOcrSend(src); };
+    im.src = src;
   };
-  r.readAsDataURL(f);
+  fr.readAsDataURL(f);
+  this.value = '';
+}
+function hwOcrSend(b64){
+  var x = new XMLHttpRequest();
+  x.open('POST', '/api/ai/ocr', true);
+  x.setRequestHeader('Content-Type', 'application/json');
+  x.timeout = 70000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var d = null;
+    try{ d = JSON.parse(x.responseText); }catch(e){}
+    if (d && d.ok && d.items && d.items.length){
+      HWOC = d.items;
+      hwOcrRender();
+    } else {
+      hwOcrFail((d && d.msg) || '没认出来');
+    }
+  };
+  x.send(JSON.stringify({img: b64}));
+}
+function hwOcrFail(msg){
+  var box = v34El('hwPhotoBox');
+  if (!box) return;
+  var h = '<div class="phr">没认出来：' + v34Esc(msg) + '<br>' +
+    '可以重拍一张更清楚的（把无关的聊天记录裁掉、字拍大一点），或者直接手写作业内容。</div>' +
+    '<div class="trow"><div class="k">手动录入</div><div class="v"><input id="hwOcrOne" placeholder="语文：朗读课文三遍" style="width:100%;padding:8px;border-radius:9px;border:1px solid rgba(28,50,95,.18)"></div></div>' +
+    '<button class="tbtn" id="hwOcrManual">加进去</button>';
+  box.innerHTML = h;
+  if (v34El('hwOcrManual')) v34El('hwOcrManual').onclick = function(){
+    var v = (v34El('hwOcrOne') && v34El('hwOcrOne').value || '').replace(/^\s+|\s+$/g, '');
+    if (!v) return;
+    HWOC = [{n: v, sub: '其他', m: 15}];
+    hwOcrRender();
+  };
+}
+function hwOcrRender(){
+  var box = v34El('hwPhotoBox');
+  if (!box) return;
+  var h = '', i, it;
+  h += '<div class="pkl" style="margin-top:14px">认出来 ' + HWOC.length + ' 条，核对一下再发给孩子</div>';
+  for (i = 0; i < HWOC.length; i++){
+    it = HWOC[i];
+    h += '<div class="hwo" data-i="' + i + '">' +
+      '<input type="checkbox" class="hwoChk" checked>' +
+      '<div class="hwoN" contenteditable="true">' + v34Esc(it.n || '') + '</div>' +
+      '<span class="hwoSub">' + v34Esc(it.sub || '其他') + '</span>' +
+      '<input type="number" class="hwoM" min="3" max="60" value="' + (+it.m || 10) + '">' +
+      '<button class="hwoDel" data-del="' + i + '">×</button></div>';
+  }
+  h += '<button class="tbtn" id="hwOcrGo" style="margin-top:14px">把这 ' + HWOC.length + ' 条发给孩子的今日作业</button>' +
+    '<div class="saved" id="hwOcrSaved"></div>' +
+    '<div class="tips" style="margin-top:8px;font-size:12px">孩子端下次刷新（约 25 秒）或者重新进「今日作业」就能看到，点某一段 AI 老师会一步步教。</div>';
+  box.innerHTML = h;
+  var dels = box.querySelectorAll('[data-del]'), j;
+  for (j = 0; j < dels.length; j++){
+    dels[j].onclick = function(){
+      var k = +this.getAttribute('data-del');
+      HWOC.splice(k, 1);
+      hwOcrRender();
+    };
+  }
+  if (v34El('hwOcrGo')){
+    v34El('hwOcrGo').onclick = function(){
+      var rows = box.querySelectorAll('.hwo'), i2, out = [], r, n, m, s;
+      for (i2 = 0; i2 < rows.length; i2++){
+        r = rows[i2];
+        if (!r.querySelector('.hwoChk').checked) continue;
+        n = (r.querySelector('.hwoN').textContent || '').replace(/^\s+|\s+$/g, '');
+        m = parseInt(r.querySelector('.hwoM').value, 10) || 10;
+        s = (r.querySelector('.hwoSub').textContent || '').replace(/^\s+|\s+$/g, '');
+        if (!n) continue;
+        out.push({n: n, m: m, sub: s});
+      }
+      if (!out.length){ alert('一条都没留，勾上要发的作业'); return; }
+      v34El('hwOcrGo').disabled = true;
+      post({set: {hwSplit: out}}, function(r2){
+        if (v34El('hwOcrGo')) v34El('hwOcrGo').disabled = false;
+        if (r2 && r2.ok){
+          HWOC = out;
+          if (v34El('hwOcrSaved')) v34El('hwOcrSaved').textContent = '已经发给孩子了，共 ' + out.length + ' 条';
+          try{
+            var rec = JSON.parse(localStorage.getItem('cy_hwrec') || '[]');
+            rec.unshift({t: Math.round(new Date().getTime() / 1000), g: out.length, m: (function(){ var t = 0, q; for (q = 0; q < out.length; q++) t += out[q].m; return t; })()});
+            localStorage.setItem('cy_hwrec', JSON.stringify(rec.slice(0, 20)));
+          }catch(e){}
+          renderHwHistory();
+        } else if (v34El('hwOcrSaved')){
+          v34El('hwOcrSaved').textContent = '没发出去：连不上孩子端。确认两边在同一个 wifi。';
+        }
+      });
+    };
+  }
 }
 function renderHwHistory(){
   var box = v34El('hwHistory');
