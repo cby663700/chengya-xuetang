@@ -3840,17 +3840,17 @@ function aiStatus(force){
 function aiStatusRender(){
   var n = el('aiState');
   if (!n) return;
-  if (!AI.ok){
-    if (!aiUsable()){
-      if (AI.staticCount){
-        n.innerHTML = '已载入随页面发布的 AI 题池 ' + AI.staticCount + ' 道 · 当前可用 ' + Q.length +
-                      ' 道。想用实时评估就在下面填中转地址。';
-      } else {
-        n.innerHTML = '这台设备没有接 AI 通道。在下面填一个中转地址，或回家里 WiFi 用 8090 打开。';
-      }
+  if (!aiUsable()){
+    if (AI.staticCount){
+      n.innerHTML = '已载入随页面发布的 AI 题池 ' + AI.staticCount + ' 道 · 当前可用 ' + Q.length +
+                    ' 道。想用实时评估就在下面填中转地址。';
     } else {
-      n.innerHTML = 'AI 服务没响应。家里电脑的「启动练习页.bat」有没有在跑？';
+      n.innerHTML = '这台设备没有接 AI 通道。在下面填一个中转地址，或回家里 WiFi 用 8090 打开。';
     }
+    return;
+  }
+  if (!AI.ok){
+    n.innerHTML = 'AI 服务没响应。家里电脑的「启动练习页.bat」有没有在跑？';
     return;
   }
   if (!AI.hasKey){
