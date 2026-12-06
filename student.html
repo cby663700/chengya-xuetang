@@ -826,6 +826,12 @@ html.night .tcm span{color:#c8a765}
 .qrbig img{width:100%;height:100%;display:block;border-radius:12px}
 /* v20：二维码搬到家长登录页，缩小一点，保证登录页一屏放得下 */
 #gateBox .qrbig{width:176px;height:176px;margin:2px auto 8px;padding:6px;border-radius:14px}
+/* v38：家长控制里的入口二维码（地址长，得能换行） */
+#entryQR .qn{font-size:14px;font-weight:900;color:#22304a;margin-top:2px}
+#entryQR .qu{font-size:11.5px;color:#7d8da6;word-break:break-all;line-height:1.5;margin-top:4px}
+#entryQR .iconbtn{white-space:nowrap}
+html.night #entryQR .qn{color:#e8eefb}
+html.night #entryQR .qu{color:#8fa1bb}
 .qrrow{display:-webkit-flex;;display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed #e7edf8}
 .qrrow:last-child{border-bottom:none}
 .qrrow img{width:96px;height:96px;flex:0 0 auto;border-radius:8px;background:#fff}
@@ -3046,8 +3052,8 @@ html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
     <div class="sec-t">入口二维码（手机 / 平板扫码直接进）</div>
     <div class="card">
       <div class="qrwrap" id="entryQR"><div class="d">点「刷新入口」生成</div></div>
-      <div class="row"><div><div class="k">刷新入口</div><div class="d">需要这台电脑的 8080 / 8090 服务开着</div></div>
-        <button class="iconbtn" id="qrFresh">刷新</button></div>
+      <div class="row"><div><div class="k">刷新入口</div><div class="d">电脑和 8090 要开着；断了点码下面的按钮</div></div>
+        <button class="iconbtn" id="qrFresh" style="white-space:nowrap">刷新</button></div>
     </div>
   </div>
 
@@ -3426,7 +3432,7 @@ function audURL(o){ return o ? (AUDROOT + o.f) : ''; }
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v37';
+var APP_VER = 'v38';
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -7637,20 +7643,34 @@ function bind2(){
 
 function qrShow(){
   /* v27.1：同源（8090）时 apiBase() 是空串，不能直接拼，要补出完整主机，
-     否则家长扫到的是 quiz.html 而不是家长端。 */
+     否则家长扫到的是 quiz.html 而不是家长端。
+     v38：优先用隧道刚验证过的公网地址（手机流量也能开），没有才用当前主机。 */
   var base = apiBase();
   if (!base){ base = location.protocol + '//' + location.host; }
   base = base.replace(/\/+$/, '');
-  var u = base + '/parent';
+  if (el('qrMask')) el('qrMask').className = 'qrmask show';
+  qrPaint(base + '/parent');
+  if (apiUsable()){
+    xget(apiBase() + '/api/status', function(t){
+      var d = jsonOf(t);
+      var p = d ? qrPick(d) : null;
+      if (p) qrPaint(p.u);
+    });
+  }
+}
+function qrPaint(u){
   var img = el('qrImg');
   if (img){
-    img.onerror = function(){ this.style.display = 'none'; };
-    img.onload = function(){ this.style.display = 'block'; };
-    img.src = base + '/qr.png?u=' + encodeURIComponent(u) + '&s=320&t=' + new Date().getTime();
+    if (qrSrvOk()){
+      img.style.display = 'block';
+      img.onerror = function(){ this.style.display = 'none'; };
+      img.src = apiBase() + '/qr.png?u=' + encodeURIComponent(u) + '&s=320&t=' + new Date().getTime();
+    } else {
+      img.style.display = 'none';
+    }
   }
   if (el('qrUrlTx')) el('qrUrlTx').innerHTML = u;
   if (el('phoneUrl')) el('phoneUrl').innerHTML = u;
-  if (el('qrMask')) el('qrMask').className = 'qrmask show';
 }
 function qrHide(){ if (el('qrMask')) el('qrMask').className = 'qrmask'; }
 
@@ -9599,28 +9619,106 @@ function bindLock(){
 function qrImg(u, s){
   return apiBase() + '/qr.png?u=' + encodeURIComponent(u) + '&s=' + (s || 200);
 }
+/* v38：这台机器的 8090 服务在不在（决定二维码图片能不能画出来） */
+function qrSrvOk(){
+  if (apiBase()) return true;
+  try{
+    var h = location.hostname;
+    if (location.protocol === 'http:' && (location.port === '8090' || location.port === '8099')) return true;
+    if (h === '127.0.0.1' || h === 'localhost') return true;
+  }catch(e){}
+  return false;
+}
+function copyTx(t){
+  var ok = false;
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+  }catch(e){}
+  if (!ok && navigator.clipboard){
+    try{ navigator.clipboard.writeText(t); ok = true; }catch(e){}
+  }
+  toast(ok ? '链接已复制' : '复制没成功，长按上面的地址手动复制');
+}
+/* v38：二维码"活地址"判定 —— 只认隧道刚验证通过的地址，
+   死链一律不画（手机上扫一条死链就是啥也不发生，这就是之前扫码无效的根因） */
+function qrPick(d){
+  var lan = (d && d.lan) ? d.lan : '';
+  if (!lan){ try{ lan = location.hostname; }catch(e){} }
+  if (d && d.pub && d.pubOk) return {u: d.pub + '/parent', pub: 1, lan: lan, pub0: d.pub};
+  if (lan) return {u: 'http://' + lan + ':8090/parent', pub: 0, lan: lan, pub0: (d && d.pub) ? d.pub : ''};
+  return null;
+}
 function renderEntryQR(){
   var box = el('entryQR');
   if (!box) return;
   box.innerHTML = '<div class="d">正在获取地址…</div>';
   xget(apiBase() + '/api/status', function(t){
-    var d = jsonOf(t), h = '', url = '', where = '';
-    var lan = (d && d.lan) ? d.lan : '';
-    /* 有公网就用公网（手机用流量也能扫），没有就退回局域网 */
-    if (d && d.pub){ url = d.pub + '/parent'; where = '外网（手机流量也能开）'; }
-    else if (lan || location.hostname){
-      url = 'http://' + (lan || location.hostname) + ':8090/parent';
-      where = '局域网（手机要连同一个 WiFi）';
-    }
-    if (url){
-      h = '<div class="qrbig"><img src="' + qrImg(url, 200) + '" alt="qr"/></div>' +
-          '<div class="qn">家长端 · ' + where + '</div>' +
-          '<div class="qu">' + url + '</div>' +
-          '<div class="d" style="margin-top:8px">手机扫一下就能看学习情况、布置任务、改设置</div>';
+    var d = jsonOf(t);
+    if (!d){ box.innerHTML = '<div class="d">连不上这台电脑的 8090 服务，先确认 ai_service.py 开着</div>'; return; }
+    var p = qrPick(d);
+    if (!p){ box.innerHTML = '<div class="d">没拿到地址，检查 8090 服务</div>'; return; }
+    var h = '';
+    h += '<div class="qrbig">' + (qrSrvOk() ? '<img src="' + qrImg(p.u, 240) + '" alt="qr"/>' : '<div class="d" style="padding:60px 8px">这个页面不在家里电脑上，无法画码，点下面复制链接</div>') + '</div>';
+    if (p.pub){
+      h += '<div class="qn">家长端 · 外网直连（微信扫一扫就能开，流量也行）</div>' +
+           '<div class="qu">' + p.u + '</div>';
     } else {
-      h = '<div class="d">没拿到地址，检查电脑上的 8090 服务是否开着</div>';
+      h += '<div class="qn">家长端 · 局域网（手机要连同一个 WiFi）</div>' +
+           '<div class="qu">' + p.u + '</div>';
+    }
+    h += '<div style="display:-webkit-flex;display:flex;gap:8px;justify-content:center;margin-top:10px">' +
+         '<button class="iconbtn" id="qrCopy">复制链接</button>' +
+         '<button class="iconbtn" id="qrFix">' + (p.pub ? '换新地址' : '打通外网') + '</button>' +
+         '</div>';
+    if (p.pub){
+      if (p.lan) h += '<div style="margin-top:8px;font-size:12px;font-weight:400;color:#8fa1bb;word-break:break-all">同一 WiFi 下也能用：http://' + p.lan + ':8090/parent</div>';
+    } else {
+      h += '<div class="d" style="margin-top:8px;color:#e0762d">' +
+           (p.pub0 ? '外网通道断了（' + p.pub0 + ' 已失效）。' : '外网通道没开。') +
+           '微信用流量扫这个码是打不开的，点「打通外网」重开一条。</div>';
     }
     box.innerHTML = h;
+    /* 有的环境（APK 内置服务 / Pages）画不出二维码图片，就别留个碎图标 */
+    var qi = box.getElementsByTagName('img');
+    if (qi && qi.length){
+      qi[0].onerror = function(){
+        var p = this.parentNode;
+        if (p) p.innerHTML = '<div style="padding:46px 10px;font-size:13px;color:#8a97ad;line-height:1.7">这个环境画不出二维码<br>点下面「复制链接」，发到微信里一点就进</div>';
+      };
+    }
+    if (el('qrCopy')) el('qrCopy').onclick = function(){ copyTx(p.u); };
+    if (el('qrFix')) el('qrFix').onclick = function(){
+      toast('正在重开外网通道，约 20 秒…');
+      try{
+        var x = new XMLHttpRequest();
+        x.open('POST', apiBase() + '/api/pub/fix', true);
+        x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+        x.timeout = 10000;
+        x.send('{}');
+      }catch(e){}
+      var n = 0;
+      var tk = setInterval(function(){
+        n++;
+        if (n > 12){ clearInterval(tk); renderEntryQR(); return; }
+        xget(apiBase() + '/api/status', function(t2){
+          var d2 = jsonOf(t2);
+          if (d2 && d2.pub && d2.pubOk){
+            clearInterval(tk);
+            renderEntryQR();
+            toast('外网通了，二维码已更新');
+          }
+        });
+      }, 3000);
+    };
   });
 }
 if (el('qrFresh')) el('qrFresh').onclick = renderEntryQR;
