@@ -2150,6 +2150,321 @@ html.night .wkbig{color:#7fe3c8}
   #ringwrap{width:230px;height:230px}
   #ring,#ringtx{width:230px;height:230px}
 }/*X3*/
+
+/* ================================================================
+   v36 视觉重构：封面 / 首页 / 悬浮收纳菜单 / 动效
+   原则：不引入 CSS 变量（老 WebView 不认），颜色直接写死；
+        flex 一律带 -webkit- 前缀；不用 gap；不用 classList。
+   ================================================================ */
+
+/* ---------- 1. 全局底与字 ---------- */
+body{background:#eef2f9;color:#101828;
+ font-family:"PingFang SC","HarmonyOS Sans SC","MiSans","Hiragino Sans GB","Microsoft YaHei",Helvetica,Arial,sans-serif;
+ -webkit-font-smoothing:antialiased}
+#bg{background:
+ -webkit-radial-gradient(38% -8%,rgba(93,135,255,.26),rgba(238,242,249,0) 54%),
+ -webkit-radial-gradient(102% -2%,rgba(255,186,124,.26),rgba(238,242,249,0) 46%),
+ -webkit-radial-gradient(50% 108%,rgba(72,214,182,.22),rgba(238,242,249,0) 56%),
+ #eef2f9;
+ background:
+ radial-gradient(38% -8% at 38% -8%,rgba(93,135,255,.26),rgba(238,242,249,0) 54%),
+ radial-gradient(102% -2% at 102% -2%,rgba(255,186,124,.26),rgba(238,242,249,0) 46%),
+ radial-gradient(50% 108% at 50% 108%,rgba(72,214,182,.22),rgba(238,242,249,0) 56%),
+ #eef2f9}
+/* 屏幕切场：轻微上浮 + 淡入，比硬切有质感 */
+.screen.on{-webkit-animation:v36scr .28s cubic-bezier(.22,.61,.36,1) both;
+ animation:v36scr .28s cubic-bezier(.22,.61,.36,1) both}
+@-webkit-keyframes v36scr{from{opacity:0;-webkit-transform:translateY(8px) scale(.996);transform:translateY(8px) scale(.996)}
+ to{opacity:1;-webkit-transform:none;transform:none}}
+@keyframes v36scr{from{opacity:0;transform:translateY(8px) scale(.996)}
+ to{opacity:1;transform:none}}
+
+/* ---------- 2. 封面 ---------- */
+#cover{background:#0a1020}
+#cover .cvwrap{overflow:hidden}
+#cover .cvwrap:before{width:620px;height:620px;left:-220px;top:-240px;
+ background:-webkit-radial-gradient(circle,rgba(93,135,255,.34),rgba(93,135,255,0) 66%);
+ background:radial-gradient(circle,rgba(93,135,255,.34),rgba(93,135,255,0) 66%)}
+#cover .cvwrap:after{width:560px;height:560px;right:-160px;bottom:-200px;
+ background:-webkit-radial-gradient(circle,rgba(47,195,168,.30),rgba(47,195,168,0) 66%);
+ background:radial-gradient(circle,rgba(47,195,168,.30),rgba(47,195,168,0) 66%)}
+#cover .cvimg{-webkit-filter:saturate(1.06);filter:saturate(1.06)}
+#cover .cvshade{background:-webkit-linear-gradient(left,rgba(10,16,32,.96) 0%,rgba(10,16,32,.9) 26%,rgba(10,16,32,.5) 48%,rgba(10,16,32,0) 72%);
+ background:linear-gradient(90deg,rgba(10,16,32,.96) 0%,rgba(10,16,32,.9) 26%,rgba(10,16,32,.5) 48%,rgba(10,16,32,0) 72%)}
+#cover .cvbox{padding:0 0 0 7vw;max-width:58%;
+ -webkit-animation:v36up .8s cubic-bezier(.22,1,.36,1) both;animation:v36up .8s cubic-bezier(.22,1,.36,1) both}
+#cover .cvbadge{display:inline-block;padding:9px 16px;border-radius:999px;margin-bottom:22px;
+ font-size:13px;font-weight:800;letter-spacing:2px;color:#dbe6ff;
+ background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#cover .cvt{font-size:62px;font-weight:900;line-height:1.14;letter-spacing:2px;color:#fff;
+ text-shadow:0 18px 50px rgba(0,0,0,.35)}
+#cover .cvt em{display:block;font-style:normal;font-size:13px;font-weight:800;letter-spacing:8px;
+ color:#9fd8ff;margin-bottom:18px;text-shadow:none}
+#cover .cvs{margin-top:20px;font-size:17px;line-height:1.9;color:rgba(255,255,255,.72);font-weight:500}
+#cover .cvchips{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:26px -6px 0}
+#cover .cvchips span{display:block;margin:0 6px 10px;padding:9px 15px;border-radius:12px;
+ font-size:13px;font-weight:700;color:rgba(255,255,255,.88);
+ background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}
+#cover .cvbtn{margin-top:14px;height:74px;padding:0 44px;border-radius:24px;
+ background:-webkit-linear-gradient(120deg,#5b83ff,#2fc3a8);
+ background:linear-gradient(120deg,#5b83ff,#2fc3a8);
+ font-size:22px;font-weight:900;letter-spacing:1px;
+ box-shadow:0 26px 60px -22px rgba(70,150,255,.95),inset 0 1px 0 rgba(255,255,255,.4);
+ -webkit-transition:-webkit-transform .18s cubic-bezier(.34,1.4,.64,1);transition:transform .18s cubic-bezier(.34,1.4,.64,1)}
+#cover .cvbtn:active{-webkit-transform:scale(.965);transform:scale(.965)}
+#cover .cvby{margin-top:20px;font-size:13px;color:rgba(255,255,255,.55)}
+#cover .cvby:before{background:#42e0bd;box-shadow:0 0 0 4px rgba(66,224,189,.18)}
+@-webkit-keyframes v36up{from{opacity:0;-webkit-transform:translateY(34px);transform:translateY(34px)}
+ to{opacity:1;-webkit-transform:none;transform:none}}
+@keyframes v36up{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+
+@media (orientation:portrait){
+ #cover{background:#0a1020}
+ #cover .cvwrap{-webkit-align-items:flex-end;align-items:flex-end}
+ #cover .cvwrap:before,#cover .cvwrap:after{display:block}
+ #cover .cvimg{height:100%;bottom:auto;background-position:center 34%;background-size:cover}
+ #cover .cvshade{background:-webkit-linear-gradient(top,rgba(10,16,32,.10) 0%,rgba(10,16,32,0) 26%,rgba(10,16,32,.55) 56%,rgba(10,16,32,.95) 82%,#0a1020 100%);
+  background:linear-gradient(180deg,rgba(10,16,32,.10) 0%,rgba(10,16,32,0) 26%,rgba(10,16,32,.55) 56%,rgba(10,16,32,.95) 82%,#0a1020 100%)}
+ #cover .cvbox{max-width:none;width:100%;padding:0 24px 40px;text-align:left}
+ #cover .cvbadge{margin-bottom:16px;font-size:12px;letter-spacing:2px}
+ #cover .cvt{font-size:40px}
+ #cover .cvt em{letter-spacing:6px;margin-bottom:12px;font-size:12px}
+ #cover .cvs{font-size:14.5px;line-height:1.8;margin-top:14px}
+ #cover .cvchips{margin:18px -5px 0}
+ #cover .cvchips span{padding:7px 12px;font-size:11.5px;margin:0 5px 8px}
+ #cover .cvbtn{width:100%;height:66px;margin-top:14px;font-size:19px;border-radius:22px}
+ #cover .cvby{margin-top:14px;font-size:12px}
+}
+
+/* ---------- 3. 首页 ---------- */
+#home .scroll{padding:14px 0 96px}
+.v36h .hero{position:relative;border-radius:30px;padding:24px 22px 20px;overflow:hidden;
+ background:-webkit-linear-gradient(150deg,#1c2a48 0%,#223457 46%,#1a3050 100%);
+ background:linear-gradient(150deg,#1c2a48 0%,#223457 46%,#1a3050 100%);
+ box-shadow:0 26px 60px -26px rgba(24,44,86,.75)}
+.v36h .hero:before{content:"";position:absolute;width:300px;height:300px;right:-90px;top:-120px;
+ border-radius:50%;pointer-events:none;
+ background:-webkit-radial-gradient(circle,rgba(93,135,255,.55),rgba(93,135,255,0) 68%);
+ background:radial-gradient(circle,rgba(93,135,255,.55),rgba(93,135,255,0) 68%)}
+.v36h .hero:after{content:"";position:absolute;width:240px;height:240px;left:-80px;bottom:-120px;
+ border-radius:50%;pointer-events:none;
+ background:-webkit-radial-gradient(circle,rgba(47,195,168,.42),rgba(47,195,168,0) 68%);
+ background:radial-gradient(circle,rgba(47,195,168,.42),rgba(47,195,168,0) 68%)}
+.v36h .hb{position:relative;z-index:2;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.v36h .ava{width:58px;height:58px;border-radius:19px;margin-right:14px;font-size:26px;line-height:58px;
+ box-shadow:0 12px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.v36h .hinfo{-webkit-flex:1;flex:1;min-width:0}
+.v36h .hi{font-size:23px;font-weight:900;color:#fff;letter-spacing:.3px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v36h .sm{font-size:13px;color:rgba(255,255,255,.62);margin-top:6px}
+.v36h .hstats{position:relative;z-index:2;display:-webkit-flex;display:flex;margin:22px -5px 0}
+.v36h .hs{-webkit-flex:1;flex:1;margin:0 5px;padding:14px 6px 12px;text-align:center;border-radius:18px;
+ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10)}
+.v36h .hs b{display:block;font-size:27px;font-weight:900;color:#fff;line-height:1;letter-spacing:-.5px}
+.v36h .hs span{display:block;font-size:11.5px;color:rgba(255,255,255,.58);margin-top:8px;letter-spacing:.5px}
+.v36h .goalcard{position:relative;z-index:2;margin-top:18px;padding:16px 16px 14px;border-radius:20px;
+ background:rgba(255,255,255,.95);border:0;box-shadow:0 14px 30px -18px rgba(0,0,0,.5)}
+.v36h .goalcard .gt{font-size:13px;color:#5b6b84;font-weight:800;letter-spacing:.3px}
+.v36h .goalcard .gt em{font-size:13px;color:#3b6bff;font-weight:900}
+.v36h .gtrack{margin-top:12px;height:11px;border-radius:99px;background:#e8eef8;overflow:hidden}
+.v36h .gfill{height:100%;border-radius:99px;
+ background:-webkit-linear-gradient(90deg,#3b6bff,#22d3b6);background:linear-gradient(90deg,#3b6bff,#22d3b6);
+ box-shadow:0 0 14px rgba(59,107,255,.55);
+ -webkit-transition:width .55s cubic-bezier(.22,1,.36,1);transition:width .55s cubic-bezier(.22,1,.36,1)}
+.v36h .medals{margin:14px -4px 0}
+.v36h .medal{margin:0 4px}
+
+/* 主按钮：加一层高光扫过 */
+.v36h .big{margin-top:22px;border-radius:24px;padding:26px 0;font-size:27px;letter-spacing:6px;
+ box-shadow:0 26px 54px -24px rgba(59,107,255,.95),inset 0 1px 0 rgba(255,255,255,.42);
+ position:relative;overflow:hidden;
+ background:-webkit-linear-gradient(120deg,#4f7bff,#22c9ac);background:linear-gradient(120deg,#4f7bff,#22c9ac)}
+.v36h .big:after{content:"";position:absolute;top:-60%;left:-30%;width:34%;height:220%;
+ background:-webkit-linear-gradient(left,rgba(255,255,255,0),rgba(255,255,255,.42),rgba(255,255,255,0));
+ background:linear-gradient(left,rgba(255,255,255,0),rgba(255,255,255,.42),rgba(255,255,255,0));
+ -webkit-transform:rotate(16deg);transform:rotate(16deg);
+ -webkit-animation:v36sheen 4.6s ease-in-out infinite;animation:v36sheen 4.6s ease-in-out infinite}
+@-webkit-keyframes v36sheen{0%,64%{left:-34%}100%{left:128%}}
+@keyframes v36sheen{0%,64%{left:-34%}100%{left:128%}}
+.v36h .bankline{margin-top:12px;font-size:12px;color:#95a2b8;letter-spacing:.4px}
+
+/* 四个动作卡：2×2 网格 + 第五个通栏 */
+.v36h .quad{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:18px -6px 0}
+.v36h .qcard{-webkit-flex:0 0 auto;flex:0 0 auto;width:50%;margin:0;padding:0 6px 12px;
+ border:0;background:transparent;font-family:inherit;text-align:left}
+.v36h .qcard .qi{display:block;padding:16px 16px 15px;border-radius:22px;background:#fff;
+ border:1px solid rgba(16,24,40,.06);box-shadow:0 12px 26px -18px rgba(16,40,90,.45);min-height:118px;
+ -webkit-transition:-webkit-transform .16s cubic-bezier(.34,1.4,.64,1);transition:transform .16s cubic-bezier(.34,1.4,.64,1)}
+.v36h .qcard:active .qi{-webkit-transform:scale(.965);transform:scale(.965)}
+.v36h .qcard i{display:block;width:46px;height:46px;line-height:46px;text-align:center;border-radius:15px;
+ font-style:normal;font-size:23px;margin-bottom:12px}
+.v36h .qcard b{display:block;font-size:18px;font-weight:900;color:#16233b;letter-spacing:.3px}
+.v36h .qcard span{display:block;font-size:12px;color:#8b98ad;margin-top:5px}
+.v36h .q1 i{background:-webkit-linear-gradient(140deg,#e8efff,#d6e2ff);background:linear-gradient(140deg,#e8efff,#d6e2ff)}
+.v36h .q2 i{background:-webkit-linear-gradient(140deg,#e6faf3,#cdf3e7);background:linear-gradient(140deg,#e6faf3,#cdf3e7)}
+.v36h .q3 i{background:-webkit-linear-gradient(140deg,#fff0e2,#ffe0c6);background:linear-gradient(140deg,#fff0e2,#ffe0c6)}
+.v36h .q4 i{background:-webkit-linear-gradient(140deg,#f1ebff,#e2d7ff);background:linear-gradient(140deg,#f1ebff,#e2d7ff)}
+.v36h .q5{width:100%}
+.v36h .q5 .qi{min-height:0;padding:14px 16px;display:-webkit-flex;display:flex;
+ -webkit-align-items:center;align-items:center}
+.v36h .q5 .qi:after{content:"A";font-size:26px;color:#c3cddd;font-weight:300;margin-left:auto}
+.v36h .q5 i{margin-bottom:0;margin-right:12px}
+.v36h .q5 i{background:-webkit-linear-gradient(140deg,#e9f6ff,#d3ebff);background:linear-gradient(140deg,#e9f6ff,#d3ebff)}
+
+/* 功能行：图标 + 标题 + 角标 */
+.v36h .tiles{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:8px -6px 0}
+.v36h .tile{-webkit-flex:0 0 auto;flex:0 0 auto;width:50%;margin:0;padding:0 6px 12px;
+ background:transparent;border:0;box-shadow:none;text-align:left;border-radius:0;position:relative}
+.v36h .tile .ti{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+ padding:14px 14px;border-radius:18px;background:#fff;border:1px solid rgba(16,24,40,.06);
+ box-shadow:0 10px 22px -18px rgba(16,40,90,.5);
+ -webkit-transition:-webkit-transform .16s;transition:transform .16s}
+.v36h .tile:active .ti{-webkit-transform:scale(.97);transform:scale(.97)}
+.v36h .tile i{display:block;width:40px;height:40px;line-height:40px;text-align:center;border-radius:13px;
+ font-style:normal;font-size:20px;margin:0 12px 0 0;background:#f1f4fa}
+.v36h .tile span{display:block;font-size:15px;font-weight:800;color:#1d2b45}
+.v36h .tile em{position:absolute;top:8px;right:14px;font-style:normal;font-size:11px;font-weight:800;
+ color:#fff;background:#ff5a5a;border-radius:99px;padding:2px 7px;display:none;line-height:1.5}
+.v36h .tile em.on{display:block}
+.v36h .foot{text-align:center;font-size:11.5px;color:#a4b0c2;margin-top:18px;letter-spacing:.4px}
+.v36h .wkbar{border-radius:20px;margin-top:18px}
+
+/* ---------- 4. 悬浮收纳菜单 ---------- */
+.dock{position:fixed;right:18px;bottom:22px;z-index:60;width:0;height:0}
+.dock .dockList{position:absolute;right:0;bottom:66px;width:186px;
+ opacity:0;visibility:hidden;-webkit-transform:translateY(12px) scale(.94);transform:translateY(12px) scale(.94);
+ -webkit-transform-origin:100% 100%;transform-origin:100% 100%;
+ -webkit-transition:opacity .2s,visibility .2s,-webkit-transform .26s cubic-bezier(.34,1.4,.64,1);
+ transition:opacity .2s,visibility .2s,transform .26s cubic-bezier(.34,1.4,.64,1)}
+.dock.open .dockList{opacity:1;visibility:visible;-webkit-transform:none;transform:none}
+.dock .dl{background:rgba(255,255,255,.92);border:1px solid rgba(16,24,40,.08);border-radius:22px;
+ padding:8px;box-shadow:0 24px 60px -20px rgba(16,36,80,.42);
+ -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.dock .ditem{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;
+ padding:9px 10px;border:0;background:transparent;border-radius:15px;font-family:inherit;
+ font-size:14.5px;font-weight:700;color:#22304a;text-align:left}
+.dock .ditem:active{background:rgba(59,107,255,.10)}
+.dock .ditem .dkico{width:34px;height:34px;line-height:34px;text-align:center;border-radius:11px;
+ border:0;background:#f1f4fa;font-size:17px;margin-right:11px;padding:0;color:#41506b;
+ position:static;right:auto;top:auto;box-shadow:none}
+.dock .fab{position:absolute;right:0;bottom:0;width:60px;height:60px;border-radius:22px;border:0;
+ background:-webkit-linear-gradient(140deg,#3b6bff,#22c9ac);background:linear-gradient(140deg,#3b6bff,#22c9ac);
+ color:#fff;font-size:26px;line-height:60px;font-weight:300;
+ box-shadow:0 18px 36px -14px rgba(45,110,255,.9);
+ -webkit-transition:-webkit-transform .28s cubic-bezier(.34,1.5,.64,1);transition:transform .28s cubic-bezier(.34,1.5,.64,1)}
+.dock .fab span{display:block;line-height:58px;-webkit-transition:-webkit-transform .28s;transition:transform .28s}
+.dock.open .fab{-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.dock .fab:active{-webkit-transform:scale(.92);transform:scale(.92)}
+.dock.open .fab:active{-webkit-transform:rotate(45deg) scale(.92);transform:rotate(45deg) scale(.92)}
+.dockMask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:59;background:rgba(12,20,38,.28);
+ opacity:0;visibility:hidden;-webkit-transition:opacity .2s,visibility .2s;transition:opacity .2s,visibility .2s}
+.dockMask.on{opacity:1;visibility:visible}
+
+/* ---------- 5. 夜间 ---------- */
+html.night body{background:#0c1119;color:#e8eefc}
+html.night #bg{background:
+ -webkit-radial-gradient(40% -10%,rgba(59,107,255,.20),rgba(12,17,25,0) 56%),
+ -webkit-radial-gradient(100% 0%,rgba(255,150,90,.12),rgba(12,17,25,0) 46%),
+ -webkit-radial-gradient(50% 110%,rgba(34,201,172,.14),rgba(12,17,25,0) 56%),
+ #0c1119;
+ background:
+ radial-gradient(40% -10% at 40% -10%,rgba(59,107,255,.20),rgba(12,17,25,0) 56%),
+ radial-gradient(100% 0% at 100% 0%,rgba(255,150,90,.12),rgba(12,17,25,0) 46%),
+ radial-gradient(50% 110% at 50% 110%,rgba(34,201,172,.14),rgba(12,17,25,0) 56%),
+ #0c1119}
+html.night .v36h .hero{background:-webkit-linear-gradient(150deg,#18233a,#1b2b45 55%,#16273f);
+ background:linear-gradient(150deg,#18233a,#1b2b45 55%,#16273f)}
+html.night .v36h .goalcard{background:rgba(28,38,56,.96);box-shadow:0 14px 30px -18px rgba(0,0,0,.8)}
+html.night .v36h .goalcard .gt{color:#9db0ca}
+html.night .v36h .gtrack{background:#243044}
+html.night .v36h .qcard .qi{background:#151d2b;border-color:rgba(255,255,255,.07)}
+html.night .v36h .qcard b{color:#eef4ff}
+html.night .v36h .qcard span{color:#8b9cb6}
+html.night .v36h .qcard i{background:#1d2739}
+html.night .v36h .tile .ti{background:#151d2b;border-color:rgba(255,255,255,.07)}
+html.night .v36h .tile span{color:#e6ecf7}
+html.night .v36h .tile i{background:#1d2739}
+html.night .v36h .foot{color:#6b7b93}
+html.night .dock .dl{background:rgba(22,30,44,.94);border-color:rgba(255,255,255,.08)}
+html.night .dock .ditem{color:#dce6f6}
+html.night .dock .ditem:active{background:rgba(89,140,255,.16)}
+html.night .dock .ditem .dkico{background:#222d3f;color:#b9c8df}
+html.night .dockMask{background:rgba(0,0,0,.45)}
+
+/* ---------- 6. 小屏适配 ---------- */
+@media (max-width:400px){
+ .v36h .hi{font-size:20px}
+ .v36h .hs b{font-size:24px}
+ .v36h .big{font-size:23px;letter-spacing:4px;padding:22px 0}
+ .v36h .qcard b{font-size:16px}
+ #cover .cvt{font-size:35px}
+}
+
+/* ---------- 7. v36 收尾补丁 ---------- */
+/* 悬浮菜单只在首页出现，其它屏一律不挡 */
+.dock{display:none}
+.dock.on{display:block}
+/* hero 右上角的夜间小圆钮 */
+.v36h .hnight{position:relative;z-index:3;width:38px;height:38px;line-height:36px;text-align:center;
+ padding:0;border-radius:13px;border:1px solid rgba(255,255,255,.16);
+ background:rgba(255,255,255,.10);color:#dfe9ff;font-size:17px;font-weight:400;
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.v36h .hnight:active{-webkit-transform:scale(.92);transform:scale(.92)}
+#home .lanbar{margin-top:16px}
+.v36h .sec-t{margin:22px 4px 10px;font-size:13px;font-weight:800;color:#7d8ba3;letter-spacing:1px}
+html.night .v36h .sec-t{color:#6f8099}
+html.night .v36h .hnight{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
+/* 悬浮菜单里的图标块不要继承按钮默认样式 */
+.dock .ditem .dkico{font-style:normal;display:block;text-align:center;line-height:34px}
+.dock .fab span{font-style:normal}
+/* 周测横幅改浅色卡片，别在首页抢掉主按钮的视觉重心 */
+.v36h .wkbar{margin-top:16px;padding:15px 16px;border-radius:22px;color:#22304a;
+ background:#fff6f2;border:1px solid rgba(255,107,74,.26);
+ box-shadow:0 14px 30px -22px rgba(255,107,74,.75)}
+.v36h .wkbar .wi{font-size:20px}
+.v36h .wkbar .wt{font-size:14.5px;color:#1d2b45}
+.v36h .wkbar .wd{color:#8a7f79;opacity:1}
+.v36h .wkbar .wg{background:-webkit-linear-gradient(135deg,#ff7a59,#ff4f81);
+ background:linear-gradient(135deg,#ff7a59,#ff4f81);color:#fff;
+ box-shadow:0 10px 20px -12px rgba(255,79,129,.95)}
+.v36h .wkbar.done{background:#f2f5f9;border-color:rgba(16,24,40,.08);box-shadow:none;color:#5a6b7f}
+.v36h .wkbar.done .wg{background:#e3eaf3;color:#41566e;box-shadow:none}
+html.night .v36h .wkbar{background:#241d22;border-color:rgba(255,107,74,.28)}
+html.night .v36h .wkbar .wt{color:#f0e8e6}
+html.night .v36h .wkbar .wd{color:#9c8f8b}
+html.night .v36h .wkbar.done{background:#1b2330;border-color:rgba(255,255,255,.07)}
+html.night .v36h .wkbar.done .wt{color:#c9d5e6}
+/* 主题提示改成底部浮条，别压住 hero 里的问候语 */
+#home #thTip{top:auto;bottom:104px;left:18px;right:18px;text-align:center;
+ border-radius:16px;padding:12px 16px;white-space:normal;line-height:1.45;
+ box-shadow:0 18px 40px -18px rgba(10,20,45,.75)}
+/* 悬浮菜单逐条弹入，比整块一起跳更有层次 */
+.dock .dl .ditem{opacity:0;-webkit-transform:translateY(8px);transform:translateY(8px);
+ -webkit-transition:opacity .18s,background .15s,-webkit-transform .22s cubic-bezier(.34,1.4,.64,1);
+ transition:opacity .18s,background .15s,transform .22s cubic-bezier(.34,1.4,.64,1)}
+.dock.open .dl .ditem{opacity:1;-webkit-transform:none;transform:none}
+.dock.open .dl .ditem:nth-child(1){-webkit-transition-delay:.02s;transition-delay:.02s}
+.dock.open .dl .ditem:nth-child(2){-webkit-transition-delay:.05s;transition-delay:.05s}
+.dock.open .dl .ditem:nth-child(3){-webkit-transition-delay:.08s;transition-delay:.08s}
+.dock.open .dl .ditem:nth-child(4){-webkit-transition-delay:.11s;transition-delay:.11s}
+.dock.open .dl .ditem:nth-child(5){-webkit-transition-delay:.14s;transition-delay:.14s}
+/* 封面竖屏遮罩加深，顶部压暗到能做状态栏，底部收进纯色 */
+@media (orientation:portrait){
+ #cover .cvshade{background:-webkit-linear-gradient(top,rgba(8,12,24,.62) 0%,rgba(8,12,24,.16) 16%,rgba(8,12,24,0) 30%,rgba(8,12,24,.42) 54%,rgba(8,12,24,.93) 80%,#0a1020 100%);
+  background:linear-gradient(180deg,rgba(8,12,24,.62) 0%,rgba(8,12,24,.16) 16%,rgba(8,12,24,0) 30%,rgba(8,12,24,.42) 54%,rgba(8,12,24,.93) 80%,#0a1020 100%)}
+ #cover .cvt{text-shadow:0 20px 44px rgba(0,0,0,.55)}
+}
+/* 专项训练通栏：图标靠左，标题和说明上下排，右边一个箭头 */
+.v36h .q5{width:100%}
+.v36h .q5 .qi{display:block;position:relative;min-height:0;padding:15px 46px 15px 74px}
+.v36h .q5 i{position:absolute;left:16px;top:50%;margin:-23px 0 0 0}
+.v36h .q5 b{margin-top:2px}
+.v36h .q5 .qi:after{content:"A";position:absolute;right:18px;top:50%;margin-top:-16px;
+ font-size:26px;line-height:32px;color:#c3cddd;font-weight:300}
+html.night .v36h .q5 .qi:after{color:#54637b}
+/* 常用 7 个格子，最后一格通栏，避免单吊一格 */
+.v36h #tileParent{width:100%}
 </style>
 </head>
 <body>
@@ -2163,8 +2478,10 @@ html.night .wkbig{color:#7fe3c8}
     <div class="cvimg"></div>
     <div class="cvshade"></div>
     <div class="cvbox">
+      <div class="cvbadge">人教版 · 一年级起</div>
       <div class="cvt" id="cvT"><em>每天 20 题</em>橙芽学堂</div>
-      <div class="cvs">练一练 · 学一学 · 口算题海 · 读表跟读<br>所有资料存在你这台设备上</div>
+      <div class="cvs">跟着课本学，错了有人教<br>作业拆成三段做，家长在手机上看得见</div>
+      <div class="cvchips"><span>学一学</span><span>口算题海</span><span>读表跟读</span><span>拍作业</span></div>
       <button class="cvbtn" id="cvGo">开始今天的学习</button>
       <div class="cvby" id="cvBy">今天也要加油哦</div>
     </div>
@@ -2195,12 +2512,35 @@ html.night .wkbig{color:#7fe3c8}
 </section>
 
 <section class="screen" id="home">
-  <button id="lockBtn" title="锁屏">&#128274;</button>
-  <button id="themeBtn">&#127769;</button>
-  <button id="rfBtn" title="刷新">&#128260;</button>
+  <!-- v36：原来右上角三个浮钮（锁屏/夜间/刷新）收进右下角悬浮收纳菜单，
+       首页顶部让给 hero 卡片，不再有按钮压在标题上 -->
+  <button id="lockBtn" title="锁屏" style="display:none">&#128274;</button>
+  <button id="themeBtn" style="display:none">&#127769;</button>
+  <button id="rfBtn" title="刷新" style="display:none">&#128260;</button>
   <div id="thTip"></div>
   <div class="scroll">
-    <div class="wrap stag">
+    <div class="wrap stag v36h">
+      <div class="hero">
+        <div class="hb">
+          <div class="ava" id="avaTx">芽</div>
+          <div class="hinfo">
+            <div class="hi" id="hiTx">你好，小朋友</div>
+            <div class="sm" id="hiSub">今天也来练一会儿吧</div>
+          </div>
+          <button class="hnight" id="hNight" type="button" aria-label="夜间模式">&#9790;</button>
+        </div>
+        <div class="hstats">
+          <div class="hs"><b id="stN">0</b><span>今日题数</span></div>
+          <div class="hs"><b id="stA">--</b><span>正确率</span></div>
+          <div class="hs"><b id="stD">0</b><span>连续天数</span></div>
+        </div>
+        <div class="goalcard">
+          <div class="gt"><span>今天的小目标</span><em id="goalTx">0 / 20 题</em></div>
+          <div class="gtrack"><div class="gfill" id="goalFill"></div></div>
+          <div class="medals" id="medals"></div>
+        </div>
+      </div>
+
       <!-- v34.1：家长端地址。Toast 会被安卓系统截断，改成页面内可换行、可复制的横幅 -->
       <div class="lanbar" id="lanBar" style="display:none">
         <div class="lb-t">&#128241; 家长手机打开这个地址，能看学情、布置作业</div>
@@ -2210,18 +2550,7 @@ html.night .wkbig{color:#7fe3c8}
           <button class="ghost2" id="lanClose" type="button">收起</button>
         </div>
       </div>
-      <div class="hd">
-        <div class="ava" id="avaTx">芽</div>
-        <div>
-          <div class="hi" id="hiTx">你好，小朋友</div>
-          <div class="sm" id="hiSub">今天也来练一会儿吧</div>
-        </div>
-      </div>
-      <div class="stats">
-        <div class="stat"><b id="stN">0</b><span>今日题数</span></div>
-        <div class="stat"><b id="stA">--</b><span>正确率</span></div>
-        <div class="stat"><b id="stD">0</b><span>连续天数</span></div>
-      </div>
+
       <!-- v31：每周测验入口。没做的时候是红的，点一下就开始；做完变灰，显示成绩和下周重点 -->
       <div class="wkbar" id="wkBar" style="display:none">
         <span class="wi">&#128197;</span>
@@ -2231,35 +2560,58 @@ html.night .wkbig{color:#7fe3c8}
         </div>
         <span class="wg" id="wkG">开始</span>
       </div>
-      <div class="goalcard">
-        <div class="gt"><span>今天的小目标</span><em id="goalTx">0 / 20 题</em></div>
-        <div class="gtrack"><div class="gfill" id="goalFill"></div></div>
-        <div class="medals" id="medals"></div>
-      </div>
-      <div class="taskcard" id="taskBox" style="display:none"></div>
+
       <button class="big" id="startBtn">开始练习</button>
       <div class="bankline" id="bankLine">题库 0 道</div>
-      <div class="twobtn">
-        <button class="playbtn" id="learnBtn">&#128218; 学一学</button>
-        <button class="playbtn" id="playBtn">&#127918; 玩一玩</button>
+      <div class="taskcard" id="taskBox" style="display:none"></div>
+
+      <div class="quad">
+        <button class="qcard q1" id="learnBtn" type="button">
+          <span class="qi"><i>&#128218;</i><b>学一学</b><span>跟课本一课一课走</span></span>
+        </button>
+        <button class="qcard q2" id="playBtn" type="button">
+          <span class="qi"><i>&#127918;</i><b>玩一玩</b><span>10 个小游戏练手速</span></span>
+        </button>
+        <button class="qcard q3" id="writeBtn" type="button">
+          <span class="qi"><i>&#9997;</i><b>学写字</b><span>笔顺动画一笔一笔教</span></span>
+        </button>
+        <button class="qcard q4" id="drillBtn" type="button">
+          <span class="qi"><i>&#9889;</i><b>口算题海</b><span>限时冲，越练越快</span></span>
+        </button>
+        <button class="qcard q5" id="zxBtn" type="button">
+          <span class="qi"><i>&#127919;</i><b>专项训练</b><span>拼音 / 识字 / 看图 / 读题</span></span>
+        </button>
       </div>
-      <div class="twobtn three">
-        <button class="playbtn wr" id="writeBtn">&#9997; 学写字</button>
-        <button class="playbtn dr" id="drillBtn">&#9889; 口算题海</button>
-        <button class="playbtn zx" id="zxBtn">&#127919; 专项训练</button>
-      </div>
+
+      <div class="sec-t">常用</div>
       <div class="tiles">
-        <div class="tile" id="tileHwDay"><i>&#128221;</i><span>今日作业</span></div>
-        <div class="tile" id="tableBtn"><i>&#128290;</i><span>读表跟读</span></div>
-        <div class="tile" id="rewBtn"><i>&#127873;</i><span>我的奖励</span><em id="rewNum">0</em></div>
-        <div class="tile" id="tileWrong"><i>&#9998;</i><span>错题本</span><em id="wrongNum">0</em></div>
-        <div class="tile" id="tileReport"><i>&#128200;</i><span>学习报告</span></div>
-        <div class="tile" id="tileProfile"><i>&#9786;</i><span>个人中心</span></div>
-        <div class="tile" id="tileParent"><i>&#9881;</i><span>家长控制</span></div>
+        <div class="tile" id="tileHwDay"><span class="ti"><i>&#128221;</i><span>今日作业</span></span></div>
+        <div class="tile" id="tableBtn"><span class="ti"><i>&#128290;</i><span>读表跟读</span></span></div>
+        <div class="tile" id="rewBtn"><span class="ti"><i>&#127873;</i><span>我的奖励</span></span><em id="rewNum">0</em></div>
+        <div class="tile" id="tileWrong"><span class="ti"><i>&#9998;</i><span>错题本</span></span><em id="wrongNum">0</em></div>
+        <div class="tile" id="tileReport"><span class="ti"><i>&#128200;</i><span>学习报告</span></span></div>
+        <div class="tile" id="tileProfile"><span class="ti"><i>&#9786;</i><span>个人中心</span></span></div>
+        <div class="tile" id="tileParent"><span class="ti"><i>&#9881;</i><span>家长控制</span></span></div>
       </div>
+      <div class="foot" id="homeFoot">数据只存在这台设备里 · 换设备就是新的一份</div>
     </div>
   </div>
 </section>
+
+<!-- v36：悬浮收纳菜单。锁屏 / 夜间 / 刷新这些工具收起来，首页只留内容 -->
+<div class="dockMask" id="dockMask"></div>
+<div class="dock" id="dock">
+  <div class="dockList">
+    <div class="dl">
+      <button class="ditem" id="dkLock" type="button"><i class="dkico">&#128274;</i><span>锁屏</span></button>
+      <button class="ditem" id="dkNight" type="button"><i class="dkico">&#127769;</i><span>夜间模式</span></button>
+      <button class="ditem" id="dkRF" type="button"><i class="dkico">&#128260;</i><span>刷新数据</span></button>
+      <button class="ditem" id="dkTop" type="button"><i class="dkico">&#8593;</i><span>回到顶部</span></button>
+      <button class="ditem" id="dkSet" type="button"><i class="dkico">&#9881;</i><span>设置</span></button>
+    </div>
+  </div>
+  <button class="fab" id="dockFab" type="button"><span>&#43;</span></button>
+</div>
 
 <!-- ================= 今日作业（v34 孩子端） ================= -->
 <section class="screen" id="hwday">
@@ -2778,14 +3130,6 @@ html.night .wkbig{color:#7fe3c8}
 
     <div class="sec-t">学习专注锁（孩子只能学习）</div>
     <div class="card">
-      <div class="uptipbar" id="upBar">
-        <div class="ut1">有新版本可以更新</div>
-        <div class="ut2" id="upNote">&mdash;</div>
-        <div>
-          <span class="utb go" id="upGo">立即更新</span>
-          <span class="utb later" id="upLater">稍后再说</span>
-        </div>
-      </div>
       <div class="row"><div><div class="k">当前设备</div><div class="d" id="devNow">检测中&hellip;</div></div>
         <button class="iconbtn" id="devDiag">锁法</button></div>
       <div class="row"><div><div class="k">专注锁状态</div><div class="d" id="focusNow">未开启</div></div>
@@ -2802,6 +3146,14 @@ html.night .wkbig{color:#7fe3c8}
 
     <div class="sec-t">软件更新</div>
     <div class="card">
+      <div class="uptipbar" id="upBar">
+        <div class="ut1">有新版本可以更新</div>
+        <div class="ut2" id="upNote">&mdash;</div>
+        <div>
+          <span class="utb go" id="upGo">立即更新</span>
+          <span class="utb later" id="upLater">稍后再说</span>
+        </div>
+      </div>
       <div class="row"><div><div class="k">当前版本</div><div class="d" id="verNow">v32</div></div>
         <button class="iconbtn" id="verCheck">检查</button></div>
       <div class="row"><div><div class="k">更新状态</div><div class="d" id="verState">还没检查</div></div>
@@ -3007,6 +3359,8 @@ function audURL(o){ return o ? (AUDROOT + o.f) : ''; }
 
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
+/* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
+var APP_VER = 'v36';
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -3053,7 +3407,12 @@ function loadS(){
   if (S.set.pin === ('cby' + '888888')) S.set.pin = '888888';
   /* v33：版本号升到 v33，老存档跟着升，免得天天弹"有新版本" */
   /* v34：版本号升到 v34，老存档直接跟上升级，免得天天弹有新版本 */
-  if (S.ver) S.ver.cur = 'v34';
+  /* v36：这里写死过一次 v34，导致网页版每次启动都把自己当成 v34，
+     服务端说 v35 → 永远认为「有新版本」，点了「立即更新」刷新完照样弹。
+     现在统一读构建时打的 APP_VER，刷新一次就追上，不再循环。 */
+  S.ver = S.ver || {};
+  S.ver.cur = APP_VER;
+  if (S.ver.skip === S.ver.cur) S.ver.skip = '';
   /* v17：老数据没有 pick，用「学段 + 题量」补一个默认范围 */
   var _src = (S.set.pick && typeof S.set.pick === 'object') ? S.set.pick : {};
   S.set.pick = { st: _src.st || ((S.set.level && S.set.level !== 'all') ? S.set.level : 'k'),
@@ -3393,12 +3752,32 @@ function show(id){
   el(id).className = 'screen on';
   animIn(id);
   stopSpeak();
+  /* v36：悬浮收纳菜单只在首页出现 */
+  if (id === 'home') dockShow(); else dockHide();
   /* v16：换页就停掉正在讲的老师语音，免得串台 */
   try{ if (id !== 'unit'){ AUTOBOOK = 0; if (typeof audStop === 'function') audStop(); } }catch(e0){}
 }
 function scrollTop(id){
   var box = el(id).getElementsByClassName('scroll')[0];
   if (box) box.scrollTop = 0;
+}
+/* v36：悬浮收纳菜单开关 */
+function dockClose(){
+  var d = el('dock');
+  if (d) d.className = 'dock on';
+  if (el('dockMask')) el('dockMask').className = 'dockMask';
+}
+function dockShow(){
+  var d = el('dock');
+  if (!d) return;
+  d.className = 'dock on';
+  if (el('dockMask')) el('dockMask').className = 'dockMask';
+}
+function dockHide(){
+  var d = el('dock');
+  if (!d) return;
+  d.className = 'dock';
+  if (el('dockMask')) el('dockMask').className = 'dockMask';
 }
 /* v19：每次切页把 .wrap 的错峰进场重放一遍，全站每一屏都有进场动画 */
 function animIn(id){
@@ -6434,6 +6813,36 @@ function bind(){
   el('hwdayBack').onclick = function(){ show('home'); };
   el('tileParent').onclick = openParent;
 
+  /* v36：悬浮收纳菜单。三个老浮钮留着（JS 还挂着），实际操作由这里代点 */
+  if (el('dockFab')) el('dockFab').onclick = function(){
+    var d = el('dock');
+    if (!d) return;
+    if (d.className.indexOf('open') >= 0) dockClose();
+    else {
+      d.className = 'dock on open';
+      if (el('dockMask')) el('dockMask').className = 'dockMask on';
+    }
+  };
+  if (el('dockMask')) el('dockMask').onclick = function(){ dockClose(); };
+  function dockTap(fromId, toId){
+    if (!el(fromId)) return;
+    el(fromId).onclick = function(){
+      dockClose();
+      var t = el(toId);
+      if (t && typeof t.onclick === 'function'){ setTimeout(function(){ t.onclick(); }, 60); }
+    };
+  }
+  dockTap('dkLock', 'lockBtn');
+  dockTap('dkNight', 'themeBtn');
+  dockTap('dkRF', 'rfBtn');
+  dockTap('dkSet', 'tileParent');
+  if (el('dkTop')) el('dkTop').onclick = function(){
+    dockClose();
+    scrollTop('home');
+  };
+  if (el('hNight')) el('hNight').onclick = function(){ themeNext(); };
+  dockHide();
+
   el('quitBtn').onclick = function(){
     if (confirm('先休息一下？已经做过的 ' + (idx + (locked ? 1 : 0)) + ' 题都会存下来。')) toHome();
   };
@@ -8711,6 +9120,9 @@ function hideUpBar(){
 function verGo(){
   if (!S.ver || !S.ver.newV){ toast('已经是最新的了'); return; }
   var d = devInfo();
+  /* v36：先收掉提示条，再去刷新，避免刷完还挂着让人以为没更新 */
+  hideUpBar();
+  if (el('verState')) el('verState').innerHTML = '正在更新到 ' + S.ver.newV + ' …';
   if (d.apk){
     try{ location.href = 'http://127.0.0.1:8099/'; return; }catch(e){}
   }
@@ -8718,13 +9130,13 @@ function verGo(){
   location.reload();
 }
 function checkUpdate(manual){
-  if (!S.ver) S.ver = {cur:'v32'};
+  if (!S.ver) S.ver = {cur:APP_VER};
   if (!apiUsable()){
     if (el('verState')) el('verState').innerHTML = '离线使用，不检查更新';
     if (manual) toast('离线包，不检查');
     return;
   }
-  var cur = S.ver.cur || 'v34';
+  var cur = S.ver.cur || APP_VER;
   xget(apiBase() + '/api/ver?cur=' + encodeURIComponent(cur), function(t){
     var d = jsonOf(t);
     S.ver.last = new Date().getTime();
