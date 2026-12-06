@@ -1703,6 +1703,8 @@ html.night #rfBtn{border-color:rgba(255,255,255,.12)}
  background:linear-gradient(135deg,#5b83ff,#2fc3a8);color:#fff}
 
 /* ===== v35：AI 老师教做作业 ===== */
+#hwTeach .tqbox{padding-top:7vh}
+#hwTeach .tqhd b{font-size:20px}
 .hwstep{display:-webkit-flex;display:flex;display:flex;-webkit-align-items:center;align-items:center;
  background:#fff;border-radius:18px;padding:16px 14px;margin-bottom:10px;
  box-shadow:0 8px 20px rgba(28,50,95,.08)}
@@ -3353,8 +3355,9 @@ function hwTeach(i){
 function hwTeachShow(task, steps, tip){
   var box = el('hwTeach');
   if (!box) return;
-  var h = '<div class="tqbox"><div class="tqhd"><b>AI 老师教你做</b><em>' +
-          hwEsc(task) + '</em></div>';
+  var h = '<div class="tqbox"><div class="tqhd"><b>AI 老师教你做</b></div>' +
+          '<div class="tqq" style="margin-bottom:6px"><div class="tqn">今天这一段</div>' +
+          '<div class="tqt" style="font-size:17px;line-height:1.6">' + hwEsc(task) + '</div></div>';
   for (var i = 0; i < steps.length; i++){
     var tt = String(steps[i].t || '').replace(/^第[一二三四五六七八九十]+步[：:、\s]*/, '');
     h += '<div class="hwstep" data-hwt="say" data-i="' + i + '">' +
@@ -5568,7 +5571,7 @@ function flStart(mode, lv){
   var c = FLCFG[mode][lv - 1];
   FL.mode = mode; FL.lv = lv; FL.round = 0; FL.right = 0; FL.total = c.n;
   gameHead((mode === 'sub' ? '减法闪电' : '加减混合') +
-           ' · 第' + lv + '关');
+           ' Lv.' + lv);
   flNext();
 }
 
@@ -7247,7 +7250,11 @@ function tzGrid(zh){
 
 function bkHead(uid, o, label, n, tot){
   /* v26：按人教版课本做页眉：左出版社，右页码 */
-  return '<div class="rjhead"><span class="rjh-l">人民教育出版社 · 部编版</span>' +
+  /* v35：语文是部编版，数学是人教版，英语是 PEP，别一律写部编版 */
+  var sid = (o && o.sub && o.sub.id) || 'cn';
+  var pb = sid === 'cn' ? '人民教育出版社 · 部编版'
+         : (sid === 'en' ? 'PEP · 人教版' : '人民教育出版社 · 人教版');
+  return '<div class="rjhead"><span class="rjh-l">' + pb + '</span>' +
          '<span class="rjh-r">' + o.sub.name + ' · ' + label + ' · ' + n + '/' + tot + '</span></div>';
 }
 function rjFoot(n){
