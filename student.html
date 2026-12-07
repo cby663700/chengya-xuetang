@@ -2,6 +2,141 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<script>
+/* ===== v51：最早期兜底（放在样式之前，越早越好） =====
+   老设备（iPad mini 1 / iOS 9、安卓 4-6 老 WebView）缺一批新 API，
+   这里先补齐；同时把封面变成"能看病"的：脚本没跑起来、跑起来报错、
+   还是单纯解析太慢，用户都能在封面上看到一句话，不用再靠猜。 */
+(function(){
+  var W = window;
+  W.__ERRS__ = [];
+  function tip(msg, bad){
+    try{
+      var d = document.getElementById('cvTip');
+      if (!d) return;
+      if (!msg){ d.className = 'cvload'; d.innerHTML = ''; return; }
+      d.className = 'cvload on' + (bad ? ' bad' : '');
+      d.innerHTML = msg;
+    }catch(e){}
+  }
+  W.__cvTip = tip;
+  function onErr(m, src, l, c, err){
+    var s = (err && err.message) ? String(err.message) : String(m || 'unknown');
+    try{ W.__ERRS__.push(s + ' @' + (l || 0) + ':' + (c || 0)); }catch(e){}
+    /* 只报真错误；资源 404 之类不覆盖封面提示 */
+    if (/Script error/i.test(s)) return false;
+    tip('加载出错：' + s + '<br>第 ' + (l || 0) + ' 行 —— 截图发给作者就能定位', 1);
+    return false;
+  }
+  W.onerror = onErr;
+  try{ W.addEventListener('error', function(e){
+    if (!e) return;
+    if (e.error || e.message) onErr(e.message, e.filename, e.lineno, e.colno, e.error);
+  }, false); }catch(e0){}
+
+  /* ---------- 缺 API 补齐 ---------- */
+  if (!String.prototype.includes) String.prototype.includes = function(s, i){ return this.indexOf(s, i || 0) !== -1; };
+  if (!Array.prototype.includes) Array.prototype.includes = function(v, i){ return this.indexOf(v, i || 0) !== -1; };
+  if (!Array.prototype.find) Array.prototype.find = function(fn, ctx){
+    for (var k = 0; k < this.length; k++) if (fn.call(ctx, this[k], k, this)) return this[k];
+    return undefined;
+  };
+  if (!Array.from) Array.from = function(o){
+    var a = []; if (!o) return a;
+    if (typeof o.length === 'number'){ for (var k = 0; k < o.length; k++) a.push(o[k]); return a; }
+    for (var p in o) if (Object.prototype.hasOwnProperty.call(o, p)) a.push(o[p]);
+    return a;
+  };
+  if (!Object.assign) Object.assign = function(tgt){
+    if (!tgt) tgt = {};
+    for (var k = 1; k < arguments.length; k++){
+      var s = arguments[k]; if (!s) continue;
+      for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p)) tgt[p] = s[p];
+    }
+    return tgt;
+  };
+  var EP = (W.Element && Element.prototype) || null;
+  if (EP && !EP.matches){
+    EP.matches = EP.msMatchesSelector || EP.webkitMatchesSelector || function(sel){
+      var d = this.document || this.ownerDocument, n = d.querySelectorAll(sel);
+      for (var k = 0; k < n.length; k++) if (n[k] === this) return true;
+      return false;
+    };
+  }
+  if (EP && !EP.closest){
+    EP.closest = function(sel){
+      var n = this;
+      while (n && n.nodeType === 1){ if (n.matches && n.matches(sel)) return n; n = n.parentNode; }
+      return null;
+    };
+  }
+  if (!W.fetch && W.Promise){
+    W.fetch = function(url, opt){
+      return new Promise(function(res, rej){
+        var x = new XMLHttpRequest();
+        x.open((opt && opt.method) || 'GET', url, true);
+        if (opt && opt.headers) for (var h in opt.headers) { try{ x.setRequestHeader(h, opt.headers[h]); }catch(e){} }
+        x.onload = function(){
+          res({
+            ok: x.status >= 200 && x.status < 300,
+            status: x.status, statusText: x.statusText, url: url,
+            text: function(){ return Promise.resolve(x.responseText); },
+            json: function(){ try{ return Promise.resolve(JSON.parse(x.responseText)); }catch(e){ return Promise.reject(e); } }
+          });
+        };
+        x.onerror = function(){ rej(new Error('network')); };
+        x.ontimeout = function(){ rej(new Error('timeout')); };
+        try{ x.send((opt && opt.body) || null); }catch(e){ rej(e); }
+      });
+    };
+  }
+
+  /* ---------- 设备判断 ---------- */
+  var ua = navigator.userAgent || '';
+  var isiOS = ua.indexOf('iPhone') >= 0 || ua.indexOf('iPad') >= 0 || ua.indexOf('iPod') >= 0;
+  var osv = 0, pOS = ua.indexOf('OS '), pEnd = pOS >= 0 ? ua.indexOf('_', pOS) : -1;
+  if (pOS >= 0 && pEnd > pOS) osv = parseInt(ua.substring(pOS + 3, pEnd), 10) || 0;
+  W.__IOSV = osv;
+  var isOldAndroid = false, pA = ua.indexOf('Android ');
+  if (pA >= 0){ var av = parseInt(ua.substring(pA + 8, pA + 10), 10); isOldAndroid = (av >= 4 && av <= 6); }
+  W.__OLD = (isiOS && osv > 0 && osv <= 10) || (isiOS && !W.fetch) || isOldAndroid;
+
+  /* ---------- 封面上那个按钮：不等主脚本，先接住点击 ---------- */
+  W.__cvTapAt = 0;
+  W.__cvPending = 0;
+  document.addEventListener('click', function(e){
+    var n = e.target || e.srcElement;
+    while (n && n.nodeType === 1 && n.id !== 'cvGo') n = n.parentNode;
+    if (!n || n.id !== 'cvGo') return;
+    if (e.stopPropagation) e.stopPropagation();
+    if (e.preventDefault) e.preventDefault();
+    var now = (new Date()).getTime();
+    if (now - W.__cvTapAt < 400) return;
+    W.__cvTapAt = now;
+    if (typeof W.coverGo === 'function'){
+      try{ W.coverGo(); }
+      catch(err){
+        tip('点开时出了点问题：' + (err && err.message ? err.message : err) + '（已尝试直接进首页）', 1);
+        try{ var cv = document.getElementById('cover'); if (cv) cv.className = 'screen'; }catch(e2){}
+      }
+    } else {
+      W.__cvPending = 1;
+      tip('还在加载（这台设备偏慢）。点击已记下，加载完会自动进首页。');
+    }
+  }, true);
+
+  /* ---------- 长时间没跑完就说话 ---------- */
+  setTimeout(function(){
+    if (W.__BOOTED) return;
+    tip('页面还在加载' + (W.__OLD ? '（这台设备偏老，慢一些是正常的）' : '') + '，再等等，不用反复点。');
+  }, 8000);
+  setTimeout(function(){
+    if (W.__BOOTED) return;
+    tip('加载超过 20 秒，可能被系统中断了。<br>建议关掉这页重开一次，或换手机/电脑打开同一地址。<br>' +
+        '记录：' + (W.__ERRS__.length ? W.__ERRS__.slice(0, 3).join(' / ') : '没有报错，属于解析太慢'), 1);
+  }, 20000);
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1788,6 +1923,11 @@ html.night .tbbar{background:-webkit-linear-gradient(top,rgba(11,18,32,0),rgba(1
 @keyframes cvshine{0%,70%{left:-45%}100%{left:120%}}
 #cover .cvbtn:active{-webkit-transform:scale(.97);transform:scale(.97)}
 #cover .cvby{margin-top:18px;font-size:13px;color:#93a0b4;letter-spacing:.5px}
+#cover .cvload{display:none;margin:14px auto 0;max-width:86%;padding:8px 12px;border-radius:12px;
+ background:rgba(16,26,44,.55);color:#eaf0ff;font-size:12px;line-height:1.55;text-align:left;
+ word-break:break-word;-webkit-overflow-scrolling:touch}
+#cover .cvload.on{display:block}
+#cover .cvload.bad{background:rgba(170,38,38,.62)}
 #cover .cvby:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
  background:#2fc3a8;margin-right:7px;vertical-align:middle;
  -webkit-animation:cvdot 2.4s infinite;animation:cvdot 2.4s infinite}
@@ -2602,7 +2742,6 @@ html.night .dock.open .dl .ditem.upOff .dkico{background:#1c2739;color:#6b7c92}
  font-size:26px;line-height:32px;color:#c3cddd;font-weight:300}
 html.night .v36h .q5 .qi:after{color:#54637b}
 /* v47：常用格子加到 8 个，两两成行排满，不再需要最后一格通栏 */
-.v36h #tileBrain i{color:#b3255f}
 /* 头像：18 个动物 + 自己传一张，六列排下来不挤 */
 .pfava b{width:44px;height:44px;line-height:44px;font-size:22px;border-radius:13px;margin:4px}
 .pfava b.up{background:#eef3ff;color:#3b6bff;font-size:24px;font-weight:400;
@@ -2640,103 +2779,6 @@ html.night .dbcard p{color:#8b9ab2}
 html.night .dbcard textarea{background:#111826;border-color:#26324a;color:#c9d6ea}
 html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
 
-/* ============ v47 练脑（前额叶 / 视错觉训练） ============ */
-.v36h #tileBrain i{background:-webkit-linear-gradient(140deg,#ffeaf3,#ffd9e8);background:linear-gradient(140deg,#ffeaf3,#ffd9e8)}
-.braingrid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -6px}
-.bcard{-webkit-flex:0 0 auto;flex:0 0 auto;width:50%;padding:0 6px 12px;box-sizing:border-box;
- text-align:left;font-family:inherit;cursor:pointer}
-.bcard .bic{display:block;position:relative;border-radius:18px;overflow:hidden;background:#070b16;
- box-shadow:0 12px 26px -16px rgba(16,40,90,.55);
- -webkit-transition:-webkit-transform .14s;transition:transform .14s}
-.bcard:active .bic{-webkit-transform:scale(.97);transform:scale(.97)}
-.bcard .bic img{display:block;width:100%}
-.bcard .bdu{position:absolute;left:8px;top:8px;font-size:11px;font-weight:800;color:#fff;
- background:rgba(10,16,32,.6);border-radius:999px;padding:3px 8px}
-.bcard .bov{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 9px;color:#fff;
- background:-webkit-linear-gradient(top,rgba(6,10,22,0),rgba(6,10,22,.92));
- background:linear-gradient(180deg,rgba(6,10,22,0),rgba(6,10,22,.92))}
-.bcard .bov b{display:block;font-size:15px;font-weight:900;letter-spacing:.4px}
-.bcard .bov span{display:block;font-size:11.5px;font-weight:600;color:#9fb3cc;margin-top:2px;
- line-height:1.35}
-.bpv{position:relative;margin:0 auto;max-width:460px;border-radius:20px;overflow:hidden;
- background:#05070f;box-shadow:0 18px 40px -22px rgba(8,20,50,.75)}
-.bvid{display:block;height:56vh;width:auto;max-width:100%;margin:0 auto;background:#000}
-.bpmask{position:absolute;left:0;top:0;right:0;bottom:0;z-index:2;background:rgba(6,10,20,.74);
- display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;
- -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
-.bpmask.off{display:none}
-.bpgo{border:0;border-radius:999px;padding:14px 34px;font-family:inherit;font-size:19px;font-weight:900;
- color:#fff;background:-webkit-linear-gradient(135deg,#4f7bff,#22c9ac);
- background:linear-gradient(135deg,#4f7bff,#22c9ac);box-shadow:0 14px 30px -14px rgba(45,110,255,.9)}
-.bpgo:active{-webkit-transform:scale(.96);transform:scale(.96)}
-.bpgh{font-size:13px;color:#a8b8cf;margin-top:12px;line-height:1.5;text-align:center;padding:0 18px}
-.bprd{position:absolute;left:10px;top:10px;z-index:1;font-size:12px;font-weight:800;color:#fff;
- background:rgba(10,16,32,.66);border-radius:999px;padding:4px 10px}
-.bpbar{max-width:460px;margin:14px auto 0}
-.bptk{height:10px;border-radius:999px;background:#e7ecf5;overflow:hidden}
-.bptf{height:10px;width:0;border-radius:999px;background:-webkit-linear-gradient(90deg,#4f7bff,#22c9ac);
- background:linear-gradient(90deg,#4f7bff,#22c9ac);
- -webkit-transition:width .3s linear;transition:width .3s linear}
-.bptx{font-size:13px;color:#7b8aa3;margin-top:8px;text-align:center}
-.bpbtns{display:-webkit-flex;display:flex;max-width:460px;margin:12px auto 0}
-.bpbtns button{-webkit-flex:1 1 0;flex:1 1 0;margin:0 5px;height:46px;border-radius:14px;
- border:1px solid rgba(22,35,59,.12);background:#fff;color:#2c3d5c;font-family:inherit;
- font-size:15px;font-weight:800}
-.bpbtns button.pri2{background:-webkit-linear-gradient(135deg,#4f7bff,#22c9ac);
- background:linear-gradient(135deg,#4f7bff,#22c9ac);color:#fff;border:0}
-.bpbtns button:active{-webkit-transform:scale(.97);transform:scale(.97)}
-.bpchs{display:-webkit-flex;display:flex;max-width:460px;margin:12px auto 0;
- -webkit-justify-content:center;justify-content:center}
-.bpchs .bch{font-size:13.5px;font-weight:800;color:#5c6c85;background:#fff;
- border:1px solid rgba(22,35,59,.12);border-radius:999px;padding:8px 18px;margin:0 5px}
-.bpchs .bch.on{color:#fff;background:-webkit-linear-gradient(135deg,#4f7bff,#22c9ac);
- background:linear-gradient(135deg,#4f7bff,#22c9ac);border-color:transparent}
-.bptip{max-width:460px;margin:14px auto 0;background:#fff;border:1px solid rgba(22,35,59,.06);
- border-radius:18px;padding:14px 16px;font-size:13.5px;line-height:1.7;color:#5c6c85}
-.bptip b{color:#22334f}
-.bpdone{max-width:460px;margin:14px auto 0;background:#eef7ff;border:1px solid rgba(74,124,247,.2);
- border-radius:18px;padding:14px 16px;display:none}
-.bpdone.on{display:block}
-.bpdone b{display:block;font-size:16px;color:#1b3f8f;font-weight:900}
-.bpdone span{display:block;font-size:13px;color:#5c6c85;margin-top:6px;line-height:1.6}
-.bpdone .bdb{display:-webkit-flex;display:flex;margin-top:10px}
-.bpdone .bdb button{-webkit-flex:1 1 0;flex:1 1 0;height:42px;border-radius:12px;border:0;
- font-family:inherit;font-size:14.5px;font-weight:800;margin-right:8px}
-.bpdone .bdb button:last-child{margin-right:0}
-.bpdone .bda{background:-webkit-linear-gradient(135deg,#4f7bff,#22c9ac);
- background:linear-gradient(135deg,#4f7bff,#22c9ac);color:#fff}
-.bpdone .bdc{background:#fff;color:#3d4f6b;border:1px solid rgba(22,35,59,.12)}
-.bwebitem{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
- padding:12px 0;border-bottom:1px solid rgba(22,35,59,.07)}
-.bwebitem:last-child{border-bottom:0}
-.bwebitem .wn{-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0}
-.bwebitem .wn b{display:block;font-size:14.5px;font-weight:800;color:#22334f;line-height:1.4}
-.bwebitem .wn i{display:block;font-style:normal;font-size:12px;color:#8b98ad;margin-top:3px;line-height:1.4}
-.bwebitem .wg{font-size:12px;font-weight:800;color:#3b6ff5;background:rgba(74,124,247,.1);
- border-radius:999px;padding:5px 10px;margin-left:10px;white-space:nowrap}
-.bwsub{font-size:12.5px;color:#93a0b4;line-height:1.6;margin:0 0 4px}
-.bpre{display:block;background:#eef4ff;border:1px solid #cfe0ff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13px;color:#2f5fa8;line-height:1.5}
-.bpre.on{background:#e7f6ec;border-color:#bfe4cb;color:#2b7a45}
-html.night .bpbtns button{background:#1b2330;border-color:rgba(255,255,255,.1);color:#c9d5e6}
-html.night .bpbtns button.pri2{background:-webkit-linear-gradient(135deg,#4f7bff,#22c9ac);
- background:linear-gradient(135deg,#4f7bff,#22c9ac);color:#fff;border:0}
-html.night .bptk{background:#1d2637}
-html.night .bptx{color:#7f8ea4}
-html.night .bpchs .bch{background:#1b2330;border-color:rgba(255,255,255,.1);color:#a9b8cd}
-html.night .bpchs .bch.on{color:#fff;border-color:transparent}
-html.night .bptip{background:#1b2330;border-color:rgba(255,255,255,.07);color:#9cabc1}
-html.night .bptip b{color:#dbe5f5}
-html.night .bpdone{background:#16233a;border-color:rgba(90,150,255,.22)}
-html.night .bpdone b{color:#a9c8ff}
-html.night .bpdone span{color:#9cabc1}
-html.night .bpdone .bdc{background:#222c3f;color:#a9b8cd;border-color:rgba(255,255,255,.1)}
-html.night .bwebitem{border-bottom-color:rgba(255,255,255,.07)}
-html.night .bwebitem .wn b{color:#dbe5f5}
-html.night .bwebitem .wn i{color:#7f8ea4}
-html.night .bwebitem .wg{color:#8fb0ff;background:rgba(120,160,255,.14)}
-html.night .bwsub{color:#7f8ea4}
-html.night .bpre{background:rgba(90,140,255,.12);border-color:rgba(120,160,255,.28);color:#b9cdf5}
-html.night .bpre.on{background:rgba(60,190,120,.14);border-color:rgba(90,210,140,.3);color:#a8e6bd}
 /* ===== v50：使用反馈 ===== */
 .fbtip{background:#eef4ff;border:1px solid #cfe0ff;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.7;color:#2f5fa8;margin-bottom:12px}
 .fbchips{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px 8px}
@@ -2796,6 +2838,7 @@ html.night .fbmsg{color:#93a6bd}
       <div class="cvchips"><span>学一学</span><span>口算题海</span><span>读表跟读</span><span>拍作业</span></div>
       <button class="cvbtn" id="cvGo">开始今天的学习</button>
       <div class="cvby" id="cvBy">今天也要加油哦</div>
+      <div class="cvload" id="cvTip"></div>
     </div>
   </div>
 
@@ -2900,7 +2943,6 @@ html.night .fbmsg{color:#93a6bd}
         <div class="tile" id="tileHwDay"><span class="ti"><i>&#128221;</i><span>今日作业</span></span></div>
         <div class="tile" id="tableBtn"><span class="ti"><i>&#128290;</i><span>读表跟读</span></span></div>
         <div class="tile" id="rewBtn"><span class="ti"><i>&#127873;</i><span>我的奖励</span></span><em id="rewNum">0</em></div>
-        <div class="tile" id="tileBrain"><span class="ti"><i>&#129504;</i><span>练脑</span></span><em id="brainNum">0</em></div>
         <div class="tile" id="tileWrong"><span class="ti"><i>&#9998;</i><span>错题本</span></span><em id="wrongNum">0</em></div>
         <div class="tile" id="tileReport"><span class="ti"><i>&#128200;</i><span>学习报告</span></span></div>
         <div class="tile" id="tileProfile"><span class="ti"><i>&#9786;</i><span>个人中心</span></span></div>
@@ -3014,61 +3056,6 @@ html.night .fbmsg{color:#93a6bd}
   </div></div>
 </section>
 
-<!-- ================= v47 练脑：前额叶 / 视错觉训练 ================= -->
-<section class="screen" id="brain">
-  <div class="bar"><div class="r">
-    <button class="back" id="brainBack">&#8249; 返回</button>
-    <div class="ttl">练脑</div>
-    <div style="width:74px"></div>
-  </div></div>
-  <div class="scroll"><div class="wrap">
-    <div class="zxsub" id="brainSub">每天 3 分钟，练专注、练眼力。点一个开始，训练期间视频会一直循环播。</div>
-    <div class="bpre" id="brainPre">&#8681; 把 6 条视频先下到本机（共约 3 MB，下完点哪个都秒开，断网也能练）</div>
-    <div class="braingrid stag" id="brainGrid"></div>
-    <div class="sec-t">网上同类的训练视频</div>
-    <div class="card">
-      <div class="bwsub">这些是别人做的同类训练，版权在原站，这里只做索引，点一下跳过去看原片。</div>
-      <div id="brainWeb"></div>
-    </div>
-    <div style="height:16px"></div>
-  </div></div>
-</section>
-
-<section class="screen" id="brainPlay">
-  <div class="bar"><div class="r">
-    <button class="back" id="bpBack">&#8249; 返回</button>
-    <div class="ttl" id="bpTtl">练脑</div>
-    <div style="width:74px"></div>
-  </div></div>
-  <div class="scroll"><div class="wrap">
-    <div class="bpv" id="bpBox">
-      <video id="bpVideo" class="bvid" playsinline webkit-playsinline loop muted preload="metadata"></video>
-      <div class="bprd" id="bpRound">第 1 轮</div>
-      <div class="bpmask" id="bpMask">
-        <button class="bpgo" id="bpGo" type="button">&#9654; 开始训练</button>
-        <span class="bpgh" id="bpGh">点一下开始。视频会一直循环播，时间到自动结束。</span>
-      </div>
-    </div>
-    <div class="bpbar">
-      <div class="bptk"><div class="bptf" id="bpFill"></div></div>
-      <div class="bptx" id="bpTx">选好时长，点开始</div>
-    </div>
-    <div class="bpchs" id="bpChs">
-      <span class="bch on" data-s="60">1 分钟</span>
-      <span class="bch" data-s="120">2 分钟</span>
-      <span class="bch" data-s="180">3 分钟</span>
-    </div>
-    <div class="bpbtns">
-      <button id="bpToggle" type="button">暂停</button>
-      <button id="bpMute" type="button">&#128263; 声音关</button>
-      <button id="bpFull" type="button">全屏</button>
-    </div>
-    <div class="bptip" id="bpTip"></div>
-    <div class="bpdone" id="bpDone"></div>
-    <div style="height:16px"></div>
-  </div></div>
-</section>
-
 <!-- ================= v50 使用反馈：想改什么直接写，AI 先认一遍 ================= -->
 <section class="screen" id="fbPage">
   <div class="bar"><div class="r">
@@ -3080,7 +3067,7 @@ html.night .fbmsg{color:#93a6bd}
     <div class="fbtip">哪好用、哪别扭、想加什么题库、想要什么功能、哪个功能要加强——都能写。<br>
       提交后云端会先让 AI 认一遍：归到哪个模块、有多急、怎么改、改完拿什么点着验。你写的每一条都会留档。</div>
     <div class="fbchips" id="fbCats"></div>
-    <textarea class="fbta" id="fbTxt" maxlength="800" placeholder="比如：练脑第三条一进去是黑屏，要等十几秒才出画面；希望能加二年级下册的看拼音写词语。"></textarea>
+    <textarea class="fbta" id="fbTxt" maxlength="800" placeholder="比如：错题本里同类的题能不能合成一组；希望能加二年级下册的看拼音写词语。"></textarea>
     <input class="fbin" id="fbCon" maxlength="60" placeholder="留个联系方式（可不填，方便回你）" />
     <button class="fbsend" id="fbSend" type="button">提交反馈</button>
     <div class="fbmsg" id="fbMsg"></div>
@@ -3772,7 +3759,7 @@ function audURL(o){ return o ? (AUDROOT + o.f) : ''; }
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v50';
+var APP_VER = 'v51';
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -3786,8 +3773,6 @@ var DEF = { child:{name:'', ava:'', grade:''},
                  rewards:[{id:'tv', n:'看电视 30 分钟', pt:30, min:30, ic:'tv'},
                           {id:'gm', n:'玩游戏 20 分钟', pt:20, min:20, ic:'gm'},
                           {id:'sk', n:'挑一个零食', pt:15, min:0, ic:'sk'}]},
-            /* v47 练脑：n=练了几次；by=每个项目的次数；days=每天几次；sec=累计训练秒数 */
-            brain:{n:0, by:{}, days:{}, sec:0, last:0},
             days:{}, wrong:{}, total:0, totalRight:0,
             /* v25：可用积分 / 历史总积分 / 兑换券 / 读表打勾 */
             pt:0, ptAll:0, cp:[], tblD:{},
@@ -8107,8 +8092,6 @@ function renderHome(){
     var _p = ptGet();
     el('rewNum').innerHTML = _p;
   }
-  /* v47：练脑角标跟着首页一起刷 */
-  try{ brainSyncBadge(); }catch(eB){}
   /* v31：周测横幅跟着首页一起刷（这才是真正生效的那个 renderHome） */
   wkRender();
 }
@@ -8142,8 +8125,6 @@ function renderReport(){
        '<div class="row"><div class="k">累计</div><div class="k">' + tot + ' 题 · ' + acc + '</div></div>' +
        '<div class="row"><div class="k">连续天数</div><div class="k">' + streak() + ' 天</div></div>' +
        '<div class="row"><div class="k">小游戏</div><div class="k">' + gamesTotal() + ' 场</div></div>' +
-       /* v47：练脑训练单独一行，家长一眼看到孩子练了几次、多少分钟 */
-       '<div class="row"><div class="k">练脑</div><div class="k">' + brainS().n + ' 次 · ' + brainTotalMin() + ' 分钟</div></div>' +
        '<div class="row"><div class="k">错题本</div><div class="k">' + wrongCount() + ' 题</div></div>' +
        '</div>';
   h += '<div class="sec-t">能力评估</div><div class="card">' + evalRowsHTML() + '</div>';
@@ -9419,473 +9400,6 @@ function openStory(i){
 }
 function storyChip(){ openStory(parseInt(this.getAttribute('data-st'), 10)); }
 
-/* ================= v47 练脑：循环播放的训练视频 =================
-   ① BRAIN_DB：站内自托管的训练片，训练时一直循环播
-   ② BRAIN_WEB：网上同类训练（版权在原站，只做索引，点了跳出去看）
-   数据落在 S.brain：练了几次、每个项目几次、每天几次、累计秒数 */
-var BRAIN_HOST = 'https://cby663700.github.io/chengya-xuetang/';
-var BRAIN_DB = [
-  {k:'sphere', n:'转向判断', s:'盯住金色箭头，看球往哪边转', tag:'10 秒',
-   by:'你上传的视频', v:'brain/judge_sphere.mp4', p:'brain/judge_sphere.jpg',
-   how:'球一直在转，方向会突然换。盯住金色的箭头，判断这一下是往左还是往右，心里跟着念“左、右”。眼睛别乱跑。'},
-  {k:'flip', n:'前后翻转', s:'把图形前后两面在心里换过来', tag:'38 秒',
-   by:'你上传的视频', v:'brain/mirror_arrow.mp4', p:'brain/mirror_arrow.jpg',
-   how:'盯着这个双箭头形状，大脑会自己把它翻过来。你要做的是主动把前面和后面换一下，换成功的那一瞬间图形会突然“翻面”。'},
-  {k:'cube', n:'立方体转向', s:'盯住亮面，判断它往哪边转', tag:'10 秒',
-   by:'按同一风格生成', v:'brain/cube_rotate.mp4', p:'brain/cube_rotate.jpg',
-   how:'立方体一直在转，亮的那一面朝着你。盯住亮面，判断它现在正往左边转还是往右边转。'},
-  {k:'pursuit', n:'追视小球', s:'头别动，眼睛跟着小球走', tag:'12 秒',
-   by:'按同一风格生成', v:'brain/pursuit_ball.mp4', p:'brain/pursuit_ball.jpg',
-   how:'头保持不动，只用眼睛跟着发光的小球走，眼球要平滑地追，不要一跳一跳。'},
-  {k:'stripe', n:'条纹方向', s:'用余光判断两块条纹各往哪跑', tag:'12 秒',
-   by:'按同一风格生成', v:'brain/scan_stripes.mp4', p:'brain/scan_stripes.jpg',
-   how:'上下两块条纹一直在动。盯住中间那个小蓝点，用余光判断上面和下面分别往左还是往右跑。'},
-  {k:'schulte', n:'舒尔特方格', s:'按 1 到 25 的顺序把数字找出来', tag:'15 秒',
-   by:'按同一风格生成', v:'brain/schulte_grid.mp4', p:'brain/schulte_grid.jpg',
-   how:'按 1 到 25 的顺序把数字找出来，眼睛快扫，不要用手指点着数。'}
-];
-var BRAIN_WEB = [
-  {n:'每日前额叶训练 · 交换前后两面', s:'抖音 · 88 赞 · 与站内第 2 条同源', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7705941400483466746'},
-  {n:'每日前额叶训练 · 视觉辨别', s:'抖音 · 1312 赞 · 两图找不同', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7667483031069871394'},
-  {n:'每日脑力训练 · 反向旋转', s:'抖音 · 131 赞 · 字与转盘反向', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7700494998063664447'},
-  {n:'带外框汉字 · 只读白字说颜色', s:'抖音 · 14 赞 · 干扰抑制（红框 vs 白字）', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7672730970148309221'},
-  {n:'盯住圆心 · 激活前额叶', s:'抖音 · 1.6 万赞 · 中心注视 + 余光', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7552381621895843135'},
-  {n:'你能控制兔子的转动方向吗', s:'抖音 · 42 赞 · 旋转方向错觉', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7706560527182400795'},
-  {n:'让箭头反转：训练大脑前额叶', s:'抖音 · 163 赞 · 箭头视错觉', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7710441838365382986'},
-  {n:'花盆往哪边转？正向还是逆向', s:'抖音 · 1171 赞 · 旋转方向错觉', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7710187959806816346'},
-  {n:'抗干扰视觉追踪：盯住圈住的球', s:'抖音 · 20 秒追视 + 橙色干扰', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7689018485740965171'},
-  {n:'5 道视错觉，前 4 题都在骗眼睛', s:'抖音 · 方块深浅 / 灰线歪平 / 黑点', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7704250781150530866'},
-  {n:'大脑增肌 DAY109：其实都一样', s:'抖音 · 大小错觉 + 舒尔特方格', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7709416978275978536'},
-  {n:'大脑增肌 DAY113：变化盲视找形近字', s:'抖音 · 整片同字里找不同的那一格', t:'抖音',
-   u:'https://www.iesdouyin.com/share/video/7709787046730009890'},
-  {n:'清除脑雾：前额叶冲动抑制训练', s:'B 站 · 1.6 万播放 · 原片较长', t:'B 站',
-   u:'https://www.bilibili.com/video/BV1tdW7zGEB3/'},
-  {n:'BrainHQ 视觉扫视（条纹内外移动）', s:'neuronlearning · 官方训练说明与范例', t:'官网',
-   u:'https://www.neuronlearning.co.kr/speed4'}
-];
-var BP = {i:-1, dur:60, left:0, tid:0, round:1, on:0, err:0, last:-1};
-
-function brainS(){
-  if (!S.brain || typeof S.brain !== 'object') S.brain = {n:0, by:{}, days:{}, sec:0, last:0};
-  var b = S.brain;
-  if (typeof b.n !== 'number') b.n = 0;
-  if (!b.by || typeof b.by !== 'object') b.by = {};
-  if (!b.days || typeof b.days !== 'object') b.days = {};
-  if (typeof b.sec !== 'number') b.sec = 0;
-  return b;
-}
-function brainToday(){ var b = brainS(); return b.days[tk()] || 0; }
-function brainRate(k){ var b = brainS(); return b.by[k] || 0; }
-function brainTotalMin(){ var b = brainS(); return Math.round((b.sec || 0) / 60); }
-function brainSyncBadge(){
-  var bn = el('brainNum');
-  if (!bn) return;
-  var t = brainToday();
-  bn.innerHTML = t;
-  bn.className = t > 0 ? 'on' : '';
-}
-
-function renderBrain(){
-  var h = '', i, d, cs, w, ws, j, it;
-  for (i = 0; i < BRAIN_DB.length; i++){
-    d = BRAIN_DB[i];
-    h += '<div class="bcard" data-bi="' + i + '">' +
-           '<span class="bic">' +
-             '<img src="' + BRAIN_HOST + d.p + '" alt="">' +
-             '<span class="bdu">' + d.tag + '</span>' +
-             '<span class="bov"><b>' + d.n + '</b><span>' + d.s + '</span></span>' +
-           '</span>' +
-         '</div>';
-  }
-  var g = el('brainGrid');
-  if (g){
-    g.innerHTML = h;
-    cs = g.getElementsByClassName('bcard');
-    for (i = 0; i < cs.length; i++){ cs[i].onclick = bpPick; }
-  }
-  for (j = 0; j < BRAIN_WEB.length; j++){
-    it = BRAIN_WEB[j];
-    w += '<div class="bwebitem" data-wj="' + j + '">' +
-           '<div class="wn"><b>' + it.n + '</b><i>' + it.s + '</i></div>' +
-           '<span class="wg">' + it.t + ' &#8250;</span>' +
-         '</div>';
-  }
-  var wb = el('brainWeb');
-  if (wb){
-    wb.innerHTML = w;
-    ws = wb.getElementsByClassName('bwebitem');
-    for (j = 0; j < ws.length; j++){ ws[j].onclick = bpWeb; }
-  }
-  if (el('brainSub')){
-    el('brainSub').innerHTML = '每天 3 分钟，练专注、练眼力。已经练了 ' + brainS().n +
-      ' 次、共 ' + brainTotalMin() + ' 分钟。点一个开始，训练期间视频会一直循环播。';
-  }
-  brainSyncBadge();
-}
-function bpPick(){
-  var i = parseInt(this.getAttribute('data-bi'), 10);
-  bpOpen(i || 0);
-}
-function bpWeb(){
-  var j = parseInt(this.getAttribute('data-wj'), 10), it = BRAIN_WEB[j], ok = null;
-  if (!it) return;
-  try{ ok = window.open(it.u, '_blank'); }catch(e){ ok = null; }
-  if (!ok){ try{ location.href = it.u; }catch(e2){} }
-}
-function openBrain(){
-  show('brain');
-  renderBrain();
-  scrollTop('brain');
-}
-/* v48：视频不走 <video src> 直连。
-   实测：这条 mp4 走媒体加载器时 206 头回来了，body 一直不结束，<video> 永远卡在
-   readyState 0 / videoWidth 0（同页公网同尺寸文件正常，排除编码、尺寸、元素宽度）。
-   改成 fetch 整段拿成 Blob、用 blob: 地址喂播放器，实测 rs=4、画面正常出。
-   顺手下到本机 Cache Storage，第二次点同一项秒开，断网也能练。 */
-var VID_CACHE = 'cy-vid-v1';
-/* 告诉后台预取先停一停：同域只有 6 条连接，别跟孩子要的视频抢带宽 */
-function bpSwMsg(v){
-  try{
-    if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return;
-    navigator.serviceWorker.getRegistration().then(function(r){
-      if (r && r.active && r.active.postMessage) r.active.postMessage({ t: 'vid', v: v ? 1 : 0 });
-    })['catch'](function(){});
-  }catch(e){}
-}
-function bpLoadTip(p, txt){
-  if (BP.on) return;
-  if (el('bpGh')) el('bpGh').innerHTML = txt;
-  if (el('bpGo')) el('bpGo').style.visibility = (p >= 100) ? '' : 'hidden';
-}
-function bpTakeVideo(url){
-  if (!window.caches || !caches.open) return Promise.resolve(null);
-  try{
-    return caches.open(VID_CACHE).then(function(c){
-      return c.match(url).then(function(hit){
-        return hit ? hit.blob() : null;
-      });
-    })['catch'](function(){ return null; });
-  }catch(e){ return Promise.resolve(null); }
-}
-function bpFetchVideo(url, onPct){
-  return fetch(url, { cache: 'no-store' }).then(function(r){
-    if (!r || !r.ok) throw new Error('http ' + (r ? r.status : 0));
-    var total = 0, body = r.body;
-    try{ total = parseInt(r.headers.get('content-length') || '0', 10); }catch(e){ total = 0; }
-    if (!body || !body.getReader){
-      return r.blob().then(function(b){ onPct(100); return b; });
-    }
-    var rd = body.getReader(), got = 0, parts = [];
-    var pump = function(){
-      return rd.read().then(function(s){
-        if (s.done){ onPct(100); return new Blob(parts, { type: 'video/mp4' }); }
-        parts.push(s.value);
-        got += s.value.length;
-        onPct(total ? Math.min(99, Math.round(got / total * 100)) : 50);
-        return pump();
-      });
-    };
-    return pump();
-  });
-}
-function bpStoreVideo(url, b){
-  if (!window.caches || !caches.open) return;
-  try{
-    if (typeof Response !== 'function') return;
-    caches.open(VID_CACHE).then(function(c){
-      return c.put(url, new Response(b, { headers: { 'Content-Type': 'video/mp4' } }));
-    })['catch'](function(){ return null; });
-  }catch(e){}
-}
-function bpUseBlob(b){
-  var v = el('bpVideo');
-  if (!v || !b) return;
-  if (BP.burl){ try{ URL.revokeObjectURL(BP.burl); }catch(e){} BP.burl = 0; }
-  try{
-    var u = URL.createObjectURL(b);
-    BP.burl = u;
-    v.src = u;
-    v.load();
-  }catch(e2){ BP.err = 1; bpErr(); return; }
-  bpLoadTip(100, '视频准备好了，点开始');
-  if (BP.on){
-    try{
-      var pr = v.play();
-      if (pr && pr['catch']) pr['catch'](function(){});
-    }catch(e3){}
-  }
-}
-function bpLoadVideo(d){
-  var url = BRAIN_HOST + d.v, v = el('bpVideo');
-  if (!v) return;
-  BP.err = 0; BP.pct = 0;
-  if (BP.mem && BP.mem[url]){ bpUseBlob(BP.mem[url]); return; }
-  bpSwMsg(1);
-  bpLoadTip(0, '视频加载中…（第一次要下一小会儿，下过就一直在本机）');
-  var wd = setTimeout(function(){
-    if (!BP.pct){ bpLoadTip(0, '网速有点慢，视频在后台接着下。先照说明练，计时一样算。'); }
-  }, 20000);
-  bpTakeVideo(url).then(function(b){
-    return b || bpFetchVideo(url, function(p){
-      BP.pct = p;
-      bpLoadTip(p, p >= 100 ? '视频准备好了，点开始' : '视频加载中 ' + p + '%');
-    });
-  }).then(function(b){
-    clearTimeout(wd);
-    bpSwMsg(0);
-    BP.mem = BP.mem || {};
-    BP.mem[url] = b;
-    bpStoreVideo(url, b);
-    bpUseBlob(b);
-    return 1;
-  })['catch'](function(){ clearTimeout(wd); bpSwMsg(0); bpErr(); });
-}
-/* 一次把 6 条都拉下来存本机：网慢的时候先点这个，之后点哪个都秒开 */
-function bpPreAll(){
-  if (BP.pre) return;
-  BP.pre = 1;
-  var n = BRAIN_DB.length, done = 0, i = 0;
-  if (el('brainPre')) el('brainPre').className = 'bpre';
-  var tip = function(t){ if (el('brainPre')) el('brainPre').innerHTML = t; };
-  tip('正在下到本机 0 / ' + n + '（下的时候可以先看说明，别去点播放）');
-  bpSwMsg(1);
-  var step = function(){
-    if (i >= n){
-      BP.pre = 0;
-      bpSwMsg(0);
-      if (el('brainPre')) el('brainPre').className = 'bpre on';
-      tip('6 条都存到本机了，之后点哪个都秒开，没网也能练');
-      return Promise.resolve();
-    }
-    var d = BRAIN_DB[i++], url = BRAIN_HOST + d.v;
-    if (BP.mem && BP.mem[url]){
-      done++;
-      tip('正在下到本机 ' + done + ' / ' + n);
-      return step();
-    }
-    return bpFetchVideo(url, function(p){
-      tip('正在下 ' + d.n + ' ' + p + '%（已好 ' + done + ' / ' + n + '）');
-    }).then(function(b){
-      BP.mem = BP.mem || {};
-      BP.mem[url] = b;
-      bpStoreVideo(url, b);
-      done++;
-      tip('正在下到本机 ' + done + ' / ' + n);
-      return step();
-    })['catch'](function(){ return step(); });
-  };
-  step();
-}
-function bpOpen(i){
-  var d = BRAIN_DB[i];
-  if (!d) return;
-  BP.i = i; BP.on = 0; BP.err = 0; BP.round = 1; BP.last = -1;
-  if (BP.tid){ clearInterval(BP.tid); BP.tid = 0; }
-  if (el('bpTtl')) el('bpTtl').innerHTML = d.n;
-  if (el('bpRound')) el('bpRound').innerHTML = '第 1 轮';
-  if (el('bpFill')) el('bpFill').style.width = '0';
-  if (el('bpTx')) el('bpTx').innerHTML = '选好时长，点开始';
-  if (el('bpDone')){
-    el('bpDone').className = 'bpdone';
-    el('bpDone').innerHTML = '';
-  }
-  if (el('bpTip')){
-    el('bpTip').innerHTML = '<b>怎么练：</b>' + d.how +
-      '<br><b>播放方式：</b>训练期间这条视频会一直循环播，时间到了自己停。' +
-      '<br><span style="color:#9aa7bb">视频来源：' + d.by + '</span>';
-  }
-  var v = el('bpVideo');
-  if (v){
-    try{
-      v.pause();
-      v.loop = true;
-      v.muted = true;
-      v.volume = 0;
-      v.setAttribute('poster', BRAIN_HOST + d.p);
-      v.removeAttribute('src');
-    }catch(e){}
-    v.onerror = bpErr;
-    v.ontimeupdate = bpRoundSync;
-    v.onended = bpLoopBack;
-  }
-  if (el('bpGo')) el('bpGo').style.visibility = '';
-
-  if (el('bpMute')) el('bpMute').innerHTML = '&#128263; 声音关';
-  if (el('bpToggle')) el('bpToggle').innerHTML = '暂停';
-  if (el('bpGo')) el('bpGo').innerHTML = '&#9654; 开始训练';
-  if (el('bpGh')) el('bpGh').innerHTML = '点一下开始。视频会一直循环播，时间到自动结束。';
-  if (el('bpMask')) el('bpMask').className = 'bpmask';
-  bpLoadVideo(d);
-  show('brainPlay');
-  scrollTop('brainPlay');
-}
-function bpErr(){
-  BP.err = 1;
-  var v = el('bpVideo');
-  if (v){ try{ v.pause(); }catch(e){} }
-  if (el('bpGh')){
-    el('bpGh').innerHTML = '这台设备现在播不了这条视频（可能是没联网，或者浏览器太老）。' +
-      '没关系，照着下面的说明，用计时照样能练。';
-  }
-  if (el('bpGo')){ el('bpGo').innerHTML = '只计时，开始'; el('bpGo').style.visibility = ''; }
-}
-/* loop 属性万一被某些老 WebView 忽略，这里兜一层：播完自己从头再来 */
-function bpLoopBack(){
-  var v = el('bpVideo');
-  if (!v || !BP.on) return;
-  try{ v.currentTime = 0; v.play(); }catch(e){}
-  BP.round++;
-  if (el('bpRound')) el('bpRound').innerHTML = '第 ' + BP.round + ' 轮';
-}
-function bpRoundSync(){
-  var v = el('bpVideo');
-  if (!v) return;
-  var t = v.currentTime || 0;
-  if (BP.last >= 0 && t < BP.last - 0.4){
-    BP.round++;
-    if (el('bpRound')) el('bpRound').innerHTML = '第 ' + BP.round + ' 轮';
-  }
-  BP.last = t;
-}
-function bpStart(){
-  if (BP.i < 0) return;
-  BP.on = 1;
-  BP.left = BP.dur;
-  if (el('bpMask')) el('bpMask').className = 'bpmask off';
-  if (el('bpDone')) el('bpDone').className = 'bpdone';
-  if (el('bpToggle')) el('bpToggle').innerHTML = '暂停';
-  var v = el('bpVideo');
-  if (v && !BP.err){
-    try{ v.currentTime = 0; }catch(e){}
-    try{
-      var pr = v.play();
-      if (pr && pr.catch){ pr.catch(function(){}); }
-    }catch(e2){}
-  }
-  bpTick();
-  if (BP.tid) clearInterval(BP.tid);
-  BP.tid = setInterval(bpTick, 1000);
-}
-function bpTick(){
-  if (!BP.on) return;
-  var total = BP.dur || 60;
-  var used = total - BP.left;
-  if (used < 0) used = 0;
-  if (el('bpFill')) el('bpFill').style.width = Math.round(used / total * 100) + '%';
-  if (el('bpTx')) el('bpTx').innerHTML = '还剩 ' + BP.left + ' 秒 · 第 ' + BP.round + ' 轮';
-  if (BP.left <= 0){ bpFinish(); return; }
-  BP.left--;
-}
-function bpFinish(){
-  BP.on = 0;
-  if (BP.tid){ clearInterval(BP.tid); BP.tid = 0; }
-  var v = el('bpVideo');
-  if (v){ try{ v.pause(); }catch(e){} }
-  if (el('bpFill')) el('bpFill').style.width = '100%';
-  var d = BRAIN_DB[BP.i], b = brainS(), kk = tk();
-  if (d){
-    b.n = (b.n || 0) + 1;
-    b.by[d.k] = (b.by[d.k] || 0) + 1;
-    b.days[kk] = (b.days[kk] || 0) + 1;
-    b.sec = (b.sec || 0) + (BP.dur || 0);
-    b.last = new Date().getTime();
-    try{ saveS(); }catch(e){}
-  }
-  if (el('bpTx')) el('bpTx').innerHTML = '练完了 · ' + Math.round((BP.dur || 60) / 60) + ' 分钟';
-  brainSyncBadge();
-  if (el('bpDone')){
-    el('bpDone').innerHTML = '<b>练完了，先歇一下眼睛</b>' +
-      '<span>今天练了 ' + brainToday() + ' 次，累计 ' + b.n + ' 次、' + brainTotalMin() + ' 分钟。' +
-      '这个项目已经练了 ' + (d ? brainRate(d.k) : 0) + ' 次。</span>' +
-      '<div class="bdb"><button class="bda" id="bpAgain" type="button">再练一轮</button>' +
-      '<button class="bdc" id="bpNext" type="button">换一个</button></div>';
-    el('bpDone').className = 'bpdone on';
-    var ag = el('bpAgain'), nx = el('bpNext');
-    if (ag) ag.onclick = bpStart;
-    if (nx) nx.onclick = bpNextItem;
-  }
-  if (el('bpMask') && !BP.err){
-    el('bpMask').className = 'bpmask';
-    if (el('bpGo')) el('bpGo').innerHTML = '&#8635; 再来一轮';
-    if (el('bpGh')) el('bpGh').innerHTML = '这一轮结束了。想接着练就再点一次，视频会重新开始循环。';
-  }
-}
-function bpNextItem(){
-  var i = (BP.i + 1) % BRAIN_DB.length;
-  bpOpen(i);
-}
-function bpToggle(){
-  var v = el('bpVideo');
-  if (!v) return;
-  if (v.paused || v.ended){
-    if (!BP.err){ try{ v.play(); }catch(e){} }
-    if (BP.on && !BP.tid) BP.tid = setInterval(bpTick, 1000);
-    if (el('bpToggle')) el('bpToggle').innerHTML = '暂停';
-  } else {
-    try{ v.pause(); }catch(e){}
-    if (BP.tid){ clearInterval(BP.tid); BP.tid = 0; }
-    if (el('bpToggle')) el('bpToggle').innerHTML = '继续';
-  }
-}
-function bpMute(){
-  var v = el('bpVideo');
-  if (!v) return;
-  var m = !v.muted;
-  try{ v.muted = m; v.volume = m ? 0 : 1; }catch(e){}
-  if (el('bpMute')) el('bpMute').innerHTML = m ? '&#128263; 声音关' : '&#128266; 声音开';
-  if (!m){ if (typeof initAudio === 'function') initAudio(); }
-}
-function bpFull(){
-  var box = el('bpBox');
-  if (!box) return;
-  var doc = document;
-  if (doc.fullscreenElement || doc.webkitFullscreenElement){
-    try{
-      var ex = doc.exitFullscreen || doc.webkitExitFullscreen || doc.webkitCancelFullScreen;
-      ex.call(doc);
-    }catch(e){}
-    return;
-  }
-  var fn = box.requestFullscreen || box.webkitRequestFullscreen || box.webkitRequestFullScreen ||
-           box.mozRequestFullScreen || box.msRequestFullscreen;
-  if (fn){
-    try{ fn.call(box); }catch(e2){ toast('这台设备不支持全屏，把手机横过来一样能看'); }
-  } else {
-    toast('这台设备不支持全屏，把手机横过来一样能看');
-  }
-}
-function bpDurPick(){
-  var s = parseInt(this.getAttribute('data-s'), 10) || 60, i, cs = [];
-  BP.dur = s;
-  if (el('bpChs')) cs = el('bpChs').getElementsByClassName('bch');
-  for (i = 0; i < cs.length; i++){
-    cs[i].className = (parseInt(cs[i].getAttribute('data-s'), 10) === s) ? 'bch on' : 'bch';
-  }
-  if (!BP.on && el('bpTx')) el('bpTx').innerHTML = '这一轮 ' + Math.round(s / 60) + ' 分钟，点开始';
-}
-function bpLeave(){
-  BP.on = 0;
-  if (BP.tid){ clearInterval(BP.tid); BP.tid = 0; }
-  var v = el('bpVideo');
-  if (v){
-    try{ v.pause(); }catch(e){}
-    try{ v.removeAttribute('src'); v.load(); }catch(e2){}
-  }
-  if (BP.burl){ try{ URL.revokeObjectURL(BP.burl); }catch(e3){} BP.burl = 0; }
-  openBrain();
-}
-
 /* ===== v50：使用反馈 =====
    写 → 云端 /api/fb 收件（Netlify Blobs）+ 智谱 AI 先认一遍（分类 / 严重度 / 改法 / 验收点）
    没网先存 S.fbQ，下次进来自动补发，写过的不会丢 */
@@ -10064,7 +9578,6 @@ function fbOpen(){
   scrollTop('fbPage');
 }
 
-el('tileBrain').onclick = openBrain;
 if (el('dkFb')) el('dkFb').onclick = function(){
   if (el('dock')) el('dock').className = 'dock';
   if (el('dockMask')) el('dockMask').className = 'dockMask';
@@ -10074,17 +9587,6 @@ if (el('fbBack')) el('fbBack').onclick = toHome;
 if (el('fbSend')) el('fbSend').onclick = fbSend;
 /* 开机顺手把上次没发出去的反馈补发一遍，不弹窗、不打扰 */
 setTimeout(function(){ try{ fbFlush(); }catch(e){ } }, 5000);
-el('brainBack').onclick = toHome;
-if (el('brainPre')) el('brainPre').onclick = bpPreAll;
-el('bpBack').onclick = bpLeave;
-el('bpGo').onclick = bpStart;
-el('bpToggle').onclick = bpToggle;
-el('bpMute').onclick = bpMute;
-el('bpFull').onclick = bpFull;
-(function(){
-  var cs = el('bpChs').getElementsByClassName('bch');
-  for (var i = 0; i < cs.length; i++){ cs[i].onclick = bpDurPick; }
-})();
 
 el('zxBtn').onclick = function(){ initAudio(); loadVoices(); openZx(); };
 el('zxBack').onclick = toHome;
@@ -12273,7 +11775,8 @@ function coverGo(){
      v31.2：但换地址（192.168.31.154 → 192.168.1.13 属于不同源）也会变成空仓，
      这时先问服务器要一次上次的记录，有就自动恢复，不让家长白重建一遍。 */
   if (!(S && S.child && S.child.name)){
-    if (apiUsable() && !SN.tried){
+    /* v51：老设备直接建档，不先去问服务器（iOS 9 上那 520ms 的往返只会让人以为卡死） */
+    if (!window.__OLD && apiUsable() && !SN.tried){
       SN.tried = 1;
       try{ snapPull(); }catch(e1){}
       setTimeout(function(){
@@ -12292,9 +11795,10 @@ function coverGo(){
   try{ S.covDay = coverDayKey(); saveS(); }catch(e0){}
   show('home');
   renderHome();
-  warmHomeAudio();
+  /* v51：老设备不做语音预热，省内存和时间 */
+  if (!window.__OLD) warmHomeAudio();
   try{ syncPush(true); }catch(e){}
-  try{ remotePull(); }catch(e){}
+  if (!window.__OLD) try{ remotePull(); }catch(e){}
 }
 /* 今天的日期串，用来判断封面今天出没出过 */
 function coverDayKey(){
@@ -12357,33 +11861,48 @@ function initV26(){
   }catch(e){}
 }
 
-bind2();
-initV25();
-initV26();
+/* ===== v51：开机序列容错 =====
+   老设备上任何一步抛错，都不许把整页留在封面。
+   每一步单独兜住，出错记进 __ERRS__，封面上能看到是哪一步。 */
+var LITE = !!window.__OLD;
+function safeInit(name, f){
+  try{ f(); }
+  catch(e){
+    try{ (window.__ERRS__ = window.__ERRS__ || []).push(name + ': ' + (e && e.message ? e.message : e)); }catch(e0){}
+    try{ if (window.console && console.log) console.log('[boot] ' + name, e); }catch(e1){}
+  }
+}
+safeInit('bind2', bind2);
+safeInit('initV25', initV25);
+safeInit('initV26', initV26);
 /* v27：封面一天只出一次。今天已经点过「开始今天的学习」就直接进首页，
    孩子每次打开都要再点一遍同一张图，会烦。 */
-try{
+safeInit('coverDay', function(){
   if (S && S.covDay && S.covDay === coverDayKey()){
     show('home');
     renderHome();
-    setTimeout(function(){ try{ warmHomeAudio(); }catch(e){} }, 900);
+    if (!LITE) setTimeout(function(){ try{ warmHomeAudio(); }catch(e){} }, 900);
   }
-}catch(e){}
-lockPanelInit();
-bindLock();
-applyTheme();
-themeSchedule();
-/* v44：开机就把本机语音库打开，顺手申请一次持久化存储，别让系统随手回收 */
-try{
-  cydbOpen(function(){
-    try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e0){}
-  });
-}catch(e){}
-renderHome();
-syncSound();
-aiFetchBank(true);
-aiStatus(true);
-syncPush(true);
+});
+safeInit('lockPanelInit', lockPanelInit);
+safeInit('bindLock', bindLock);
+safeInit('applyTheme', applyTheme);
+safeInit('themeSchedule', themeSchedule);
+/* v44：开机就把本机语音库打开，顺手申请一次持久化存储。v51：老设备跳过（很吃内存） */
+if (!LITE){
+  try{
+    cydbOpen(function(){
+      try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e0){}
+    });
+  }catch(e){}
+}
+safeInit('renderHome', renderHome);
+safeInit('syncSound', syncSound);
+if (!LITE){
+  safeInit('aiFetchBank', function(){ aiFetchBank(true); });
+  safeInit('aiStatus', function(){ aiStatus(true); });
+}
+safeInit('syncPush', function(){ syncPush(true); });
 setInterval(applyTheme, 120000);
 /* v31：周测的家在 body 靠后，脚本先跑的时候它还没被解析出来，
    上面 initV26 里的 if(el(...)) 会静默跳过。这里等 DOM 全好了再补绑一次。 */
@@ -12407,11 +11926,33 @@ if (document.readyState === 'loading'){
 try{ document.addEventListener('visibilitychange', function(){ if (!document.hidden){ applyTheme(); themeSchedule(); } }); }catch(e){}
 try{ window.addEventListener('focus', function(){ applyTheme(); themeSchedule(); }); }catch(e){}
 setInterval(function(){ syncPush(false); }, 60000);
-setInterval(applyLock, 20000);
-applyLock();
-setTimeout(renderEntryQR, 1800);
-setTimeout(remotePull, 900);
-setInterval(function(){ remotePull(); }, 45000);
+safeInit('intervals', function(){
+  setInterval(applyLock, 20000);
+  applyLock();
+  setTimeout(renderEntryQR, 1800);
+  if (!LITE){
+    setTimeout(remotePull, 900);
+    setInterval(function(){ remotePull(); }, 45000);
+  }
+});
+/* ===== v51：标记开机完成，封面上把诊断信息撤掉；先点过按钮的这时自动进首页 ===== */
+window.__BOOTED = 1;
+try{
+  if (window.__cvTip){
+    if (window.__ERRS__.length){
+      window.__cvTip('已加载，有 ' + window.__ERRS__.length + ' 处小问题（一般不影响使用）：' +
+        window.__ERRS__.slice(0, 2).join(' / '), 1);
+    } else {
+      window.__cvTip('');
+    }
+  }
+}catch(eB){}
+try{
+  if (window.__cvPending){
+    window.__cvPending = 0;
+    safeInit('pendingTap', coverGo);
+  }
+}catch(eP){}
 if (window.speechSynthesis){
   try{ window.speechSynthesis.onvoiceschanged = loadVoices; }catch(e){}
   loadVoices();
