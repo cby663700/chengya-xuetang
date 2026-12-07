@@ -2,7 +2,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-48-1';
+var VER = 'cy-48-2';
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
 
@@ -32,6 +32,10 @@ self.addEventListener('install', function (e) {
 /* v41：先把朗读最常吃的碎片（aud16/clip 下 243 个，约 7.5MB）自助存好。
    孩子点一下、切一题，听到的都是这些碎片；不预存的话每次都要现下，
    就是「点了半天才出声」。这步在后台做，不挡页面被接管。 */
+/* v48：并发从 8 降到 2。
+   实测：8 路同时下 243 个语音碎片会把「同一个域名的 6 条连接」全占满，
+   这期间页面再要视频、要题库，都得排队（实测一条 394KB 的视频 45 秒都没拿下来）。
+   降到 2 路，留出连接给视频和其它请求，碎片慢慢补也不影响已经有的缓存。 */
 function precacheClips() {
   /* v44：iOS 的 Cache Storage 配额紧，音频统一走页面的本机库（IndexedDB），
      这里再往里塞 7.5MB 会把页面外壳挤掉，所以 iOS 跳过。 */
@@ -55,7 +59,7 @@ function precacheClips() {
         }).then(worker);
       }
       var ps = [];
-      for (var k = 0; k < 8; k++) ps.push(worker());
+      for (var k = 0; k < 2; k++) ps.push(worker());
       return Promise.all(ps);
     });
   })['catch'](function () { return null; });
