@@ -10017,6 +10017,11 @@ function fbSend(){
       fbPull();
       return;
     }
+    if (d && d.ok === false && d.msg){
+      /* 云端明确说不行（太短之类），当场告诉人，别塞进队列 */
+      fbMsg('没发出去：' + fbEsc(d.msg));
+      return;
+    }
     fbQueueAdd(o);
     ta.value = '';
     if (c) c.value = '';
