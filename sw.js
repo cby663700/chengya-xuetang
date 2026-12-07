@@ -2,7 +2,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-46-1';
+var VER = 'cy-47-1';
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
 
@@ -103,8 +103,11 @@ self.addEventListener('fetch', function (e) {
 
   var p = url.pathname;
   var isMedia = /\.(mp3|m4a|wav|ogg|png|jpe?g|webp|gif|svg|ico)$/i.test(p);
+  /* v47：练脑训练片也算媒体。大文件（>2MB）只走网络不落盘，
+     免得把 iOS 那点配额挤满，把页面外壳挤掉。 */
+  var isVid = /\.(mp4|m4v|webm)$/i.test(p);
 
-  if (isMedia) {
+  if (isMedia || isVid) {
     /* 语音/图片：本地有就直接给，没有才上网并顺手存下来 */
     e.respondWith(
       caches.open(AUD_CACHE).then(function (c) {
@@ -112,7 +115,12 @@ self.addEventListener('fetch', function (e) {
           if (hit) return hit;
           return fetch(req).then(function (res) {
             if (res && res.ok && res.status === 200) {
-              try { c.put(req, res.clone()); } catch (x) { }
+              var _sz = 0;
+              try { _sz = parseInt(res.headers.get('content-length') || '0', 10) || 0; } catch (xe) { _sz = 0; }
+              /* 视频只在 2MB 以内才存，大的一条 7MB，存进去会挤掉外壳 */
+              if (!isVid || (_sz > 0 && _sz <= 2097152)) {
+                try { c.put(req, res.clone()); } catch (x) { }
+              }
             }
             return res;
           });

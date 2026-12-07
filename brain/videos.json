@@ -1,0 +1,123 @@
+{
+  "schema": "chengya-brain-v1",
+  "updated": "2026-12-07",
+  "note": "练脑训练视频库。local 段是本站自托管、训练时可循环播放的片子；web 段是网上同类训练，版权在原站，只做索引不搬运。",
+  "local": [
+    {
+      "id": "sphere",
+      "name": "转向判断",
+      "sub": "盯住金色箭头，看球往哪边转",
+      "tag": "视错觉 · 方向判断",
+      "sec": 10,
+      "src": "brain/judge_sphere.mp4",
+      "poster": "brain/judge_sphere.jpg",
+      "origin": "用户上传（每日前额叶训练系列），已转 H.264",
+      "loop": true
+    },
+    {
+      "id": "flip",
+      "name": "前后翻转",
+      "sub": "把图形前后两面在心里换过来",
+      "tag": "心理旋转 · 图形重构",
+      "sec": 38,
+      "src": "brain/mirror_arrow.mp4",
+      "poster": "brain/mirror_arrow.jpg",
+      "origin": "用户上传（每日前额叶训练系列），已转 H.264",
+      "loop": true
+    },
+    {
+      "id": "cube",
+      "name": "立方体转向",
+      "sub": "盯住亮面，判断它往哪边转",
+      "tag": "心理旋转 · 空间定向",
+      "sec": 10,
+      "src": "brain/cube_rotate.mp4",
+      "poster": "brain/cube_rotate.jpg",
+      "origin": "按同系列风格自建（线条立方体 + 亮面追踪）",
+      "loop": true
+    },
+    {
+      "id": "pursuit",
+      "name": "追视小球",
+      "sub": "头别动，眼睛跟着小球走",
+      "tag": "眼球控制 · 平滑追视",
+      "sec": 12,
+      "src": "brain/pursuit_ball.mp4",
+      "poster": "brain/pursuit_ball.jpg",
+      "origin": "按同系列风格自建（8 字轨迹 + 拖尾）",
+      "loop": true
+    },
+    {
+      "id": "stripe",
+      "name": "条纹方向",
+      "sub": "用余光判断两块条纹各往哪跑",
+      "tag": "视觉扫描 · 外周注意",
+      "sec": 12,
+      "src": "brain/scan_stripes.mp4",
+      "poster": "brain/scan_stripes.jpg",
+      "origin": "参考 BrainHQ 视觉扫视（条纹内/外移动）自建",
+      "loop": true
+    },
+    {
+      "id": "schulte",
+      "name": "舒尔特方格",
+      "sub": "按 1 到 25 的顺序把数字找出来",
+      "tag": "专注扫描 · 视觉搜索",
+      "sec": 15,
+      "src": "brain/schulte_grid.mp4",
+      "poster": "brain/schulte_grid.jpg",
+      "origin": "按同系列风格自建（5×5 顺序高亮）",
+      "loop": true
+    }
+  ],
+  "web": [
+    {
+      "name": "让箭头反转：训练大脑前额叶",
+      "desc": "抖音 · 163 赞 · 箭头视错觉",
+      "platform": "抖音",
+      "url": "https://www.iesdouyin.com/share/video/7710441838365382986"
+    },
+    {
+      "name": "花盆往哪边转？正向还是逆向",
+      "desc": "抖音 · 1171 赞 · 旋转方向错觉",
+      "platform": "抖音",
+      "url": "https://www.iesdouyin.com/share/video/7710187959806816346"
+    },
+    {
+      "name": "抗干扰视觉追踪：盯住圈住的球",
+      "desc": "抖音 · 20 秒追视 + 橙色干扰",
+      "platform": "抖音",
+      "url": "https://www.iesdouyin.com/share/video/7689018485740965171"
+    },
+    {
+      "name": "5 道视错觉，前 4 题都在骗眼睛",
+      "desc": "抖音 · 方块深浅 / 灰线歪平 / 黑点",
+      "platform": "抖音",
+      "url": "https://www.iesdouyin.com/share/video/7704250781150530866"
+    },
+    {
+      "name": "大脑增肌 DAY109：其实都一样",
+      "desc": "抖音 · 大小错觉 + 舒尔特方格",
+      "platform": "抖音",
+      "url": "https://www.iesdouyin.com/share/video/7709416978275978536"
+    },
+    {
+      "name": "大脑增肌 DAY113：变化盲视找形近字",
+      "desc": "抖音 · 整片同字里找不同的那一格",
+      "platform": "抖音",
+      "url": "https://www.iesdouyin.com/share/video/7709787046730009890"
+    },
+    {
+      "name": "清除脑雾：前额叶冲动抑制训练",
+      "desc": "B 站 · 1.6 万播放 · 原片较长，需到原站看",
+      "platform": "B 站",
+      "url": "https://www.bilibili.com/video/BV1tdW7zGEB3/"
+    },
+    {
+      "name": "BrainHQ 视觉扫视（条纹内外移动）",
+      "desc": "neuronlearning · 官方训练说明与范例",
+      "platform": "官网",
+      "url": "https://www.neuronlearning.co.kr/speed4"
+    }
+  ]
+}
