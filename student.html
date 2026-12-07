@@ -9955,6 +9955,7 @@ function fbPaintCats(){
 }
 function fbQueueAdd(o){
   if (!S.fbQ || !S.fbQ.length){ S.fbQ = []; }
+  o.try = 0;
   S.fbQ.push(o);
   if (S.fbQ.length > 30) S.fbQ = S.fbQ.slice(-30);
   saveS();
@@ -9965,9 +9966,16 @@ function fbFlush(){
   var guard = 0;
   function one(){
     if (!q.length || guard++ > 10){ saveS(); return; }
-    fbPost('/fb', q[0], function(d){
-      if (d && d.ok){ q.shift(); saveS(); one(); }
-      else { saveS(); }
+    fbPost('/fb', q[0], function(d, st){
+      /* 真发出去了 → 出队；云端明确说我写错了（4xx）→ 丢掉，免得永远堵着；
+         没网 / 5xx → 留着下次再来 */
+      if (d && d.ok){ q.shift(); saveS(); one(); return; }
+      var n = (q[0].try || 0) + 1;
+      q[0].try = n;
+      if (st >= 400 && st < 500 && n >= 2){ q.shift(); saveS(); one(); return; }
+      if (n >= 6){ q.shift(); }
+      saveS();
+      one();
     });
   }
   one();
@@ -10037,9 +10045,8 @@ function fbPull(){
     FB.items = d.items || [];
     fbPaintList();
     if (el('dkFbTag')){
-      var n = FB.items.length, nd = 0, i;
-      for (i = 0; i < n; i++){ if (FB.items[i].st === 'done') nd++; }
-      el('dkFbTag').innerHTML = n ? (nd + '/' + n) : '写';
+      var n = FB.items.length;
+      el('dkFbTag').innerHTML = n ? String(n) : '写';
     }
   });
 }
@@ -10060,6 +10067,8 @@ if (el('dkFb')) el('dkFb').onclick = function(){
 };
 if (el('fbBack')) el('fbBack').onclick = toHome;
 if (el('fbSend')) el('fbSend').onclick = fbSend;
+/* 开机顺手把上次没发出去的反馈补发一遍，不弹窗、不打扰 */
+setTimeout(function(){ try{ fbFlush(); }catch(e){ } }, 5000);
 el('brainBack').onclick = toHome;
 if (el('brainPre')) el('brainPre').onclick = bpPreAll;
 el('bpBack').onclick = bpLeave;
