@@ -9897,12 +9897,18 @@ function fbEsc(s){
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 function fbMsg(t){ if (el('fbMsg')) el('fbMsg').innerHTML = t; }
+function fbUrl(path){
+  /* 和全站一致：静态托管走云端函数，本地/APK 同源时为空串 */
+  var b = '';
+  try{ b = apiBase() || ''; }catch(e){ b = ''; }
+  return b + '/api' + path;
+}
 function fbPost(path, obj, cb){
   var done = 0;
   function back(d, st){ if (done) return; done = 1; cb(d, st); }
   try{
     var x = new XMLHttpRequest();
-    x.open('POST', CY_API + path, true);
+    x.open('POST', fbUrl(path), true);
     x.setRequestHeader('Content-Type', 'application/json');
     x.timeout = 35000;
     x.onreadystatechange = function(){
@@ -9921,7 +9927,7 @@ function fbGet(path, cb){
   function back(d){ if (done) return; done = 1; cb(d); }
   try{
     var x = new XMLHttpRequest();
-    x.open('GET', CY_API + path, true);
+    x.open('GET', fbUrl(path), true);
     x.timeout = 25000;
     x.onreadystatechange = function(){
       if (x.readyState !== 4) return;
