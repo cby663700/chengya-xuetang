@@ -4154,7 +4154,7 @@ function sunEclLon(M){
 function sunTransitJ(ds, M, L){
   return 2451545 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
 }
-function sunTimes(date){
+function sunCalc(date){
   try{
     var lw = SUNRAD * -SUN_LNG, phi = SUNRAD * SUN_LAT, d = sunDays(date);
     var n = Math.round(d - 0.0009 - lw / (2 * Math.PI));
@@ -4177,12 +4177,12 @@ var themeTimer = null;
 function themeSchedule(){
   if (themeTimer){ clearTimeout(themeTimer); themeTimer = null; }
   if ((S.set.theme || 'time') !== 'time') return;
-  var now = new Date(), st = sunTimes(now), t = null;
+  var now = new Date(), st = sunCalc(now), t = null;
   if (st){
     if (now < st.rise) t = st.rise;
     else if (now < st.set) t = st.set;
     else {
-      var nx = sunTimes(new Date(now.getTime() + 86400000));
+      var nx = sunCalc(new Date(now.getTime() + 86400000));
       if (nx) t = nx.rise;
     }
   }
@@ -4200,7 +4200,7 @@ function isNight(){
   if (m === 'night') return true;
   if (m === 'day') return false;
   if (m === 'time'){
-    var st = sunTimes(new Date());
+    var st = sunCalc(new Date());
     if (st && st.rise && st.set && st.set > st.rise){
       try{ return !(new Date() >= st.rise && new Date() < st.set); }catch(e0){}
     }
@@ -4236,7 +4236,7 @@ function themeWhy(){
     return '跟随系统（' + sys + '，现在显示' + (isNight() ? '夜间' : '白天') + '）';
   }
   /* v44：说清楚今天到底几点变夜，别再写死 18:00 */
-  var st = sunTimes(new Date());
+  var st = sunCalc(new Date());
   if (st && st.set && st.rise){
     var sh = st.set.getHours(), sm = st.set.getMinutes();
     var ss = (sh < 10 ? '0' : '') + sh + ':' + (sm < 10 ? '0' : '') + sm;
@@ -4245,7 +4245,7 @@ function themeWhy(){
   return '跟着天黑自动（现在 ' + hh + '点 → ' + (isNight() ? '夜间' : '白天') + '）';
 }
 function sunTipText(){
-  var st = sunTimes(new Date());
+  var st = sunCalc(new Date());
   if (st && st.set){
     var h = st.set.getHours(), m = st.set.getMinutes();
     return '今天 ' + (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ' 自动变夜';
@@ -11533,13 +11533,37 @@ html.night #offClose{color:#6d7f95}
       else { tag.className = 'dktag'; tag.innerHTML = '检查'; }
     }
     var ex = $('offExtra');
-    if (ex && !ex.innerHTML && MODE === 'web' && TOTAL) {
-      ex.innerHTML = '共 ' + mb(BYTES) + '。下载时可以正常用，不会卡。手机建议连 WiFi。';
+    if (ex && MODE === 'web') {
+      var head = '共 ' + mb(BYTES) + (LOWQ ? '（这台设备空间有限，已自动改成只存最常用的朗读，约 8 MB）' : '。下载时可以正常用，不会卡。手机建议连 WiFi。');
+      if (USE_IDB) head = '这台 iPhone 存进本机音频库，共 ' + mb(BYTES) + '。请先用 Safari 的「分享 → 添加到主屏幕」，再从桌面图标打开。' +
+        (LOWQ ? '本机空间有限，已自动只存最常用的朗读。' : '');
+      ex.innerHTML = head + '<br><span style="opacity:.72">自检：' + checkLine() + '</span>';
     }
   }
 
   var USE_IDB = false;
   try { USE_IDB = (typeof IS_IOS !== 'undefined') && !!IS_IOS; } catch (e7) { USE_IDB = false; }
+
+  /* v44：把「为什么这台机器存不下」变成看得见的三行字，别再只留一句「不行」 */
+  var SELF = { sw: '', cache: '', idb: '无', quota: 0, usage: 0 };
+  var LOWQ = 0;      /* 1 = 设备空间不够，自动只存最常用的朗读碎片 */
+  var failRun = 0;   /* 连续写入失败次数，攒够就停下来别再空转 */
+  function selfcheck(cb) {
+    try { SELF.sw = (navigator.serviceWorker && navigator.serviceWorker.controller) ? '正常' : '未接管'; } catch (e) { SELF.sw = '无'; }
+    SELF.cache = window.caches ? '有' : '无';
+    SELF.idb = (window.indexedDB ? '有' : '无');
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function (st) {
+        SELF.quota = st.quota || 0; SELF.usage = st.usage || 0;
+        if (cb) cb();
+      })['catch'](function () { if (cb) cb(); });
+    } else if (cb) cb();
+  }
+  function checkLine() {
+    var s = '服务 ' + (SELF.sw || '…') + ' · 缓存 ' + (SELF.cache || '…') + ' · 本机库 ' + (SELF.idb || '…');
+    if (SELF.quota) s += ' · 空间 ' + (Math.round(SELF.usage / 104857.6) / 10) + '/' + (Math.round(SELF.quota / 104857.6) / 10) + ' MB';
+    return s;
+  }
 
   function countExisting() {
     if (!MAN) { paint(); return; }
@@ -11595,7 +11619,16 @@ html.night #offClose{color:#6d7f95}
             return r.blob();
           }).then(function (bl) {
             cydbPut(f.p, bl, function (ok) {
-              if (ok) { done++; doneBytes += f.s; }
+              if (ok) { done++; doneBytes += f.s; failRun = 0; }
+              else {
+                failRun++;
+                if (failRun >= 12 && !paused) {
+                  paused = 1; busy = 0; inflight = 0; idx = MAN.files.length;
+                  var s1 = $('offStat');
+                  if (s1) s1.innerHTML = '写到第 <b>' + done + '</b> 个就写不进去了，本机存储可能满了。先清理，或把手机腾点空间再点继续。';
+                  paint(); return;
+                }
+              }
               inflight--;
               if (done % 6 === 0) paint();
               pump();
@@ -11645,19 +11678,39 @@ html.night #offClose{color:#6d7f95}
 
   function loadManifest(cb) {
     if (MODE !== 'web') { paint(); if (cb) cb(); return; }
-    fetch('aud_manifest.json', { cache: 'no-store' }).then(function (r) {
-      return r.json();
-    }).then(function (j) {
-      MAN = j; TOTAL = j.total || (j.files || []).length; BYTES = j.bytes || 0;
-      var ex = $('offExtra'); if (ex) ex.innerHTML = '';
-      paint();
-      countExisting();
-      if (cb) cb();
-    }).catch(function () {
-      var s = $('offStat');
-      if (s) s.innerHTML = '清单没读到。先联网打开一次这个页面。';
-      paint();
-    });
+    function grab() {
+      fetch('aud_manifest.json', { cache: 'no-store' }).then(function (r) {
+        return r.json();
+      }).then(function (j) {
+        /* 空间不够就别硬塞 147MB：只留 aud16/clip 与 aud 下最常用的那批 */
+        if (LOWQ) {
+          var ff = (j.files || []).filter(function (f) {
+            return f.p.indexOf('aud16/clip/') === 0 || f.p.indexOf('aud/') === 0;
+          });
+          var bb = 0, i;
+          for (i = 0; i < ff.length; i++) bb += ff[i].s;
+          j = { files: ff, total: ff.length, bytes: bb };
+        }
+        MAN = j; TOTAL = j.total || (j.files || []).length; BYTES = j.bytes || 0;
+        paint();
+        countExisting();
+        selfcheck(paint);
+        if (cb) cb();
+      }).catch(function () {
+        var s = $('offStat');
+        if (s) s.innerHTML = '清单没读到。先联网打开一次这个页面。';
+        paint();
+      });
+    }
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function (st) {
+        SELF.quota = st.quota || 0; SELF.usage = st.usage || 0;
+        if (SELF.quota && SELF.quota < 268435456) LOWQ = 1;
+        grab();
+      })['catch'](grab);
+      return;
+    }
+    grab();
   }
 
   function clearAll() {
@@ -11714,7 +11767,7 @@ html.night #offClose{color:#6d7f95}
   }
 
   /* 首次自动检查一次进度（不自动下载，省流量） */
-  setTimeout(function () { paint(); if (MODE === 'web') loadManifest(null); }, 2200);
+  setTimeout(function () { selfcheck(paint); paint(); if (MODE === 'web') loadManifest(null); }, 2200);
   window.CY_OFFLINE = {
     open: openBox, start: start, clear: clearAll,
     manifest: function () { return MAN; },
