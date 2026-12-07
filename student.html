@@ -7909,7 +7909,7 @@ function renderReport(){
   var h = '';
   h += '<div class="card">' +
        '<div class="row"><div class="k">今日</div><div class="k">' + d.n + ' 题 · ' +
-         (d.n ? Math.round(d.c / d.n * 100) : 0) + '%</div></div>' +
+         (d.n ? Math.round((d.c || 0) / d.n * 100) : 0) + '%</div></div>' +
        '<div class="row"><div class="k">累计</div><div class="k">' + tot + ' 题 · ' + acc + '</div></div>' +
        '<div class="row"><div class="k">连续天数</div><div class="k">' + streak() + ' 天</div></div>' +
        '<div class="row"><div class="k">小游戏</div><div class="k">' + gamesTotal() + ' 场</div></div>' +
@@ -11569,6 +11569,7 @@ if (window.speechSynthesis){
 .dgsum .ok{color:#12a06a}
 .dgsum .bad{color:#e5484d}
 .dglist{margin:4px 14px 0;padding:0 6px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto}
+.dglist::-webkit-scrollbar{width:0;height:0}
 .dgi{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;
   padding:10px 6px;border-bottom:1px solid #f0f3f9}
 .dgi:last-child{border-bottom:0}
@@ -11599,6 +11600,9 @@ if (window.speechSynthesis){
   box-shadow:0 8px 20px rgba(43,98,255,.24)}
 .dgb.s{background:#f1f5fb;color:#41506b}
 .dgb:disabled{opacity:.45}
+.dgb.w{flex:1 1 100%;background:transparent;color:#5b708f;font-weight:600;
+  box-shadow:inset 0 0 0 1px #e2eaf6;font-size:12.5px;padding:10px 8px}
+html.night .dgb.w{color:#93a6c2;box-shadow:inset 0 0 0 1px #26344b}
 .dgnote{width:100%;font-size:10.5px;color:#98a4b8;text-align:center;margin-top:9px;line-height:1.5}
 html.night .dgcard{background:#141c2b}
 html.night .dghd b{color:#e8eefb}
@@ -11628,7 +11632,7 @@ html.night .dgb.s{background:#1e2a3d;color:#b8c6dc}
       <button class="dgb p" id="dgRe" type="button">重新体检</button>
       <button class="dgb p" id="dgAsk" type="button">交给 AI 出方案</button>
       <button class="dgb s" id="dgDo" type="button" style="display:none">执行勾选的方案</button>
-      <button class="dgb s" id="dgOne" type="button">一键修复全部</button>
+      <button class="dgb w" id="dgOne" type="button">一键修复全部</button>
       <div class="dgnote" id="dgFoot">体检只读本机状态，不会改动孩子的作业和成绩</div>
     </div>
   </div>
