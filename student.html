@@ -56,8 +56,11 @@ body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Helvetica,Ar
 #lockBtn:active{-webkit-transform:scale(.94);transform:scale(.94)}
 #thTip{position:absolute;right:22px;top:78px;z-index:8;padding:10px 14px;border-radius:14px;
  background:rgba(22,35,59,.88);color:#fff;font-size:14px;line-height:1;white-space:nowrap;
- opacity:0;pointer-events:none;-webkit-transition:opacity .22s;transition:opacity .22s}
-#thTip.on{opacity:1}
+ opacity:0;pointer-events:none;
+ -webkit-transform:translateY(12px) scale(.94);transform:translateY(12px) scale(.94);
+ -webkit-transition:opacity .24s ease,-webkit-transform .32s cubic-bezier(.34,1.5,.64,1);
+ transition:opacity .24s ease,transform .32s cubic-bezier(.34,1.5,.64,1)}
+#thTip.on{opacity:1;-webkit-transform:none;transform:none}
 .stats{display:-webkit-flex;display:flex;margin:24px -7px 0}
 .stat{-webkit-flex:1;flex:1;margin:0 7px;background:#fff;border:1px solid rgba(22,35,59,.06);
  border-radius:22px;padding:18px 8px;text-align:center;box-shadow:0 10px 26px rgba(28,50,95,.08)}
@@ -2429,8 +2432,21 @@ html.night .dockMask{background:rgba(0,0,0,.45)}
 .v36h .hnight{position:relative;z-index:3;width:38px;height:38px;line-height:36px;text-align:center;
  padding:0;border-radius:13px;border:1px solid rgba(255,255,255,.16);
  background:rgba(255,255,255,.10);color:#dfe9ff;font-size:17px;font-weight:400;
- -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+ overflow:hidden;
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+ -webkit-transition:background .3s ease,border-color .3s ease,-webkit-box-shadow .4s ease;
+ transition:background .3s ease,border-color .3s ease,box-shadow .4s ease}
 .v36h .hnight:active{-webkit-transform:scale(.92);transform:scale(.92)}
+/* v43：日/月做成两层，切换时一个转出去、一个转进来，不再是硬切一个字符 */
+.v36h .hnight .hni{position:absolute;left:0;top:0;width:100%;height:100%;line-height:36px;
+ font-style:normal;font-size:17px;
+ -webkit-transition:opacity .38s cubic-bezier(.34,1.3,.64,1),-webkit-transform .46s cubic-bezier(.34,1.3,.64,1);
+ transition:opacity .38s cubic-bezier(.34,1.3,.64,1),transform .46s cubic-bezier(.34,1.3,.64,1)}
+.v36h .hnight .hn-m{opacity:1;-webkit-transform:none;transform:none}
+.v36h .hnight .hn-s{opacity:0;-webkit-transform:rotate(-120deg) scale(.35);transform:rotate(-120deg) scale(.35)}
+.v36h .hnight.night .hn-m{opacity:0;-webkit-transform:rotate(120deg) scale(.35);transform:rotate(120deg) scale(.35)}
+.v36h .hnight.night .hn-s{opacity:1;-webkit-transform:none;transform:none}
+.v36h .hnight.night{-webkit-box-shadow:0 0 20px -6px rgba(150,190,255,.75);box-shadow:0 0 20px -6px rgba(150,190,255,.75)}
 #home .lanbar{margin-top:16px}
 .v36h .sec-t{margin:22px 4px 10px;font-size:13px;font-weight:800;color:#7d8ba3;letter-spacing:1px}
 html.night .v36h .sec-t{color:#6f8099}
@@ -2440,7 +2456,7 @@ html.night .v36h .hnight{background:rgba(255,255,255,.08);border-color:rgba(255,
 .dock .fab span{font-style:normal}
 /* v41：菜单项右侧的小状态标签 */
 .dock .ditem .dktag{font-style:normal;margin-left:auto;font-size:10.5px;font-weight:800;color:#7c8ba3;
- background:#eef2f7;border-radius:8px;padding:3px 7px;line-height:1.25;letter-spacing:0}
+ background:#eef2f7;border-radius:999px;padding:3px 8px;line-height:1.25;letter-spacing:0}
 html.night .dock .ditem .dktag{background:#26324a;color:#9fb0c8}
 .dock .ditem .dktag.ok{background:#e2f7ed;color:#218f68}
 .dock .ditem .dktag.warn{background:#fdf0df;color:#b0751c}
@@ -2449,11 +2465,35 @@ html.night .dock .ditem .dktag{background:#26324a;color:#9fb0c8}
  font-size:19px;line-height:44px;text-align:center;color:#fff;cursor:pointer;
  background:linear-gradient(180deg,rgba(103,127,163,.94),rgba(74,96,128,.94));
  box-shadow:0 8px 22px -10px rgba(10,20,45,.7);
- opacity:0;visibility:hidden;-webkit-transform:translateY(8px);transform:translateY(8px);
- -webkit-transition:opacity .2s,visibility .2s,-webkit-transform .22s;transition:opacity .2s,visibility .2s,transform .22s}
+ opacity:0;visibility:hidden;
+ -webkit-transform:translateY(16px) scale(.78);transform:translateY(16px) scale(.78);
+ -webkit-transition:opacity .24s ease,visibility .24s,-webkit-transform .36s cubic-bezier(.34,1.56,.64,1);
+ transition:opacity .24s ease,visibility .24s,transform .36s cubic-bezier(.34,1.56,.64,1)}
 .topFab.on{opacity:1;visibility:visible;-webkit-transform:none;transform:none}
-.topFab:active{-webkit-transform:scale(.9);transform:scale(.9)}
+.topFab:active{-webkit-transform:scale(.9);transform:scale(.9);
+ -webkit-transition:-webkit-transform .1s;transition:transform .1s}
 html.night .topFab{background:linear-gradient(180deg,rgba(58,76,106,.95),rgba(40,54,78,.95))}
+/* v43：日夜切换的那一圈扩散光，从月亮按钮中心往外推 */
+#themeRip{position:fixed;z-index:59;border-radius:50%;pointer-events:none;opacity:0;
+ -webkit-transform:translate(-50%,-50%) scale(.12);transform:translate(-50%,-50%) scale(.12)}
+#themeRip.go{-webkit-animation:themeRip .72s cubic-bezier(.22,.62,.3,1) forwards;
+ animation:themeRip .72s cubic-bezier(.22,.62,.3,1) forwards}
+@-webkit-keyframes themeRip{
+ 0%{opacity:.95;-webkit-transform:translate(-50%,-50%) scale(.12)}
+ 62%{opacity:.55}
+ 100%{opacity:0;-webkit-transform:translate(-50%,-50%) scale(1)}}
+@keyframes themeRip{
+ 0%{opacity:.95;transform:translate(-50%,-50%) scale(.12)}
+ 62%{opacity:.55}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+/* v43：菜单逐条错峰进场，别整块一起冒出来 */
+.dock.open .dl .ditem:nth-of-type(1){-webkit-transition-delay:.02s;transition-delay:.02s}
+.dock.open .dl .ditem:nth-of-type(2){-webkit-transition-delay:.06s;transition-delay:.06s}
+.dock.open .dl .ditem:nth-of-type(3){-webkit-transition-delay:.10s;transition-delay:.10s}
+.dock.open .dl .ditem:nth-of-type(4){-webkit-transition-delay:.14s;transition-delay:.14s}
+.dock.open .dl .ditem:nth-of-type(5){-webkit-transition-delay:.18s;transition-delay:.18s}
+.dock.open .dl .ditem:nth-of-type(6){-webkit-transition-delay:.22s;transition-delay:.22s}
+.dock.open .dl .ditem:nth-of-type(7){-webkit-transition-delay:.26s;transition-delay:.26s}
 /* 周测横幅改浅色卡片，别在首页抢掉主按钮的视觉重心 */
 .v36h .wkbar{margin-top:16px;padding:15px 16px;border-radius:22px;color:#22304a;
  background:#fff6f2;border:1px solid rgba(255,107,74,.26);
@@ -2608,7 +2648,7 @@ html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
             <div class="hi" id="hiTx">你好，小朋友</div>
             <div class="sm" id="hiSub">今天也来练一会儿吧</div>
           </div>
-          <button class="hnight" id="hNight" type="button" aria-label="夜间模式">&#9790;</button>
+          <button class="hnight" id="hNight" type="button" aria-label="切换白天夜间"><i class="hni hn-m">&#9790;</i><i class="hni hn-s">&#9728;</i></button>
         </div>
         <div class="hstats">
           <div class="hs"><b id="stN">0</b><span>今日题数</span></div>
@@ -4106,9 +4146,9 @@ function applyTheme(){
   var night = isNight();
   document.documentElement.className = night ? 'night' : '';
   var b = el('themeBtn'), m = S.set.theme || 'time';
-  /* v42：首页月亮跟着状态走——白天显示☾（点了变夜），夜间显示☀（点了变亮） */
+  /* v43：月亮不再硬切字符，改成切 class，让日/月两层自己转场 */
   var hn = el('hNight');
-  if (hn) hn.innerHTML = night ? '&#9728;' : '&#9790;';
+  if (hn) hn.className = 'hnight' + (night ? ' night' : '');
   /* v18.1：按钮图标显示"当前模式"——◐ 自动 / ☀ 白天 / 🌙 夜间 */
   if (b) b.innerHTML = (m === 'night') ? '&#127769;' : ((m === 'day') ? '&#9728;' : '&#127767;');
   if (el('themeNow')) el('themeNow').innerHTML = themeWhy();
@@ -4148,13 +4188,38 @@ function themeNext(){
 /* v42：月亮按钮放弃三态循环，改成两态直切
    原因：白天点第一下是「自动→白天」，屏幕一点变化都没有，看着就像坏了。
    现在点一次必定换一种颜色，图标同时变，一眼就知道生效了。 */
+/* v43：点月亮时从按钮位置扩开一圈光，把"颜色突变"这一下遮掉 */
+function themeRipple(toNight){
+  var b = el('hNight');
+  if (!b) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var r = b.getBoundingClientRect();
+  var D = Math.max(window.innerWidth || 360, window.innerHeight || 640) * 1.9;
+  var d = document.createElement('div');
+  d.id = 'themeRip';
+  d.style.left = (r.left + r.width / 2) + 'px';
+  d.style.top = (r.top + r.height / 2) + 'px';
+  d.style.width = D + 'px';
+  d.style.height = D + 'px';
+  d.style.background = toNight
+    ? 'radial-gradient(circle,rgba(9,15,25,.94),rgba(9,15,25,0) 72%)'
+    : 'radial-gradient(circle,rgba(255,249,235,.96),rgba(255,249,235,0) 72%)';
+  document.body.appendChild(d);
+  setTimeout(function(){ if (d) d.className = 'go'; }, 16);
+  setTimeout(function(){ if (d && d.parentNode) d.parentNode.removeChild(d); }, 820);
+}
 function themeToggle(){
   var night = isNight();
-  S.set.theme = night ? 'day' : 'night';
-  saveS();
-  applyTheme();
-  themeTip(night ? '已切到白天' : '已切到夜间');
-  return S.set.theme;
+  var toNight = !night;
+  themeRipple(toNight);
+  /* 让光先扩出去一点再换色，视觉上是"扫过去"而不是"闪一下" */
+  setTimeout(function(){
+    S.set.theme = toNight ? 'night' : 'day';
+    saveS();
+    applyTheme();
+    themeTip(toNight ? '已切到夜间' : '已切到白天');
+  }, 90);
+  return toNight ? 'night' : 'day';
 }
 
 /* ---------- 语音 ---------- */
@@ -11115,36 +11180,63 @@ if (window.speechSynthesis){
      入口已经从右上角圆球挪进悬浮菜单（dkOff），这里只保留面板本体。 -->
 <style>
 #offFab{display:none}
-#offMask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9300;background:rgba(10,18,28,.6);display:none}
-#offMask.on{display:block}
-#offBox{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);
-  width:330px;max-width:88vw;background:#fff;border-radius:18px;padding:20px 18px 16px;
-  box-shadow:0 20px 60px rgba(0,0,0,.4);color:#22303c;box-sizing:border-box}
-#offBox h3{margin:0 0 6px;font-size:18px;font-weight:700}
-#offSub{font-size:12px;line-height:1.65;color:#6b7a87;margin-bottom:14px}
-#offBar{height:9px;border-radius:6px;background:#e9eff5;overflow:hidden;margin-bottom:8px}
-#offFill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#54c08a,#2e8f65);
-  -webkit-transition:width .25s;transition:width .25s}
-#offStat{font-size:12px;color:#42576b;line-height:1.6;margin-bottom:4px}
-#offExtra{font-size:11px;color:#8b9aa8;line-height:1.6;margin-bottom:14px}
+/* v43：遮罩改成淡入，卡片从中心弹出来，不再是一下子怼在脸上 */
+#offMask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9300;
+  background:rgba(9,16,28,.58);display:block;opacity:0;visibility:hidden;
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  -webkit-transition:opacity .26s ease,visibility .26s;transition:opacity .26s ease,visibility .26s}
+#offMask.on{opacity:1;visibility:visible}
+#offBox{position:absolute;top:50%;left:50%;
+  -webkit-transform:translate(-50%,-50%) scale(.9);transform:translate(-50%,-50%) scale(.9);
+  width:340px;max-width:90vw;background:#fff;border-radius:24px;padding:24px 20px 16px;
+  box-shadow:0 30px 70px -20px rgba(6,16,38,.6);color:#1f2d3d;box-sizing:border-box;
+  opacity:0;overflow:hidden;
+  -webkit-transition:opacity .26s ease,-webkit-transform .34s cubic-bezier(.34,1.4,.64,1);
+  transition:opacity .26s ease,transform .34s cubic-bezier(.34,1.4,.64,1)}
+#offMask.on #offBox{opacity:1;-webkit-transform:translate(-50%,-50%) scale(1);transform:translate(-50%,-50%) scale(1)}
+#offBox:before{content:'';position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(90deg,#2b62ff,#12c9b0)}
+#offBox h3{margin:0 0 8px;font-size:19px;font-weight:800;letter-spacing:.3px;color:#16233b}
+#offSub{font-size:12.5px;line-height:1.7;color:#6b7a87;margin-bottom:16px}
+#offBar{height:10px;border-radius:999px;background:#e9eff7;overflow:hidden;margin-bottom:10px;
+  box-shadow:0 1px 2px rgba(20,40,80,.06) inset}
+#offFill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#2b62ff,#12c9b0);
+  background-size:200% 100%;
+  -webkit-transition:width .3s ease;transition:width .3s ease;
+  -webkit-animation:offFlow 1.7s linear infinite;animation:offFlow 1.7s linear infinite}
+@-webkit-keyframes offFlow{0%{background-position:0 0}100%{background-position:200% 0}}
+@keyframes offFlow{0%{background-position:0 0}100%{background-position:200% 0}}
+#offStat{font-size:12.5px;color:#3f556b;line-height:1.6;margin-bottom:5px}
+#offStat b{font-weight:800;color:#16233b}
+#offExtra{font-size:11.5px;color:#8b9aa8;line-height:1.65;margin-bottom:16px}
 #offAct{display:-webkit-flex;display:flex}
-#offAct button{-webkit-flex:1;flex:1;border:0;border-radius:11px;padding:12px 0;font-size:13.5px;
-  font-weight:600;cursor:pointer;margin-right:8px}
+#offAct button{-webkit-flex:1;flex:1;border:0;border-radius:14px;padding:13px 0;font-size:14px;
+  font-family:inherit;font-weight:700;cursor:pointer;margin-right:10px;
+  -webkit-transition:-webkit-transform .12s ease,background .2s,box-shadow .24s;
+  transition:transform .12s ease,background .2s,box-shadow .24s}
 #offAct button:last-child{margin-right:0}
-#offAct button.pri{background:#2e8f65;color:#fff}
-#offAct button.pri[disabled]{background:#c8d3dc}
-#offAct button.gray{background:#eef3f8;color:#3c5165}
-#offAct button.warn{background:#fbeaea;color:#b4433f}
-#offClose{margin-top:12px;text-align:center;font-size:12px;color:#93a2b0;cursor:pointer}
-html.night #offBox{background:#161f2c;color:#dbe6f2}
-html.night #offSub{color:#8b9ab2}
-html.night #offStat{color:#a9bbd0}
-html.night #offExtra{color:#6d7f95}
-html.night #offBar{background:#243044}
-html.night #offAct button.pri[disabled]{background:#2b3648;color:#7d8da4}
-html.night #offAct button.gray{background:#222d40;color:#b9c9dd}
-html.night #offAct button.warn{background:#3a2326;color:#e28b86}
+#offAct button:active{-webkit-transform:scale(.96);transform:scale(.96)}
+#offAct button.pri{background:linear-gradient(135deg,#2b62ff,#12c9b0);color:#fff;
+  box-shadow:0 10px 22px -10px rgba(43,98,255,.72)}
+#offAct button.pri[disabled]{background:#dfe7ef;color:#8b9aa8;box-shadow:none;cursor:default}
+#offAct button.gray{background:#eef3f9;color:#3c5165}
+#offAct button.warn{background:#fdeeee;color:#c0453f}
+#offClose{margin-top:14px;padding:6px 0;text-align:center;font-size:12.5px;color:#93a2b0;cursor:pointer;
+  -webkit-transition:color .2s;transition:color .2s}
+#offClose:active{color:#5b6b7d}
+/* 夜间 */
+html.night #offMask{background:rgba(4,8,15,.68)}
+html.night #offBox{background:#151f2d;color:#dbe6f2;box-shadow:0 30px 70px -18px rgba(0,0,0,.78)}
 html.night #offBox h3{color:#eaf2fb}
+html.night #offSub{color:#8b9ab2}
+html.night #offBar{background:#22304a;box-shadow:none}
+html.night #offStat{color:#a9bbd0}
+html.night #offStat b{color:#e6eefb}
+html.night #offExtra{color:#6d7f95}
+html.night #offAct button.pri[disabled]{background:#26324a;color:#7d8da4}
+html.night #offAct button.gray{background:#22304d;color:#b9c9dd}
+html.night #offAct button.warn{background:#3a2326;color:#e28b86}
+html.night #offClose{color:#6d7f95}
 </style>
 <button id="offFab" type="button" title="离线包">离线</button>
 <div id="offMask"><div id="offBox">
