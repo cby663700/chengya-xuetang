@@ -9913,6 +9913,7 @@ function upFloatSync(){
   var onHome = !!(home && String(home.className).indexOf('on') >= 0);
   var notify = (typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify;
   var show = verHasNew() && onHome && notify && S.ver.skip !== S.ver.newV;
+  if (show && el('ufVer')) el('ufVer').innerHTML = S.ver.newV;
   f.className = show ? 'on' : '';
 }
 function hideUpFloat(){ var f = el('upFloat'); if (f) f.className = ''; }
