@@ -2,7 +2,8 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-48-2';
+var VER = 'cy-49-1';
+var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
 
@@ -48,6 +49,10 @@ function precacheClips() {
     return caches.open(AUD_CACHE).then(function (c) {
       var i = 0;
       function worker() {
+        /* v48：页面在下载练脑视频时会让我们先停一停（t:'vid'）。
+           同一台设备对着同一个域名只有 6 条连接，碎片预取哪怕只开 2 路也会分走带宽，
+           实测孩子点开一条 394KB 的视频要等 60 秒。孩子要的优先。 */
+        if (PAUSE_CLIPS) return new Promise(function (r) { setTimeout(r, 700); }).then(worker);
         if (i >= list.length) return Promise.resolve();
         var f = list[i++];
         return c.match(f.p, { ignoreVary: true }).then(function (hit) {
@@ -152,4 +157,5 @@ self.addEventListener('fetch', function (e) {
 self.addEventListener('message', function (e) {
   var d = e.data || {};
   if (d.t === 'skipWaiting') { try { self.skipWaiting(); } catch (x) { } }
+  if (d.t === 'vid') { PAUSE_CLIPS = d.v ? 1 : 0; }
 });
