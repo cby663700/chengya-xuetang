@@ -3705,7 +3705,7 @@ function audURL(o){ return o ? (AUDROOT + o.f) : ''; }
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v47';
+var APP_VER = 'v48';
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -9460,6 +9460,98 @@ function openBrain(){
   renderBrain();
   scrollTop('brain');
 }
+/* v48：视频不走 <video src> 直连。
+   实测：这条 mp4 走媒体加载器时 206 头回来了，body 一直不结束，<video> 永远卡在
+   readyState 0 / videoWidth 0（同页公网同尺寸文件正常，排除编码、尺寸、元素宽度）。
+   改成 fetch 整段拿成 Blob、用 blob: 地址喂播放器，实测 rs=4、画面正常出。
+   顺手下到本机 Cache Storage，第二次点同一项秒开，断网也能练。 */
+var VID_CACHE = 'cy-vid-v1';
+function bpLoadTip(p, txt){
+  if (BP.on) return;
+  if (el('bpGh')) el('bpGh').innerHTML = txt;
+  if (el('bpGo')) el('bpGo').style.visibility = (p >= 100) ? '' : 'hidden';
+}
+function bpTakeVideo(url){
+  if (!window.caches || !caches.open) return Promise.resolve(null);
+  try{
+    return caches.open(VID_CACHE).then(function(c){
+      return c.match(url).then(function(hit){
+        return hit ? hit.blob() : null;
+      });
+    })['catch'](function(){ return null; });
+  }catch(e){ return Promise.resolve(null); }
+}
+function bpFetchVideo(url, onPct){
+  return fetch(url, { cache: 'no-store' }).then(function(r){
+    if (!r || !r.ok) throw new Error('http ' + (r ? r.status : 0));
+    var total = 0, body = r.body;
+    try{ total = parseInt(r.headers.get('content-length') || '0', 10); }catch(e){ total = 0; }
+    if (!body || !body.getReader){
+      return r.blob().then(function(b){ onPct(100); return b; });
+    }
+    var rd = body.getReader(), got = 0, parts = [];
+    var pump = function(){
+      return rd.read().then(function(s){
+        if (s.done){ onPct(100); return new Blob(parts, { type: 'video/mp4' }); }
+        parts.push(s.value);
+        got += s.value.length;
+        onPct(total ? Math.min(99, Math.round(got / total * 100)) : 50);
+        return pump();
+      });
+    };
+    return pump();
+  });
+}
+function bpStoreVideo(url, b){
+  if (!window.caches || !caches.open) return;
+  try{
+    if (typeof Response !== 'function') return;
+    caches.open(VID_CACHE).then(function(c){
+      return c.put(url, new Response(b, { headers: { 'Content-Type': 'video/mp4' } }));
+    })['catch'](function(){ return null; });
+  }catch(e){}
+}
+function bpUseBlob(b){
+  var v = el('bpVideo');
+  if (!v || !b) return;
+  if (BP.burl){ try{ URL.revokeObjectURL(BP.burl); }catch(e){} BP.burl = 0; }
+  try{
+    var u = URL.createObjectURL(b);
+    BP.burl = u;
+    v.src = u;
+    v.load();
+  }catch(e2){ BP.err = 1; bpErr(); return; }
+  bpLoadTip(100, '视频准备好了，点开始');
+  if (BP.on){
+    try{
+      var pr = v.play();
+      if (pr && pr['catch']) pr['catch'](function(){});
+    }catch(e3){}
+  }
+}
+function bpLoadVideo(d){
+  var url = BRAIN_HOST + d.v, v = el('bpVideo');
+  if (!v) return;
+  BP.err = 0; BP.pct = 0;
+  if (BP.mem && BP.mem[url]){ bpUseBlob(BP.mem[url]); return; }
+  bpLoadTip(0, '视频加载中…（第一次要下一小会儿，下过就一直在本机）');
+  var wd = setTimeout(function(){
+    if (!BP.pct){ bpLoadTip(0, '网速有点慢，视频在后台接着下。先照说明练，计时一样算。'); }
+  }, 20000);
+  bpTakeVideo(url).then(function(b){
+    return b || bpFetchVideo(url, function(p){
+      BP.pct = p;
+      bpLoadTip(p, p >= 100 ? '视频准备好了，点开始' : '视频加载中 ' + p + '%');
+    });
+  }).then(function(b){
+    clearTimeout(wd);
+    BP.mem = BP.mem || {};
+    BP.mem[url] = b;
+    bpStoreVideo(url, b);
+    bpUseBlob(b);
+    return 1;
+  })['catch'](function(){ clearTimeout(wd); bpErr(); });
+}
 function bpOpen(i){
   var d = BRAIN_DB[i];
   if (!d) return;
@@ -9486,18 +9578,20 @@ function bpOpen(i){
       v.muted = true;
       v.volume = 0;
       v.setAttribute('poster', BRAIN_HOST + d.p);
-      v.src = BRAIN_HOST + d.v;
-      v.load();
+      v.removeAttribute('src');
     }catch(e){}
     v.onerror = bpErr;
     v.ontimeupdate = bpRoundSync;
     v.onended = bpLoopBack;
   }
+  if (el('bpGo')) el('bpGo').style.visibility = '';
+
   if (el('bpMute')) el('bpMute').innerHTML = '&#128263; 声音关';
   if (el('bpToggle')) el('bpToggle').innerHTML = '暂停';
   if (el('bpGo')) el('bpGo').innerHTML = '&#9654; 开始训练';
   if (el('bpGh')) el('bpGh').innerHTML = '点一下开始。视频会一直循环播，时间到自动结束。';
   if (el('bpMask')) el('bpMask').className = 'bpmask';
+  bpLoadVideo(d);
   show('brainPlay');
   scrollTop('brainPlay');
 }
@@ -9509,7 +9603,7 @@ function bpErr(){
     el('bpGh').innerHTML = '这台设备现在播不了这条视频（可能是没联网，或者浏览器太老）。' +
       '没关系，照着下面的说明，用计时照样能练。';
   }
-  if (el('bpGo')) el('bpGo').innerHTML = '只计时，开始';
+  if (el('bpGo')){ el('bpGo').innerHTML = '只计时，开始'; el('bpGo').style.visibility = ''; }
 }
 /* loop 属性万一被某些老 WebView 忽略，这里兜一层：播完自己从头再来 */
 function bpLoopBack(){
@@ -9653,6 +9747,7 @@ function bpLeave(){
     try{ v.pause(); }catch(e){}
     try{ v.removeAttribute('src'); v.load(); }catch(e2){}
   }
+  if (BP.burl){ try{ URL.revokeObjectURL(BP.burl); }catch(e3){} BP.burl = 0; }
   openBrain();
 }
 
