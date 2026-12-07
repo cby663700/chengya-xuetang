@@ -11162,7 +11162,11 @@ html.night #offBox h3{color:#eaf2fb}
     var hn = location.hostname || '';
     var pt = location.port || '';
     var swOk = !!navigator.serviceWorker;
+    var svc = '';
+    try { if (typeof SVC === 'string') svc = SVC; } catch (e0) { }
     if (pr === 'file:' || pt === '8099' || pt === '8090') MODE = 'builtin';
+    /* APK 换过端口也一样算：只要页面识别到内置服务地址（SVC），资源就在设备里 */
+    else if ((hn === '127.0.0.1' || hn === 'localhost') && svc) MODE = 'builtin';
     else if ((pr === 'https:' || hn === 'localhost' || hn === '127.0.0.1') && swOk && window.caches) MODE = 'web';
     else MODE = 'bad';
   } catch (e) { MODE = 'bad'; }
