@@ -2583,6 +2583,10 @@ html.night .dock .dgrp{color:#6d7d95}
 .dock.open .dl .ditem:nth-of-type(6){-webkit-transition-delay:.17s;transition-delay:.17s}
 .dock.open .dl .ditem:nth-of-type(7){-webkit-transition-delay:.20s;transition-delay:.20s}
 .dock.open .dl .ditem:nth-of-type(8){-webkit-transition-delay:.23s;transition-delay:.23s}
+/* v45：菜单展开时上面那条把 opacity 拉回 1 了，灰态得在后面再压一次 */
+.dock.open .dl .ditem.upOff{opacity:.34}
+.dock.open .dl .ditem.upOff .dkico{background:#eef2f8;color:#a9b7c8}
+html.night .dock.open .dl .ditem.upOff .dkico{background:#1c2739;color:#6b7c92}
 /* 封面竖屏遮罩加深，顶部压暗到能做状态栏，底部收进纯色 */
 @media (orientation:portrait){
  #cover .cvshade{background:-webkit-linear-gradient(top,rgba(8,12,24,.62) 0%,rgba(8,12,24,.16) 16%,rgba(8,12,24,0) 30%,rgba(8,12,24,.42) 54%,rgba(8,12,24,.93) 80%,#0a1020 100%);
