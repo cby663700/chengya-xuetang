@@ -2472,7 +2472,7 @@ html.night .v36h .wkbar .wd{color:#9c8f8b}
 html.night .v36h .wkbar.done{background:#1b2330;border-color:rgba(255,255,255,.07)}
 html.night .v36h .wkbar.done .wt{color:#c9d5e6}
 /* 主题提示改成底部浮条，别压住 hero 里的问候语 */
-#home #thTip{top:auto;bottom:104px;left:18px;right:18px;text-align:center;
+#home #thTip{top:auto;bottom:162px;left:18px;right:18px;text-align:center;
  border-radius:16px;padding:12px 16px;white-space:normal;line-height:1.45;
  box-shadow:0 18px 40px -18px rgba(10,20,45,.75)}
 /* 分组标题 + 数据项变多后限高滚动 */
@@ -4106,6 +4106,9 @@ function applyTheme(){
   var night = isNight();
   document.documentElement.className = night ? 'night' : '';
   var b = el('themeBtn'), m = S.set.theme || 'time';
+  /* v42：首页月亮跟着状态走——白天显示☾（点了变夜），夜间显示☀（点了变亮） */
+  var hn = el('hNight');
+  if (hn) hn.innerHTML = night ? '&#9728;' : '&#9790;';
   /* v18.1：按钮图标显示"当前模式"——◐ 自动 / ☀ 白天 / 🌙 夜间 */
   if (b) b.innerHTML = (m === 'night') ? '&#127769;' : ((m === 'day') ? '&#9728;' : '&#127767;');
   if (el('themeNow')) el('themeNow').innerHTML = themeWhy();
@@ -4141,6 +4144,17 @@ function themeNext(){
   themeTip(m === 'time' ? '已回到自动：18:00 以后自动变夜' :
            (m === 'day' ? '已固定白天' : '已固定夜间'));
   return m;
+}
+/* v42：月亮按钮放弃三态循环，改成两态直切
+   原因：白天点第一下是「自动→白天」，屏幕一点变化都没有，看着就像坏了。
+   现在点一次必定换一种颜色，图标同时变，一眼就知道生效了。 */
+function themeToggle(){
+  var night = isNight();
+  S.set.theme = night ? 'day' : 'night';
+  saveS();
+  applyTheme();
+  themeTip(night ? '已切到白天' : '已切到夜间');
+  return S.set.theme;
 }
 
 /* ---------- 语音 ---------- */
@@ -7178,7 +7192,7 @@ function bind(){
   dockDo('dkCDn', cloudLoad);
   /* v41：离线包收进悬浮菜单，页面右上角那个「离线」圆球撤掉（它正好压在夜间月亮上） */
   dockDo('dkOff', function(){ if (window.CY_OFFLINE && window.CY_OFFLINE.open) window.CY_OFFLINE.open(); });
-  if (el('hNight')) el('hNight').onclick = function(){ themeNext(); };
+  if (el('hNight')) el('hNight').onclick = function(){ themeToggle(); };
 
   /* v41：回到顶部。只认当前显示那一屏的滚动容器，滚过一屏多一点才冒出来 */
   (function(){
