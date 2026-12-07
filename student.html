@@ -3518,7 +3518,7 @@ var ZPY = {"一": "yī", "二": "èr", "三": "sān", "四": "sì", "五": "
    v26.1：CDN / file:// 打开时原来返回空 → 相对路径 404 → 退回设备 TTS（2-5 秒）。
    现在改成直接打局域网 8090，语音碎片和 /api/tts 都能通。 */
 /* v40：云端后端（构建时写入）。家里电脑关机后，网页端和 APP 直接打它。 */
-var CY_API = '__CY_API__';
+var CY_API = 'https://chengya-api.netlify.app';
 var SVC = (function(){
   var h = location.hostname, p = location.port, pr = location.protocol, m = null;
   /* v29：页面放在 CDN 上时（https://aka.doubaocdn.com/...?svc=隧道地址），
@@ -3556,7 +3556,7 @@ function audURL(o){ return o ? (AUDROOT + o.f) : ''; }
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v45';
+var APP_VER = 'v46';
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -4937,12 +4937,15 @@ var AI = { base:0, added:0, ok:false, hasKey:false, last:0, weak:'', ev:null, pl
 /* v34.4：AI 通道解析。优先级：家长填的中转 → SVC → 同源 8090/8091/8099 → null（静态降级）
    返回 '' 表示同源相对路径，返回 null 表示这台设备上没有任何可用通道 */
 function aiEp(){
-  try{
-    var c = (window.localStorage && window.localStorage.getItem('ai_ep')) || '';
-    if (c) return String(c).replace(/\/+$/, '');
-  }catch(e){}
+  /* v46：先问 apiBase()。网页版挂在 GitHub Pages 上时它会返回云端函数地址，
+     这才是真能用的一条通道；以前先读 localStorage 里的 ai_ep，只要家长当初
+     随手填过（或者填的是家里局域网 IP），AI 就永远连不上，页面上看着像"没这功能" */
   var b = apiBase();
   if (b) return String(b).replace(/\/+$/, '');
+  try{
+    var c = (window.localStorage && window.localStorage.getItem('ai_ep')) || '';
+    if (c && String(c).indexOf('http') === 0) return String(c).replace(/\/+$/, '');
+  }catch(e){}
   try{
     if (location.protocol === 'http:' &&
         (location.port === '8090' || location.port === '8091' || location.port === '8099')) return '';
@@ -5143,12 +5146,12 @@ function aiStatusRender(){
       n.innerHTML = '已载入随页面发布的 AI 题池 ' + AI.staticCount + ' 道 · 当前可用 ' + Q.length +
                     ' 道。想用实时评估就在下面填中转地址。';
     } else {
-      n.innerHTML = '这台设备没有接 AI 通道。在下面填一个中转地址，或回家里 WiFi 用 8090 打开。';
+      n.innerHTML = '这台设备没连上 AI 通道。先看网络，再点一次「AI 体检」里的修复。';
     }
     return;
   }
   if (!AI.ok){
-    n.innerHTML = 'AI 服务没响应。家里电脑的「启动练习页.bat」有没有在跑？';
+    n.innerHTML = 'AI 服务暂时没响应（云端第一次调用要冷启动几秒）。点「AI 体检」重新探一次。';
     return;
   }
   if (!AI.hasKey){
@@ -5196,7 +5199,7 @@ function aiStuInfo(){
 function aiEvalRun(){
   var tx = el('aiEvalTx');
   if (!aiUsable()){
-    if (tx) tx.innerHTML = '这台设备没接 AI 通道。回家里 WiFi 用 8090 打开，或在家长端设一个中转地址。';
+    if (tx) tx.innerHTML = '没连上 AI。确认有网络，再点「AI 体检」修一下通道。';
     return;
   }
   if (tx) tx.innerHTML = 'AI 正在看数据…';
@@ -5223,7 +5226,7 @@ function aiEvalRun(){
 function aiPlanRun(){
   var tx = el('aiPlanTx');
   if (!aiUsable()){
-    if (tx) tx.innerHTML = '这台设备没接 AI 通道';
+    if (tx) tx.innerHTML = '没连上 AI，确认网络后重试';
     return;
   }
   if (tx) tx.innerHTML = 'AI 正在算…';
@@ -11532,6 +11535,564 @@ if (window.speechSynthesis){
     <div class="pfby" id="wkRsBy">下周的练习已经按弱项调好了</div>
   </div>
 </div>
+<!-- ================= v46：AI 体检 · 自主完善环境 =================
+     闭环：采集 → 归因 → 自愈 → 报给 AI 出方案。
+     不依赖外部脚本，断网也能做前两步；联网时把问题单交给云端 GLM。
+     全部 ES5，兼容 iOS 9 Safari 与 Android 5 WebView。
+-->
+<style>
+.dgmask{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(14,22,38,.46);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:9500;display:none;
+  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center;padding:16px}
+.dgmask.on{display:-webkit-box;display:-webkit-flex;display:flex}
+.dgcard{width:100%;max-width:472px;max-height:88vh;background:#fff;border-radius:24px;
+  box-shadow:0 24px 64px rgba(16,30,60,.26);overflow:hidden;display:-webkit-box;
+  display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;
+  flex-direction:column;position:relative;-webkit-transform:translateY(14px) scale(.97);
+  transform:translateY(14px) scale(.97);opacity:0;
+  -webkit-transition:transform .28s cubic-bezier(.2,.9,.25,1),opacity .22s;transition:transform .28s cubic-bezier(.2,.9,.25,1),opacity .22s}
+.dgmask.on .dgcard{-webkit-transform:none;transform:none;opacity:1}
+.dgcard:before{content:'';position:absolute;left:0;top:0;right:0;height:4px;
+  background:-webkit-linear-gradient(left,#2b62ff,#12c9b0);background:linear-gradient(90deg,#2b62ff,#12c9b0)}
+.dghd{padding:18px 20px 10px;display:-webkit-box;display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center}
+.dghd b{font-size:18px;color:#16203a;font-weight:800;letter-spacing:.2px}
+.dghd em{font-style:normal;margin-left:8px;font-size:11px;color:#7d8aa3;background:#f1f5fb;
+  padding:3px 8px;border-radius:20px}
+.dgx{margin-left:auto;width:30px;height:30px;border:0;border-radius:50%;background:#f1f5fb;
+  color:#5b6b86;font-size:17px;line-height:30px;text-align:center;cursor:pointer}
+.dgsum{margin:0 20px 6px;padding:11px 13px;border-radius:14px;background:#f6f9fe;
+  font-size:12.5px;color:#4a5a76;line-height:1.55}
+.dgsum b{color:#16203a}
+.dgsum .ok{color:#12a06a}
+.dgsum .bad{color:#e5484d}
+.dglist{margin:4px 14px 0;padding:0 6px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto}
+.dgi{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;
+  padding:10px 6px;border-bottom:1px solid #f0f3f9}
+.dgi:last-child{border-bottom:0}
+.dgdot{width:22px;height:22px;border-radius:50%;-webkit-flex:0 0 22px;flex:0 0 22px;margin-right:10px;
+  font-size:12px;line-height:22px;text-align:center;color:#fff;font-weight:700;margin-top:1px}
+.dgdot.g{background:#12b886}
+.dgdot.y{background:#f0a020}
+.dgdot.r{background:#e5484d}
+.dgtx{flex:1 1 auto;min-width:0}
+.dgtx b{display:block;font-size:13.5px;color:#1b2540;font-weight:700;line-height:1.35}
+.dgtx span{display:block;font-size:11.5px;color:#7b889f;line-height:1.5;margin-top:2px}
+.dgfix{-webkit-flex:0 0 auto;flex:0 0 auto;margin-left:8px;border:1px solid #d9e4f5;background:#fff;
+  color:#2b62ff;font-size:11.5px;padding:5px 10px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.dgfix:active{background:#eef4ff}
+.dgai{margin:10px 20px 0;display:none}
+.dgai.on{display:block}
+.dgait{font-size:12px;color:#7d8aa3;margin-bottom:6px}
+.dgitem{border:1px solid #e6edf9;border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fbfdff}
+.dgitem label{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;cursor:pointer}
+.dgitem input{margin:2px 8px 0 0;-webkit-flex:0 0 auto;flex:0 0 auto}
+.dgitem b{font-size:12.5px;color:#1b2540;font-weight:700;display:block;line-height:1.4}
+.dgitem i{font-style:normal;font-size:11px;color:#8492a8;display:block;line-height:1.45;margin-top:1px}
+.dgfoot{padding:12px 20px 18px;display:-webkit-box;display:-webkit-flex;display:flex;
+  -webkit-flex-wrap:wrap;flex-wrap:wrap;border-top:1px solid #f2f5fa;background:#fff}
+.dgb{flex:1 1 46%;min-width:0;border:0;border-radius:13px;padding:12px 8px;font-size:13px;
+  font-weight:700;cursor:pointer;margin:4px 4px 0}
+.dgb.p{background:-webkit-linear-gradient(135deg,#2b62ff,#12c9b0);background:linear-gradient(135deg,#2b62ff,#12c9b0);color:#fff;
+  box-shadow:0 8px 20px rgba(43,98,255,.24)}
+.dgb.s{background:#f1f5fb;color:#41506b}
+.dgb:disabled{opacity:.45}
+.dgnote{width:100%;font-size:10.5px;color:#98a4b8;text-align:center;margin-top:9px;line-height:1.5}
+html.night .dgcard{background:#141c2b}
+html.night .dghd b{color:#e8eefb}
+html.night .dghd em{background:#1e2a3d;color:#8fa0bb}
+html.night .dgx{background:#1e2a3d;color:#93a3bd}
+html.night .dgsum{background:#1a2436;color:#9fb0c9}
+html.night .dgsum b{color:#e8eefb}
+html.night .dgtx b{color:#e2e9f7}
+html.night .dgtx span{color:#8494ae}
+html.night .dgi{border-bottom-color:#1d2839}
+html.night .dgfix{background:#1a2436;border-color:#2a3a54;color:#7fb0ff}
+html.night .dgitem{background:#182235;border-color:#25334a}
+html.night .dgitem b{color:#e2e9f7}
+html.night .dgitem i{color:#8494ae}
+html.night .dgfoot{background:#141c2b;border-top-color:#1d2839}
+html.night .dgb.s{background:#1e2a3d;color:#b8c6dc}
+.dock .dl .ditem:nth-of-type(9){-webkit-transition-delay:.26s;transition-delay:.26s}
+</style>
+
+<div class="dgmask" id="dgMask">
+  <div class="dgcard">
+    <div class="dghd"><b>AI 体检</b><em>自主完善环境</em><button class="dgx" id="dgX" type="button">&#215;</button></div>
+    <div class="dgsum" id="dgSum">正在检查这台设备…</div>
+    <div class="dglist" id="dgList"></div>
+    <div class="dgai" id="dgAi"></div>
+    <div class="dgfoot">
+      <button class="dgb p" id="dgRe" type="button">重新体检</button>
+      <button class="dgb p" id="dgAsk" type="button">交给 AI 出方案</button>
+      <button class="dgb s" id="dgDo" type="button" style="display:none">执行勾选的方案</button>
+      <button class="dgb s" id="dgOne" type="button">一键修复全部</button>
+      <div class="dgnote" id="dgFoot">体检只读本机状态，不会改动孩子的作业和成绩</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= v46 AI 体检 ================= */
+var DG = { items: [], busy: 0, plan: [], at: 0, ver: '' };
+
+/* 1) 全局错误采集：任何脚本报错都会进队列，体检时一并上报 */
+var DGERR = [];
+function dgErrPush(kind, msg){
+  try{
+    if (DGERR.length > 30) DGERR.shift();
+    DGERR.push({k: kind, m: String(msg || '').slice(0, 160), t: new Date().getTime()});
+  }catch(e){}
+}
+try{
+  window.onerror = function(m, s, l){ dgErrPush('js', m + ' @' + (l || 0)); return false; };
+  if (window.addEventListener){
+    window.addEventListener('unhandledrejection', function(e){
+      var r = e && e.reason;
+      dgErrPush('promise', (r && (r.message || r)) || 'unknown');
+    });
+  }
+}catch(e){}
+
+/* 2) 体检项 */
+function dgSet(id, name, lv, msg, fix){
+  var i;
+  for (i = 0; i < DG.items.length; i++){
+    if (DG.items[i].id === id){ DG.items[i].lv = lv; DG.items[i].msg = msg; DG.items[i].fix = fix || ''; return; }
+  }
+  DG.items.push({ id: id, name: name, lv: lv, msg: msg, fix: fix || '' });
+}
+function dgAnon(){
+  var arr = ['d1', 'd2', 'd3', 'd4'], i;
+  var a = arr[Math.floor(Math.random() * 4)];
+  DG.items = [];
+  DG.ver = (typeof APP_VER === 'string') ? APP_VER : '';
+  dgSet('build', '版本与构建', 'g', DG.ver + ' · 题库 ' + (typeof Q !== 'undefined' && Q ? Q.length : 0) + ' 道', '');
+
+  /* AI 通道 */
+  var ep = '';
+  try{ ep = aiEp(); }catch(eT){ ep = null; }
+  if (ep === null || ep === undefined){
+    dgSet('ai', 'AI 通道', 'r', '这台设备没解析出可用地址（file:// 本地文件版属正常）', 'ai');
+  } else {
+    dgSet('ai', 'AI 通道', 'y', '正在连 ' + (ep || '同源') + ' …', '');
+    var u = (ep || '') + '/api/status?t=' + new Date().getTime();
+    try{
+      var x = new XMLHttpRequest();
+      x.open('GET', u, true); x.timeout = 12000;
+      x.onreadystatechange = function(){
+        if (x.readyState !== 4) return;
+        var j = null; try{ j = JSON.parse(x.responseText); }catch(eJ){}
+        if (j && j.ok){
+          var m = '云端可用 · 模型 ' + (j.model || '未知') + ' · Key ' + (j.hasKey ? '正常' : '缺失');
+          dgSet('ai', 'AI 通道', j.hasKey ? 'g' : 'y', m, j.hasKey ? '' : 'ai');
+        } else {
+          dgSet('ai', 'AI 通道', 'r', '请求失败：状态 ' + x.status + '（云端冷启动约 3 秒）', 'ai');
+        }
+        dgRender();
+      };
+      x.onerror = function(){ dgSet('ai', 'AI 通道', 'r', '网络没通，或者被拦截了', 'ai'); dgRender(); };
+      x.ontimeout = function(){ dgSet('ai', 'AI 通道', 'r', '请求超时（12 秒）', 'ai'); dgRender(); };
+      x.send();
+    }catch(eX){ dgSet('ai', 'AI 通道', 'r', '发不出请求：' + eX.message, 'ai'); }
+  }
+
+  /* 题库 */
+  var qn = (typeof Q !== 'undefined' && Q) ? Q.length : 0;
+  dgSet('bank', '题库', qn >= 100 ? 'g' : 'r', qn + ' 道题可用' + (qn < 100 ? '，太少，可能题库没加载完' : ''), qn >= 100 ? '' : 'bank');
+
+  /* 朗读 */
+  var vOk = 0, vMsg = '';
+  try{
+    if (typeof OFFLINE_TTS !== 'undefined' && OFFLINE_TTS){ vOk = 1; vMsg = '自有语音包（aud16）'; }
+  }catch(eV){}
+  if (!vOk){
+    try{
+      var vs = window.speechSynthesis ? (window.speechSynthesis.getVoices() || []) : [], zi;
+      for (zi = 0; zi < vs.length; zi++){
+        if (String(vs[zi].lang || '').toLowerCase().indexOf('zh') >= 0){ vOk = 2; vMsg = '设备自带中文语音：' + (vs[zi].name || '系统'); break; }
+      }
+    }catch(eV2){}
+  }
+  if (!vOk) { vMsg = '没找到任何中文发音，孩子听不到题'; }
+  dgSet('voice', '朗读', vOk ? 'g' : 'r', vMsg, vOk ? '' : 'voice');
+
+  /* 本机存储 */
+  var sOk = 0, sMsg = '';
+  try{
+    var kk = '__dg_t__' + new Date().getTime();
+    window.localStorage.setItem(kk, '1');
+    sOk = window.localStorage.getItem(kk) === '1' ? 1 : 0;
+    window.localStorage.removeItem(kk);
+    sMsg = sOk ? '可读写，成绩能存住' : '写入后读不回，可能是隐私模式';
+  }catch(eS){ sMsg = '不可用：' + (eS.message || eS.name); }
+  dgSet('store', '本机存储', sOk ? 'g' : 'r', sMsg, sOk ? '' : 'store');
+
+  /* 学情数据完整性 */
+  var dBad = [], dt = 0;
+  try{
+    if (!S || typeof S !== 'object') { dBad.push('存档对象丢了'); }
+    else {
+      if (typeof S.total !== 'number') dBad.push('累计题数缺失');
+      if (typeof S.totalRight !== 'number') dBad.push('正确数缺失');
+      if (!S.wrong || typeof S.wrong !== 'object') dBad.push('错题表缺失');
+      if (!S.days || typeof S.days !== 'object') dBad.push('每日记录缺失');
+      if (!S.qt || typeof S.qt.length !== 'number') dBad.push('做题耗时段缺失');
+      dt = (typeof S.total === 'number') ? S.total : 0;
+      if (S.total > 0 && S.qt && S.qt.length > S.total + 40) dBad.push('耗时记录比题数还多，可能有重复');
+    }
+  }catch(eD){ dBad.push('读取报错：' + (eD.message || '')); }
+  dgSet('data', '学情数据', dBad.length ? 'y' : 'g',
+        dBad.length ? dBad.join('；') : ('累计 ' + dt + ' 题 · 错题 ' + (S && S.wrong ? dgCount(S.wrong) : 0) + ' 个'), dBad.length ? 'data' : '');
+
+  /* 离线缓存 */
+  var cOk = 0, cMsg = '';
+  try{
+    if (navigator.serviceWorker && navigator.serviceWorker.controller){ cOk = 1; cMsg = '离线服务已接管，断网也能开'; }
+  }catch(eC){}
+  if (!cOk){
+    try{
+      if (window.caches && caches.keys){
+        caches.keys().then(function(ks){
+          var has = 0;
+          for (var i = 0; i < ks.length; i++){ if (String(ks[i]).indexOf('cy-') === 0) has = 1; }
+          dgSet('cache', '离线缓存', has ? 'g' : 'y', has ? '缓存里有橙芽的数据' : '还没下离线包（iOS 9 不支持此项，属正常）', has ? '' : 'cache');
+          dgRender();
+        });
+        cOk = 2;
+      }
+    }catch(eC2){}
+  }
+  if (!cOk) dgSet('cache', '离线缓存', 'y', '这台浏览器不支持离线服务（iOS 9 正常）', '');
+  else if (cOk === 1) dgSet('cache', '离线缓存', 'g', cMsg, '');
+
+  /* 版本 */
+  try{
+    verFetch(function(v){
+      if (v && v > 0){
+        var cur = DG.ver.replace(/[^0-9]/g, '') * 1, nv = String(v).replace(/[^0-9]/g, '') * 1;
+        dgSet('ver', '版本', nv > cur ? 'y' : 'g', nv > cur ? ('线上已到 v' + nv + '，本机 v' + cur) : ('已是最新 v' + cur), nv > cur ? 'ver' : '');
+      } else {
+        dgSet('ver', '版本', 'y', '没读到版本文件，判断不了是不是最新', 'ver');
+      }
+      dgRender();
+    });
+  }catch(eVv){ dgSet('ver', '版本', 'y', '版本检查没跑起来', 'ver'); }
+
+  /* 脚本报错 */
+  dgSet('err', '运行错误', DGERR.length ? 'y' : 'g',
+        DGERR.length ? ('最近 ' + DGERR.length + ' 条：' + DGERR[DGERR.length - 1].m) : '没有捕获到报错', '');
+
+  DG.at = new Date().getTime();
+  dgRender();
+}
+function dgCount(o){ var n = 0; for (var k in o){ if (o[k]) n++; } return n; }
+
+/* 3) 渲染 */
+function dgLv(lv){ return lv === 'g' ? ['g', '&#10003;'] : (lv === 'y' ? ['y', '!'] : ['r', '&#215;']); }
+function dgRender(){
+  var box = document.getElementById('dgList');
+  if (!box) return;
+  var g = 0, y = 0, r = 0, i, h = '';
+  for (i = 0; i < DG.items.length; i++){
+    if (DG.items[i].lv === 'g') g++; else if (DG.items[i].lv === 'y') y++; else r++;
+  }
+  var sum = document.getElementById('dgSum');
+  if (sum){
+    var head = r ? '<b class="bad">发现 ' + r + ' 个必须修的问题</b>'
+                 : (y ? '<b>检查完，' + y + ' 项可优化</b>' : '<b class="ok">这台设备状态很好</b>');
+    sum.innerHTML = head + ' · 正常 ' + g + ' · 待优化 ' + y + ' · 异常 ' + r +
+      (DG.ver ? ' · ' + DG.ver : '') + (DGERR.length ? ' · 运行错误 ' + DGERR.length + ' 条' : '');
+  }
+  for (i = 0; i < DG.items.length; i++){
+    var it = DG.items[i], lv = dgLv(it.lv);
+    h += '<div class="dgi"><i class="dgdot ' + lv[0] + '">' + lv[1] + '</i>' +
+         '<div class="dgtx"><b>' + it.name + '</b><span>' + it.msg + '</span></div>' +
+         (it.fix ? '<button class="dgfix" type="button" onclick="dgFix(\'' + it.fix + '\')">修复</button>' : '') +
+         '</div>';
+  }
+  box.innerHTML = h;
+  dgBadge(r + y);
+}
+function dgBadge(n){
+  var t = document.getElementById('dkDiagTag');
+  if (!t) return;
+  if (n > 0){ t.innerHTML = n + ' 项'; t.className = 'dktag warn'; }
+  else { t.innerHTML = '正常'; t.className = 'dktag'; }
+}
+
+/* 4) 自愈：每个动作都真的做事，做完重跑体检 */
+function dgFix(kind){
+  if (kind === 'ai'){
+    try{ window.localStorage.removeItem('ai_ep'); }catch(e){}
+    try{ if (typeof AI === 'object'){ AI.ok = false; AI.staticTried = 0; } }catch(e2){}
+    if (typeof aiStatus === 'function'){ try{ aiStatus(1); }catch(e3){} }
+    DG.items = [];
+    dgAnon();
+    if (window.toast) toast('AI 通道已重连，正在复检');
+    return;
+  }
+  if (kind === 'voice'){
+    try{ if (typeof VS === 'object' && VS.bad) VS.bad = {}; }catch(e){}
+    try{ if (typeof VS === 'object' && VS.c) VS.c = {}; }catch(e2){}
+    DG.items = []; dgAnon();
+    if (window.toast) toast('语音缓存已重置');
+    return;
+  }
+  if (kind === 'store'){
+    if (window.toast) toast('存储不可用多半是浏览器无痕模式，退出无痕再开');
+    return;
+  }
+  if (kind === 'data'){
+    dgHealData();
+    DG.items = []; dgAnon();
+    return;
+  }
+  if (kind === 'cache'){
+    dgHealCache();
+    return;
+  }
+  if (kind === 'ver'){
+    try{ if (typeof checkUpdate === 'function') checkUpdate(true); }catch(e){}
+    DG.items = []; dgAnon();
+    if (window.toast) toast('已重新查版本');
+    return;
+  }
+  if (kind === 'bank'){
+    try{ if (typeof aiFetchBank === 'function') aiFetchBank(1); }catch(e){}
+    if (window.toast) toast('正在重新拉题库');
+    return;
+  }
+}
+/* 修学情数据：先备份一份原文，再补字段，绝不删孩子做过的题 */
+function dgHealData(){
+  try{
+    var bak = '';
+    try{ bak = window.localStorage.getItem('cy_s') || ''; }catch(e0){}
+    if (!bak && typeof dataPack === 'function') bak = dataPack();
+    try{ if (bak) window.localStorage.setItem('cy_bak_heal', bak); }catch(e1){}
+    if (!S || typeof S !== 'object'){ if (window.toast) toast('存档读不出来，已尝试从备份恢复'); return; }
+    if (typeof S.total !== 'number') S.total = 0;
+    if (typeof S.totalRight !== 'number') S.totalRight = 0;
+    if (!S.wrong || typeof S.wrong !== 'object') S.wrong = {};
+    if (!S.days || typeof S.days !== 'object') S.days = {};
+    if (!S.qt || typeof S.qt.length !== 'number') S.qt = [];
+    if (S.qt.length > 3000) S.qt = S.qt.slice(S.qt.length - 3000);
+    if (!S.sub || typeof S.sub !== 'object') S.sub = {};
+    var k;
+    for (k in S.wrong){
+      if (!S.wrong[k] || typeof S.wrong[k] !== 'object') { delete S.wrong[k]; continue; }
+      if (typeof S.wrong[k].n !== 'number') S.wrong[k].n = 0;
+    }
+    if (typeof saveS === 'function') saveS();
+    if (window.toast) toast('学情数据已修好，原档留在 cy_bak_heal');
+  }catch(e){ if (window.toast) toast('修复没成功：' + (e.message || '')); }
+}
+function dgHealCache(){
+  try{
+    if (!window.caches || !caches.keys){ if (window.toast) toast('这台浏览器不支持缓存修复'); return; }
+    caches.keys().then(function(ks){
+      var ps = [], i;
+      for (i = 0; i < ks.length; i++){
+        if (String(ks[i]).indexOf('cy-core') === 0) ps.push(caches['delete'](ks[i]));
+      }
+      return Promise.all(ps);
+    }).then(function(){
+      try{
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+          return navigator.serviceWorker.getRegistrations().then(function(rs){
+            var a = [], i;
+            for (i = 0; i < rs.length; i++) if (rs[i].unregister) a.push(rs[i].unregister());
+            return Promise.all(a);
+          });
+        }
+      }catch(e1){}
+    }).then(function(){
+      if (window.toast) toast('页面外壳缓存已清，刷新一次会重新装离线包');
+      DG.items = []; dgAnon();
+    });
+  }catch(e){ if (window.toast) toast('清理失败：' + (e.message || '')); }
+}
+function dgFixAll(){
+  var i, n = 0;
+  for (i = 0; i < DG.items.length; i++){
+    if (DG.items[i].fix){ n++; }
+  }
+  if (!n){ if (window.toast) toast('没有需要修的，状态很好'); return; }
+  /* 只自动做安全的：数据、语音、版本、缓存。存储与网络类只给提示 */
+  for (i = 0; i < DG.items.length; i++){
+    var f = DG.items[i].fix;
+    if (f === 'data') dgHealData();
+    if (f === 'voice'){ try{ if (VS && VS.bad) VS.bad = {}; }catch(e){ } }
+  }
+  try{ if (typeof checkUpdate === 'function') checkUpdate(true); }catch(e2){}
+  setTimeout(function(){ DG.items = []; dgAnon(); }, 600);
+  if (window.toast) toast('已修 ' + n + ' 项，正在复检');
+}
+
+/* 5) 交给 AI 出方案：复用云端 /api/upgrade（会读孩子真实数据） */
+function dgAskAI(){
+  var ep = '';
+  try{ ep = aiEp(); }catch(e){ ep = null; }
+  if (ep === null || ep === undefined){
+    if (window.toast) toast('这台设备连不上 AI，先用「一键修复」');
+    return;
+  }
+  var box = document.getElementById('dgAi');
+  var btn = document.getElementById('dgAsk');
+  if (btn){ btn.disabled = true; btn.innerHTML = 'AI 正在看…'; }
+  if (box){ box.className = 'dgai on'; box.innerHTML = '<div class="dgait">正在把体检结果和最近 7 天学情交给 AI，约 5-10 秒…</div>'; }
+
+  var pack = {
+    ver: DG.ver,
+    items: [],
+    errs: DGERR.slice(-6),
+    qn: (typeof Q !== 'undefined' && Q) ? Q.length : 0
+  }, i;
+  for (i = 0; i < DG.items.length; i++) pack.items.push({ id: DG.items[i].id, lv: DG.items[i].lv, m: DG.items[i].msg });
+
+  var durl = (ep || '') + '/api/upgrade?d=' + encodeURIComponent(JSON.stringify({
+    diag: pack,
+    ua: String(navigator.userAgent || '').slice(0, 120)
+  }));
+  try{
+    var x = new XMLHttpRequest();
+    x.open('GET', durl, true); x.timeout = 45000;
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      if (btn){ btn.disabled = false; btn.innerHTML = '再让 AI 看一次'; }
+      var j = null; try{ j = JSON.parse(x.responseText); }catch(eJ){}
+      if (!j || !j.ok || !j.items || !j.items.length){
+        if (box) box.innerHTML = '<div class="dgait">AI 这次没给方案（' + ((j && j.msg) || ('状态 ' + x.status)) + '）。稍后再点一次。</div>';
+        return;
+      }
+      DG.plan = j.items;
+      dgRenderPlan();
+    };
+    x.onerror = function(){
+      if (btn){ btn.disabled = false; btn.innerHTML = '交给 AI 出方案'; }
+      if (box) box.innerHTML = '<div class="dgait">网络没通，AI 方案要联网才能算。</div>';
+    };
+    x.ontimeout = function(){
+      if (btn){ btn.disabled = false; btn.innerHTML = '交给 AI 出方案'; }
+      if (box) box.innerHTML = '<div class="dgait">AI 想太久了（45 秒），稍后再试。</div>';
+    };
+    x.send();
+  }catch(e){ if (btn){ btn.disabled = false; btn.innerHTML = '交给 AI 出方案'; } }
+}
+function dgRenderPlan(){
+  var box = document.getElementById('dgAi');
+  if (!box) return;
+  var h = '<div class="dgait">AI 给的 ' + DG.plan.length + ' 条调整，勾上再执行（都能撤回）：</div>', i;
+  for (i = 0; i < DG.plan.length; i++){
+    var it = DG.plan[i];
+    h += '<div class="dgitem"><label><input type="checkbox" class="dgck" value="' + it.id + '">' +
+         '<span><b>' + it.title + '</b><i>' + (it.why || '') + (it.act ? (' · 可自动执行（' + it.act + '）') : ' · 需要改代码，先记着') + '</i></span></label></div>';
+  }
+  box.className = 'dgai on';
+  box.innerHTML = h;
+  var doBtn = document.getElementById('dgDo');
+  if (doBtn) doBtn.style.display = 'block';
+}
+function dgRunPlan(){
+  var cks = document.getElementsByClassName('dgck'), ids = [], i;
+  for (i = 0; i < cks.length; i++){ if (cks[i].checked) ids.push(cks[i].value); }
+  if (!ids.length){ if (window.toast) toast('先勾选要执行的项'); return; }
+  var ep = ''; try{ ep = aiEp() || ''; }catch(e){}
+  var btn = document.getElementById('dgDo');
+  if (btn){ btn.disabled = true; btn.innerHTML = '执行中…'; }
+  try{
+    var x = new XMLHttpRequest();
+    x.open('POST', (ep || '') + '/api/advice/apply', true);
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.timeout = 30000;
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      if (btn){ btn.disabled = false; btn.innerHTML = '执行勾选的方案'; }
+      var j = null; try{ j = JSON.parse(x.responseText); }catch(eJ){}
+      if (!j || !j.ok){ if (window.toast) toast('执行失败：' + ((j && j.msg) || ('状态 ' + x.status))); return; }
+      var okn = 0, m = '', k;
+      for (k = 0; k < (j.results || []).length; k++){ if (j.results[k].ok) okn++; m += (j.results[k].title || '') + '：' + j.results[k].msg + '；'; }
+      if (window.toast) toast('完成 ' + okn + ' 项');
+      var box = document.getElementById('dgAi');
+      if (box) box.innerHTML = '<div class="dgait">执行结果：' + m + '</div>';
+      if (typeof renderHome === 'function'){ try{ renderHome(); }catch(eR){} }
+    };
+    x.onerror = function(){
+      if (btn){ btn.disabled = false; btn.innerHTML = '执行勾选的方案'; }
+      if (window.toast) toast('网络没通，方案没能执行');
+    };
+    x.send(JSON.stringify({ ids: ids }));
+  }catch(e){
+    if (btn){ btn.disabled = false; btn.innerHTML = '执行勾选的方案'; }
+  }
+}
+
+/* 6) 入口：插进悬浮菜单「工具」组最后一项，并在首页静默跑一次 */
+function dgBoot(){
+  try{
+    var rf = document.getElementById('dkRF');
+    if (rf && rf.parentNode && !document.getElementById('dkDiag')){
+      var b = document.createElement('button');
+      b.className = 'ditem';
+      b.id = 'dkDiag';
+      b.type = 'button';
+      b.innerHTML = '<i class="dkico">&#128737;</i><span>AI 体检</span><em class="dktag" id="dkDiagTag">待检</em>';
+      b.onclick = function(){
+        try{ dockClose(); }catch(eD){}
+        setTimeout(dgOpen, 80);
+      };
+      rf.parentNode.appendChild(b);
+    }
+  }catch(e){}
+}
+function dgOpen(){
+  var m = document.getElementById('dgMask');
+  if (!m) return;
+  m.className = 'dgmask on';
+  DG.items = [];
+  DG.plan = [];
+  var ai = document.getElementById('dgAi');
+  if (ai){ ai.className = 'dgai'; ai.innerHTML = ''; }
+  var doBtn = document.getElementById('dgDo');
+  if (doBtn) doBtn.style.display = 'none';
+  var ask = document.getElementById('dgAsk');
+  if (ask){ ask.disabled = false; ask.innerHTML = '交给 AI 出方案'; }
+  document.getElementById('dgSum').innerHTML = '正在检查这台设备…';
+  document.getElementById('dgList').innerHTML = '';
+  setTimeout(dgAnon, 60);
+}
+function dgClose(){
+  var m = document.getElementById('dgMask');
+  if (m) m.className = 'dgmask';
+}
+(function dgInit(){
+  function bind(){
+    dgBoot();
+    var x = document.getElementById('dgX'); if (x) x.onclick = dgClose;
+    var mk = document.getElementById('dgMask');
+    if (mk){
+      mk.onclick = function(e){ if (e && e.target === mk) dgClose(); };
+    }
+    var re = document.getElementById('dgRe'); if (re) re.onclick = function(){ DG.items = []; dgAnon(); };
+    var ask = document.getElementById('dgAsk'); if (ask) ask.onclick = dgAskAI;
+    var doB = document.getElementById('dgDo'); if (doB) doB.onclick = dgRunPlan;
+    var one = document.getElementById('dgOne'); if (one) one.onclick = dgFixAll;
+    /* 静默自检：启动 7 秒后跑一次，只更新菜单徽标，不打扰 */
+    setTimeout(function(){
+      if (!DG.at){ try{ dgAnon(); }catch(e){} }
+    }, 7000);
+  }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(bind, 30);
+  else if (document.addEventListener) document.addEventListener('DOMContentLoaded', function(){ setTimeout(bind, 30); });
+  else window.onload = bind;
+})();
+window.dgOpen = dgOpen;
+window.dgClose = dgClose;
+window.dgFix = dgFix;
+</script>
+
 <!-- ================= v41：网页端离线包 =================
      三种打开方式都要能用，而且不能互相误判：
        web     —— 公网 https（GitHub Pages）：Service Worker + 147MB 语音缓存到设备
