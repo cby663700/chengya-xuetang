@@ -1999,6 +1999,48 @@ html.night .wkbig{color:#7fe3c8}
   font-weight:600;margin-right:7px;}
 .uptipbar .utb.go{background:linear-gradient(180deg,#5b8cff,#4569e0);color:#fff;}
 .uptipbar .utb.later{background:rgba(255,255,255,.07);color:#93a4c4;}
+/* ===== v45：悬浮菜单「更新」两项状态（亮 / 灰） ===== */
+.dock .ditem.upOff{opacity:.34;}
+.dock .ditem.upOff .dkico{background:#eef2f8;color:#a9b7c8;}
+.dock .ditem.upOn .dkico{background:-webkit-linear-gradient(135deg,#2b62ff,#12c9b0);
+  background:linear-gradient(135deg,#2b62ff,#12c9b0);color:#fff;
+  box-shadow:0 7px 15px -7px rgba(43,98,255,.9);}
+.dock .ditem .dknew{display:none;width:8px;height:8px;border-radius:50%;background:#ff5a5f;
+  margin-left:auto;box-shadow:0 0 0 3px rgba(255,90,95,.18);font-style:normal;
+  -webkit-animation:upblink 1.4s ease-in-out infinite;animation:upblink 1.4s ease-in-out infinite;}
+.dock .ditem.upOn .dknew{display:block;}
+html.night .dock .ditem.upOff .dkico{background:#1c2739;color:#6b7c92;}
+/* ===== v45：首页顶部更新浮条 ===== */
+#upFloat{position:fixed;left:50%;top:10px;z-index:8200;width:92vw;max-width:392px;box-sizing:border-box;
+  padding:13px 15px 12px;border-radius:18px;background:rgba(255,255,255,.94);
+  border:1px solid rgba(43,98,255,.22);box-shadow:0 18px 42px -16px rgba(16,36,80,.45);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  opacity:0;visibility:hidden;
+  -webkit-transform:translate(-50%,-16px) scale(.96);transform:translate(-50%,-16px) scale(.96);
+  -webkit-transition:opacity .26s ease,-webkit-transform .34s cubic-bezier(.34,1.4,.64,1),visibility .26s;
+  transition:opacity .26s ease,transform .34s cubic-bezier(.34,1.4,.64,1),visibility .26s;}
+#upFloat.on{opacity:1;visibility:visible;
+  -webkit-transform:translate(-50%,0) scale(1);transform:translate(-50%,0) scale(1);}
+#upFloat .ufh{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:7px;}
+#upFloat .ufh b{font-size:14px;color:#16233b;font-weight:800;}
+#upFloat .ufh b i{font-style:normal;color:#2b62ff;margin-left:5px;}
+#upFloat .ufx{margin-left:auto;width:24px;height:24px;line-height:22px;text-align:center;
+  border-radius:50%;background:#eef3fa;color:#8194ab;font-size:15px;font-weight:700;}
+#upFloat .ufs{font-size:12px;line-height:1.78;color:#5d6f85;margin-bottom:10px;}
+#upFloat .ufs b{color:#2b62ff;font-weight:700;}
+#upFloat .ufa{display:-webkit-flex;display:flex;}
+#upFloat .ufgo{-webkit-flex:1;flex:1;text-align:center;padding:9px 0;border-radius:11px;color:#fff;
+  font-size:13px;font-weight:800;background:-webkit-linear-gradient(135deg,#2b62ff,#12c9b0);
+  background:linear-gradient(135deg,#2b62ff,#12c9b0);
+  box-shadow:0 10px 20px -10px rgba(43,98,255,.9);}
+#upFloat .ufl{margin-left:9px;padding:9px 13px;border-radius:11px;background:#eef3fa;color:#6b7c92;
+  font-size:12.5px;font-weight:700;}
+html.night #upFloat{background:rgba(21,31,45,.96);border-color:rgba(89,140,255,.28);
+  box-shadow:0 18px 42px -14px rgba(0,0,0,.78);}
+html.night #upFloat .ufh b{color:#eaf2fb;}
+html.night #upFloat .ufx{background:#26324a;color:#9db0c8;}
+html.night #upFloat .ufs{color:#9fb0c6;}
+html.night #upFloat .ufl{background:#22304d;color:#b9c9dd;}
 /* 专注锁在 APK 里的额外提示条 */
 .fknative{display:none;margin:14px auto 0;max-width:330px;padding:9px 12px;border-radius:10px;
   background:rgba(255,180,80,.1);border:1px solid rgba(255,180,80,.26);
@@ -2739,7 +2781,7 @@ html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
       <div class="dgrp">工具</div>
       <button class="ditem" id="dkOff" type="button"><i class="dkico">&#10515;</i><span>离线包</span><em class="dktag" id="dkOffTag">检查</em></button>
       <button class="ditem" id="dkLock" type="button"><i class="dkico">&#128274;</i><span>锁屏</span></button>
-      <button class="ditem" id="dkRF" type="button"><i class="dkico">&#128260;</i><span>刷新数据</span></button>
+      <button class="ditem upOff" id="dkRF" type="button" disabled><i class="dkico">&#8635;</i><span>更新</span><em class="dktag" id="dkRFTag">已最新</em></button>
     </div>
   </div>
   <button class="fab" id="dockFab" type="button" aria-label="菜单">
@@ -2749,6 +2791,13 @@ html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
 
 <!-- v41：首页回到顶部 -->
 <button class="topFab" id="topFab" type="button" aria-label="回到顶部"><svg class="tfSvg" viewBox="0 0 46 46" aria-hidden="true"><circle class="tfBg" cx="23" cy="23" r="20.5"></circle><circle class="tfRing" id="tfRing" cx="23" cy="23" r="20.5"></circle></svg><i class="tfIc">&#8593;</i></button>
+
+<!-- v45：有新版本时首页顶部浮一条，写清楚怎么更新，能关掉 -->
+<div id="upFloat">
+  <div class="ufh"><b>有新版本<i id="ufVer">v45</i></b><span class="ufx" id="ufX" title="关掉">&#215;</span></div>
+  <div class="ufs" id="ufSteps">更新就三步：<b>①</b> 点下面「现在更新」；<b>②</b> 等页面自己刷新一次，大约几秒；<b>③</b> 回到首页看到版本号变了就是装好了。作业和成绩不会丢。</div>
+  <div class="ufa"><span class="ufgo" id="ufGo">现在更新</span><span class="ufl" id="ufLater">过几天</span></div>
+</div>
 
 <!-- ================= 今日作业（v34 孩子端） ================= -->
 <section class="screen" id="hwday">
@@ -3294,11 +3343,12 @@ html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
           <span class="utb later" id="upLater">稍后再说</span>
         </div>
       </div>
-      <div class="row"><div><div class="k">当前版本</div><div class="d" id="verNow">v32</div></div>
+      <div class="row"><div><div class="k">当前版本</div><div class="d" id="verNow">v45</div></div>
         <button class="iconbtn" id="verCheck">检查</button></div>
       <div class="row"><div><div class="k">更新状态</div><div class="d" id="verState">还没检查</div></div>
         <button class="iconbtn" id="verGo">更新</button></div>
-      <div class="row"><div><div class="k">有新版本时提醒</div><div class="d">在家长端顶部显示提示条</div></div>
+      <div class="row"><div><div class="k">自动检查</div><div class="d">每 15 天查一次，有新版本首页顶上会提示</div></div></div>
+      <div class="row"><div><div class="k">有新版本时提醒</div><div class="d">首页顶部浮一条，写着怎么更新，可以关掉</div></div>
         <select id="setVerNotify"><option value="1">提醒</option><option value="0">不提醒</option></select></div>
     </div>
 
@@ -3502,7 +3552,7 @@ function audURL(o){ return o ? (AUDROOT + o.f) : ''; }
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v40';
+var APP_VER = 'v45';
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -3906,6 +3956,8 @@ function show(id){
   stopSpeak();
   /* v36：悬浮收纳菜单只在首页出现 */
   if (id === 'home') dockShow(); else dockHide();
+  /* v45：顶部更新提示只在首页露头 */
+  try{ upFloatSync(); }catch(eU){}
   /* v16：换页就停掉正在讲的老师语音，免得串台 */
   try{ if (id !== 'unit'){ AUTOBOOK = 0; if (typeof audStop === 'function') audStop(); } }catch(e0){}
 }
@@ -4661,6 +4713,9 @@ try{
   if (!OFFLINE_TTS && AUDROOT === '' && /^https?:$/.test(location.protocol)) OFFLINE_TTS = true;
 }catch(e){}
 function ttsURL(t){
+  /* v45：iPad mini 这类老 iOS 是本地文件打开的，包外没有任何 mp3，
+     直接让调用方走设备声，别去挨个 404 */
+  try{ if (window.__IPAD_OFFLINE) return ''; }catch(eI){}
   if (OFFLINE_TTS){
     /* v34.2：用相对路径，file:// 下也能解析；之前写死 /aud16 会指到磁盘根 */
     try{ return AUDROOT + 'aud16/tts/' + md5hex(vsV() + '|' + t).slice(0, 20) + '.mp3'; }catch(e){}
@@ -4701,6 +4756,8 @@ function vsPreList(list){
 function sayOne(txt, cb){
   txt = String(txt === null || txt === undefined ? '' : txt).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
   if (!txt){ if (cb) cb(); return; }
+  /* v45：iPad 离线版没有任何语音文件，直接设备声，省掉暖缓冲和看门狗 */
+  try{ if (window.__IPAD_OFFLINE){ speakDev(txt, cb); return; } }catch(eP){}
   if (VS.el){ try{ VS.el.pause(); }catch(e0){} }
   var u0 = ttsURL(txt);
   /* v41：这条文本之前取过 404（随机算式、新出的题，本地根本没有这个文件），
@@ -4757,6 +4814,8 @@ function vsNumKeys(n){
 /* 按碎片键顺序播；一个碎片都没有就退回文本 */
 function vsSay(keys, text, force){
   if (!force && (!S || !S.set.read)) return;
+  /* v45：iPad 离线版没有碎片文件，直接整句设备声 */
+  try{ if (window.__IPAD_OFFLINE){ if (text) speakDev(text, null); return; } }catch(eJ){}
   var i, list = [], u;
   for (i = 0; i < keys.length; i++){
     u = vsClip(keys[i]);
@@ -7435,7 +7494,14 @@ function bind(){
     };
   }
   dockTap('dkLock', 'lockBtn');
-  dockTap('dkRF', 'rfBtn');
+  /* v45：这里不再是「刷新数据」，改成「更新」：有新版本才亮、才能点，没有就灰着 */
+  if (el('dkRF')){
+    el('dkRF').onclick = function(){
+      if (!verHasNew()) return;
+      dockClose();
+      setTimeout(verGo, 90);
+    };
+  }
   /* v41：夜间模式在首页右上角月亮、设置就是「常用」里的家长控制，
      悬浮菜单里这两项和老入口重复，撤掉 */
   /* v36：数据搬家四件 */
@@ -9794,6 +9860,7 @@ function verGo(){
   var d = devInfo();
   /* v36：先收掉提示条，再去刷新，避免刷完还挂着让人以为没更新 */
   hideUpBar();
+  hideUpFloat();
   if (el('verState')) el('verState').innerHTML = '正在更新到 ' + S.ver.newV + ' …';
   if (d.apk){
     try{ location.href = 'http://127.0.0.1:8099/'; return; }catch(e){}
@@ -9801,20 +9868,80 @@ function verGo(){
   try{ location.href = location.pathname + '?v=' + encodeURIComponent(S.ver.newV) + '&t=' + new Date().getTime(); return; }catch(e2){}
   location.reload();
 }
+/* ===== v45：更新检测改成读同目录的 app_ver.json =====
+   以前只问家里电脑的 /api/ver，网页端挂在 GitHub 上时永远问不到，所以从来没亮过。
+   现在先读 app_ver.json（跟页面同一份托管），读不到再退回本地服务。 */
+var VER_GAP = 15 * 86400000;   /* 半个月自动查一次 */
+function verFetch(cb){
+  var cur = (S.ver && S.ver.cur) || APP_VER;
+  var done = 0;
+  function back(d){ if (done) return; done = 1; cb(d || null); }
+  function viaApi(){
+    if (!apiUsable()){ back(null); return; }
+    xget(apiBase() + '/api/ver?cur=' + encodeURIComponent(cur), function(t){ back(jsonOf(t)); });
+  }
+  try{
+    if (!window.fetch){ viaApi(); return; }
+    fetch('app_ver.json?t=' + new Date().getTime(), { cache: 'no-store' }).then(function(r){
+      return r.json();
+    }).then(function(d){
+      if (d && d.ver) back(d); else viaApi();
+    })['catch'](viaApi);
+  }catch(e){ viaApi(); }
+}
+function verHasNew(){
+  return !!(S.ver && S.ver.newV && verCmp(S.ver.newV, S.ver.cur || APP_VER) > 0);
+}
+/* 悬浮菜单里那一项：有新版亮起来能点，没有就灰着点不动 */
+function verPaint(){
+  var b = el('dkRF');
+  if (!b) return;
+  var has = verHasNew();
+  b.className = 'ditem ' + (has ? 'upOn' : 'upOff');
+  if (has) b.removeAttribute('disabled'); else b.setAttribute('disabled', 'disabled');
+  var tg = el('dkRFTag');
+  if (tg){
+    tg.className = 'dktag' + (has ? ' warn' : '');
+    tg.innerHTML = has ? (S.ver.newV || '新版') : '已最新';
+  }
+  upFloatSync();
+}
+function upFloatSync(){
+  var f = el('upFloat');
+  if (!f) return;
+  var home = el('home');
+  var onHome = !!(home && String(home.className).indexOf('on') >= 0);
+  var notify = (typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify;
+  var show = verHasNew() && onHome && notify && S.ver.skip !== S.ver.newV;
+  f.className = show ? 'on' : '';
+}
+function hideUpFloat(){ var f = el('upFloat'); if (f) f.className = ''; }
+function showUpFloat(d){
+  if (el('ufVer')) el('ufVer').innerHTML = (d && d.ver) ? d.ver : (S.ver.newV || '');
+  if (el('ufSteps')){
+    var s = '更新就三步：<b>①</b> 点下面「现在更新」；<b>②</b> 等页面自己刷新一次，大约几秒；<b>③</b> 回到首页看到版本号变了，就是装好了。作业和成绩不会丢。';
+    if (d && d.notes) s += '<br><span style="opacity:.78">这次改了啥：' + String(d.notes).slice(0, 90) + '…</span>';
+    el('ufSteps').innerHTML = s;
+  }
+  upFloatSync();
+}
+function verAgo(){
+  var t = (S.ver && S.ver.last) || 0;
+  if (!t) return '还没查过';
+  var d = Math.floor((new Date().getTime() - t) / 86400000);
+  if (d <= 0) return '今天';
+  return d + ' 天前';
+}
 function checkUpdate(manual){
   if (!S.ver) S.ver = {cur:APP_VER};
-  if (!apiUsable()){
-    if (el('verState')) el('verState').innerHTML = '离线使用，不检查更新';
-    if (manual) toast('离线包，不检查');
-    return;
-  }
   var cur = S.ver.cur || APP_VER;
-  xget(apiBase() + '/api/ver?cur=' + encodeURIComponent(cur), function(t){
-    var d = jsonOf(t);
+  if (el('verState')) el('verState').innerHTML = '正在查…';
+  verFetch(function(d){
     S.ver.last = new Date().getTime();
     if (!d || !d.ver){
-      if (el('verState')) el('verState').innerHTML = '服务端没响应';
-      saveS();
+      if (el('verState')) el('verState').innerHTML = '这次没查到（没网就下次再查）';
+      saveS(); verPaint();
+      if (manual) toast('没查到，稍后再试');
       return;
     }
     if (d.focusEnd && S.focus && S.focus.on && d.focusEnd > (S.focus.start || 0) + 300){
@@ -9826,24 +9953,41 @@ function checkUpdate(manual){
       S.ver.newV = d.ver;
       S.ver.notes = d.notes || '';
       saveS();
-      if (el('verState')) el('verState').innerHTML = '有新版本 ' + d.ver + (d.force ? '（建议尽快更新）' : '');
-      if (S.ver.notify && S.ver.skip !== d.ver) showUpBar(d);
+      if (el('verState')) el('verState').innerHTML = '有新版本 ' + d.ver + '（上次查：' + verAgo() + '）';
+      if (((typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify) && S.ver.skip !== d.ver) showUpFloat(d);
     } else {
       S.ver.newV = '';
       saveS();
-      if (el('verState')) el('verState').innerHTML = '已是最新 ' + cur;
-      hideUpBar();
+      if (el('verState')) el('verState').innerHTML = '已是最新 ' + cur + '（上次查：' + verAgo() + '）';
+      hideUpBar(); hideUpFloat();
     }
+    verPaint();
     if (manual) toast('检查完了');
   });
+}
+/* 启动时：距上次超过半个月才自动查，平时直接用上次的结果决定按钮亮不亮 */
+function verMaybeCheck(){
+  if (!S.ver) S.ver = {cur:APP_VER};
+  verPaint();
+  var last = S.ver.last || 0;
+  if (!last || (new Date().getTime() - last) > VER_GAP) checkUpdate(false);
+  else if (verHasNew()) upFloatSync();
 }
 if (el('verCheck')) el('verCheck').onclick = function(){ checkUpdate(true); };
 if (el('verGo')) el('verGo').onclick = verGo;
 if (el('upGo')) el('upGo').onclick = verGo;
+if (el('ufGo')) el('ufGo').onclick = verGo;
+if (el('ufX')) el('ufX').onclick = function(){
+  S.ver.skip = S.ver.newV || ''; saveS(); hideUpFloat(); toast('这次先不更新');
+};
+if (el('ufLater')) el('ufLater').onclick = function(){
+  S.ver.skip = S.ver.newV || ''; saveS(); hideUpFloat(); toast('这次先不更新');
+};
 if (el('upLater')) el('upLater').onclick = function(){
   S.ver.skip = S.ver.newV || '';
   saveS();
   hideUpBar();
+  hideUpFloat();
   toast('这次先不更新');
 };
 if (el('setVerNotify')) el('setVerNotify').onchange = function(){
@@ -9935,7 +10079,7 @@ if (el('setFocusOn')) el('setFocusOn').onchange = function(){
   focusRefreshUI();
 };
 setTimeout(function(){ try{ focusApply(); }catch(e){} }, 900);
-setTimeout(function(){ try{ checkUpdate(false); focusRefreshUI(); }catch(e){} }, 2600);
+setTimeout(function(){ try{ verMaybeCheck(); focusRefreshUI(); }catch(e){} }, 2600);
 setInterval(function(){ try{ focusTick(); }catch(e){} }, 1000);
 setInterval(function(){ try{ if (focusOn()) checkUpdate(false); }catch(e){} }, 30000);
 el('lockPin').onkeydown = function(e){
