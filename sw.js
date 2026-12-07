@@ -1,0 +1,113 @@
+/* 橙芽学堂 Service Worker
+   目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
+        断网、关机、没信号时照常答题听语音。
+   注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
+var VER = 'cy-40-1';
+var CORE_CACHE = 'cy-core-' + VER;
+var AUD_CACHE = 'cy-aud-v1';
+
+var CORE = [
+  './',
+  './index.html',
+  './student.html',
+  './parent.html',
+  './app_ver.json',
+  './ai_bank.json',
+  './parent_data.json',
+  './aud_manifest.json'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(CORE_CACHE).then(function (c) {
+      return Promise.all(CORE.map(function (u) {
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () { return null; });
+      }));
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (ks) {
+      return Promise.all(ks.map(function (k) {
+        if (k === CORE_CACHE || k === AUD_CACHE) return null;
+        if (k.indexOf('cy-core-') === 0) return caches.delete(k);
+        return null;
+      }));
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+function withTimeout(req, ms) {
+  return new Promise(function (resolve, reject) {
+    var done = false;
+    var t = setTimeout(function () {
+      if (!done) { done = true; reject(new Error('timeout')); }
+    }, ms);
+    fetch(req).then(function (res) {
+      if (!done) { done = true; clearTimeout(t); resolve(res); }
+    }).catch(function (err) {
+      if (!done) { done = true; clearTimeout(t); reject(err); }
+    });
+  });
+}
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+
+  var url;
+  try { url = new URL(req.url); } catch (err) { return; }
+
+  /* 跨域（云端函数 chengya-api.netlify.app）交给页面自己处理：
+     页面已经在 localStorage 里存了本机数据，带补传队列，不在这里拦。 */
+  if (url.origin !== self.location.origin) return;
+
+  var p = url.pathname;
+  var isMedia = /\.(mp3|m4a|wav|ogg|png|jpe?g|webp|gif|svg|ico)$/i.test(p);
+
+  if (isMedia) {
+    /* 语音/图片：本地有就直接给，没有才上网并顺手存下来 */
+    e.respondWith(
+      caches.open(AUD_CACHE).then(function (c) {
+        return c.match(req, { ignoreVary: true, ignoreSearch: true }).then(function (hit) {
+          if (hit) return hit;
+          return fetch(req).then(function (res) {
+            if (res && res.ok && res.status === 200) {
+              try { c.put(req, res.clone()); } catch (x) { }
+            }
+            return res;
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  /* 页面与 JSON：先网后缓存，4.5 秒没回来就用本地那份 */
+  e.respondWith(
+    withTimeout(req, 4500).then(function (res) {
+      if (res && res.ok && res.status === 200) {
+        try {
+          caches.open(CORE_CACHE).then(function (c) { c.put(req, res.clone()); });
+        } catch (x) { }
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;
+        return caches.match('./student.html');
+      });
+    })
+  );
+});
+
+self.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.t === 'skipWaiting') { try { self.skipWaiting(); } catch (x) { } }
+});

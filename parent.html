@@ -1943,5 +1943,15 @@ if (!CLOUD_WAIT){
 }
 
 </script>
+<!-- v40：注册离线缓存，断网时家长端页面本身也能打开，读最后一次的数据 -->
+<script>
+(function(){
+  try{
+    if (navigator.serviceWorker && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function(){});
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

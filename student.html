@@ -3399,7 +3399,7 @@ var ZPY = {"一": "yī", "二": "èr", "三": "sān", "四": "sì", "五": "
    v26.1：CDN / file:// 打开时原来返回空 → 相对路径 404 → 退回设备 TTS（2-5 秒）。
    现在改成直接打局域网 8090，语音碎片和 /api/tts 都能通。 */
 /* v40：云端后端（构建时写入）。家里电脑关机后，网页端和 APP 直接打它。 */
-var CY_API = 'https://chengya-api.netlify.app';
+var CY_API = '__CY_API__';
 var SVC = (function(){
   var h = location.hostname, p = location.port, pr = location.protocol, m = null;
   /* v29：页面放在 CDN 上时（https://aka.doubaocdn.com/...?svc=隧道地址），
@@ -11016,5 +11016,226 @@ if (window.speechSynthesis){
     <div class="pfby" id="wkRsBy">下周的练习已经按弱项调好了</div>
   </div>
 </div>
+<!-- ================= v40：网页端离线包 =================
+     把语音（147MB / 1852 个文件）和题库缓存到这台设备，
+     之后断网、关机、没信号也能答题、听语音、看图片。
+     唯一需要联网的是 AI 出题（要调云端大模型）。 -->
+<style>
+#offFab{position:fixed;top:10px;right:10px;z-index:9200;width:42px;height:42px;border-radius:50%;
+  border:0;padding:0;cursor:pointer;font-size:10px;line-height:1.1;text-align:center;color:#fff;
+  background:linear-gradient(180deg,#8fa6bd,#6d8299);
+  display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+  box-shadow:0 3px 12px rgba(0,0,0,.22);opacity:.92}
+#offFab.full{background:linear-gradient(180deg,#3fb27f,#2e8f65)}
+#offFab.part{background:linear-gradient(180deg,#e8a33d,#d18a22)}
+#offMask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9300;background:rgba(10,18,28,.6);display:none}
+#offMask.on{display:block}
+#offBox{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);
+  width:330px;max-width:88vw;background:#fff;border-radius:18px;padding:20px 18px 16px;
+  box-shadow:0 20px 60px rgba(0,0,0,.4);color:#22303c;box-sizing:border-box}
+#offBox h3{margin:0 0 6px;font-size:18px;font-weight:700}
+#offSub{font-size:12px;line-height:1.65;color:#6b7a87;margin-bottom:14px}
+#offBar{height:9px;border-radius:6px;background:#e9eff5;overflow:hidden;margin-bottom:8px}
+#offFill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#54c08a,#2e8f65);
+  -webkit-transition:width .25s;transition:width .25s}
+#offStat{font-size:12px;color:#42576b;line-height:1.6;margin-bottom:4px}
+#offExtra{font-size:11px;color:#8b9aa8;line-height:1.6;margin-bottom:14px}
+#offAct{display:-webkit-flex;display:flex}
+#offAct button{-webkit-flex:1;flex:1;border:0;border-radius:11px;padding:12px 0;font-size:13.5px;
+  font-weight:600;cursor:pointer;margin-right:8px}
+#offAct button:last-child{margin-right:0}
+#offAct button.pri{background:#2e8f65;color:#fff}
+#offAct button.pri[disabled]{background:#c8d3dc}
+#offAct button.gray{background:#eef3f8;color:#3c5165}
+#offAct button.warn{background:#fbeaea;color:#b4433f}
+#offClose{margin-top:12px;text-align:center;font-size:12px;color:#93a2b0;cursor:pointer}
+html.night #offBox{background:#161f2c;color:#dbe6f2}
+html.night #offSub{color:#8b9ab2}
+html.night #offStat{color:#a9bbd0}
+html.night #offExtra{color:#6d7f95}
+html.night #offBar{background:#243044}
+html.night #offAct button.gray{background:#222d40;color:#b9c9dd}
+html.night #offAct button.warn{background:#3a2326;color:#e28b86}
+html.night #offBox h3{color:#eaf2fb}
+</style>
+<button id="offFab" type="button" title="离线包">离线</button>
+<div id="offMask"><div id="offBox">
+  <h3>离线包</h3>
+  <div id="offSub">把语音和题库存进这台设备。下载完成后断网、关机、没信号都能照常答题和听语音。</div>
+  <div id="offBar"><div id="offFill"></div></div>
+  <div id="offStat">正在检查…</div>
+  <div id="offExtra"></div>
+  <div id="offAct">
+    <button id="offGo" class="pri" type="button">下载全部</button>
+    <button id="offClr" class="warn" type="button">清理</button>
+  </div>
+  <div id="offClose">关掉</div>
+</div></div>
+<script>
+(function () {
+  var CACHE = 'cy-aud-v1';
+  var MAN = null, TOTAL = 0, BYTES = 0;
+  var done = 0, doneBytes = 0;
+  var idx = 0, inflight = 0, paused = 0, busy = 0, queue = [];
+  var supported = false;
+
+  function $(id) { return document.getElementById(id); }
+  function mb(n) { return (Math.round(n / 104857.6) / 10) + ' MB'; }
+
+  try { supported = !!navigator.serviceWorker && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'); } catch (e) { supported = false; }
+
+  function paint() {
+    var pct = TOTAL ? Math.floor(done / TOTAL * 100) : 0;
+    var f = $('offFill'); if (f) f.style.width = pct + '%';
+    var s = $('offStat');
+    if (s) {
+      s.innerHTML = '已离线 <b>' + done + '</b> / ' + TOTAL + ' 个语音文件 · ' + mb(doneBytes) + ' / ' + mb(BYTES);
+    }
+    var fab = $('offFab');
+    if (fab) {
+      if (TOTAL && done >= TOTAL) { fab.className = 'full'; fab.innerHTML = '已离线'; }
+      else if (done > 0) { fab.className = 'part'; fab.innerHTML = pct + '%'; }
+      else { fab.className = ''; fab.innerHTML = '离线'; }
+    }
+    var g = $('offGo');
+    if (g) {
+      if (!supported) { g.disabled = true; g.innerHTML = '不支持'; }
+      else if (TOTAL && done >= TOTAL) { g.disabled = true; g.innerHTML = '已全部离线'; }
+      else if (busy && !paused) { g.disabled = false; g.innerHTML = '暂停'; }
+      else if (busy && paused) { g.disabled = false; g.innerHTML = '继续下载'; }
+      else { g.disabled = false; g.innerHTML = done > 0 ? '继续下载' : '下载全部'; }
+    }
+    var ex = $('offExtra');
+    if (ex && !ex.innerHTML && TOTAL) {
+      ex.innerHTML = '共 ' + mb(BYTES) + '。下载时可以正常用，不会卡。手机建议连 WiFi。';
+    }
+  }
+
+  function countExisting() {
+    if (!window.caches || !MAN) { paint(); return; }
+    caches.open(CACHE).then(function (c) {
+      var i = 0, d = 0, b = 0, left = 0, k;
+      function one() {
+        if (i >= MAN.files.length) { left--; if (left === 0) { done = d; doneBytes = b; paint(); } return; }
+        var f = MAN.files[i++];
+        c.match(f.p).then(function (hit) {
+          if (hit) { d++; b += f.s; }
+        }).catch(function () { }).then(one);
+      }
+      left = 8;
+      for (k = 0; k < 8; k++) { one(); }
+    });
+  }
+
+  function finish() {
+    busy = 0; inflight = 0; idx = 0;
+    paint();
+  }
+
+  function pump() {
+    if (!MAN || paused) return;
+    if (idx >= MAN.files.length) {
+      if (inflight === 0) { finish(); }
+      return;
+    }
+    while (inflight < 5 && idx < MAN.files.length) {
+      var f = MAN.files[idx++];
+      inflight++;
+      (function (f) {
+        var c;
+        caches.open(CACHE).then(function (cc) {
+          c = cc;
+          return c.match(f.p);
+        }).then(function (hit) {
+          if (hit) { done++; doneBytes += f.s; return null; }
+          return fetch(f.p, { credentials: 'same-origin' }).then(function (r) {
+            if (r && r.ok) {
+              return c.put(f.p, r).then(function () { done++; doneBytes += f.s; });
+            }
+            return null;
+          });
+        }).catch(function () { }).then(function () {
+          inflight--;
+          if (done % 12 === 0) paint();
+          pump();
+        });
+      })(f);
+    }
+    paint();
+  }
+
+  function start() {
+    if (!MAN) { loadManifest(start); return; }
+    if (!supported) { alert('当前不是网页地址打开，离线缓存用不了。请用 cby663700.github.io/chengya-xuetang/student.html 打开。'); return; }
+    if (TOTAL && done >= TOTAL) return;
+    if (busy) { paused = paused ? 0 : 1; paint(); if (!paused) pump(); return; }
+    busy = 1; paused = 0;
+    if (!idx) { idx = 0; }
+    if (window.navigator.storage && window.navigator.storage.persist) {
+      try { window.navigator.storage.persist(); } catch (e) { }
+    }
+    paint();
+    pump();
+  }
+
+  function loadManifest(cb) {
+    fetch('aud_manifest.json', { cache: 'no-store' }).then(function (r) {
+      return r.json();
+    }).then(function (j) {
+      MAN = j; TOTAL = j.total || (j.files || []).length; BYTES = j.bytes || 0;
+      var ex = $('offExtra'); if (ex) ex.innerHTML = '';
+      paint();
+      countExisting();
+      if (cb) cb();
+    }).catch(function () {
+      var s = $('offStat');
+      if (s) s.innerHTML = '清单没读到。先联网打开一次这个页面。';
+      paint();
+    });
+  }
+
+  function clearAll() {
+    if (!window.caches) { alert('这个浏览器不支持离线缓存'); return; }
+    if (!confirm('清掉已经下载的 ' + mb(doneBytes) + ' 离线语音？清完断网就听不了语音了，联网可以重新下载。')) return;
+    paused = 1; busy = 0; idx = 0; inflight = 0;
+    caches.delete(CACHE).then(function () {
+      done = 0; doneBytes = 0; paused = 0; paint();
+    });
+  }
+
+  function openBox() {
+    var m = $('offMask'); if (m) m.className = 'on';
+    paint();
+    if (!MAN) loadManifest(null);
+  }
+  function closeBox() { var m = $('offMask'); if (m) m.className = ''; }
+
+  function bind() {
+    var fab = $('offFab'); if (fab) fab.onclick = openBox;
+    var cl = $('offClose'); if (cl) cl.onclick = closeBox;
+    var mk = $('offMask'); if (mk) mk.onclick = function (e) { if (e.target === mk) closeBox(); };
+    var go = $('offGo'); if (go) go.onclick = start;
+    var cr = $('offClr'); if (cr) cr.onclick = clearAll;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bind);
+  } else {
+    bind();
+  }
+
+  /* 注册 Service Worker：让页面外壳和语音都能离线命中 */
+  if (supported) {
+    try {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { });
+    } catch (e) { }
+  }
+
+  /* 首次自动检查一次进度（不自动下载，省流量） */
+  setTimeout(function () { if (supported) loadManifest(null); }, 2500);
+  window.CY_OFFLINE = { open: openBox, start: start, clear: clearAll, manifest: function () { return MAN; } };
+})();
+</script>
+
 </body>
 </html>
