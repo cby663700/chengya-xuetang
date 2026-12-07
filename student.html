@@ -11586,7 +11586,7 @@ if (window.speechSynthesis){
   color:#2b62ff;font-size:11.5px;padding:5px 10px;border-radius:9px;cursor:pointer;white-space:nowrap}
 .dgfix:active{background:#eef4ff}
 .dgai{margin:10px 20px 0;display:none}
-.dgai.on{display:block;max-height:40vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dgai.on{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dgai.on::-webkit-scrollbar{width:0;height:0}
 .dgait{font-size:12px;color:#7d8aa3;margin-bottom:6px}
 .dgitem{border:1px solid #e6edf9;border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fbfdff}
@@ -11930,6 +11930,7 @@ function dgHealCache(){
 }
 function dgFixAll(){
   var i, n = 0;
+  dgReset();
   for (i = 0; i < DG.items.length; i++){
     if (DG.items[i].fix){ n++; }
   }
@@ -11956,6 +11957,8 @@ function dgAskAI(){
   var box = document.getElementById('dgAi');
   var btn = document.getElementById('dgAsk');
   if (btn){ btn.disabled = true; btn.innerHTML = 'AI 正在看…'; }
+  var lst = document.getElementById('dgList');
+  if (lst) lst.style.display = 'none';
   if (box){ box.className = 'dgai on'; box.innerHTML = '<div class="dgait">正在把体检结果和最近 7 天学情交给 AI，约 5-10 秒…</div>'; }
 
   var pack = {
@@ -12010,6 +12013,8 @@ function dgRenderPlan(){
   if (doBtn){ doBtn.className = 'dgb p'; doBtn.style.display = 'block'; }
   var one = document.getElementById('dgOne');
   if (one) one.style.display = 'none';
+  var lst = document.getElementById('dgList');
+  if (lst) lst.style.display = 'none';
 }
 function dgRunPlan(){
   var cks = document.getElementsByClassName('dgck'), ids = [], i;
@@ -12063,20 +12068,25 @@ function dgBoot(){
     }
   }catch(e){}
 }
+function dgReset(){
+  var ai = document.getElementById('dgAi');
+  if (ai){ ai.className = 'dgai'; ai.innerHTML = ''; }
+  var l = document.getElementById('dgList');
+  if (l) l.style.display = '';
+  var doBtn = document.getElementById('dgDo');
+  if (doBtn){ doBtn.style.display = 'none'; doBtn.className = 'dgb s'; }
+  var one = document.getElementById('dgOne');
+  if (one) one.style.display = 'block';
+  var ask = document.getElementById('dgAsk');
+  if (ask){ ask.disabled = false; ask.innerHTML = '交给 AI 出方案'; }
+}
 function dgOpen(){
   var m = document.getElementById('dgMask');
   if (!m) return;
   m.className = 'dgmask on';
   DG.items = [];
   DG.plan = [];
-  var ai = document.getElementById('dgAi');
-  if (ai){ ai.className = 'dgai'; ai.innerHTML = ''; }
-  var doBtn = document.getElementById('dgDo');
-  if (doBtn){ doBtn.style.display = 'none'; doBtn.className = 'dgb s'; }
-  var one0 = document.getElementById('dgOne');
-  if (one0) one0.style.display = 'block';
-  var ask = document.getElementById('dgAsk');
-  if (ask){ ask.disabled = false; ask.innerHTML = '交给 AI 出方案'; }
+  dgReset();
   document.getElementById('dgSum').innerHTML = '正在检查这台设备…';
   document.getElementById('dgList').innerHTML = '';
   setTimeout(dgAnon, 60);
