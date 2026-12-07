@@ -2737,6 +2737,46 @@ html.night .bwebitem .wg{color:#8fb0ff;background:rgba(120,160,255,.14)}
 html.night .bwsub{color:#7f8ea4}
 html.night .bpre{background:rgba(90,140,255,.12);border-color:rgba(120,160,255,.28);color:#b9cdf5}
 html.night .bpre.on{background:rgba(60,190,120,.14);border-color:rgba(90,210,140,.3);color:#a8e6bd}
+/* ===== v50：使用反馈 ===== */
+.fbtip{background:#eef4ff;border:1px solid #cfe0ff;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.7;color:#2f5fa8;margin-bottom:12px}
+.fbchips{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px 8px}
+.fbch{padding:8px 13px;margin:4px;border-radius:999px;background:#eef3fa;color:#5d6f85;font-size:13.5px;
+  border:1px solid transparent;line-height:1.2}
+.fbch.on{background:#e8f0ff;border-color:#9dbcff;color:#2b62ff;font-weight:700}
+.fbta{width:100%;box-sizing:border-box;min-height:124px;border:1px solid #dbe4f0;border-radius:14px;padding:12px;
+  font-size:14px;line-height:1.72;color:#16233b;background:#fff;font-family:inherit;resize:vertical;display:block}
+.fbta::-webkit-input-placeholder{color:#a9b6c8}
+.fbin{width:100%;box-sizing:border-box;height:46px;margin-top:10px;border:1px solid #dbe4f0;border-radius:14px;
+  padding:0 12px;font-size:14px;color:#16233b;background:#fff;font-family:inherit}
+.fbsend{display:block;width:100%;margin-top:12px;padding:14px 0;border:0;border-radius:14px;
+  background:linear-gradient(135deg,#2b62ff,#4b8dff);color:#fff;font-size:16px;font-weight:800;
+  box-shadow:0 6px 16px rgba(43,98,255,.24)}
+.fbsend[disabled]{opacity:.6;box-shadow:none}
+.fbmsg{margin-top:10px;font-size:13px;line-height:1.72;color:#5d6f85}
+.fbmsg b{color:#2b62ff}
+.fbc{background:#fff;border:1px solid #e6edf7;border-radius:14px;padding:12px;margin-bottom:10px}
+.fbc .fh{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:6px}
+.fbc .fh b{font-size:13px;color:#16233b;margin-right:8px}
+.fbc .fh em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700}
+.fbc .ft{font-size:14px;color:#26364d;line-height:1.66;word-break:break-word}
+.fbc .fa{margin-top:9px;background:#f3f7ff;border-radius:10px;padding:9px 11px;font-size:12.5px;
+  color:#45668f;line-height:1.7}
+.fbc .fa b{color:#2b62ff}
+.fbe{font-size:12.5px;color:#93a0b4;text-align:center;padding:12px 0}
+.fbK{color:#2b62ff}
+.fbK.st-todo{color:#c07c00}
+.fbK.st-doing{color:#a24bd6}
+.fbK.st-done{color:#1c9b57}
+.fbK.st-drop{color:#93a0b4}
+html.night .fbtip{background:rgba(90,140,255,.12);border-color:rgba(120,160,255,.26);color:#b9cdf5}
+html.night .fbch{background:#22304d;color:#a8bacf}
+html.night .fbch.on{background:rgba(90,140,255,.2);border-color:rgba(120,160,255,.5);color:#bcd2ff}
+html.night .fbta,html.night .fbin{background:#1b2637;border-color:#2c3a51;color:#e6eefa}
+html.night .fbc{background:#1b2637;border-color:#2a3850}
+html.night .fbc .fh b{color:#e6eefa}
+html.night .fbc .ft{color:#c7d5e6}
+html.night .fbc .fa{background:rgba(90,140,255,.12);color:#a9c3e6}
+html.night .fbmsg{color:#93a6bd}
 </style>
 </head>
 <body>
@@ -2884,6 +2924,7 @@ html.night .bpre.on{background:rgba(60,190,120,.14);border-color:rgba(90,210,140
       <div class="dgrp">工具</div>
       <button class="ditem" id="dkOff" type="button"><i class="dkico">&#10515;</i><span>离线包</span><em class="dktag" id="dkOffTag">检查</em></button>
       <button class="ditem" id="dkLock" type="button"><i class="dkico">&#128274;</i><span>锁屏</span></button>
+      <button class="ditem" id="dkFb" type="button"><i class="dkico">&#128172;</i><span>使用反馈</span><em class="dktag" id="dkFbTag">写</em></button>
       <button class="ditem upOff" id="dkRF" type="button" disabled><i class="dkico">&#8635;</i><span>更新</span><em class="dktag" id="dkRFTag">已最新</em></button>
     </div>
   </div>
@@ -2899,7 +2940,7 @@ html.night .bpre.on{background:rgba(60,190,120,.14);border-color:rgba(90,210,140
 <div id="upFloat">
   <div class="ufh"><b>有新版本<i id="ufVer">v45</i></b><span class="ufx" id="ufX" title="关掉">&#215;</span></div>
   <div class="ufs" id="ufSteps">更新就三步：<b>①</b> 点下面「现在更新」；<b>②</b> 等页面自己刷新一次，大约几秒；<b>③</b> 回到首页看到版本号变了就是装好了。作业和成绩不会丢。</div>
-  <div class="ufa"><span class="ufgo" id="ufGo">现在更新</span><span class="ufl" id="ufLater">过几天</span></div>
+  <div class="ufa"><span class="ufgo" id="ufGo">立即更新</span><span class="ufl" id="ufLater">明天再说</span><span class="ufl" id="ufSkip">跳过这版</span></div>
 </div>
 
 <!-- ================= 今日作业（v34 孩子端） ================= -->
@@ -3024,6 +3065,27 @@ html.night .bpre.on{background:rgba(60,190,120,.14);border-color:rgba(90,210,140
     </div>
     <div class="bptip" id="bpTip"></div>
     <div class="bpdone" id="bpDone"></div>
+    <div style="height:16px"></div>
+  </div></div>
+</section>
+
+<!-- ================= v50 使用反馈：想改什么直接写，AI 先认一遍 ================= -->
+<section class="screen" id="fbPage">
+  <div class="bar"><div class="r">
+    <button class="back" id="fbBack">&#8249; 返回</button>
+    <div class="ttl">使用反馈</div>
+    <div style="width:74px"></div>
+  </div></div>
+  <div class="scroll"><div class="wrap">
+    <div class="fbtip">哪好用、哪别扭、想加什么题库、想要什么功能、哪个功能要加强——都能写。<br>
+      提交后云端会先让 AI 认一遍：归到哪个模块、有多急、怎么改、改完拿什么点着验。你写的每一条都会留档。</div>
+    <div class="fbchips" id="fbCats"></div>
+    <textarea class="fbta" id="fbTxt" maxlength="800" placeholder="比如：练脑第三条一进去是黑屏，要等十几秒才出画面；希望能加二年级下册的看拼音写词语。"></textarea>
+    <input class="fbin" id="fbCon" maxlength="60" placeholder="留个联系方式（可不填，方便回你）" />
+    <button class="fbsend" id="fbSend" type="button">提交反馈</button>
+    <div class="fbmsg" id="fbMsg"></div>
+    <div class="sec-t">我提过的</div>
+    <div class="card"><div id="fbList"><div class="fbe">还没提过。上面写两句，一分钟的事。</div></div></div>
     <div style="height:16px"></div>
   </div></div>
 </section>
@@ -3710,7 +3772,7 @@ function audURL(o){ return o ? (AUDROOT + o.f) : ''; }
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v49';
+var APP_VER = 'v50';
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -7659,11 +7721,20 @@ function bind(){
   }
   dockTap('dkLock', 'lockBtn');
   /* v45：这里不再是「刷新数据」，改成「更新」：有新版本才亮、才能点，没有就灰着 */
+  /* v50：点它不再直接刷，先把「改了啥 + 三个选择」摆出来，让人自己定 */
   if (el('dkRF')){
     el('dkRF').onclick = function(){
       if (!verHasNew()) return;
       dockClose();
-      setTimeout(verGo, 90);
+      setTimeout(function(){
+        if (el('ufVer')) el('ufVer').innerHTML = S.ver.newV || '';
+        if (el('ufSteps')){
+          var s = '先看这次改了啥，再自己定：<b>①</b> 想马上用就点「立即更新」，等几秒自己刷一次，作业和成绩不会丢；<b>②</b> 现在不方便就点「明天再说」，明天首页会再提一次；<b>③</b> 这版不想要就点「跳过这版」，下次出新版才会再提。';
+          if (S.ver.notes) s += '<br><span style="opacity:.78">这次改了啥：' + String(S.ver.notes).slice(0, 160) + '</span>';
+          el('ufSteps').innerHTML = s;
+        }
+        if (el('upFloat')) el('upFloat').className = 'on';
+      }, 120);
     };
   }
   /* v41：夜间模式在首页右上角月亮、设置就是「常用」里的家长控制，
@@ -9374,6 +9445,18 @@ var BRAIN_DB = [
    how:'按 1 到 25 的顺序把数字找出来，眼睛快扫，不要用手指点着数。'}
 ];
 var BRAIN_WEB = [
+  {n:'每日前额叶训练 · 交换前后两面', s:'抖音 · 88 赞 · 与站内第 2 条同源', t:'抖音',
+   u:'https://www.iesdouyin.com/share/video/7705941400483466746'},
+  {n:'每日前额叶训练 · 视觉辨别', s:'抖音 · 1312 赞 · 两图找不同', t:'抖音',
+   u:'https://www.iesdouyin.com/share/video/7667483031069871394'},
+  {n:'每日脑力训练 · 反向旋转', s:'抖音 · 131 赞 · 字与转盘反向', t:'抖音',
+   u:'https://www.iesdouyin.com/share/video/7700494998063664447'},
+  {n:'带外框汉字 · 只读白字说颜色', s:'抖音 · 14 赞 · 干扰抑制（红框 vs 白字）', t:'抖音',
+   u:'https://www.iesdouyin.com/share/video/7672730970148309221'},
+  {n:'盯住圆心 · 激活前额叶', s:'抖音 · 1.6 万赞 · 中心注视 + 余光', t:'抖音',
+   u:'https://www.iesdouyin.com/share/video/7552381621895843135'},
+  {n:'你能控制兔子的转动方向吗', s:'抖音 · 42 赞 · 旋转方向错觉', t:'抖音',
+   u:'https://www.iesdouyin.com/share/video/7706560527182400795'},
   {n:'让箭头反转：训练大脑前额叶', s:'抖音 · 163 赞 · 箭头视错觉', t:'抖音',
    u:'https://www.iesdouyin.com/share/video/7710441838365382986'},
   {n:'花盆往哪边转？正向还是逆向', s:'抖音 · 1171 赞 · 旋转方向错觉', t:'抖音',
@@ -9803,7 +9886,174 @@ function bpLeave(){
   openBrain();
 }
 
+/* ===== v50：使用反馈 =====
+   写 → 云端 /api/fb 收件（Netlify Blobs）+ 智谱 AI 先认一遍（分类 / 严重度 / 改法 / 验收点）
+   没网先存 S.fbQ，下次进来自动补发，写过的不会丢 */
+var FB_CATS = [['good','👍 好用'],['bad','👎 不好用'],['improve','🛠 改进建议'],
+               ['bank','📚 想加题库'],['feat','✨ 想要新功能'],['boost','🚀 功能加强']];
+var FB_STN = {new:'已收到', todo:'已排期', doing:'正在做', done:'已上线', drop:'暂不做'};
+var FB = {cat:'improve', busy:0, items:[]};
+function fbEsc(s){
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function fbMsg(t){ if (el('fbMsg')) el('fbMsg').innerHTML = t; }
+function fbPost(path, obj, cb){
+  var done = 0;
+  function back(d, st){ if (done) return; done = 1; cb(d, st); }
+  try{
+    var x = new XMLHttpRequest();
+    x.open('POST', CY_API + path, true);
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.timeout = 35000;
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      var d = null;
+      try{ d = jsonOf(x.responseText); }catch(e){ d = null; }
+      back(d, x.status);
+    };
+    x.ontimeout = function(){ back(null, 0); };
+    x.onerror = function(){ back(null, 0); };
+    x.send(JSON.stringify(obj));
+  }catch(e){ back(null, -1); }
+}
+function fbGet(path, cb){
+  var done = 0;
+  function back(d){ if (done) return; done = 1; cb(d); }
+  try{
+    var x = new XMLHttpRequest();
+    x.open('GET', CY_API + path, true);
+    x.timeout = 25000;
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      var d = null;
+      try{ d = jsonOf(x.responseText); }catch(e){ d = null; }
+      back(d);
+    };
+    x.ontimeout = function(){ back(null); };
+    x.onerror = function(){ back(null); };
+    x.send(null);
+  }catch(e){ back(null); }
+}
+function fbPaintCats(){
+  var box = el('fbCats'), i, cs;
+  if (!box) return;
+  var w = '';
+  for (i = 0; i < FB_CATS.length; i++){
+    w += '<span class="fbch' + (FB_CATS[i][0] === FB.cat ? ' on' : '') + '" data-fc="' + FB_CATS[i][0] + '">' + FB_CATS[i][1] + '</span>';
+  }
+  box.innerHTML = w;
+  cs = box.getElementsByClassName('fbch');
+  for (i = 0; i < cs.length; i++){
+    cs[i].onclick = function(){ FB.cat = this.getAttribute('data-fc'); fbPaintCats(); };
+  }
+}
+function fbQueueAdd(o){
+  if (!S.fbQ || !S.fbQ.length){ S.fbQ = []; }
+  S.fbQ.push(o);
+  if (S.fbQ.length > 30) S.fbQ = S.fbQ.slice(-30);
+  saveS();
+}
+function fbFlush(){
+  var q = (S.fbQ && S.fbQ.length) ? S.fbQ : [];
+  if (!q.length) return;
+  var guard = 0;
+  function one(){
+    if (!q.length || guard++ > 10){ saveS(); return; }
+    fbPost('/fb', q[0], function(d){
+      if (d && d.ok){ q.shift(); saveS(); one(); }
+      else { saveS(); }
+    });
+  }
+  one();
+}
+function fbAiHtml(it){
+  var ai = it && it.ai, s = '<b>收到了</b>，编号 ' + fbEsc(it.id) + '。';
+  if (ai && ai.reply){
+    s += '<br><b>AI 认的结果：</b>' + fbEsc(ai.kind || '还没归类') + ' · ' + fbEsc(ai.level || 'P2') + ' — ' + fbEsc(ai.reply);
+    if (ai.plan && ai.plan.length) s += '<br><b>打算这么改：</b>' + fbEsc(ai.plan.join('；'));
+    if (ai.test && ai.test.length) s += '<br><b>改完这么验：</b>' + fbEsc(ai.test.join('；'));
+    if (ai.risk) s += '<br><b>要留意的冲突：</b>' + fbEsc(ai.risk);
+  } else {
+    s += '<br>AI 这会儿没连上，先给你收好了，排期的时候会再认一遍。';
+  }
+  return s;
+}
+function fbSend(){
+  if (FB.busy) return;
+  var ta = el('fbTxt');
+  if (!ta) return;
+  var txt = String(ta.value || '').replace(/^\s+|\s+$/g, '');
+  if (txt.length < 3){ fbMsg('再多写两句吧，最少 3 个字。'); ta.focus(); return; }
+  if (txt.length > 800) txt = txt.slice(0, 800);
+  var c = el('fbCon');
+  var o = {cat: FB.cat, txt: txt, ver: APP_VER, dev: devId(),
+           contact: c ? String(c.value || '').replace(/^\s+|\s+$/g, '').slice(0, 60) : '',
+           ua: (navigator.userAgent || '').slice(0, 90)};
+  FB.busy = 1;
+  fbMsg('正在发…');
+  var btn = el('fbSend');
+  if (btn) btn.setAttribute('disabled', 'disabled');
+  fbPost('/fb', o, function(d){
+    FB.busy = 0;
+    if (btn) btn.removeAttribute('disabled');
+    if (d && d.ok && d.item){
+      ta.value = '';
+      if (c) c.value = '';
+      fbMsg(fbAiHtml(d.item));
+      fbPull();
+      return;
+    }
+    fbQueueAdd(o);
+    ta.value = '';
+    if (c) c.value = '';
+    fbMsg('这会儿没网或云端在忙，<b>已经存在本机</b>，联网后自动补发，写的内容不会丢。');
+  });
+}
+function fbPaintList(){
+  var box = el('fbList'), i, it, a, w = '';
+  if (!box) return;
+  a = FB.items || [];
+  if (!a.length){ box.innerHTML = '<div class="fbe">还没提过。上面写两句，一分钟的事。</div>'; return; }
+  for (i = 0; i < a.length; i++){
+    it = a[i];
+    w += '<div class="fbc"><div class="fh"><b>' + fbEsc(it.catName || '反馈') + '</b>' +
+         '<em class="fbK st-' + fbEsc(it.st || 'new') + '">' + fbEsc(FB_STN[it.st] || it.stName || '已收到') + '</em></div>' +
+         '<div class="ft">' + fbEsc(it.txt) + '</div>';
+    if (it.note) w += '<div class="fa"><b>回应：</b>' + fbEsc(it.note) + (it.doneVer ? '（' + fbEsc(it.doneVer) + ' 已上线）' : '') + '</div>';
+    else if (it.ai && it.ai.reply) w += '<div class="fa"><b>AI 认过：</b>' + fbEsc(it.ai.kind || '') + ' · ' + fbEsc(it.ai.level || '') + ' — ' + fbEsc(it.ai.reply) + '</div>';
+    w += '</div>';
+  }
+  box.innerHTML = w;
+}
+function fbPull(){
+  fbGet('/fb/mine?d=' + encodeURIComponent(devId()), function(d){
+    if (!d || !d.ok) return;
+    FB.items = d.items || [];
+    fbPaintList();
+    if (el('dkFbTag')){
+      var n = FB.items.length, nd = 0, i;
+      for (i = 0; i < n; i++){ if (FB.items[i].st === 'done') nd++; }
+      el('dkFbTag').innerHTML = n ? (nd + '/' + n) : '写';
+    }
+  });
+}
+function fbOpen(){
+  FB.busy = 0;
+  show('fbPage');
+  fbPaintCats();
+  fbFlush();
+  fbPull();
+  scrollTop('fbPage');
+}
+
 el('tileBrain').onclick = openBrain;
+if (el('dkFb')) el('dkFb').onclick = function(){
+  if (el('dock')) el('dock').className = 'dock';
+  if (el('dockMask')) el('dockMask').className = 'dockMask';
+  fbOpen();
+};
+if (el('fbBack')) el('fbBack').onclick = toHome;
+if (el('fbSend')) el('fbSend').onclick = fbSend;
 el('brainBack').onclick = toHome;
 if (el('brainPre')) el('brainPre').onclick = bpPreAll;
 el('bpBack').onclick = bpLeave;
@@ -10548,7 +10798,9 @@ function upFloatSync(){
   var home = el('home');
   var onHome = !!(home && String(home.className).indexOf('on') >= 0);
   var notify = (typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify;
-  var show = verHasNew() && onHome && notify && S.ver.skip !== S.ver.newV;
+  var snooze = S.ver.snooze || 0;
+  var show = verHasNew() && onHome && notify && S.ver.skip !== S.ver.newV &&
+             !(snooze && new Date().getTime() < snooze);
   if (show && el('ufVer')) el('ufVer').innerHTML = S.ver.newV;
   f.className = show ? 'on' : '';
 }
@@ -10614,11 +10866,16 @@ if (el('verCheck')) el('verCheck').onclick = function(){ checkUpdate(true); };
 if (el('verGo')) el('verGo').onclick = verGo;
 if (el('upGo')) el('upGo').onclick = verGo;
 if (el('ufGo')) el('ufGo').onclick = verGo;
-if (el('ufX')) el('ufX').onclick = function(){
-  S.ver.skip = S.ver.newV || ''; saveS(); hideUpFloat(); toast('这次先不更新');
-};
+if (el('ufX')) el('ufX').onclick = function(){ hideUpFloat(); };
 if (el('ufLater')) el('ufLater').onclick = function(){
-  S.ver.skip = S.ver.newV || ''; saveS(); hideUpFloat(); toast('这次先不更新');
+  S.ver.snooze = new Date().getTime() + 86400000; saveS(); hideUpFloat();
+  if (el('verState')) el('verState').innerHTML = '有新版本 ' + (S.ver.newV || '') + '，明天再提醒你';
+  toast('明天再提醒');
+};
+if (el('ufSkip')) el('ufSkip').onclick = function(){
+  S.ver.skip = S.ver.newV || ''; saveS(); hideUpFloat();
+  if (el('verState')) el('verState').innerHTML = '已跳过 ' + (S.ver.skip || '') + '，下次出新版再提醒';
+  toast('这版先跳过');
 };
 if (el('upLater')) el('upLater').onclick = function(){
   S.ver.skip = S.ver.newV || '';
