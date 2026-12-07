@@ -2,7 +2,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-40-1';
+var VER = 'cy-41-1';
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
 
@@ -29,6 +29,34 @@ self.addEventListener('install', function (e) {
   );
 });
 
+/* v41：先把朗读最常吃的碎片（aud16/clip 下 243 个，约 7.5MB）自助存好。
+   孩子点一下、切一题，听到的都是这些碎片；不预存的话每次都要现下，
+   就是「点了半天才出声」。这步在后台做，不挡页面被接管。 */
+function precacheClips() {
+  return fetch('aud_manifest.json', { cache: 'no-store' }).then(function (r) {
+    return r.json();
+  }).then(function (j) {
+    var list = (j.files || []).filter(function (f) { return f.p.indexOf('aud16/clip/') === 0; });
+    return caches.open(AUD_CACHE).then(function (c) {
+      var i = 0;
+      function worker() {
+        if (i >= list.length) return Promise.resolve();
+        var f = list[i++];
+        return c.match(f.p, { ignoreVary: true }).then(function (hit) {
+          if (hit) return null;
+          return fetch(f.p).then(function (res) {
+            if (res && res.ok) return c.put(f.p, res.clone());
+            return null;
+          })['catch'](function () { return null; });
+        }).then(worker);
+      }
+      var ps = [];
+      for (var k = 0; k < 8; k++) ps.push(worker());
+      return Promise.all(ps);
+    });
+  })['catch'](function () { return null; });
+}
+
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (ks) {
@@ -41,6 +69,7 @@ self.addEventListener('activate', function (e) {
       return self.clients.claim();
     })
   );
+  e.waitUntil(precacheClips());
 });
 
 function withTimeout(req, ms) {

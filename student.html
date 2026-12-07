@@ -7185,13 +7185,16 @@ function bind(){
     var tb = el('topFab');
     if (!tb) return;
     function boxOf(){
-      var secs = document.getElementsByTagName('section'), i, sl;
-      for (i = 0; i < secs.length; i++){
-        sl = secs[i];
-        if (!sl.className || sl.className.indexOf('screen') < 0) continue;
-        if (!sl.offsetParent) continue;
-        var b = sl.getElementsByClassName('scroll')[0];
-        if (b) return b;
+      /* v41：屏幕层本身是定位层，offsetParent 判断不出来，改成看实际高度 */
+      var ss = document.getElementsByClassName('scroll'), i, b, best = null, mx = 0;
+      for (i = 0; i < ss.length; i++){
+        b = ss[i];
+        if (!b.offsetHeight) continue;
+        if (b.scrollTop > mx){ mx = b.scrollTop; best = b; }
+      }
+      if (best) return best;
+      for (i = 0; i < ss.length; i++){
+        if (ss[i].offsetHeight) return ss[i];
       }
       return null;
     }
