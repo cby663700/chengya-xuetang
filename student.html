@@ -11122,8 +11122,8 @@ html.night #offBox h3{color:#eaf2fb}
           if (hit) { d++; b += f.s; }
         }).catch(function () { }).then(one);
       }
-      left = 8;
-      for (k = 0; k < 8; k++) { one(); }
+      left = 16;
+      for (k = 0; k < 16; k++) { one(); }
     });
   }
 
@@ -11138,7 +11138,7 @@ html.night #offBox h3{color:#eaf2fb}
       if (inflight === 0) { finish(); }
       return;
     }
-    while (inflight < 5 && idx < MAN.files.length) {
+    while (inflight < 12 && idx < MAN.files.length) {
       var f = MAN.files[idx++];
       inflight++;
       (function (f) {
