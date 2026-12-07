@@ -11674,8 +11674,12 @@ function dgAnon(){
   /* AI 通道 */
   var ep = '';
   try{ ep = aiEp(); }catch(eT){ ep = null; }
-  if (ep === null || ep === undefined){
-    dgSet('ai', 'AI 通道', 'r', '这台设备没解析出可用地址（file:// 本地文件版属正常）', 'ai');
+  var onPad = false;
+  try{ onPad = !!window.__IPAD_OFFLINE; }catch(eP){}
+  if (onPad){
+    dgSet('ai', 'AI 通道', 'g', '离线单文件版不联网，AI 分析在这版里用不上（属正常）', '');
+  } else if (ep === null || ep === undefined){
+    dgSet('ai', 'AI 通道', 'r', '这台设备没解析出可用地址（本地文件版属正常）', 'ai');
   } else {
     dgSet('ai', 'AI 通道', 'y', '正在连 ' + (ep || '同源') + ' …', '');
     var u = (ep || '') + '/api/status?t=' + new Date().getTime();
