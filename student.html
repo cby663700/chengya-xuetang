@@ -3398,6 +3398,8 @@ var ZPY = {"一": "yī", "二": "èr", "三": "sān", "四": "sì", "五": "
    所以 http 一律指向 8090；https（公网隧道）与同端口保持相对路径。
    v26.1：CDN / file:// 打开时原来返回空 → 相对路径 404 → 退回设备 TTS（2-5 秒）。
    现在改成直接打局域网 8090，语音碎片和 /api/tts 都能通。 */
+/* v40：云端后端（构建时写入）。家里电脑关机后，网页端和 APP 直接打它。 */
+var CY_API = 'https://chengya-api.netlify.app';
 var SVC = (function(){
   var h = location.hostname, p = location.port, pr = location.protocol, m = null;
   /* v29：页面放在 CDN 上时（https://aka.doubaocdn.com/...?svc=隧道地址），
@@ -3435,7 +3437,7 @@ function audURL(o){ return o ? (AUDROOT + o.f) : ''; }
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v39';
+var APP_VER = 'v40';
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -4584,7 +4586,18 @@ function aiQ(o){
 function apiBase(){
   /* v26.1：同源优先；换端口用同 IP 的 8090；CDN / file:// 直接回局域网服务，
      否则 /api/tts 与 /aud16 都会 404，孩子听到的就是 2-5 秒才出声的设备 TTS */
-  try{ if (typeof SVC === 'string') return SVC; }catch(e){}
+  try{ if (typeof SVC === 'string' && SVC) return SVC; }catch(e){}
+  /* v40：静态托管（GitHub Pages）本身没有后端，改打云端函数。
+     语音仍然走同目录 aud16，不跟着 API 走，所以这里只换 API 基址。 */
+  try{
+    if (typeof CY_API === 'string' && CY_API.indexOf('http') === 0){
+      var pr = location.protocol, h = location.hostname, pt = location.port;
+      if (pr === 'file:') return '';
+      if (h === '127.0.0.1' || h === 'localhost' || h === '[::1]' || pt === '8099') return '';
+      if (pt === '8090') return '';
+      return CY_API.replace(/\/+$/, '');
+    }
+  }catch(e){}
   return '';
 }
 

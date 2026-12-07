@@ -1,0 +1,9 @@
+{
+  "name": "chengya-cloud-api",
+  "private": true,
+  "version": "1.0.0",
+  "description": "橙芽学堂云端后端：不依赖家里电脑",
+  "dependencies": {
+    "@netlify/blobs": "^8"
+  }
+}

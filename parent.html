@@ -604,6 +604,19 @@ var LOCALHOST_SVC = (function(){
     return false;
   }catch(e){ return false; }
 })();
+/* v40：真正的云端后端。电脑关机后页面直接打 Netlify 函数，不再是「只能看」的快照。
+   CY_API 由构建脚本写入；家里的 8090 / APK 内置服务仍然同源直连，最快。 */
+var CY_API = 'https://chengya-api.netlify.app';
+var API = (function(){
+  try{
+    if (LOCALHOST_SVC) return '';
+    var m = String(location.search || '').match(/[?&]svc=([^&]+)/);
+    if (m && m[1]) return decodeURIComponent(m[1]).replace(/\/+$/, '');
+    if (CY_API && CY_API.indexOf('http') === 0) return CY_API.replace(/\/+$/, '');
+  }catch(e){}
+  return '';
+})();
+var HAS_API = LOCALHOST_SVC || !!API;
 var DATA = null;
 /* 8090 服务会把下面这行的占位换成真数据；Pages 或 APK 上换不了，就会报错被吃掉，DATA 留空走云快照 */
 try{ DATA = __SYNC__; }catch(e){ DATA = null; }
@@ -620,8 +633,15 @@ function cloudBanner(){
     document.body.insertBefore(bar, document.body.firstChild);
   }
   var ts = '';
-  try{ ts = (DATA && DATA.stamp) ? fmt(DATA.stamp) : ''; }catch(e){}
-  bar.innerHTML = '云端快照 · ' + (ts || '还没同步过') + '　|　能看，改设置要家里电脑开着';
+  try{ ts = (DATA && (DATA.stamp || DATA.updated)) ? fmt(DATA.stamp || DATA.updated) : ''; }catch(e){}
+  if (API){
+    bar.style.background = '#e8f7f0';
+    bar.style.color = '#0a7d55';
+    bar.innerHTML = '云端 · ' + (ts || '还没数据') +
+      '　|　电脑关机也能改设置、布置任务、AI 出题';
+  } else {
+    bar.innerHTML = '云端快照 · ' + (ts || '还没同步过') + '　|　能看，改设置要家里电脑开着';
+  }
 }
 
 function bootAll(){
@@ -669,8 +689,8 @@ function cloudDead(){
   var n = document.createElement('div');
   n.style.cssText = 'margin:16px;padding:16px;border-radius:14px;background:#fff1f0;color:#a8071a;' +
     'font-size:13px;line-height:1.8';
-  n.innerHTML = '连不上家里电脑，也没取到云端快照。<br>1) 电脑开着时用 8090 打开这个页面；<br>' +
-    '2) 电脑关着时打开 <b>cby663700.github.io/chengya-xuetang/parent.html</b>（云端快照版）。';
+  n.innerHTML = '没连上后端，也没取到快照。<br>1) 云端接口可能刚在重启，过 1 分钟刷新；<br>' +
+    '2) 家里电脑开着时，用 http://192.168.1.250:8090/parent 打开最快。';
   box.insertBefore(n, box.firstChild);
 }
 
@@ -817,7 +837,17 @@ function qrRender(){
   if (!box) return;
   /* v13：只留一张家长端码 —— 有公网用公网（流量也能扫），否则局域网 */
   if (PUB){ u = PUB + '/parent'; tip = '外网 · 手机流量也能开'; }
-  else if (LAN){ u = LAN; tip = '局域网 · 要连同一个 WiFi'; }
+  else if (LAN && LOCALHOST_SVC){ u = LAN; tip = '局域网 · 要连同一个 WiFi'; }
+  else if (API){
+    /* v40：云端版没有「家里的电脑」这回事，入口就是 Pages 上这一页 */
+    u = 'https://cby663700.github.io/chengya-xuetang/parent.html';
+    box.innerHTML = '<img alt="qr" src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=' +
+      encodeURIComponent(u) + '"/>' +
+      '<div class="qn" style="font-size:13px;font-weight:800;color:#22304a">家长端 · 云端（电脑关机也能开）</div>' +
+      '<div class="u" style="white-space:normal;word-break:break-all;margin-top:4px">' + u + '</div>';
+    if (tx) tx.style.display = 'none';
+    return;
+  }
   if (!u){
     box.innerHTML = '<div class="u">还没拿到地址，等电脑上的服务起来再刷新</div>';
     if (tx) tx.style.display = 'none';
@@ -851,22 +881,33 @@ var QRD = '';
 
 function load(){
   var x = new XMLHttpRequest();
-  x.open('GET', '/api/sync?t=' + new Date().getTime(), true);
+  x.open('GET', API + '/api/sync?t=' + new Date().getTime(), true);
   x.timeout = 8000;
   x.onreadystatechange = function(){
     if (x.readyState === 4){
       if (x.status === 200){
-        try{ render(JSON.parse(x.responseText)); }catch(e){}
-        try{ renderDeep(); renderWork(); }catch(e){}
+        var d = null;
+        try{ d = JSON.parse(x.responseText); }catch(e){ d = null; }
+        if (d && d.ok){
+          DATA = d;
+          CLOUD_WAIT = false;
+          if (!LOCALHOST_SVC) cloudBanner();
+          try{ render(d); }catch(e){}
+          try{ renderDeep(); renderWork(); }catch(e){}
+        }
       }
     }
   };
   x.send();
 }
 
-if (CLOUD_WAIT){ bootCloud(); } else { render(DATA); }
-setInterval(function(){ if (LOCALHOST_SVC && !CLOUD_WAIT){ load(); } }, 20000);
-setInterval(function(){ if (!LOCALHOST_SVC){ bootCloud(); } }, 90000);
+if (API && CLOUD_WAIT){
+  /* v40：有云端后端就先问它，拿不到再退回静态快照 */
+  load();
+  setTimeout(function(){ if (CLOUD_WAIT) bootCloud(); }, 2500);
+} else if (CLOUD_WAIT){ bootCloud(); } else { render(DATA); }
+setInterval(function(){ if (HAS_API){ load(); } }, 20000);
+setInterval(function(){ if (!HAS_API){ bootCloud(); } }, 90000);
 
 /* ================= v13：任务 / 设置 ================= */
 var RS = {st:'k', sub:'all', num:10, set:null, tasks:[]};
@@ -1326,13 +1367,13 @@ document.getElementById('hwVol').onchange = function(){ hwFillUnit(); hwRender()
 document.getElementById('hwUnit').onchange = hwRender;
 
 function post(obj, cb){
-  if (!LOCALHOST_SVC || CLOUD_WAIT){
-    alert('现在是云端快照版，只能看。\n改设置、布置任务要家里电脑开着，用 http://192.168.1.250:8090/parent 打开再改。');
+  if (!HAS_API || (LOCALHOST_SVC && CLOUD_WAIT)){
+    alert('现在没连上后端。\n1) 用 cby663700.github.io/chengya-xuetang/parent.html 打开（走云端，电脑关着也能改）；\n2) 或者家里电脑开着，用 http://192.168.1.250:8090/parent 打开。');
     if (cb) cb(null);
     return;
   }
   var x = new XMLHttpRequest();
-  x.open('POST', '/api/remote', true);
+  x.open('POST', API + '/api/remote', true);
   x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
   x.timeout = 9000;
   x.onreadystatechange = function(){
@@ -1348,7 +1389,7 @@ function post(obj, cb){
 }
 function loadRemote(){
   var x = new XMLHttpRequest();
-  x.open('GET', '/api/remote?t=' + new Date().getTime(), true);
+  x.open('GET', API + '/api/remote?t=' + new Date().getTime(), true);
   x.timeout = 8000;
   x.onreadystatechange = function(){
     if (x.readyState === 4 && x.status === 200){
@@ -1454,7 +1495,7 @@ function advRender(d){
 }
 function loadAdv(){
   var x = new XMLHttpRequest();
-  x.open('GET', '/api/advice?t=' + new Date().getTime(), true);
+  x.open('GET', API + '/api/advice?t=' + new Date().getTime(), true);
   x.timeout = 12000;
   x.onreadystatechange = function(){
     if (x.readyState === 4 && x.status === 200){
@@ -1472,7 +1513,7 @@ function loadAdv(){
     var old = b.textContent;
     b.textContent = '执行中…';
     var x = new XMLHttpRequest();
-    x.open('POST', '/api/advice/apply?t=' + new Date().getTime(), true);
+    x.open('POST', API + '/api/advice/apply?t=' + new Date().getTime(), true);
     x.timeout = 90000;
     x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
     x.onreadystatechange = function(){
@@ -1506,7 +1547,7 @@ function loadAdv(){
     b.textContent = '分析中…约 20 秒';
     document.getElementById('advRes').innerHTML = '';
     var x = new XMLHttpRequest();
-    x.open('GET', '/api/upgrade?t=' + new Date().getTime(), true);
+    x.open('GET', API + '/api/upgrade?t=' + new Date().getTime(), true);
     x.timeout = 90000;
     x.onreadystatechange = function(){
       if (x.readyState === 4){
@@ -1723,7 +1764,7 @@ function onPhoto(){
 }
 function hwOcrSend(b64){
   var x = new XMLHttpRequest();
-  x.open('POST', '/api/ai/ocr', true);
+  x.open('POST', API + '/api/ai/ocr', true);
   x.setRequestHeader('Content-Type', 'application/json');
   x.timeout = 70000;
   x.onreadystatechange = function(){
