@@ -4152,7 +4152,8 @@ function sunEclLon(M){
   return M + C + SUNRAD * 102.9372 + Math.PI;
 }
 function sunTransitJ(ds, M, L){
-  return 2451545 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+  /* 相对 J2000 的天数；不要再加 2451545，否则换算回来直接跳到 8700 多年 */
+  return ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
 }
 function sunCalc(date){
   try{
