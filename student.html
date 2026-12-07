@@ -11113,10 +11113,11 @@ html.night #offBox h3{color:#eaf2fb}
 
   function countExisting() {
     if (!window.caches || !MAN) { paint(); return; }
+    if (busy) return;   /* 下载中由 pump 自己逐条统计，这里不能回写，否则数字会翻倍 */
     caches.open(CACHE).then(function (c) {
       var i = 0, d = 0, b = 0, left = 0, k;
       function one() {
-        if (i >= MAN.files.length) { left--; if (left === 0) { done = d; doneBytes = b; paint(); } return; }
+        if (i >= MAN.files.length) { left--; if (left === 0) { if (!busy) { done = d; doneBytes = b; } paint(); } return; }
         var f = MAN.files[i++];
         c.match(f.p).then(function (hit) {
           if (hit) { d++; b += f.s; }
