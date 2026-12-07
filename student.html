@@ -2486,14 +2486,7 @@ html.night .topFab{background:linear-gradient(180deg,rgba(58,76,106,.95),rgba(40
  0%{opacity:.95;transform:translate(-50%,-50%) scale(.12)}
  62%{opacity:.55}
  100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-/* v43：菜单逐条错峰进场，别整块一起冒出来 */
-.dock.open .dl .ditem:nth-of-type(1){-webkit-transition-delay:.02s;transition-delay:.02s}
-.dock.open .dl .ditem:nth-of-type(2){-webkit-transition-delay:.06s;transition-delay:.06s}
-.dock.open .dl .ditem:nth-of-type(3){-webkit-transition-delay:.10s;transition-delay:.10s}
-.dock.open .dl .ditem:nth-of-type(4){-webkit-transition-delay:.14s;transition-delay:.14s}
-.dock.open .dl .ditem:nth-of-type(5){-webkit-transition-delay:.18s;transition-delay:.18s}
-.dock.open .dl .ditem:nth-of-type(6){-webkit-transition-delay:.22s;transition-delay:.22s}
-.dock.open .dl .ditem:nth-of-type(7){-webkit-transition-delay:.26s;transition-delay:.26s}
+/* v43：菜单逐条错峰进场（沿用 v36 那套更紧凑的 .02→.20s，见下方 dock.open 段） */
 /* 周测横幅改浅色卡片，别在首页抢掉主按钮的视觉重心 */
 .v36h .wkbar{margin-top:16px;padding:15px 16px;border-radius:22px;color:#22304a;
  background:#fff6f2;border:1px solid rgba(255,107,74,.26);
