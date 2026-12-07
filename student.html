@@ -2461,10 +2461,11 @@ html.night .dock .ditem .dktag{background:#26324a;color:#9fb0c8}
 .dock .ditem .dktag.ok{background:#e2f7ed;color:#218f68}
 .dock .ditem .dktag.warn{background:#fdf0df;color:#b0751c}
 /* v41：回到顶部。放在三横杠浮钮正上方，不压内容 */
-.topFab{position:fixed;right:20px;bottom:98px;z-index:50;width:44px;height:44px;border-radius:15px;padding:0;
- font-size:19px;line-height:42px;text-align:center;cursor:pointer;
- background:rgba(255,255,255,.94);color:#2b62ff;border:1px solid rgba(43,98,255,.16);
- box-shadow:0 10px 24px -10px rgba(20,40,90,.45);
+/* v44：回顶做成圆形，外圈是一圈滚动进度，白箭头居中。浅背景上也醒目 */
+.topFab{position:fixed;right:20px;bottom:98px;z-index:50;width:46px;height:46px;border-radius:50%;
+ border:0;padding:0;cursor:pointer;color:#fff;
+ background:linear-gradient(135deg,#2b62ff,#12c9b0);
+ box-shadow:0 12px 26px -10px rgba(43,98,255,.82);
  opacity:0;visibility:hidden;
  -webkit-transform:translateY(16px) scale(.78);transform:translateY(16px) scale(.78);
  -webkit-transition:opacity .24s ease,visibility .24s,-webkit-transform .36s cubic-bezier(.34,1.56,.64,1);
@@ -2472,7 +2473,17 @@ html.night .dock .ditem .dktag{background:#26324a;color:#9fb0c8}
 .topFab.on{opacity:1;visibility:visible;-webkit-transform:none;transform:none}
 .topFab:active{-webkit-transform:scale(.9);transform:scale(.9);
  -webkit-transition:-webkit-transform .1s;transition:transform .1s}
-html.night .topFab{background:rgba(30,44,64,.94);color:#8fb4ff;border-color:rgba(120,160,255,.22)}
+.topFab .tfSvg{position:absolute;left:0;top:0;width:46px;height:46px;pointer-events:none;
+ -webkit-transform:rotate(-90deg);transform:rotate(-90deg)}
+.topFab .tfSvg circle{fill:none;stroke-width:3}
+.topFab .tfBg{stroke:rgba(255,255,255,.26)}
+.topFab .tfRing{stroke:#fff;stroke-linecap:round;stroke-dasharray:128.8;stroke-dashoffset:128.8;
+ -webkit-transition:stroke-dashoffset .12s linear;transition:stroke-dashoffset .12s linear}
+.topFab .tfIc{display:block;width:100%;height:46px;line-height:46px;text-align:center;
+ font-style:normal;font-size:17px;font-weight:800;
+ -webkit-transition:-webkit-transform .22s;transition:transform .22s}
+html.night .topFab{background:linear-gradient(135deg,#3550a0,#187a70);
+ box-shadow:0 14px 30px -12px rgba(0,0,0,.8)}
 /* v43：日夜切换的那一圈扩散光，从月亮按钮中心往外推 */
 #themeRip{position:fixed;z-index:59;border-radius:50%;pointer-events:none;opacity:0;
  -webkit-transform:translate(-50%,-50%) scale(.12);transform:translate(-50%,-50%) scale(.12)}
@@ -2737,7 +2748,7 @@ html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
 </div>
 
 <!-- v41：首页回到顶部 -->
-<button class="topFab" id="topFab" type="button" aria-label="回到顶部">&#8593;</button>
+<button class="topFab" id="topFab" type="button" aria-label="回到顶部"><svg class="tfSvg" viewBox="0 0 46 46" aria-hidden="true"><circle class="tfBg" cx="23" cy="23" r="20.5"></circle><circle class="tfRing" id="tfRing" cx="23" cy="23" r="20.5"></circle></svg><i class="tfIc">&#8593;</i></button>
 
 <!-- ================= 今日作业（v34 孩子端） ================= -->
 <section class="screen" id="hwday">
@@ -3186,7 +3197,7 @@ html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
 
     <div class="sec-t">外观</div>
     <div class="card">
-      <div class="row"><div><div class="k">白天 / 夜间</div><div class="d">跟随系统、按时间（18:00–7:00 转夜间）或固定</div></div>
+      <div class="row"><div><div class="k">白天 / 夜间</div><div class="d">跟随系统、跟着当地天黑（自动）或固定</div></div>
         <select id="setTheme">
           <option value="auto">跟随系统</option>
           <option value="time">按时间自动</option>
@@ -4126,11 +4137,75 @@ function animIn(id){
 }
 
 /* ---------- 主题 ---------- */
+/* v44：自动档改成按真实日落日出。
+   老逻辑是死写「18 点变夜、7 点变亮」——文山夏天 19:50 才黑、冬天 18:10 就黑，
+   拿固定点去对真实天黑，永远差一截。这里内置一套简化太阳位置算法（NOAA/Low precision），
+   算出当天本地日落与日出，到点由定时器精确触发，误差在几十秒内。 */
+var SUN_LAT = 23.37, SUN_LNG = 104.24;   /* 云南文山；换城市误差一般 20 分钟内 */
+var SUNRAD = Math.PI / 180;
+function sunDays(d){ return d.getTime() / 86400000 - 0.5 + 2440588 - 2451545; }
+function sunFromDays(x){ return new Date((x + 0.5 - 2440588 + 2451545) * 86400000); }
+function sunDecl(l){ return Math.asin(Math.sin(SUNRAD * 23.4397) * Math.sin(l)); }
+function sunMeanAnomaly(d){ return SUNRAD * (357.5291 + 0.98560028 * d); }
+function sunEclLon(M){
+  var C = SUNRAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  return M + C + SUNRAD * 102.9372 + Math.PI;
+}
+function sunTransitJ(ds, M, L){
+  return 2451545 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+}
+function sunTimes(date){
+  try{
+    var lw = SUNRAD * -SUN_LNG, phi = SUNRAD * SUN_LAT, d = sunDays(date);
+    var n = Math.round(d - 0.0009 - lw / (2 * Math.PI));
+    var ds = 0.0009 + lw / (2 * Math.PI) + n;
+    var M = sunMeanAnomaly(ds);
+    var L = sunEclLon(M);
+    var dec = sunDecl(L);
+    var h0 = -0.833 * SUNRAD;   /* 日落含大气折射与日面半径 */
+    var cosw = (Math.sin(h0) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec));
+    if (cosw > 1 || cosw < -1) return null;
+    var w = Math.acos(cosw);
+    var set = sunTransitJ(0.0009 + (w + lw) / (2 * Math.PI) + n, M, L);
+    var rise = sunTransitJ(0.0009 + (-w + lw) / (2 * Math.PI) + n, M, L);
+    return { rise: sunFromDays(rise), set: sunFromDays(set) };
+  }catch(e){ return null; }
+}
+var themeTimer = null;
+/* 排下一次换色的时刻：白天盯日落，入夜盯明早日出。单次最多睡 6 小时，
+   手机休眠把定时器吞掉时，回到前台还有 visibilitychange 重新排 */
+function themeSchedule(){
+  if (themeTimer){ clearTimeout(themeTimer); themeTimer = null; }
+  if ((S.set.theme || 'time') !== 'time') return;
+  var now = new Date(), st = sunTimes(now), t = null;
+  if (st){
+    if (now < st.rise) t = st.rise;
+    else if (now < st.set) t = st.set;
+    else {
+      var nx = sunTimes(new Date(now.getTime() + 86400000));
+      if (nx) t = nx.rise;
+    }
+  }
+  if (!t){
+    themeTimer = setTimeout(function(){ applyTheme(); themeSchedule(); }, 60000);
+    return;
+  }
+  var wait = t.getTime() - now.getTime();
+  if (wait < 800) wait = 800;
+  if (wait > 21600000) wait = 21600000;
+  themeTimer = setTimeout(function(){ applyTheme(); themeSchedule(); }, wait);
+}
 function isNight(){
   var m = S.set.theme || 'time';
   if (m === 'night') return true;
   if (m === 'day') return false;
-  if (m === 'time'){ var h = new Date().getHours(); return (h >= 18 || h < 7); }
+  if (m === 'time'){
+    var st = sunTimes(new Date());
+    if (st && st.rise && st.set && st.set > st.rise){
+      try{ return !(new Date() >= st.rise && new Date() < st.set); }catch(e0){}
+    }
+    var h = new Date().getHours(); return (h >= 18 || h < 7);
+  }
   try{
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return true;
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return false;
@@ -4160,12 +4235,26 @@ function themeWhy(){
     try{ sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? '系统是深色' : '系统是浅色'; }catch(e){ sys = ''; }
     return '跟随系统（' + sys + '，现在显示' + (isNight() ? '夜间' : '白天') + '）';
   }
-  return '按时间自动（现在 ' + hh + '点 → ' + (isNight() ? '夜间' : '白天') + '）';
+  /* v44：说清楚今天到底几点变夜，别再写死 18:00 */
+  var st = sunTimes(new Date());
+  if (st && st.set && st.rise){
+    var sh = st.set.getHours(), sm = st.set.getMinutes();
+    var ss = (sh < 10 ? '0' : '') + sh + ':' + (sm < 10 ? '0' : '') + sm;
+    return '跟着天黑自动（今天 ' + ss + ' 变夜，现在' + (isNight() ? '夜间' : '白天') + '）';
+  }
+  return '跟着天黑自动（现在 ' + hh + '点 → ' + (isNight() ? '夜间' : '白天') + '）';
+}
+function sunTipText(){
+  var st = sunTimes(new Date());
+  if (st && st.set){
+    var h = st.set.getHours(), m = st.set.getMinutes();
+    return '今天 ' + (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ' 自动变夜';
+  }
+  return '天黑自动变夜';
 }
 function themeTip(t){
   var n = el('thTip');
-  if (!n) return;
-  n.innerHTML = t;
+  if (!n) return;  n.innerHTML = t;
   n.className = 'on';
   clearTimeout(themeTip._t);
   themeTip._t = setTimeout(function(){ n.className = ''; }, 2000);
@@ -4177,7 +4266,7 @@ function themeNext(){
   S.set.theme = m;
   saveS();
   applyTheme();
-  themeTip(m === 'time' ? '已回到自动：18:00 以后自动变夜' :
+  themeTip(m === 'time' ? ('已回到自动：' + sunTipText()) :
            (m === 'day' ? '已固定白天' : '已固定夜间'));
   return m;
 }
@@ -4298,19 +4387,120 @@ function vsMap(){ return CLIP[vsV()] || {clip:{}, zw:{}}; }
 function vsClip(k){ var f = vsMap().clip[k]; return f ? (AUDROOT + 'aud16/clip/' + f) : ''; }
 function vsZw(c){ var f = vsMap().zw[c]; return f ? (AUDROOT + 'aud16/clip/' + f) : ''; }
 /* 同一个地址只建一个 audio，第二次点直接用缓冲好的 */
+/* ================= v44：设备语音库（IndexedDB） =================
+   iOS Safari 上 Cache API 不可靠：配额给得小、cache.put 大文件会崩、7 天不用还会被清。
+   所以 iPhone/iPad 改成把 mp3 存进 IndexedDB，播的时候转成 blob URL。
+   安卓、桌面浏览器继续走 Service Worker 的 Cache，两套互不影响。
+   URL 只建一次并缓存，避免内存里堆一堆 blob 引用。 */
+var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var CYDB = { ok: 0, db: null, url: {}, miss: {}, busy: 0, n: 0 };
+function cydbOpen(cb){
+  if (!window.indexedDB){ if (cb) cb(); return; }
+  if (CYDB.db){ if (cb) cb(); return; }
+  if (CYDB.busy){ setTimeout(function(){ cydbOpen(cb); }, 150); return; }
+  CYDB.busy = 1;
+  var req;
+  try{ req = window.indexedDB.open('cy_aud_v1', 1); }catch(e){ CYDB.busy = 0; if (cb) cb(); return; }
+  req.onupgradeneeded = function(e){
+    var db = e.target.result;
+    if (!db.objectStoreNames.contains('f')) db.createObjectStore('f');
+  };
+  req.onsuccess = function(e){
+    CYDB.db = e.target.result; CYDB.ok = 1; CYDB.busy = 0;
+    if (cb) cb();
+  };
+  req.onerror = function(){ CYDB.busy = 0; if (cb) cb(); };
+}
+function cydbPut(path, blob, cb){
+  cydbOpen(function(){
+    if (!CYDB.ok){ if (cb) cb(0); return; }
+    try{
+      var tx = CYDB.db.transaction('f', 'readwrite');
+      tx.objectStore('f').put(blob, path);
+      tx.oncomplete = function(){ delete CYDB.miss[path]; if (cb) cb(1); };
+      tx.onerror = function(){ if (cb) cb(0); };
+      tx.onabort = function(){ if (cb) cb(0); };
+    }catch(e){ if (cb) cb(0); }
+  });
+}
+function cydbGet(path, cb){
+  if (CYDB.url[path]){ if (cb) cb(CYDB.url[path]); return; }
+  if (CYDB.miss[path]){ if (cb) cb(''); return; }
+  cydbOpen(function(){
+    if (!CYDB.ok){ if (cb) cb(''); return; }
+    var req;
+    try{ req = CYDB.db.transaction('f', 'readonly').objectStore('f').get(path); }
+    catch(e){ if (cb) cb(''); return; }
+    req.onsuccess = function(){
+      var b = req.result;
+      if (!b){ CYDB.miss[path] = 1; if (cb) cb(''); return; }
+      var u = '';
+      try{ u = URL.createObjectURL(b); }catch(e){ u = ''; }
+      if (u) CYDB.url[path] = u;
+      if (cb) cb(u || '');
+    };
+    req.onerror = function(){ if (cb) cb(''); };
+  });
+}
+function cydbHas(path, cb){
+  cydbOpen(function(){
+    if (!CYDB.ok){ if (cb) cb(0); return; }
+    try{
+      var req = CYDB.db.transaction('f', 'readonly').objectStore('f').get(path);
+      req.onsuccess = function(){ if (cb) cb(req.result ? 1 : 0); };
+      req.onerror = function(){ if (cb) cb(0); };
+    }catch(e){ if (cb) cb(0); }
+  });
+}
+function cydbCount(cb){
+  cydbOpen(function(){
+    if (!CYDB.ok){ if (cb) cb(0); return; }
+    try{
+      var req = CYDB.db.transaction('f', 'readonly').objectStore('f').count();
+      req.onsuccess = function(){ if (cb) cb(req.result || 0); };
+      req.onerror = function(){ if (cb) cb(0); };
+    }catch(e){ if (cb) cb(0); }
+  });
+}
+function cydbClear(cb){
+  cydbOpen(function(){
+    if (!CYDB.ok){ if (cb) cb(); return; }
+    try{
+      var tx = CYDB.db.transaction('f', 'readwrite');
+      tx.objectStore('f').clear();
+      tx.oncomplete = function(){
+        var k; for (k in CYDB.url){ if (CYDB.url.hasOwnProperty(k)){ try{ URL.revokeObjectURL(CYDB.url[k]); }catch(e){} } }
+        CYDB.url = {}; CYDB.miss = {};
+        if (cb) cb();
+      };
+      tx.onerror = function(){ if (cb) cb(); };
+    }catch(e){ if (cb) cb(); }
+  });
+}
+/* 这条语音在设备里的话，给一个 blob URL；没有就退回原地址 */
+function soundURL(path, cb){
+  cydbGet(path, function(u){ if (cb) cb(u || path); });
+}
 function vsAudio(url){
   if (!url) return null;
+  var real = CYDB.url[url] || url;
   var a = VS.c[url];
   if (!a){
-    try{ a = new Audio(); a.preload = 'auto'; a.src = url; }catch(e){ return null; }
+    try{ a = new Audio(); a.preload = 'auto'; a.src = real; }catch(e){ return null; }
     VS.c[url] = a;
   }
   return a;
 }
 function vsWarm(url){
   if (!url || VS.c[url]) return;
-  var a = vsAudio(url);
-  if (a){ try{ a.load(); }catch(e){} }
+  soundURL(url, function(u){
+    if (VS.c[url]) return;
+    var a = vsAudio(url);
+    if (!a) return;
+    if (u && u !== url){ try{ if (a.src !== u) a.src = u; }catch(e){} }
+    try{ a.load(); }catch(e2){}
+  });
 }
 function vsStopAll(){
   VS.tok++;
@@ -4515,14 +4705,22 @@ function sayOne(txt, cb){
   /* v41：这条文本之前取过 404（随机算式、新出的题，本地根本没有这个文件），
      再请求一次就是白等，直接设备声。 */
   if (VS.bad && VS.bad[u0]){ speakDev(txt, cb); return; }
-  var a = vsAudio(u0);
-  if (!a){ speakDev(txt, cb); return; }
+  /* v44：先问本机语音库（iPhone 上就存在 IndexedDB），命中就是 blob，完全不碰网络 */
+  soundURL(u0, function(u){
+    var a = vsAudio(u0);
+    if (!a){ speakDev(txt, cb); return; }
+    if (u && u !== u0){ try{ if (a.src !== u) a.src = u; }catch(e9){} }
+    sayPlay(a, u0, txt, cb);
+  });
+}
+function sayPlay(a, u0, txt, cb){
   var done = false, started = 0;
   function fin(){ if (done) return; done = true; if (cb) cb(); }
   a.onended = fin;
   a.onplaying = function(){ started = 1; };
   a.onerror = function(){
     if (done) return; done = true;
+    try{ delete CYDB.url[u0]; }catch(e4){}
     try{ VS.bad[u0] = 1; }catch(e2){}
     try{ delete VS.c[u0]; }catch(e3){}
     speakDev(txt, cb);
@@ -7119,7 +7317,7 @@ function bindPanel(){
       go();
     };
   }
-  el('setTheme').onchange = function(){ S.set.theme = this.value; saveS(); applyTheme(); };
+  el('setTheme').onchange = function(){ S.set.theme = this.value; saveS(); applyTheme(); themeSchedule(); };
   el('setAiAuto').onchange = function(){
     var on = parseInt(this.value, 10) ? 1 : 0;
     S.set.aiauto = on; saveS();
@@ -7189,7 +7387,7 @@ function bind(){
   el('themeBtn').onclick = function(){ themeNext(); };
   /* v18.1：家长控制「外观」里的「回到自动」 */
   if (el('themeAuto')) el('themeAuto').onclick = function(){
-    S.set.theme = 'time'; saveS(); applyTheme(); themeTip('已回到自动');
+    S.set.theme = 'time'; saveS(); applyTheme(); themeSchedule(); themeTip('已回到自动');
   };
   /* v18：首页小锁——一点就锁屏，输家长密码才能继续玩 */
   if (el('lockBtn')) el('lockBtn').onclick = function(){ lockNow(); };
@@ -7273,10 +7471,19 @@ function bind(){
       }
       return null;
     }
+    /* v44：外圈进度环跟着滚动位置走，滚到底就是整圈 */
+    var RING = el('tfRing'), RC = 128.8;
     function sync(){
       var b = boxOf();
       var y = b ? (b.scrollTop || 0) : 0;
       tb.className = (y > 380) ? 'topFab on' : 'topFab';
+      if (RING && b){
+        var max = (b.scrollHeight || 0) - (b.clientHeight || 0);
+        var p = max > 0 ? ((b.scrollTop || 0) / max) : 0;
+        if (p < 0) p = 0;
+        if (p > 1) p = 1;
+        RING.style.strokeDashoffset = String(Math.round(RC * (1 - p) * 10) / 10);
+      }
     }
     document.addEventListener('scroll', sync, true);
     tb.onclick = function(){
@@ -11106,6 +11313,13 @@ try{
 lockPanelInit();
 bindLock();
 applyTheme();
+themeSchedule();
+/* v44：开机就把本机语音库打开，顺手申请一次持久化存储，别让系统随手回收 */
+try{
+  cydbOpen(function(){
+    try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e0){}
+  });
+}catch(e){}
 renderHome();
 syncSound();
 aiFetchBank(true);
@@ -11131,8 +11345,8 @@ if (document.readyState === 'loading'){
   wkBind();
 }
 /* v18.1：电视/平板常年开着，切回前台或亮屏时立刻按当前时间重算一次，别停在旧主题 */
-try{ document.addEventListener('visibilitychange', function(){ if (!document.hidden) applyTheme(); }); }catch(e){}
-try{ window.addEventListener('focus', function(){ applyTheme(); }); }catch(e){}
+try{ document.addEventListener('visibilitychange', function(){ if (!document.hidden){ applyTheme(); themeSchedule(); } }); }catch(e){}
+try{ window.addEventListener('focus', function(){ applyTheme(); themeSchedule(); }); }catch(e){}
 setInterval(function(){ syncPush(false); }, 60000);
 setInterval(applyLock, 20000);
 applyLock();
@@ -11281,7 +11495,9 @@ html.night #offClose{color:#6d7f95}
       if (MODE === 'builtin') {
         s.innerHTML = '语音和题目本来就在这台设备里，<b>断网直接能用</b>，不用再下载。';
       } else if (MODE === 'bad') {
-        s.innerHTML = '这个地址下不了离线包。用 Chrome / Edge / Safari 打开 <b>cby663700.github.io/chengya-xuetang/student.html</b> 就能下。';
+        s.innerHTML = USE_IDB
+          ? '这个页面在 iPhone 上没用 Safari 的安全通道打开。请用 <b>Safari</b> 访问 <b>cby663700.github.io/chengya-xuetang/student.html</b>，再点分享 →「添加到主屏幕」。'
+          : '这个地址下不了离线包。用 Chrome / Edge / Safari 打开 <b>cby663700.github.io/chengya-xuetang/student.html</b> 就能下。';
       } else if (!TOTAL) {
         s.innerHTML = '正在读清单…';
       } else {
@@ -11322,10 +11538,28 @@ html.night #offClose{color:#6d7f95}
     }
   }
 
+  var USE_IDB = false;
+  try { USE_IDB = (typeof IS_IOS !== 'undefined') && !!IS_IOS; } catch (e7) { USE_IDB = false; }
+
   function countExisting() {
-    if (!window.caches || !MAN) { paint(); return; }
+    if (!MAN) { paint(); return; }
     if (MODE !== 'web') { paint(); return; }
     if (busy) return;   /* 下载中由 pump 自己逐条统计，这里不能回写，否则数字会翻倍 */
+    if (USE_IDB) {
+      var i = 0, d = 0, b = 0, left = 0, k;
+      function one() {
+        if (i >= MAN.files.length) { left--; if (left === 0) { if (!busy) { done = d; doneBytes = b; } paint(); } return; }
+        var f = MAN.files[i++];
+        cydbHas(f.p, function (has) {
+          if (has) { d++; b += f.s; }
+          one();
+        });
+      }
+      left = 6;
+      for (k = 0; k < 6; k++) { one(); }
+      return;
+    }
+    if (!window.caches) { paint(); return; }
     caches.open(CACHE).then(function (c) {
       var i = 0, d = 0, b = 0, left = 0, k;
       function one() {
@@ -11355,6 +11589,23 @@ html.night #offClose{color:#6d7f95}
       var f = MAN.files[idx++];
       inflight++;
       (function (f) {
+        if (USE_IDB) {
+          fetch(f.p, { credentials: 'same-origin' }).then(function (r) {
+            if (!r || !r.ok) throw 0;
+            return r.blob();
+          }).then(function (bl) {
+            cydbPut(f.p, bl, function (ok) {
+              if (ok) { done++; doneBytes += f.s; }
+              inflight--;
+              if (done % 6 === 0) paint();
+              pump();
+            });
+          })['catch'](function () {
+            inflight--;
+            pump();
+          });
+          return;
+        }
         var c;
         caches.open(CACHE).then(function (cc) {
           c = cc;
@@ -11411,12 +11662,15 @@ html.night #offClose{color:#6d7f95}
 
   function clearAll() {
     if (MODE !== 'web') return;
-    if (!window.caches) return;
     if (!confirm('清掉已经下载的 ' + mb(doneBytes) + ' 离线语音？清完断网就听不了语音了，联网可以重新下载。')) return;
     paused = 1; busy = 0; idx = 0; inflight = 0;
-    caches.delete(CACHE).then(function () {
-      done = 0; doneBytes = 0; paused = 0; paint();
-    });
+    if (USE_IDB) {
+      if (typeof cydbClear !== 'function') { paused = 0; return; }
+      cydbClear(function () { done = 0; doneBytes = 0; paused = 0; paint(); });
+      return;
+    }
+    if (!window.caches) { paused = 0; return; }
+    caches.delete(CACHE).then(function () { done = 0; doneBytes = 0; paused = 0; paint(); });
   }
 
   function openBox() {
@@ -11427,6 +11681,14 @@ html.night #offClose{color:#6d7f95}
   function closeBox() { var m = $('offMask'); if (m) m.className = ''; }
 
   function bind() {
+    /* v44：iOS 走 IndexedDB，系统只对「已添加到主屏幕」的站点长期保留，得先把话说清楚 */
+    if (USE_IDB) {
+      var sb = $('offSub');
+      if (sb) sb.innerHTML = '把语音和题库存进这台设备。iPhone 上存进的是本机的音频库，' +
+        '请先点 Safari 底部「分享」→「添加到主屏幕」，以后从桌面图标打开，系统才不会把数据清掉。';
+      var ex0 = $('offExtra');
+      if (ex0) ex0.innerHTML = '下载中可以正常用，建议连 WiFi。第一次下载约 147 MB。';
+    }
     var fab = $('offFab'); if (fab) fab.onclick = openBox;
     var cl = $('offClose'); if (cl) cl.onclick = closeBox;
     var mk = $('offMask'); if (mk) mk.onclick = function (e) { if (e.target === mk) closeBox(); };
