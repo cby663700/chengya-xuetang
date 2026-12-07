@@ -2,7 +2,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-47-1';
+var VER = 'cy-47-2';
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
 
@@ -102,12 +102,14 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return;
 
   var p = url.pathname;
+  /* v47：训练视频一律不拦，交给浏览器直连。
+     实测踩坑：SW 用 fetch 转一手再喂给 <video>，带 Range 的请求会一直卡在
+     readyState 0（播放器等到超时也不出声）。直连最稳，代价是视频不进离线缓存——
+     老 iPad 那台本来就没有 Cache API，网页端联网才看，不吃亏。 */
+  if (/\.(mp4|m4v|webm)$/i.test(p)) return;
   var isMedia = /\.(mp3|m4a|wav|ogg|png|jpe?g|webp|gif|svg|ico)$/i.test(p);
-  /* v47：练脑训练片也算媒体。大文件（>2MB）只走网络不落盘，
-     免得把 iOS 那点配额挤满，把页面外壳挤掉。 */
-  var isVid = /\.(mp4|m4v|webm)$/i.test(p);
 
-  if (isMedia || isVid) {
+  if (isMedia) {
     /* 语音/图片：本地有就直接给，没有才上网并顺手存下来 */
     e.respondWith(
       caches.open(AUD_CACHE).then(function (c) {
@@ -115,12 +117,7 @@ self.addEventListener('fetch', function (e) {
           if (hit) return hit;
           return fetch(req).then(function (res) {
             if (res && res.ok && res.status === 200) {
-              var _sz = 0;
-              try { _sz = parseInt(res.headers.get('content-length') || '0', 10) || 0; } catch (xe) { _sz = 0; }
-              /* 视频只在 2MB 以内才存，大的一条 7MB，存进去会挤掉外壳 */
-              if (!isVid || (_sz > 0 && _sz <= 2097152)) {
-                try { c.put(req, res.clone()); } catch (x) { }
-              }
+              try { c.put(req, res.clone()); } catch (x) { }
             }
             return res;
           });
