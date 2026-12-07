@@ -2461,10 +2461,10 @@ html.night .dock .ditem .dktag{background:#26324a;color:#9fb0c8}
 .dock .ditem .dktag.ok{background:#e2f7ed;color:#218f68}
 .dock .ditem .dktag.warn{background:#fdf0df;color:#b0751c}
 /* v41：回到顶部。放在三横杠浮钮正上方，不压内容 */
-.topFab{position:fixed;right:20px;bottom:98px;z-index:50;width:44px;height:44px;border-radius:15px;border:0;padding:0;
- font-size:19px;line-height:44px;text-align:center;color:#fff;cursor:pointer;
- background:linear-gradient(180deg,rgba(103,127,163,.94),rgba(74,96,128,.94));
- box-shadow:0 8px 22px -10px rgba(10,20,45,.7);
+.topFab{position:fixed;right:20px;bottom:98px;z-index:50;width:44px;height:44px;border-radius:15px;padding:0;
+ font-size:19px;line-height:42px;text-align:center;cursor:pointer;
+ background:rgba(255,255,255,.94);color:#2b62ff;border:1px solid rgba(43,98,255,.16);
+ box-shadow:0 10px 24px -10px rgba(20,40,90,.45);
  opacity:0;visibility:hidden;
  -webkit-transform:translateY(16px) scale(.78);transform:translateY(16px) scale(.78);
  -webkit-transition:opacity .24s ease,visibility .24s,-webkit-transform .36s cubic-bezier(.34,1.56,.64,1);
@@ -2472,7 +2472,7 @@ html.night .dock .ditem .dktag{background:#26324a;color:#9fb0c8}
 .topFab.on{opacity:1;visibility:visible;-webkit-transform:none;transform:none}
 .topFab:active{-webkit-transform:scale(.9);transform:scale(.9);
  -webkit-transition:-webkit-transform .1s;transition:transform .1s}
-html.night .topFab{background:linear-gradient(180deg,rgba(58,76,106,.95),rgba(40,54,78,.95))}
+html.night .topFab{background:rgba(30,44,64,.94);color:#8fb4ff;border-color:rgba(120,160,255,.22)}
 /* v43：日夜切换的那一圈扩散光，从月亮按钮中心往外推 */
 #themeRip{position:fixed;z-index:59;border-radius:50%;pointer-events:none;opacity:0;
  -webkit-transform:translate(-50%,-50%) scale(.12);transform:translate(-50%,-50%) scale(.12)}
@@ -2505,9 +2505,12 @@ html.night .v36h .wkbar .wd{color:#9c8f8b}
 html.night .v36h .wkbar.done{background:#1b2330;border-color:rgba(255,255,255,.07)}
 html.night .v36h .wkbar.done .wt{color:#c9d5e6}
 /* 主题提示改成底部浮条，别压住 hero 里的问候语 */
-#home #thTip{top:auto;bottom:162px;left:18px;right:18px;text-align:center;
+#home #thTip{position:fixed;top:auto;bottom:150px;left:50%;right:auto;max-width:80vw;
+ text-align:center;
+ -webkit-transform:translate(-50%,14px) scale(.94);transform:translate(-50%,14px) scale(.94);
  border-radius:16px;padding:12px 16px;white-space:normal;line-height:1.45;
  box-shadow:0 18px 40px -18px rgba(10,20,45,.75)}
+#home #thTip.on{-webkit-transform:translate(-50%,0) scale(1);transform:translate(-50%,0) scale(1)}
 /* 分组标题 + 数据项变多后限高滚动 */
 .dock .dl{max-height:64vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dock .dgrp{padding:9px 10px 5px;font-size:10.5px;font-weight:900;letter-spacing:1.2px;color:#94a2b8;
@@ -11309,7 +11312,7 @@ html.night #offClose{color:#6d7f95}
       if (MODE === 'builtin') { tag.className = 'dktag ok'; tag.innerHTML = '本机'; }
       else if (MODE === 'bad') { tag.className = 'dktag warn'; tag.innerHTML = '换浏览器'; }
       else if (TOTAL && done >= TOTAL) { tag.className = 'dktag ok'; tag.innerHTML = '已离线'; }
-      else if (done > 0) { tag.className = 'dktag warn'; tag.innerHTML = pct + '%'; }
+      else if (done > 0) { tag.className = 'dktag warn'; tag.innerHTML = (pct < 1 ? '&lt;1' : pct) + '%'; }
       else if (TOTAL) { tag.className = 'dktag'; tag.innerHTML = '未下载'; }
       else { tag.className = 'dktag'; tag.innerHTML = '检查'; }
     }
