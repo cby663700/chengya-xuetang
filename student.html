@@ -5047,11 +5047,12 @@ setTimeout(function(){
     showNetTip('这台设备没有中文发音人，在线朗读也连不上，所以听不到声音。回首页重新扫码试试。');
   }
 }, 5000);
-function xget(url, cb){
+function xget(url, cb, to){
   try{
     var x = new XMLHttpRequest();
     x.open('GET', url, true);
-    x.timeout = 12000;
+    /* v46：默认 12 秒够了，但 AI 分析要等模型生成，调用处会传 45 秒 */
+    x.timeout = to || 12000;
     x.onreadystatechange = function(){
       if (x.readyState === 4){
         var t = '';
@@ -5202,7 +5203,7 @@ function aiEvalRun(){
     if (tx) tx.innerHTML = '没连上 AI。确认有网络，再点「AI 体检」修一下通道。';
     return;
   }
-  if (tx) tx.innerHTML = 'AI 正在看数据…';
+  if (tx) tx.innerHTML = 'AI 正在看数据…'; else if (window.toast) toast('AI 正在分析，稍等几秒');
   var d = aiQ({d: JSON.stringify(aiStuInfo())});
   xget(aiEp() + '/api/ai/eval?' + d, function(t){
     var j = jsonOf(t);
@@ -5220,7 +5221,7 @@ function aiEvalRun(){
     }
     AI.ev = h;
     if (tx) tx.innerHTML = h;
-  });
+  }, 45000);
 }
 
 function aiPlanRun(){
@@ -5229,7 +5230,7 @@ function aiPlanRun(){
     if (tx) tx.innerHTML = '没连上 AI，确认网络后重试';
     return;
   }
-  if (tx) tx.innerHTML = 'AI 正在算…';
+  if (tx) tx.innerHTML = 'AI 正在算…'; else if (window.toast) toast('AI 正在算练习范围');
   var pp0 = (S.set && S.set.pick) || {};
   var d = aiQ({d: JSON.stringify(aiStuInfo()), st: pp0.st || 'k'});
   xget(aiEp() + '/api/ai/plan?' + d, function(t){
@@ -5248,7 +5249,7 @@ function aiPlanRun(){
     if (typeof remotePost === 'function') remotePost({set: {pick: S.set.pick}}, null);
     if (tx) tx.innerHTML = '已改成 ' + stageNameOf(p.st) + ' · ' +
       (SUBNAME[p.sub] || '全部学科') + ' · 每轮 ' + (p.num || 20) + ' 题。' + (j.why || '');
-  });
+  }, 45000);
 }
 
 /* ---------- 练习 ---------- */
@@ -11769,9 +11770,12 @@ function dgAnon(){
 
   /* 版本 */
   try{
-    verFetch(function(v){
-      if (v && v > 0){
-        var cur = DG.ver.replace(/[^0-9]/g, '') * 1, nv = String(v).replace(/[^0-9]/g, '') * 1;
+    verFetch(function(d){
+      /* verFetch 回调的是整份 app_ver.json，不是版本号字符串 */
+      var sv = (d && d.ver) ? String(d.ver) : '';
+      if (sv){
+        var cur = String(DG.ver || '').replace(/[^0-9]/g, '') * 1;
+        var nv = sv.replace(/[^0-9]/g, '') * 1;
         dgSet('ver', '版本', nv > cur ? 'y' : 'g', nv > cur ? ('线上已到 v' + nv + '，本机 v' + cur) : ('已是最新 v' + cur), nv > cur ? 'ver' : '');
       } else {
         dgSet('ver', '版本', 'y', '没读到版本文件，判断不了是不是最新', 'ver');
