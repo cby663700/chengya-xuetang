@@ -11535,7 +11535,7 @@ html.night #offClose{color:#6d7f95}
     }
     var ex = $('offExtra');
     if (ex && MODE === 'web') {
-      var head = '共 ' + mb(BYTES) + (LOWQ ? '（这台设备空间有限，已自动改成只存最常用的朗读，约 8 MB）' : '。下载时可以正常用，不会卡。手机建议连 WiFi。');
+      var head = !TOTAL ? '正在读清单…' : ('共 ' + mb(BYTES) + (LOWQ ? '（这台设备空间有限，已自动改成只存最常用的朗读，约 8 MB）' : '。下载时可以正常用，不会卡。手机建议连 WiFi。'));
       if (USE_IDB) head = '这台 iPhone 存进本机音频库，共 ' + mb(BYTES) + '。请先用 Safari 的「分享 → 添加到主屏幕」，再从桌面图标打开。' +
         (LOWQ ? '本机空间有限，已自动只存最常用的朗读。' : '');
       ex.innerHTML = head + '<br><span style="opacity:.72">自检：' + checkLine() + '</span>';
@@ -11550,7 +11550,7 @@ html.night #offClose{color:#6d7f95}
   var LOWQ = 0;      /* 1 = 设备空间不够，自动只存最常用的朗读碎片 */
   var failRun = 0;   /* 连续写入失败次数，攒够就停下来别再空转 */
   function selfcheck(cb) {
-    try { SELF.sw = (navigator.serviceWorker && navigator.serviceWorker.controller) ? '正常' : '未接管'; } catch (e) { SELF.sw = '无'; }
+    try { SELF.sw = (navigator.serviceWorker && navigator.serviceWorker.controller) ? '已接住' : '下次打开生效'; } catch (e) { SELF.sw = '没有'; }
     SELF.cache = window.caches ? '有' : '无';
     SELF.idb = (window.indexedDB ? '有' : '无');
     if (navigator.storage && navigator.storage.estimate) {
