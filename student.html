@@ -2980,7 +2980,7 @@ html.night .fbmsg{color:#93a6bd}
 #cySplash .css{margin-top:8px;font-size:13px;color:#6b7c92}
 #cySplash.off{opacity:0;pointer-events:none}
 </style>
-<div id="cyReBtn" role="button" tabindex="0" aria-label="刷新页面，长按一秒强刷"><i class="crIc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></i></div>
+<div id="cyReBtn" role="button" tabindex="0" aria-label="轻点先确认再刷新，长按一秒强刷"><i class="crIc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></i></div>
 <style>
 /* v55：刷新按钮按统一品牌风格重做：渐变方钮 + 白色线性图标 + 按压旋转反馈 */
 #cyReBtn{position:fixed;right:14px;bottom:212px;width:46px;height:46px;border-radius:15px;z-index:9400;
@@ -2993,6 +2993,20 @@ html.night .fbmsg{color:#93a6bd}
  transition:transform .18s cubic-bezier(.34,1.4,.64,1),opacity .18s;
  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #cyReBtn:active{-webkit-transform:scale(.9);transform:scale(.9);opacity:1}
+/* v58fix9：轻点刷新先弹确认条，防误触 */
+#cyReAsk{position:fixed;right:14px;bottom:266px;z-index:9600;display:none;width:186px;padding:10px 11px 11px;
+ background:#fff;border:1px solid rgba(22,35,59,.1);border-radius:14px;
+ box-shadow:0 14px 30px -10px rgba(16,36,80,.34);font-family:inherit}
+#cyReAsk.on{display:block}
+#cyReAsk .q{font-size:13px;font-weight:800;color:#31405a;margin:0 0 9px;text-align:center}
+#cyReAsk .bs{width:100%}
+#cyReAsk button{width:47%;padding:8px 0;border:0;border-radius:10px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer}
+#cyReAsk .ok{background:-webkit-linear-gradient(145deg,#5f86ff,#2c63f5);background:linear-gradient(145deg,#5f86ff,#2c63f5);color:#fff;margin-right:6%}
+#cyReAsk .no{background:#eef2f9;color:#41506a}
+html.night #cyReAsk{background:#1b2740;border-color:rgba(255,255,255,.12)}
+html.night #cyReAsk .q{color:#dbe6f7}
+html.night #cyReAsk .no{background:#24344f;color:#c9daf0}
+
 #cyReBtn .crIc{position:absolute;left:0;top:0;width:46px;height:46px;display:block;font-style:normal;
  -webkit-transition:-webkit-transform .55s cubic-bezier(.34,1.25,.64,1);transition:transform .55s cubic-bezier(.34,1.25,.64,1)}
 #cyReBtn .crIc svg{position:absolute;left:50%;top:50%;width:23px;height:23px;margin:-11.5px 0 0 -11.5px;
@@ -3025,7 +3039,8 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
     if (!btn) return;
     btn.onmouseenter = null;
     var pr = function(e){ long = 0; try{ clearTimeout(tm); }catch(x){}; tm = setTimeout(function(){ long = 1; hard(); }, 1200); };
-    var up = function(e){ try{ clearTimeout(tm); }catch(x){}; if (long) return; try{ location.reload(); }catch(x){} };
+    /* v58fix9：轻点只弹确认条，不再直接刷新，防误触 */
+    var up = function(e){ try{ clearTimeout(tm); }catch(x){}; if (long) return; reAsk(); };
     if (btn.addEventListener){
       btn.addEventListener('touchstart', pr, false);
       btn.addEventListener('touchend', up, false);
@@ -3037,8 +3052,38 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
     }
   }
   bind();
+  /* v58fix9：轻点刷新先出确认条，点「刷新」才真的刷；4 秒不理它自己收 */
+  var askT = 0, askEl = null;
+  function reAsk(){
+    if (!askEl){
+      askEl = document.createElement('div');
+      askEl.id = 'cyReAsk';
+      askEl.innerHTML = '<div class="q">要刷新这个页面吗？</div><div class="bs">' +
+        '<button class="ok" type="button">刷新</button>' +
+        '<button class="no" type="button">算了</button></div>';
+      document.body.appendChild(askEl);
+      askEl.querySelector('.ok').onclick = function(){ try{ location.reload(); }catch(e){} };
+      askEl.querySelector('.no').onclick = function(){ askEl.className = ''; };
+    }
+    askEl.className = 'on';
+    try{ clearTimeout(askT); }catch(e){}
+    askT = setTimeout(function(){ if (askEl) askEl.className = ''; }, 4000);
+  }
   var setBtn = document.getElementById('cyReSet');
-  if (setBtn){ setBtn.onclick = function(){ try{ location.reload(); }catch(e){} }; }
+  /* v58fix9：设置页那一行刷新也改成「点两次」确认 */
+  function setArm(b){
+    if (!b) return;
+    var armed = false, t = 0;
+    b.onclick = function(){
+      if (armed){ try{ location.reload(); }catch(e){} return; }
+      armed = true;
+      b.setAttribute('data-arm', '1');
+      b.textContent = '再点一次确认';
+      try{ clearTimeout(t); }catch(e){}
+      t = setTimeout(function(){ armed = false; b.removeAttribute('data-arm'); b.textContent = '刷新'; }, 3000);
+    };
+  }
+  setArm(setBtn);
   /* 只在进入正式界面后显示，封面页不挡“开始今天的学习” */
   setInterval(function(){
     if (!btn) return;
@@ -3053,7 +3098,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
   /* 设置页里的那一行，晚一点再绑一次，防早于 DOM */
   var t0 = setTimeout(function(){
     var sb = document.getElementById('cyReSet');
-    if (sb && !sb.onclick) sb.onclick = function(){ try{ location.reload(); }catch(e){} };
+    if (sb && !sb.onclick) setArm(sb);
   }, 2500);
 })();
 </script>
@@ -4300,7 +4345,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v58';
-var APP_BUILD = 202612082370;
+var APP_BUILD = 202612082390;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
