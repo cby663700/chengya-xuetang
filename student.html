@@ -2900,7 +2900,7 @@ html.night .fbmsg{color:#93a6bd}
 #cySplash .css{margin-top:8px;font-size:13px;color:#6b7c92}
 #cySplash.off{opacity:0;pointer-events:none}
 </style>
-<div id="cyReBtn" role="button" tabindex="0" aria-label="刷新页面，长按一秒强刷"><i class="crIc"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36"></path></svg></i></div>
+<div id="cyReBtn" role="button" tabindex="0" aria-label="刷新页面，长按一秒强刷"><i class="crIc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></i></div>
 <style>
 /* v55：刷新按钮按统一品牌风格重做：渐变方钮 + 白色线性图标 + 按压旋转反馈 */
 #cyReBtn{position:fixed;right:14px;bottom:212px;width:46px;height:46px;border-radius:15px;z-index:9400;
@@ -2916,7 +2916,7 @@ html.night .fbmsg{color:#93a6bd}
 #cyReBtn .crIc{position:absolute;left:0;top:0;width:46px;height:46px;display:block;font-style:normal;
  -webkit-transition:-webkit-transform .55s cubic-bezier(.34,1.25,.64,1);transition:transform .55s cubic-bezier(.34,1.25,.64,1)}
 #cyReBtn .crIc svg{position:absolute;left:50%;top:50%;width:23px;height:23px;margin:-11.5px 0 0 -11.5px;
- display:block;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+ display:block;fill:#fff;stroke:none}
 #cyReBtn:active .crIc{-webkit-transform:rotate(180deg);transform:rotate(180deg)}
 html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48%,#1a8f7e);
  background:linear-gradient(145deg,#3f5aa8,#22409c 48%,#1a8f7e);
@@ -4198,7 +4198,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v55';
-var APP_BUILD = 202612082100;
+var APP_BUILD = 202612082200;
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
