@@ -956,6 +956,10 @@ function bindGo(){
     bindSay('档案号要 4-16 位，字母、数字、- 和 _，至少一个字母', 1); return;
   }
   bindSay('正在查这个档案…');
+  bindQ(f, 0);
+}
+/* v58fix2：云端偶发 500（票据过期）时自动再查两次，别让家长以为档号错了 */
+function bindQ(f, n){
   var x = new XMLHttpRequest();
   x.open('GET', API + '/api/fid?fid=' + encodeURIComponent(f) + '&t=' + new Date().getTime(), true);
   x.timeout = 10000;
@@ -963,7 +967,10 @@ function bindGo(){
     if (x.readyState !== 4) return;
     var d = null;
     try{ d = JSON.parse(x.responseText); }catch(e){ d = null; }
-    if (!d || !d.ok){ bindSay('查不到云端，检查网络后再点一次', 1); return; }
+    if (!d || !d.ok){
+      if (n < 2){ setTimeout(function(){ bindQ(f, n + 1); }, 800); return; }
+      bindSay('查不到云端，检查网络后再点一次', 1); return;
+    }
     if (!d.exists){ bindSay('没找到「' + f + '」这个档案：先在孩子端建好档，或者检查大小写', 1); return; }
     BIND = f;
     try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
@@ -971,6 +978,7 @@ function bindGo(){
     bindDraw();
     load();
   };
+  x.ontimeout = function(){ if (n < 2) setTimeout(function(){ bindQ(f, n + 1); }, 800); };
   x.send();
 }
 function bindOff(){
@@ -982,7 +990,9 @@ function bindOff(){
   bootCloud();
 }
 
-function load(){
+function load(){ loadXhr(0); }
+/* v58fix2：云端 Blobs 会偶发 500（票据过期），同一个域名多打两次多半就落到正常的实例上 */
+function loadXhr(n){
   var x = new XMLHttpRequest();
   x.open('GET', API + '/api/sync?t=' + new Date().getTime() + (BIND ? ('&fid=' + encodeURIComponent(BIND)) : ''), true);
   x.timeout = 8000;
@@ -1001,6 +1011,7 @@ function load(){
           try{ renderDeep(); renderWork(); }catch(e){}
         }
       } else {
+        if (n < 2){ setTimeout(function(){ loadXhr(n + 1); }, 800); return; }
         /* v58：云端挂了（比如 500）别静悄悄空着，家长要看得见原因 */
         CLOUD_ERR = '错误码 ' + x.status;
         try{ bindSay('云端暂时连不上（错误码 ' + x.status + '），报告先拿不到；孩子端本机记录还在，云端恢复后会补上', 1); }catch(e){}
@@ -1009,6 +1020,7 @@ function load(){
       }
     }
   };
+  x.ontimeout = function(){ if (n < 2) setTimeout(function(){ loadXhr(n + 1); }, 800); };
   x.send();
 }
 

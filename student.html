@@ -4257,7 +4257,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v58';
-var APP_BUILD = 202612081645;
+var APP_BUILD = 202612081705;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5824,7 +5824,9 @@ setTimeout(function(){
     showNetTip('这台设备没有中文发音人，在线朗读也连不上，所以听不到声音。回首页重新扫码试试。');
   }
 }, 5000);
-function xget(url, cb, to){
+function xget(url, cb, to){ xgetN(url, cb, to, 0); }
+/* v58fix2：云端偶发 Blobs 票据过期（返回 500 的 BlobsInternalError），同一域名重打两次多半能成 */
+function xgetN(url, cb, to, n){
   try{
     var x = new XMLHttpRequest();
     x.open('GET', url, true);
@@ -5834,6 +5836,10 @@ function xget(url, cb, to){
       if (x.readyState === 4){
         var t = '';
         try{ t = x.responseText; }catch(e){ t = ''; }
+        if (t && t.indexOf('BlobsInternalError') >= 0 && n < 2){
+          setTimeout(function(){ xgetN(url, cb, to, n + 1); }, 800);
+          return;
+        }
         cb(t);
       }
     };
@@ -11407,15 +11413,28 @@ function fidOk(v){
   return FID_RE.test(v) && /[A-Za-z]/.test(v);
 }
 function fidNow(){ return (S && S.fid) ? S.fid : ''; }
-function fidReg(cb){
+function fidReg(cb){ fidRegN(cb, 0); }
+/* v58fix2：云端偶发 500（Blobs 票据过期），同一域名重打两次多半会落到正常实例上 */
+function fidRegN(cb, n){
   if (!fidNow() || !apiUsable()){ if (cb) cb(false); return; }
   try{
     var x = new XMLHttpRequest();
     x.open('POST', apiBase() + '/api/fid', true);
     x.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
     x.timeout = 8000;
-    x.onload = function(){ var ok = false; try{ ok = JSON.parse(x.responseText).ok === true; }catch(e){} if (cb) cb(ok); };
-    x.onerror = function(){ if (cb) cb(false); };
+    var fin = function(ok, txt){
+      if (!ok && String(txt || '').indexOf('BlobsInternalError') >= 0 && n < 2){
+        setTimeout(function(){ fidRegN(cb, n + 1); }, 800);
+        return;
+      }
+      if (cb) cb(ok);
+    };
+    x.onload = function(){
+      var ok = false;
+      try{ ok = JSON.parse(x.responseText).ok === true; }catch(e){}
+      fin(ok, x.responseText);
+    };
+    x.onerror = function(){ fin(false, ''); };
     x.send(JSON.stringify({fid: fidNow(), name: (S.child && S.child.name) || ''}));
   }catch(e){ if (cb) cb(false); }
 }
