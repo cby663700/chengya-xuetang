@@ -2570,7 +2570,7 @@ body{background:#eef2f9;color:#101828;
 
 /* ---------- 4. 悬浮收纳菜单 ---------- */
 .dock{position:fixed;right:18px;bottom:22px;z-index:60;width:0;height:0}
-.dock .dockList{position:absolute;right:0;bottom:66px;width:186px;
+.dock .dockList{position:absolute;right:0;bottom:66px;width:auto;min-width:186px;max-width:calc(100vw - 40px);
  opacity:0;visibility:hidden;-webkit-transform:translateY(12px) scale(.94);transform:translateY(12px) scale(.94);
  -webkit-transform-origin:100% 100%;transform-origin:100% 100%;
  -webkit-transition:opacity .2s,visibility .2s,-webkit-transform .26s cubic-bezier(.34,1.4,.64,1);
@@ -2583,6 +2583,10 @@ body{background:#eef2f9;color:#101828;
  padding:9px 10px;border:0;background:transparent;border-radius:15px;font-family:inherit;
  font-size:14.5px;font-weight:700;color:#22304a;text-align:left}
 .dock .ditem:active{background:rgba(59,107,255,.10)}
+/* v55：菜单每一项一律单行，不再折行 */
+.dock .dl,.dock .ditem{white-space:nowrap}
+.dock .ditem>span{white-space:nowrap;-webkit-flex:0 0 auto;flex:0 0 auto}
+.dock .ditem>.dktag{-webkit-flex:0 0 auto;flex:0 0 auto}
 .dock .ditem .dkico{width:34px;height:34px;line-height:34px;text-align:center;border-radius:11px;
  border:0;background:#f1f4fa;font-size:17px;margin-right:11px;padding:0;color:#41506b;
  position:static;right:auto;top:auto;box-shadow:none}
@@ -2948,7 +2952,9 @@ html.night .fbmsg{color:#93a6bd}
     try{
       var c = document.getElementById('cover');
       var onC = c && (' ' + c.className + ' ').indexOf(' on ') > -1;
-      btn.style.display = onC ? 'none' : 'block';
+      var dk = document.getElementById('dock');
+      var dkOn = dk && (' ' + dk.className + ' ').indexOf(' open ') > -1;
+      btn.style.display = (onC || dkOn) ? 'none' : 'block';
     }catch(e){ btn.style.display = 'block'; }
   }, 700);
   /* 设置页里的那一行，晚一点再绑一次，防早于 DOM */
@@ -4179,7 +4185,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v55';
-var APP_BUILD = 202612081900;
+var APP_BUILD = 202612082000;
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
