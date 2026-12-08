@@ -156,6 +156,27 @@
 <link rel="apple-touch-icon-precomposed" href="icon/icon-180.png">
 <link rel="apple-touch-icon" href="icon/icon-180.png">
 <link rel="mask-icon" href="icon/icon-512.png" color="#5b83ff">
+<script>
+(function(){
+  try{
+    if (!/^https?:/i.test(location.protocol)) return;
+    var href = String(location.href).split('#')[0].split('?')[0];
+    var base = href.replace(/[^\/]*$/, '');
+    var SZ = ['180', '167', '152', '144', '120', '76'], i, l;
+    for (i = 0; i < SZ.length; i++){
+      l = document.createElement('link');
+      l.rel = 'apple-touch-icon';
+      l.sizes = SZ[i] + 'x' + SZ[i];
+      l.href = base + 'icon/icon-' + SZ[i] + '.png';
+      document.head.appendChild(l);
+    }
+    l = document.createElement('link');
+    l.rel = 'apple-touch-icon-precomposed';
+    l.href = base + 'icon/icon-180.png';
+    document.head.appendChild(l);
+  }catch(e){}
+})();
+</script>
 <title>橙芽学堂</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -2840,6 +2861,20 @@ html.night .fbmsg{color:#93a6bd}
 </style>
 </head>
 <body>
+<div id="cySplash"><div class="csico">橙</div><div class="cst">橙芽学堂</div><div class="css">正在打开…</div></div>
+<style>
+#cySplash{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#eef1ff;color:#16233b;
+ display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
+ -webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;
+ -webkit-transition:opacity .22s ease;transition:opacity .22s ease}
+#cySplash .csico{width:76px;height:76px;border-radius:22px;background:#5b83ff;color:#fff;font-size:34px;font-weight:900;
+ display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;
+ -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;
+ -webkit-box-shadow:0 12px 26px rgba(91,131,255,.35);box-shadow:0 12px 26px rgba(91,131,255,.35)}
+#cySplash .cst{margin-top:16px;font-size:19px;font-weight:900;letter-spacing:1px}
+#cySplash .css{margin-top:8px;font-size:13px;color:#6b7c92}
+#cySplash.off{opacity:0;pointer-events:none}
+</style>
 <div id="bg"></div>
 <div id="nettip"><b>这个地址连不上家里电脑</b><span id="nettipTx">朗读和记录会用不了。请回首页重新扫码，或用 192.168.31.154:8090 打开。</span><i id="nettipX">×</i></div>
 
@@ -4044,7 +4079,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v52';
+var APP_VER = 'v53';
+var APP_BUILD = 202612081200;
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -4095,6 +4131,7 @@ function loadS(){
      服务端说 v35 → 永远认为「有新版本」，点了「立即更新」刷新完照样弹。
      现在统一读构建时打的 APP_VER，刷新一次就追上，不再循环。 */
   S.ver = S.ver || {};
+  S.ver.cur = APP_VER; S.ver.bld = APP_BUILD;
   S.ver.cur = APP_VER;
   if (S.ver.skip === S.ver.cur) S.ver.skip = '';
   /* v17：老数据没有 pick，用「学段 + 题量」补一个默认范围 */
@@ -5032,7 +5069,13 @@ function vsAudio(url){
   var real = CYDB.url[url] || url;
   var a = VS.c[url];
   if (!a){
-    try{ a = new Audio(); a.preload = 'auto'; a.src = real; }catch(e){ return null; }
+    try{
+      a = new Audio();
+      a.preload = 'auto';
+      a.setAttribute('playsinline', '');
+      a.playsInline = true;
+      a.src = real;
+    }catch(e){ return null; }
     VS.c[url] = a;
   }
   return a;
@@ -5047,6 +5090,36 @@ function vsWarm(url){
     try{ a.load(); }catch(e2){}
   });
 }
+var AUD_OK = 0;
+function audUnlock(){
+  if (AUD_OK) return;
+  AUD_OK = 1;
+  try{
+    var sil = new Audio();
+    sil.setAttribute('playsinline', '');
+    sil.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+    sil.volume = 0;
+    var p = sil.play(); if (p && p['catch']) p['catch'](function(){});
+  }catch(e){}
+  try{
+    if (window.speechSynthesis){
+      var u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0.01; u.lang = 'zh-CN';
+      window.speechSynthesis.speak(u);
+      try{ if (window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); }catch(e5){}
+    }
+  }catch(e2){}
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC){ var c = new AC(); if (c.state === 'suspended' && c.resume) c.resume(); }
+  }catch(e3){}
+}
+try{
+  document.addEventListener('touchstart', audUnlock, true);
+  document.addEventListener('touchend', audUnlock, true);
+  document.addEventListener('mousedown', audUnlock, true);
+  document.addEventListener('keydown', audUnlock, true);
+}catch(e4){}
 function vsStopAll(){
   VS.tok++;
   if (VS.el){ try{ VS.el.pause(); }catch(e){} VS.el = null; }
@@ -5290,7 +5363,7 @@ function sayPlay(a, u0, txt, cb){
     if (VS.el === a) VS.el = null;
     done = true;
     speakDev(txt, cb);
-  }, 380);
+  }, 950);
 }
 /* 数字 0-100 用碎片拼（一百以内都能读） */
 function vsNumKeys(n){
@@ -7994,7 +8067,7 @@ function bind(){
   /* v50：点它不再直接刷，先把「改了啥 + 三个选择」摆出来，让人自己定 */
   if (el('dkRF')){
     el('dkRF').onclick = function(){
-      if (!verHasNew()) return;
+      if (!verHasNew()){ checkUpdate(true); return; }
       dockClose();
       setTimeout(function(){
         if (el('ufVer')) el('ufVer').innerHTML = S.ver.newV || '';
@@ -10595,19 +10668,21 @@ function verFetch(cb){
   }catch(e){ viaApi(); }
 }
 function verHasNew(){
-  return !!(S.ver && S.ver.newV && verCmp(S.ver.newV, S.ver.cur || APP_VER) > 0);
+  if (!S.ver) return 0;
+  if (S.ver.newB && APP_BUILD) return (S.ver.newB > APP_BUILD) ? 1 : 0;
+  return !!(S.ver.newV && verCmp(S.ver.newV, S.ver.cur || APP_VER) > 0) ? 1 : 0;
 }
 /* 悬浮菜单里那一项：有新版亮起来能点，没有就灰着点不动 */
 function verPaint(){
   var b = el('dkRF');
   if (!b) return;
   var has = verHasNew();
-  b.className = 'ditem ' + (has ? 'upOn' : 'upOff');
-  if (has) b.removeAttribute('disabled'); else b.setAttribute('disabled', 'disabled');
+  b.className = 'ditem' + (has ? ' upOn' : '');
+  b.removeAttribute('disabled');
   var tg = el('dkRFTag');
   if (tg){
     tg.className = 'dktag' + (has ? ' warn' : '');
-    tg.innerHTML = has ? (S.ver.newV || '新版') : '已最新';
+    tg.innerHTML = has ? (S.ver.newV || '新版') : '检查';
   }
   upFloatSync();
 }
@@ -10618,7 +10693,7 @@ function upFloatSync(){
   var onHome = !!(home && String(home.className).indexOf('on') >= 0);
   var notify = (typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify;
   var snooze = S.ver.snooze || 0;
-  var show = verHasNew() && onHome && notify && S.ver.skip !== S.ver.newV &&
+  var show = verHasNew() && notify && S.ver.skip !== S.ver.newV &&
              !(snooze && new Date().getTime() < snooze);
   if (show && el('ufVer')) el('ufVer').innerHTML = S.ver.newV;
   f.className = show ? 'on' : '';
@@ -10657,14 +10732,16 @@ function checkUpdate(manual){
       saveS(); focusApply();
       toast('家长已结束专注');
     }
-    if (verCmp(d.ver, cur) > 0){
+    if (verCmp(d.ver, cur) > 0 || (d.bld && APP_BUILD && d.bld > APP_BUILD)){
       S.ver.newV = d.ver;
+      S.ver.newB = d.bld || 0;
       S.ver.notes = d.notes || '';
       saveS();
       if (el('verState')) el('verState').innerHTML = '有新版本 ' + d.ver + '（上次查：' + verAgo() + '）';
       if (((typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify) && S.ver.skip !== d.ver) showUpFloat(d);
     } else {
       S.ver.newV = '';
+      S.ver.newB = 0;
       saveS();
       if (el('verState')) el('verState').innerHTML = '已是最新 ' + cur + '（上次查：' + verAgo() + '）';
       hideUpBar(); hideUpFloat();
@@ -12235,6 +12312,14 @@ safeInit('intervals', function(){
 });
 /* ===== v51：标记开机完成，封面上把诊断信息撤掉；先点过按钮的这时自动进首页 ===== */
 window.__BOOTED = 1;
+(function(){
+  try{
+    var sp = document.getElementById('cySplash');
+    if (!sp) return;
+    sp.className = 'off';
+    setTimeout(function(){ try{ if (sp.parentNode) sp.parentNode.removeChild(sp); }catch(e){} }, 420);
+  }catch(e){}
+})();
 try{
   if (window.__cvTip){
     if (window.__ERRS__.length){
