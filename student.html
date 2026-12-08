@@ -205,7 +205,11 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;-webkit-text-size-adjust:100%}
 body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Helvetica,Arial,sans-serif;
- background:#eef3fb;color:#16233b;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+ background:#eef3fb;color:#16233b;-webkit-touch-callout:none;overflow:hidden}
+/* v58fix6：iOS 上 -webkit-user-select:none 会被子元素继承，输入框就变成「点不出光标、打不了字」。
+   全局放行所有输入控件，只对文字内容保留不可选。 */
+input,textarea,select,.fidin,.fidse{-webkit-user-select:auto!important;user-select:auto!important;
+ -webkit-touch-callout:default;-webkit-user-modify:read-write}
 #bg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;
  background:-webkit-radial-gradient(circle at 10% -5%,rgba(120,160,255,.30),rgba(238,243,251,0) 52%),
             -webkit-radial-gradient(circle at 94% 2%,rgba(255,196,140,.32),rgba(238,243,251,0) 46%),
@@ -874,9 +878,11 @@ html.night .tabs.vols .tab.on{background:#3f6fe0;border-color:#3f6fe0;color:#fff
 .fidcard .fidlater{text-align:center;font-size:13px;color:#8a97ad;margin-top:12px;text-decoration:underline}
 /* v58fix5：iPad Safari 只给「可点」元素派发 click（div/span 无 cursor:pointer 时点不动）。
    .fidgo / .fidghost / .fidlater / .fidmanual span 全部补上，按下即高亮。 */
-.fidcard .fidgo,.fidcard .fidghost,.fidcard .fidlater,.fidcard .fidmanual span,.fidresB button,
-.fidcard .fidse,.fidcard .fidin{-webkit-user-select:none;user-select:none;cursor:pointer;
-  -webkit-tap-highlight-color:rgba(0,0,0,0);touch-action:manipulation}
+.fidcard .fidgo,.fidcard .fidghost,.fidcard .fidlater,.fidcard .fidmanual span,.fidresB button
+{-webkit-tap-highlight-color:rgba(0,0,0,0);touch-action:manipulation;cursor:pointer}
+/* v58fix6：输入框/下拉框不能带 user-select:none（iOS 会因此无法点出光标、打不进字） */
+.fidcard .fidin,.fidcard .fidse{cursor:text;-webkit-user-select:auto;user-select:auto;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .fidcard .fidlater,.fidcard .fidmanual span{display:inline-block;padding:8px 10px}
 .fidcard .fidlater:active,.fidcard .fidmanual span:active{opacity:.55}
 /* v58fix4：自动生成档案号用的标签 / 年月日 / 结果卡 */
@@ -2203,8 +2209,7 @@ html.night .wkbig{color:#7fe3c8}
 .locksteps .done{color:#1d7a4f;font-weight:900}
 /* ================= v32：学习专注锁 ================= */
 #focus{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9998;display:none;
-  background:linear-gradient(165deg,#080d1c 0%,#111a30 46%,#1b1233 100%);
-  -webkit-user-select:none;user-select:none;}
+  background:linear-gradient(165deg,#080d1c 0%,#111a30 46%,#1b1233 100%);}
 #focus.on{display:block}
 #focus .fkw{position:absolute;top:50%;left:50%;width:90%;max-width:400px;
   margin-left:-45%;-webkit-transform:translateY(-50%);transform:translateY(-50%);
@@ -4295,7 +4300,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v58';
-var APP_BUILD = 202612082330;
+var APP_BUILD = 202612082360;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -11766,6 +11771,30 @@ function fidWire(){
     try{ MAP[t.id](); }catch(err){}
   }, false);
 }
+
+/* v58fix6：iOS 上祖先元素的 user-select:none 会让输入框「点不出光标、打不进字」。
+   样式已经全局放开；这里再补一层兜底：手指落在输入框上就在同一个手势里 focus，
+   并把光标放到文字末尾（老 iOS 对这个很敏感）。 */
+(function(){
+  function pick(e){
+    var t = e.target || e.srcElement;
+    if (!t || !t.tagName) return;
+    var tag = String(t.tagName).toUpperCase();
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return;
+    if (document.activeElement === t) return;
+    try{ t.focus(); }catch(errF){}
+    try{
+      var ty = String(t.type || 'text').toLowerCase();
+      if (tag !== 'SELECT' && t.setSelectionRange && !/^(number|date|time|checkbox|radio|file)$/.test(ty)){
+        var L = String(t.value || '').length;
+        t.setSelectionRange(L, L);
+      }
+    }catch(errS){}
+  }
+  document.addEventListener('touchend', pick, true);
+  document.addEventListener('click', pick, true);
+})();
+
 
 /* ---------- 启动 ---------- */
 loadS();
