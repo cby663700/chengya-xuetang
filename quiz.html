@@ -4236,7 +4236,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v57';
-var APP_BUILD = 202612082330;
+var APP_BUILD = 202612082400;
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -4833,7 +4833,7 @@ function cloudNo(){
 }
 function cloudSave(){
   if (!cloudOk()){ cloudNo(); return; }
-  toast('正在传到家里电脑…');
+  toast('正在传到云中…');
   try{
     var x = new XMLHttpRequest();
     x.open('POST', apiBase() + '/api/backup', true);
