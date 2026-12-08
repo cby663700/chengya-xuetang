@@ -644,6 +644,8 @@ var DATA = null;
 /* v58：家长绑定的档案号。存本机，换手机重新绑一次即可 */
 var BIND = '';
 try{ BIND = localStorage.getItem('cy_bind_fid') || ''; }catch(e){ BIND = ''; }
+/* v58：云端接口出错时留个原因，顶栏要用 */
+var CLOUD_ERR = '';
 /* 8090 服务会把下面这行的占位换成真数据；Pages 或 APK 上换不了，就会报错被吃掉，DATA 留空走云快照 */
 try{ DATA = __SYNC__; }catch(e){ DATA = null; }
 var CLOUD_WAIT = !DATA;
@@ -661,10 +663,11 @@ function cloudBanner(){
   var ts = '';
   try{ ts = (DATA && (DATA.stamp || DATA.updated)) ? fmt(DATA.stamp || DATA.updated) : ''; }catch(e){}
   if (API){
-    bar.style.background = '#e8f7f0';
-    bar.style.color = '#0a7d55';
-    bar.innerHTML = '云端 · ' + (ts || '还没数据') +
-      '　|　电脑关机也能改设置、布置任务、AI 出题';
+    bar.style.background = CLOUD_ERR ? '#ffe9e6' : '#e8f7f0';
+    bar.style.color = CLOUD_ERR ? '#b23b2e' : '#0a7d55';
+    bar.innerHTML = CLOUD_ERR ? ('云端连不上（' + CLOUD_ERR + '）· 记录都在孩子端，恢复后会补上')
+      : ('云端 · ' + (ts || '还没数据') +
+      '　|　电脑关机也能改设置、布置任务、AI 出题');
   } else {
     bar.innerHTML = '云端快照 · ' + (ts || '还没同步过') + '　|　能看，改设置要家里电脑开着';
   }
@@ -985,13 +988,16 @@ function load(){
           if (BIND && d.empty){ bindSay('这个档号云端还没有记录：确认孩子端建过档，或者档号大小写对不上', 1); }
           DATA = d;
           CLOUD_WAIT = false;
+          CLOUD_ERR = '';
           if (!LOCALHOST_SVC) cloudBanner();
           try{ render(d); }catch(e){}
           try{ renderDeep(); renderWork(); }catch(e){}
         }
       } else {
         /* v58：云端挂了（比如 500）别静悄悄空着，家长要看得见原因 */
+        CLOUD_ERR = '错误码 ' + x.status;
         try{ bindSay('云端暂时连不上（错误码 ' + x.status + '），报告先拿不到；孩子端本机记录还在，云端恢复后会补上', 1); }catch(e){}
+        try{ cloudBanner(); }catch(e){}
         try{ render(DATA); }catch(e){}
       }
     }
