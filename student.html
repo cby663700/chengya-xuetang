@@ -3919,8 +3919,9 @@ function clCount(){
   return n;
 }
 function clVerShort(v){
-  v = String(v || '');
-  return v.length > 12 ? v.slice(0, 12) : v;
+  var p = String(v || '').split('.');
+  if (p.length >= 4) return p[0] + ' · ' + p[3];
+  return String(v || '');
 }
 function clTime(t){
   var d, h, m;
@@ -3960,6 +3961,14 @@ function clPaint(){
   }
   if (el('clBig')) el('clBig').innerHTML = '题库 ' + CL.qn + ' 道 · 资料 ' + CL.ln + ' 课';
 }
+function clHome(){
+  /* 云端同步完，首页那行「题库 N 道」要跟着变，不然还停在基础库的条数 */
+  try{
+    var hm = document.getElementById('home');
+    if (!hm || String(hm.className).indexOf('hide') >= 0) return;
+    if (typeof renderHome === 'function') renderHome();
+  }catch(e){ }
+}
 function clSync(force){
   var urls, ui = 0, cacheVer, bad = '';
   if (!clOk()){ CL.st = 3; clPaint(); return; }
@@ -3979,7 +3988,7 @@ function clSync(force){
       CL.qc = (idx.q && idx.q.n) ? idx.q.n : 0;
       CL.lc = (idx.les && idx.les.n) ? idx.les.n : 0;
       if (!force && cacheVer === idx.ver && (clGet('cy_cl_q') || !WEBLITE)){
-        CL.ver = idx.ver; CL.busy = 0; CL.st = 2; clCount(); clPaint();
+        CL.ver = idx.ver; CL.busy = 0; CL.st = 2; clCount(); clPaint(); clHome();
         return;
       }
       clXhr(b + 'q.json?v=' + encodeURIComponent(idx.ver), function(e1, t1){
@@ -3999,6 +4008,7 @@ function clSync(force){
           if (WEBLITE && addQ >= 0 && t1) clSave('cy_cl_q', t1);
           if (WEBLITE && !e3 && t3) clSave('cy_cl_les', t3);
           clPaint();
+          clHome();
         });
       });
     });
