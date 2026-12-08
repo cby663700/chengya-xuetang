@@ -3823,14 +3823,13 @@ function clMark(){
   return QMK;
 }
 var CLMIRROR = 'https://cdn.jsdelivr.net/gh/cby663700/chengya-xuetang@main/data/';
+var CLPAGES = 'https://cby663700.github.io/chengya-xuetang/data/';
 function clUrls(){
   var h = String(location.hostname || '');
-  /* 页面在 Pages 或 jsDelivr 上：先走同源 data/（最快），不行再退镜像 */
-  if (h === 'cby663700.github.io' || h === 'cdn.jsdelivr.net' || h === 'fastly.jsdelivr.net' || h === 'gcore.jsdelivr.net'){
-    return ['data/', CLMIRROR];
-  }
-  /* APK / 华为 / iOS 的 127.0.0.1：包里没有 data/，先打 Pages，再退镜像 */
-  return ['https://cby663700.github.io/chengya-xuetang/data/', CLMIRROR];
+  /* APK / 华为 / iOS 的 127.0.0.1：包里没有 data/，直接打线上地址，再退镜像 */
+  if (h === '127.0.0.1' || h === 'localhost' || h === '0.0.0.0' || h === '') return [CLPAGES, CLMIRROR];
+  /* 网页版（Pages / Netlify 任一条都行）：先走同源 data/，再退 Pages，最后镜像 */
+  return ['data/', CLPAGES, CLMIRROR];
 }
 function clBase(){
   var u;
@@ -3838,7 +3837,9 @@ function clBase(){
   return CL.base;
 }
 function clAbs(){
-  if (String(location.hostname || '') === 'cby663700.github.io') return '';
+  var h = String(location.hostname || '');
+  /* 同源就站内有图（Pages / Netlify 都放了 img/），直接用相对路径 */
+  if (h === 'cby663700.github.io' || h === 'chengya-api.netlify.app' || h === '') return '';
   return 'https://cby663700.github.io/chengya-xuetang/';
 }
 function clOk(){
