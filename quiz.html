@@ -150,16 +150,16 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon/icon-512.png">
 <meta name="application-name" content="橙芽学堂">
-<link rel="apple-touch-icon" sizes="180x180" href="icon/icon-180.png">
-<link rel="apple-touch-icon" sizes="167x167" href="icon/icon-167.png">
-<link rel="apple-touch-icon" sizes="152x152" href="icon/icon-152.png">
-<link rel="apple-touch-icon" sizes="144x144" href="icon/icon-144.png">
-<link rel="apple-touch-icon" sizes="120x120" href="icon/icon-120.png">
-<link rel="apple-touch-icon" sizes="76x76" href="icon/icon-76.png">
-<link rel="apple-touch-icon-precomposed" href="icon/icon-180.png">
-<link rel="apple-touch-icon" href="icon/icon-180.png">
-<link rel="apple-touch-icon" sizes="1024x1024" href="icon/icon-1024.png">
-<link rel="apple-touch-icon" sizes="any" href="icon/icon-180.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=58f5">
+<link rel="apple-touch-icon-precomposed" href="apple-touch-icon.png?v=58f5">
+<link rel="apple-touch-icon" sizes="180x180" href="icon/icon-180.png?v=58f5">
+<link rel="apple-touch-icon" sizes="167x167" href="icon/icon-167.png?v=58f5">
+<link rel="apple-touch-icon" sizes="152x152" href="icon/icon-152.png?v=58f5">
+<link rel="apple-touch-icon" sizes="144x144" href="icon/icon-144.png?v=58f5">
+<link rel="apple-touch-icon" sizes="120x120" href="icon/icon-120.png?v=58f5">
+<link rel="apple-touch-icon" sizes="76x76" href="icon/icon-76.png?v=58f5">
+<link rel="apple-touch-icon" sizes="1024x1024" href="icon/icon-1024.png?v=58f5">
+<link rel="apple-touch-icon" sizes="any" href="icon/icon-180.png?v=58f5">
 <script>
 /* v56：iPad「添加到主屏幕」不显示图标，常见原因是它按相对地址取 180 图标时被子目录/缓存绊住。
    这里再补两条绝对地址（带版本号绕缓存），iOS 取到的就是真图。 */
@@ -872,6 +872,13 @@ html.night .tabs.vols .tab.on{background:#3f6fe0;border-color:#3f6fe0;color:#fff
 .fidcard .fidgo{width:100%;padding:13px 0;border-radius:14px;font-size:16px;font-weight:900;color:#fff;
   background:#2b62ff;box-shadow:0 8px 18px rgba(43,98,255,.28)}
 .fidcard .fidlater{text-align:center;font-size:13px;color:#8a97ad;margin-top:12px;text-decoration:underline}
+/* v58fix5：iPad Safari 只给「可点」元素派发 click（div/span 无 cursor:pointer 时点不动）。
+   .fidgo / .fidghost / .fidlater / .fidmanual span 全部补上，按下即高亮。 */
+.fidcard .fidgo,.fidcard .fidghost,.fidcard .fidlater,.fidcard .fidmanual span,.fidresB button,
+.fidcard .fidse,.fidcard .fidin{-webkit-user-select:none;user-select:none;cursor:pointer;
+  -webkit-tap-highlight-color:rgba(0,0,0,0);touch-action:manipulation}
+.fidcard .fidlater,.fidcard .fidmanual span{display:inline-block;padding:8px 10px}
+.fidcard .fidlater:active,.fidcard .fidmanual span:active{opacity:.55}
 /* v58fix4：自动生成档案号用的标签 / 年月日 / 结果卡 */
 .fidcard .fidlab{font-size:12px;font-weight:800;color:#5d6f8c;margin:10px 0 5px}
 .fidcard .fidrow{display:-webkit-flex;display:flex;gap:6px;margin-bottom:10px}
@@ -3599,7 +3606,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         <input id="nameIn" type="text" maxlength="8"/></div>
       <div class="row" style="border-top:1px dashed rgba(22,35,59,.10)"><div><div class="k">档案号</div>
         <div class="d" id="fidShow">还没设置 · 换设备就靠它认档案</div></div>
-        <button class="iconbtn" id="fidEdit" style="white-space:nowrap">设置/更换</button></div>
+        <button class="iconbtn" id="fidEdit" style="white-space:nowrap" onclick="try{fidAsk('edit')}catch(e){}">设置/更换</button></div>
     </div>
     <div class="sec-t">学习统计</div>
     <div class="card" id="statList"></div>
@@ -3751,6 +3758,8 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
     <div class="card">
       <div class="row"><div><div class="k">题目朗读</div><div class="d" id="voiceName">检测中…</div></div>
         <select id="setRead"><option value="1">开</option><option value="0">关</option></select></div>
+      <div class="row"><div><div class="k">朗读引擎</div><div class="d">iPad 上「系统语音」最快，点了就出声</div></div>
+        <select id="setSpk"><option value="1">系统语音（秒读）</option><option value="0">包里真人语音优先</option></select></div>
       <div class="row"><div><div class="k">对错音效</div><div class="d">答对答错的提示音</div></div>
         <select id="setSfx"><option value="1">开</option><option value="0">关</option></select></div>
       <div class="row"><div><div class="k">老师讲课语音</div><div class="d" id="audState">57 课真人老师语音已就绪</div></div>
@@ -4286,7 +4295,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v58';
-var APP_BUILD = 202612082120;
+var APP_BUILD = 202612082300;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5341,46 +5350,95 @@ function vsStopAll(){
   if (VS.el){ try{ VS.el.pause(); }catch(e){} VS.el = null; }
   try{ if (window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
 }
-/* 设备自带 TTS（最后的兜底） */
+/* 设备自带 TTS（最后的兜底）
+   v58fix5：iPad 上一句都不读，根子在 iOS 的「必须由手指动作触发」——
+   老实现 cancel() 之后固定 setTimeout(60ms) 再 speak()，这一拍就把手势窗口等没了，
+   iOS 直接把这句话吞掉，页面看着就是"没有朗读"。
+   现在：在触摸发生后 800 毫秒内（__GESTT 记的时间）立刻同步 speak；
+   超出窗口才退到 220ms 重试；看门狗 620ms 没开声就换「不指定声线」再试一次。 */
+var SPK = {ok:0, err:'', tries:0, novoice:0, gest:0};
+/* 朗读引擎：1=系统语音秒读（iPad/iPhone 默认） 0=先找包里真人语音 */
+var SPK_DIRECT = 0;
+try{
+  var _CYUA = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/i.test(_CYUA)) SPK_DIRECT = 1;
+}catch(eUA){}
+try{
+  document.addEventListener('touchstart', function(){ SPK.gest = (new Date()).getTime(); }, true);
+  document.addEventListener('mousedown', function(){ SPK.gest = (new Date()).getTime(); }, true);
+  document.addEventListener('keydown', function(){ SPK.gest = (new Date()).getTime(); }, true);
+}catch(eSP1){}
+function spkUrgent(){
+  var now = (new Date()).getTime();
+  return SPK.gest && (now - SPK.gest) < 800;
+}
 function speakDev(txt, cb){
   try{
     if (!window.speechSynthesis){ if (cb) cb(); return; }
-    /* v56：iPad 上「没朗读声」的三个真凶都在这儿治：
-       ① cancel() 紧接着 speak()，iOS 常把这句直接吞掉 → 先 cancel，隔一拍再说；
-       ② 说了不回调，队列就卡死 → 看门狗：700 毫秒还没开声就 resume 并重说一次；
-       ③ utterance 被垃圾回收，声音断在半路 → 全局留引用。 */
-    try{ window.speechSynthesis.cancel(); }catch(eC){}
-    var u = new SpeechSynthesisUtterance(String(txt));
-    u.lang = 'zh-CN';
-    if (zhVoice) u.voice = zhVoice;
-    applyVoice(u);
-    var done = false, started = false, said = 0;
-    function fin(){
+    var text = String(txt === null || txt === undefined ? '' : txt);
+    if (!text){ if (cb) cb(); return; }
+    SPK.tries++;
+    var done = false, started = false, tries = 0;
+    function fin(err){
       if (done) return;
       done = true;
+      if (err) SPK.err = String(err);
       if (window.__DEV_U === u) window.__DEV_U = null;
       if (cb) cb();
     }
-    u.onend = fin;
-    u.onerror = fin;
-    u.onstart = function(){ started = true; };
-    window.__DEV_U = u;
-    setTimeout(function(){
-      said++;
-      try{ window.speechSynthesis.speak(u); }catch(eS){ fin(); }
-    }, 60);
-    setTimeout(function(){
-      if (done || started) return;
+    function mk(noVoice){
+      var v = null;
+      if (!noVoice && !SPK.novoice){
+        try{ v = (typeof zhVoice !== 'undefined' && zhVoice) ? zhVoice : null; }catch(e){ v = null; }
+      }
+      var u2 = new SpeechSynthesisUtterance(text);
+      u2.lang = 'zh-CN';
+      u2.volume = 1;
+      try{ if (v) u2.voice = v; }catch(eV){ u2.voice = null; }
+      try{ applyVoice(u2); }catch(eA){}
+      return u2;
+    }
+    var u = mk(0);
+    function fire(u2){
       try{ window.speechSynthesis.resume(); }catch(eR){}
-      if (said < 2){
-        said++;
-        try{ window.speechSynthesis.speak(u); }catch(eS2){}
+      try{ window.speechSynthesis.speak(u2); }catch(eS){ fin('speak抛出'); return; }
+      tries++;
+    }
+    u.onstart = function(){ started = true; SPK.ok = 1; };
+    u.onend = function(){ fin(); };
+    u.onerror = function(ev){
+      SPK.err = (ev && ev.error) ? ev.error : 'error';
+      /* 声线本身不可用时，换系统默认再试一次 */
+      if (!started && !SPK.novoice){
+        SPK.novoice = 1;
+        try{ window.speechSynthesis.cancel(); }catch(e){}
+        u = mk(1); u.onstart = function(){ started = true; SPK.ok = 1; }; u.onend = function(){ fin(); };
+        window.__DEV_U = u;
+        fire(u);
         return;
       }
-      try{ window.__DEV_FAIL = 1; }catch(eF){}
-      fin();
-    }, 700);
-  }catch(e){ if (cb) cb(); }
+      fin(SPK.err);
+    };
+    window.__DEV_U = u;
+    try{ window.speechSynthesis.cancel(); }catch(eC){}
+    /* 手势窗口内：同步发声（iOS 只认这一种） */
+    if (spkUrgent()) fire(u);
+    else setTimeout(function(){ if (!done) fire(u); }, 220);
+    /* 看门狗：一直没 onstart 就换默认声线，再不行就明确报错（前端会写进自检） */
+    setTimeout(function(){
+      if (done || started) return;
+      if (tries < 2 && !SPK.novoice){
+        SPK.novoice = 1;
+        try{ window.speechSynthesis.cancel(); }catch(e){}
+        u = mk(1); window.__DEV_U = u;
+        u.onstart = function(){ started = true; SPK.ok = 1; }; u.onend = function(){ fin(); };
+        fire(u);
+        return;
+      }
+      SPK.err = 'no-start';
+      fin('no-start');
+    }, 620);
+  }catch(e){ SPK.err = 'exception:' + (e && e.message); if (cb) cb(); }
 }
 /* v33：离线包里放了一批真人 TTS 缓存，文件名就是 md5(声线|文本)。有个 md5 就能直接取本地文件，不用走网络 */
 function md5hex(str){
@@ -5566,6 +5624,8 @@ function vsPreList(list){
 function sayOne(txt, cb){
   txt = String(txt === null || txt === undefined ? '' : txt).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
   if (!txt){ if (cb) cb(); return; }
+  /* v58fix5：iOS 直接设备声，不绕音频文件（见 speak() 注释） */
+  if (SPK_DIRECT){ speakDev(txt, cb); return; }
   /* v45：iPad 离线版没有任何语音文件，直接设备声，省掉暖缓冲和看门狗 */
   try{ if (window.__IPAD_OFFLINE){ speakDev(txt, cb); return; } }catch(eP){}
   if (VS.el){ try{ VS.el.pause(); }catch(e0){} }
@@ -5661,6 +5721,10 @@ function vsSay(keys, text, force){
 function speak(txt, force){
   if (!txt) return;
   if (!force && (!S || !S.set.read)) return;
+  /* v58fix5：iPad / iPhone 上直接走系统语音，秒出声。
+     以前先去找 aud16 里的 mp3，找不到要等 404 回来（几百毫秒到一秒），
+    iPad 那段时间早就把手势窗口过了，系统就把这句话静音掉。 */
+  if (SPK_DIRECT){ speakDev(String(txt), null); return; }
   /* v19：先走自有语音库（服务端神经声线），拿不到才用设备声 */
   sayOne(txt, null);
 }
@@ -8148,6 +8212,7 @@ function fillPanel(){
   el('setRounds').value = String(S.set.rounds);
   el('setMinutes').value = String(S.set.minutes);
   el('setRead').value = String(S.set.read);
+  if (el('setSpk')) el('setSpk').value = String(SPK_DIRECT ? 1 : 0);
   el('setSfx').value = String(S.set.sfx);
   el('setTheme').value = S.set.theme || 'time';
   if (el('themeNow')) el('themeNow').innerHTML = themeWhy();
@@ -8164,6 +8229,11 @@ function bindPanel(){
   el('setRounds').onchange = function(){ S.set.rounds = parseInt(this.value, 10) || 0; saveS(); };
   el('setMinutes').onchange = function(){ S.set.minutes = parseInt(this.value, 10) || 0; saveS(); };
   el('setRead').onchange = function(){ S.set.read = parseInt(this.value, 10); saveS(); };
+  if (el('setSpk')) el('setSpk').onchange = function(){
+    SPK_DIRECT = parseInt(this.value, 10) ? 1 : 0;
+    S.set.spk = SPK_DIRECT; SPK.novoice = 0; saveS();
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+  };
   if (el('setVoice')){
     el('setVoice').onchange = function(){
       S.set.voice = 'b'; saveS(); refreshVoiceTip();
@@ -8517,8 +8587,12 @@ function bind(){
 
   el('testVoice').onclick = function(){
     loadVoices();
+    /* v58fix5：一定在这根手指的同一个事件里出声。原来靠 setTimeout(200)，
+       iPad 会当成"非手势调用"直接静音——这就是"试听也没声"的原因。 */
     try{ window.speechSynthesis.cancel(); }catch(e){}
-    setTimeout(function(){ speak('你好，我是橙芽学堂。三加二等于几？', true); }, 200);
+    speakDev('你好，我是橙芽学堂。三加二等于几？', null);
+    var vt = el('voiceName');
+    if (vt) vt.innerHTML = '已发出试听；' + (SPK.ok ? '设备朗读正常' : '若还是没声，看下面「声音自检」');
   };
 
   el('pinSave').onclick = function(){
@@ -8872,6 +8946,7 @@ function fillPanel(){
   el('setRounds').value = String(S.set.rounds);
   el('setMinutes').value = String(S.set.minutes);
   el('setRead').value = String(S.set.read);
+  if (el('setSpk')) el('setSpk').value = String(SPK_DIRECT ? 1 : 0);
   el('setSfx').value = String(S.set.sfx);
   el('setTheme').value = S.set.theme || 'time';
   if (el('themeNow')) el('themeNow').innerHTML = themeWhy();
@@ -11639,28 +11714,50 @@ function fidBoot(){
   window.__FIDASKED = 1;
   fidAsk('new');
 }
-/* 弹层在页面尾部才出现，这里不能直接绑（绑定代码跑得比弹层早）——统一在开机后 fidWire 里绑 */
+/* v58fix5：iPad Safari 上「弹层里三个按钮都点不动」的真因——
+   iOS 只对「带 onclick 的 / cursor:pointer 的 / 原生控件」派发 click，
+   纯 div+span 用 document 事件代理是收不到 click 的（桌面 Chrome 不受影响，
+   所以以前在电脑上测一直是好的）。
+   现在每个按钮自己带 onclick（见页面尾部 markup），这里只保留
+   ① fidEdit 的兜底代理（它由列表动态重建）② 触屏 touchend 兜底 + 去重。 */
+var FIDTAP = {id: '', t: 0};
+function fidManual(){
+  if (el('fidIn')) el('fidIn').style.display = 'block';
+  if (el('fidGo2')) el('fidGo2').style.display = 'block';
+  if (el('fidManualT')) el('fidManualT').style.display = 'none';
+  try{ el('fidIn').focus(); }catch(e){}
+}
+function fidLaterTap(){
+  fidHide();
+  toast('随时可以在个人中心里设置档案号');
+}
 function fidWire(){
-  /* 档案弹层和个人中心是页面尾部才拼进来的，开机时还不存在；
-     所以用 document 级别的事件代理，元素什么时候出现都能点。 */
-  var OKID = {fidGo:1, fidLater:1, fidEdit:1, fidUse:1, fidCopy:1, fidGo2:1, fidManualT:1};
-  document.addEventListener('click', function(e){
+  /* 去重：同一控件 600 毫秒内只认一次（touchend + click 会连着来两发） */
+  function once(id){
+    var now = (new Date()).getTime();
+    if (FIDTAP.id === id && now - FIDTAP.t < 600) return false;
+    FIDTAP.id = id; FIDTAP.t = now;
+    return true;
+  }
+  var MAP = {fidGo: fidGen, fidLater: fidLaterTap, fidEdit: function(){ fidAsk('edit'); },
+             fidUse: fidUse, fidCopy: fidCopy, fidGo2: fidSave, fidManualT: fidManual};
+  function hit(e){
     var t = e.target || e.srcElement;
-    while (t && t !== document && !(t.id && OKID[t.id])) t = t.parentNode;
+    while (t && t !== document && !(t.id && MAP[t.id])) t = t.parentNode;
     if (!t || t === document || !t.id) return;
-    if (t.id === 'fidGo'){ if (e.preventDefault) e.preventDefault(); fidGen(); }
-    else if (t.id === 'fidLater'){ if (e.preventDefault) e.preventDefault(); fidHide(); toast('随时可以在个人中心里设置档案号'); }
-    else if (t.id === 'fidEdit'){ if (e.preventDefault) e.preventDefault(); fidAsk('edit'); }
-    else if (t.id === 'fidUse'){ if (e.preventDefault) e.preventDefault(); fidUse(); }
-    else if (t.id === 'fidCopy'){ if (e.preventDefault) e.preventDefault(); fidCopy(); }
-    else if (t.id === 'fidGo2'){ if (e.preventDefault) e.preventDefault(); fidSave(); }
-    else if (t.id === 'fidManualT'){
-      if (e.preventDefault) e.preventDefault();
-      if (el('fidIn')) el('fidIn').style.display = 'block';
-      if (el('fidGo2')) el('fidGo2').style.display = 'block';
-      t.style.display = 'none';
-      try{ el('fidIn').focus(); }catch(e2){}
-    }
+    if (!once(t.id)) return;
+    try{ MAP[t.id](); }catch(err){}
+  }
+  document.addEventListener('click', hit, false);
+  document.addEventListener('touchend', function(e){
+    var t = e.target || e.srcElement;
+    while (t && t !== document && !(t.id && MAP[t.id])) t = t.parentNode;
+    if (!t || t === document || !t.id) return;
+    /* 只接管 div/span/button 这类，输入框和 select 不抢 */
+    if (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') return;
+    if (e.cancelable) { try{ e.preventDefault(); }catch(e0){} }
+    if (!once(t.id)) return;
+    try{ MAP[t.id](); }catch(err){}
   }, false);
 }
 
@@ -11670,6 +11767,10 @@ fidWire();
 /* v22：上次是离线做的题，开机 4 秒后自动补一次（有网就成，没网就继续等） */
 if (S.pend) setTimeout(function(){ syncPush(true); }, 4000);
 if (!S.set.level) S.set.level = 'k';
+/* v58fix5：朗读开关没存过就当"开"；朗读引擎没存过用平台默认（iPad=系统语音） */
+if (S.set.read === undefined || S.set.read === null) S.set.read = 1;
+if (S.set.spk === undefined || S.set.spk === null) S.set.spk = SPK_DIRECT ? 1 : 0;
+SPK_DIRECT = parseInt(S.set.spk, 10) ? 1 : 0;
 if (!S.set.focus) S.set.focus = 'all';
 if (!S.set.goal) S.set.goal = 20;
 if (S.set.lockOn === undefined) S.set.lockOn = 1;
@@ -13488,34 +13589,49 @@ function sndDiag(){
   var tx = el('sndDiagTx');
   function put(t){ if (tx) tx.innerHTML = t; }
   put('正在试：包里的一段真人语音…');
-  var moved = 0;
+  var moved = 0, env = '';
+  try{
+    var vs = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [], i, zh = [];
+    for (i = 0; i < vs.length; i++) if (String(vs[i].lang || '').toLowerCase().indexOf('zh') >= 0) zh.push(vs[i].name);
+    env = '<br><span style="color:#8a97ad;font-size:11px">语速/声线:' + (S && S.set && S.set.read ? '朗读开' : '朗读关') +
+      ' · 系统语音 ' + vs.length + ' 条' + (zh.length ? '（中文：' + zh.join('、') + '）' : '（没找到中文语音）') +
+      ' · TTS:' + (window.speechSynthesis ? '有' : '无') + ' · 状态:' + (SPK.err || (SPK.ok ? 'ok' : '未发声')) + '</span>';
+  }catch(eD){ env = ''; }
   function ttsTest(){
-    if (!window.speechSynthesis){ put('这台设备没有「设备朗读」'); return; }
-    var started = 0;
+    if (!window.speechSynthesis){ put('这台设备没有「设备朗读」' + env); return; }
+    var started = 0, ended = 0;
     var u = new SpeechSynthesisUtterance('橙芽学堂，声音测试');
     u.lang = 'zh-CN';
-    if (zhVoice) u.voice = zhVoice;
+    u.volume = 1;
     u.onstart = function(){
       started = 1;
-      put('真人语音 + 设备朗读都正常。仍然没声音就查三处：侧边静音开关、音量、设置里的中文语音');
+      put('设备朗读已开始出声（真人语音 + 设备朗读都可用）' + env);
     };
     u.onend = function(){
-      if (!started) put('设备朗读没启动。多半是①侧边静音开关打开了 ②设置里没装中文语音（设置→辅助功能→朗读内容→声音）');
+      ended = 1;
+      if (!started) put('设备朗读没出声：先查①侧边静音开关 ②音量 ③设置→辅助功能→朗读内容→声音里有没有中文（婷婷）' + env);
     };
-    try{ window.speechSynthesis.cancel(); }catch(e){}
-    setTimeout(function(){
-      try{ window.speechSynthesis.resume(); window.speechSynthesis.speak(u); }catch(e2){ put('设备朗读调用失败'); }
-    }, 80);
+    u.onerror = function(ev){
+      put('设备朗读报错：' + ((ev && ev.error) || 'error') + '。换成系统默认声线再试一次…' + env);
+      var u2 = new SpeechSynthesisUtterance('橙芽学堂，第二次测试');
+      u2.lang = 'zh-CN'; u2.volume = 1;
+      u2.onstart = function(){ put('默认声线能出声：原来的「清亮」声线在这台平板上不可用，已自动切换' + env); };
+      u2.onerror = function(){ put('默认声线也不出声：这台平板系统里的中文语音没装或静音开关开着' + env); };
+      try{ window.speechSynthesis.cancel(); window.speechSynthesis.speak(u2); }catch(e2){}
+    };
+    /* 同步发声（同一个点击事件里），这是 iOS 唯一认的方式 */
+    try{ window.speechSynthesis.cancel(); window.speechSynthesis.resume(); window.speechSynthesis.speak(u); }catch(e){ put('设备朗读调用失败' + env); }
+    setTimeout(function(){ if (!started && !ended) put('设备朗读发出去了但没开始出声：基本可判定是静音开关或中文语音缺失' + env); }, 1500);
   }
   try{
     var a = new Audio((typeof AUDROOT === 'string' ? AUDROOT : '') + 'aud16/clip/clip_n0_a.mp3');
     a.setAttribute('playsinline', '');
     a.volume = 0.3;
-    a.onplaying = function(){ if (moved) return; moved = 1; put('真人语音正常。再试设备朗读…'); ttsTest(); };
-    a.onerror = function(){ if (moved) return; moved = 1; put('真人语音取不到（路径或网络）。再试设备朗读…'); ttsTest(); };
+    a.onplaying = function(){ if (moved) return; moved = 1; put('真人语音正常。再试设备朗读…' + env); ttsTest(); };
+    a.onerror = function(){ if (moved) return; moved = 1; put('真人语音取不到（路径或网络）。再试设备朗读…' + env); ttsTest(); };
     var p = a.play();
-    if (p && p['catch']) p['catch'](function(){ if (!moved){ moved = 1; put('真人语音被系统拦住（要先点一下屏幕）。再试设备朗读…'); ttsTest(); } });
-    setTimeout(function(){ if (!moved){ moved = 1; put('真人语音没有出声。再试设备朗读…'); ttsTest(); } }, 1500);
+    if (p && p['catch']) p['catch'](function(){ if (!moved){ moved = 1; put('真人语音被系统拦住（先点一下屏幕）。再试设备朗读…' + env); ttsTest(); } });
+    setTimeout(function(){ if (!moved){ moved = 1; put('真人语音没有出声。再试设备朗读…' + env); ttsTest(); } }, 1200);
   }catch(e){ ttsTest(); }
 }
 function v56Init(){
@@ -13628,7 +13744,7 @@ html.night .wsub{color:#b9c8e0}
   <input class="fidin" id="fidIn" type="text" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off"
          style="display:none" placeholder="旧档案号，例 Yaya2026"/>
   <div class="fiderr" id="fidErr"></div>
-  <button class="fidgo" id="fidGo" type="button">生成档案号</button>
+  <button class="fidgo" id="fidGo" type="button" onclick="try{fidGen()}catch(e){fidErr('JS错误：'+e.message)}">生成档案号</button>
   <div class="fidres" id="fidRes" style="display:none">
    <div class="fidresT">档案号已生成，请记住它</div>
    <div class="fidresN" id="fidResNum">—</div>
@@ -13636,13 +13752,13 @@ html.night .wsub{color:#b9c8e0}
     档号里的出生日期只用来区分同名同姓，真实姓名和生日不上传、不公开；主页仍显示小名。<br>
     建议现在复制一份，存到家长手机备忘录里。</div>
    <div class="fidresB">
-    <button class="fidgo" id="fidUse" type="button">就用这个档案号</button>
-    <button class="fidghost" id="fidCopy" type="button">复制档号</button>
+    <button class="fidgo" id="fidUse" type="button" onclick="try{fidUse()}catch(e){fidErr('JS错误：'+e.message)}">就用这个档案号</button>
+    <button class="fidghost" id="fidCopy" type="button" onclick="try{fidCopy()}catch(e){}">复制档号</button>
    </div>
   </div>
-  <div class="fidmanual"><span id="fidManualT">已有旧档号？手动填写</span></div>
-  <button class="fidghost" id="fidGo2" type="button" style="display:none;width:100%;margin-top:8px">用这个旧档号</button>
-  <div class="fidlater" id="fidLater">先不设，下次再说</div>
+  <div class="fidmanual"><span id="fidManualT" onclick="try{fidManual()}catch(e){}">已有旧档号？手动填写</span></div>
+  <button class="fidghost" id="fidGo2" type="button" style="display:none;width:100%;margin-top:8px" onclick="try{fidSave()}catch(e){fidErr('JS错误：'+e.message)}">用这个旧档号</button>
+  <div class="fidlater" id="fidLater" onclick="try{fidLaterTap()}catch(e){}">先不设，下次再说</div>
  </div>
 </div>
 <div class="qrmask" id="qrMask" onclick="qrHide()">
