@@ -143,6 +143,15 @@ body{
 .pick-c.par .pb{background:linear-gradient(180deg,#6fa35e,#547f45)}
 .pick-c .pb i{font-style:normal;font-size:11px;opacity:.9;font-weight:400}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+/* v55：扫码卡里并入「老平板 / 老手机」，独立的那个选项卡取消 */
+.scrollhint{max-width:520px;margin:11px auto 0;padding:0 22px;text-align:center;
+  font-size:11.5px;color:#a8a196;line-height:1.65}
+.oldblk{margin-top:15px;padding-top:14px;border-top:1px dashed #e6dccd;text-align:left}
+.oldblk .oldh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.oldblk .oldh b{font-size:14.5px}
+.oldblk .obadge{font-size:10.5px;color:#fff;background:#5c8d4e;padding:2px 7px;border-radius:9px;letter-spacing:.4px}
+.oldblk p{font-size:12.5px;color:#77726a;line-height:1.72;margin-bottom:10px}
+.oldblk.hi{background:#fffaf3;border-radius:12px;box-shadow:0 0 0 2px rgba(226,117,42,.16);padding:14px 12px 12px;margin-top:14px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="application-name" content="橙芽学堂">
@@ -173,11 +182,11 @@ body{
 <div class="wrap">
 
   <div class="pick">
-    <a class="pick-c kid" href="https://github.com/cby663700/chengya-xuetang/releases/download/v39/chengya.apk" download="橙芽学堂.apk">
+    <a class="pick-c kid" href="student.html">
       <div class="pi">🧒</div>
       <div class="pt">儿童端</div>
-      <div class="pd">装在孩子的手机 / 平板<br>断网也能做题、听语音</div>
-      <span class="pb">一键下载 <i><span id="apkSz3">75.1 MB</span></i></span>
+      <div class="pd">点开就能用，不用下载<br>想装成 App 就往下滑</div>
+      <span class="pb">一键打开 <i>免安装</i></span>
     </a>
     <a class="pick-c par" href="/parent">
       <div class="pi">👨‍👩‍👧</div>
@@ -186,32 +195,41 @@ body{
       <span class="pb">一键打开 <i>免安装</i></span>
     </a>
   </div>
+  <div class="scrollhint">想装成 App？往下滑，找「安卓 / 鸿蒙 安装包」那一栏；装不装由你自己定。</div>
 
   <div class="qrcard">
-    <h2>扫码直达</h2>
+    <h2>扫一扫，手机直接打开</h2>
     <div class="qsub">二维码跟着当前网址走，从哪个地址打开，扫出来就是哪个地址</div>
     <div class="qrow">
       <div class="qbox">
-        <img id="qrApp" alt="扫码打开本页">
-        <div class="lb">扫码打开本页<span>看说明、选版本</span></div>
+        <img id="qrApp" alt="扫码打开儿童端">
+        <div class="lb">扫码打开儿童端<span>网页版，免安装</span></div>
       </div>
       <div class="qbox">
-        <img id="qrApk" alt="扫码直接下载">
-        <div class="lb">扫码直接下 APK<span>安卓 / 华为扫这个</span></div>
+        <img id="qrApk" alt="扫码看安装说明">
+        <div class="lb">扫码看安装说明<span>要装 App 再来这里</span></div>
       </div>
     </div>
     <div class="urlrow">
       <div class="u" id="urlNow">正在获取当前地址…</div>
       <button class="copybtn" id="copyBtn" type="button">复制</button>
     </div>
-    <div class="qtip">同一个 WiFi 下用上面这两个最稳。不方便扫码就在浏览器里输入上面的网址，末尾的 <b>/app</b> 是下载页、<b>/apk</b> 是直接下安装包。</div>
+    <div class="qtip">同一个 WiFi 下扫这两个最稳。不方便扫码，就在浏览器里输入下面这个网址，学生端直接打开；想看安装说明，把网址后面的 <b>/student.html</b> 去掉即可。</div>
+
+    <div class="oldblk" id="c-old">
+      <div class="oldh"><b>老平板 / 老手机</b><span class="obadge">网址直接用</span></div>
+      <p>Android 5 以上、iOS 9 以上都行，<b>不用装任何 App</b>。浏览器打开这个网址就能做题、听语音，家里、外面都一样。</p>
+      <a class="btn" href="student.html">在浏览器中打开</a>
+      <div class="urlbox">cby663700.github.io/chengya-xuetang/student.html</div>
+      <div class="tip">iPhone / iPad 用 <b>Safari</b> 打开后，点底部「分享」→「添加到主屏幕」，桌面就多一个图标，点开全屏、没有地址栏。安卓浏览器菜单里也有「添加到桌面」。<br>第一次打开页面本体约 0.8 MB，随后自动取题库和教材约 0.5 MB（一次性，之后存在本机）；断网也能照常练。<br>以前加过桌面图标、显示灰块的，删掉重新加一次就好。</div>
+    </div>
   </div>
 
   <div class="card" id="c-android">
-    <h2>儿童端 · 安卓 / 鸿蒙<span class="badge">推荐</span></h2>
-    <p>装好后桌面出现「橙芽学堂」，点开就是全屏学习台。包体 <span class="k" id="apkSz2">75.1 MB</span>，因为把 1669 段真人语音全塞进去了——装上之后<span class="k">一次都不用联网</span>。</p>
+    <h2>安卓 / 鸿蒙 安装包（可选）<span class="badge">想装再装</span></h2>
+    <p>不装 App 也能用，上面「一键打开」就是网页版，功能一样。装成 App 的好处只有一个：桌面有图标、点开全屏、<span class="k">彻底不用联网</span>。包体 <span class="k" id="apkSz2">75.1 MB</span>，因为把 1669 段真人语音全塞进去了。装不装、什么时候装，你自己定。</p>
     <a class="btn" href="https://github.com/cby663700/chengya-xuetang/releases/download/v39/chengya.apk" download="橙芽学堂.apk">下载安装包 · <span id="apkSz">75.1 MB</span></a>
-    <div class="tip">建议在 WiFi 下下载，约 1～2 分钟。若提示「未知来源」，在设置里允许此浏览器安装应用。旧版本可直接覆盖安装，存档不丢。</div>
+    <div class="tip">建议在 WiFi 下下载，约 1～2 分钟。若提示「未知来源」，在设置里允许此浏览器安装应用。旧版本可直接覆盖安装，存档不丢。已经用网页版的，装不装都不影响存档。</div>
   </div>
 
   <div class="card" id="c-ios">
@@ -219,14 +237,6 @@ body{
     <p>不用上架商店。装一个「桌面图标」，点开全屏，没有地址栏。</p>
     <a class="btn alt" href="/chengya-ios.mobileconfig">安装桌面图标</a>
     <div class="tip">必须用 <b>Safari</b> 打开本页（微信里点会失败）。弹出「此网站正尝试下载配置描述文件」→ 允许 → 到「设置」顶部点「已下载描述文件」→ 安装。<br>万一没反应：Safari 打开页面 → 底部「分享」→「添加到主屏幕」，效果一样。</div>
-  </div>
-
-  <div class="card" id="c-old">
-    <h2>老平板 / 老手机<span class="badge">网址直接用</span></h2>
-    <p>Android 5 以上、iOS 9 以上都行，<span class="k">不用装任何 App</span>。浏览器打开这个网址就能做题、听语音，家里、外面都一样。</p>
-    <a class="btn" href="student.html">在浏览器中打开</a>
-    <div class="urlbox">cby663700.github.io/chengya-xuetang/student.html</div>
-    <div class="tip">iPhone / iPad 用 <b>Safari</b> 打开后，点底部「分享」→「添加到主屏幕」，桌面就多一个图标，点开全屏、没有地址栏。安卓浏览器菜单里也有「添加到桌面」。<br>第一次打开页面本体约 0.8 MB，随后自动从云端取题库和教材约 0.5 MB（一次性，之后存在本机）；断网也能照常练。<br>如果以前加过桌面图标、显示的是灰块，删掉重新加一次就好——图标地址这次已经修好了。</div>
   </div>
 
   <div class="card" id="c-pc">
@@ -249,6 +259,7 @@ body{
   数据保存在本机，不上传、不注册、无广告
 </div>
 
+<script src="qr.js"></script>
 <script>
 (function(){
   var ua = navigator.userAgent || "";
@@ -259,25 +270,36 @@ body{
   (function(){
     var o = location.origin || '';
     if (!o || o === 'null' || o.indexOf('file:') === 0) return;
-    var appUrl = o + '/app', apkUrl = o + '/apk';
-    var qa = document.getElementById('qrApp');
-    if (qa) qa.src = o + '/qr.png?u=' + encodeURIComponent(appUrl);
-    var qb = document.getElementById('qrApk');
-    if (qb) qb.src = o + '/qr.png?u=' + encodeURIComponent(apkUrl);
+    var kidUrl = o + '/student.html', pageUrl = o + '/';
+    /* v55：二维码在本机用 qr.js 画出来。以前指向服务器 /qr.png 路由，
+       静态站上根本没有这个接口，两个码一直是碎的 */
+    function drawQr(img, txt){
+      if (!img) return;
+      try{
+        var q = qrcode(0, 'M');
+        q.addData(txt);
+        q.make();
+        img.src = q.createDataURL(5, 10);
+      }catch(e){
+        img.style.display = 'none';
+      }
+    }
+    drawQr(document.getElementById('qrApp'), kidUrl);
+    drawQr(document.getElementById('qrApk'), pageUrl);
     var un = document.getElementById('urlNow');
-    if (un) un.textContent = appUrl;
+    if (un) un.textContent = kidUrl;
     var cb = document.getElementById('copyBtn');
     if (cb) cb.onclick = function(){
       var ok = false;
       try{
         if (navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(appUrl); ok = true;
+          navigator.clipboard.writeText(kidUrl); ok = true;
         }
       }catch(e){}
       if (!ok){
         try{
           var ta = document.createElement('textarea');
-          ta.value = appUrl;
+          ta.value = kidUrl;
           ta.style.cssText = 'position:fixed;left:-9999px';
           document.body.appendChild(ta);
           ta.select();
@@ -310,33 +332,11 @@ body{
           var tx = document.getElementById('nbText');
           if (tx) tx.textContent = d.notes + ' 旧版直接覆盖安装，存档不丢。';
         }
-        if (d.size){
-          var s1 = document.getElementById('apkSz');
-          if (s1) s1.textContent = d.size;
-          var s2 = document.getElementById('apkSz2');
-          if (s2) s2.textContent = d.size;
-          var s3 = document.getElementById('apkSz3');
-          if (s3) s3.textContent = d.size;
-        }
       };
       x.send();
     }catch(e){}
   })();
-  var isIOS = /iPhone|iPad|iPod/i.test(ua);
-  var isOld = /OS 9_|OS 8_|OS 7_|OS 10_|OS 11_/i.test(ua);
-  var id = null;
-  if (isOld) id = "c-old";
-  else if (isAndroid) id = "c-android";
-  else if (isIOS) id = "c-ios";
-  if (id) {
-    var el = document.getElementById(id);
-    if (el) {
-      el.className = "card hi";
-      setTimeout(function(){
-        try{ el.scrollIntoView({block:"center"}); }catch(e){ try{ el.scrollIntoView(); }catch(e2){} }
-      }, 420);
-    }
-  }
+  /* v55：不再自动滚动/高亮某一栏。网页版是主入口，App 装不装由使用者下滑自己决定 */
 })();
 </script>
 </body>
