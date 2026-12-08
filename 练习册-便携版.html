@@ -11466,9 +11466,16 @@ function fidBoot(){
 }
 /* 弹层在页面尾部才出现，这里不能直接绑（绑定代码跑得比弹层早）——统一在开机后 fidWire 里绑 */
 function fidWire(){
-  if (el('fidGo')) el('fidGo').onclick = fidSave;
-  if (el('fidLater')) el('fidLater').onclick = function(){ fidHide(); toast('随时可以在个人中心里设置档案号'); };
-  if (el('fidEdit')) el('fidEdit').onclick = function(){ fidAsk('edit'); };
+  /* 档案弹层和个人中心是页面尾部才拼进来的，开机时还不存在；
+     所以用 document 级别的事件代理，元素什么时候出现都能点。 */
+  document.addEventListener('click', function(e){
+    var t = e.target || e.srcElement;
+    while (t && t !== document && t.id !== 'fidGo' && t.id !== 'fidLater' && t.id !== 'fidEdit') t = t.parentNode;
+    if (!t || t === document || !t.id) return;
+    if (t.id === 'fidGo'){ if (e.preventDefault) e.preventDefault(); fidSave(); }
+    else if (t.id === 'fidLater'){ if (e.preventDefault) e.preventDefault(); fidHide(); toast('随时可以在个人中心里设置档案号'); }
+    else if (t.id === 'fidEdit'){ if (e.preventDefault) e.preventDefault(); fidAsk('edit'); }
+  }, false);
 }
 
 /* ---------- 启动 ---------- */
