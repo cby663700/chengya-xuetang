@@ -322,7 +322,8 @@ body{
   (function(){
     try{
       var x = new XMLHttpRequest();
-      x.open('GET', '/app_ver.json?t=' + new Date().getTime(), true);
+      /* 相对路径：挂在子目录（GitHub Pages）也能读到版本文件 */
+      x.open('GET', 'app_ver.json?t=' + new Date().getTime(), true);
       x.onreadystatechange = function(){
         if (x.readyState !== 4 || x.status !== 200) return;
         var d = null;
