@@ -4300,7 +4300,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v58';
-var APP_BUILD = 202612082360;
+var APP_BUILD = 202612082370;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -4344,6 +4344,15 @@ function loadS(){
     if (!(k in S)) S[k] = (typeof DEF[k] === 'object') ? JSON.parse(JSON.stringify(DEF[k])) : DEF[k];
   }
   for (var k2 in DEF.set){ if (!(k2 in S.set)) S.set[k2] = DEF.set[k2]; }
+  /* v58fix7：本机存档被清过（换地址、清缓存）时，从 cookie 把档号认回来，别再让人重建一次 */
+  if (!S.fid){
+    var RC = fidRecall();
+    if (RC.f && /^[A-Za-z0-9_-]{4,16}$/.test(RC.f) && /[A-Za-z]/.test(RC.f)){
+      S.fid = RC.f;
+      if (!S.child) S.child = {};
+      if (!S.child.name && RC.n) S.child.name = RC.n;
+    }
+  }
   /* v32.1：默认密码改成 888888。老存档里还停在老默认值的，一并迁过来；
      家长自己改过的密码一个字都不动。 */
   if (S.set.pin === ('cby' + '888888')) S.set.pin = '888888';
@@ -11666,6 +11675,23 @@ function fidGen(){
   }
   fidErr('');
 }
+/* v58fix7：档号本机再存一份 cookie —— 浏览器清缓存、换地址打开都能认回来，不用重新建档 */
+function fidRemember(f, nm){
+  try{
+    document.cookie = 'cy_kid_fid=' + encodeURIComponent(String(f || '')) + ';path=/;max-age=63072000;SameSite=Lax';
+    document.cookie = 'cy_kid_name=' + encodeURIComponent(String(nm || '')) + ';path=/;max-age=63072000;SameSite=Lax';
+  }catch(e){}
+}
+function fidRecall(){
+  var out = {f: '', n: ''};
+  try{
+    var a = document.cookie.match(/(?:^|; )cy_kid_fid=([^;]+)/);
+    var b = document.cookie.match(/(?:^|; )cy_kid_name=([^;]+)/);
+    if (a) out.f = decodeURIComponent(a[1] || '');
+    if (b) out.n = decodeURIComponent(b[1] || '');
+  }catch(e){}
+  return out;
+}
 function fidCommit(f, nm){
   f = String(f || '').replace(/\s+/g, '');
   nm = String(nm || '').replace(/\s+/g, '');
@@ -11678,6 +11704,7 @@ function fidCommit(f, nm){
   if (!S.child) S.child = {};
   S.child.name = nm;
   saveS();
+  fidRemember(f, nm);
   el('fidLater').style.display = 'block';
   fidHide();
   if (el('nameIn')) el('nameIn').value = nm;

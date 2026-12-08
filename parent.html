@@ -287,6 +287,31 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
   .cpy{color:#7ea2ff;border-color:rgba(126,162,255,.34);background:rgba(126,162,255,.12)}
 }
 
+
+/* ================= v58fix7：家长端悬浮菜单 ================= */
+.pfab{position:fixed;right:16px;bottom:18px;z-index:70;width:52px;height:52px;border-radius:50%;
+ background:linear-gradient(145deg,#2b62ff,#1fc9ab);color:#fff;border:0;padding:0;
+ box-shadow:0 10px 22px -8px rgba(43,98,255,.75);text-align:center;line-height:52px;
+ -webkit-user-select:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pfab:active{-webkit-transform:scale(.92);transform:scale(.92)}
+.pfab .pfabD{display:inline-block;width:5px;height:5px;border-radius:50%;background:#fff;
+ margin:0 2px;vertical-align:middle}
+.pfabSheet{position:fixed;left:0;top:0;right:0;bottom:0;z-index:71;background:rgba(10,18,34,.42);display:none}
+.pfabSheet.on{display:block}
+.pfabBox{position:absolute;right:12px;bottom:80px;width:216px;background:#fff;border-radius:16px;
+ box-shadow:0 18px 40px -12px rgba(16,32,64,.45);overflow:hidden}
+.pfabIt{padding:12px 15px;font-size:14px;color:#16233b;border-bottom:1px solid #eef2f9;cursor:pointer;
+ -webkit-tap-highlight-color:transparent}
+.pfabIt:active{background:#f2f6ff}
+.pfabIt b{display:block;font-size:14px;font-weight:800;color:inherit}
+.pfabIt span{display:block;font-size:11.5px;color:#8a97ad;margin-top:2px}
+.pfabIt:last-child{border-bottom:0;text-align:center;color:#8a97ad}
+@media (prefers-color-scheme:dark){
+  .pfabBox{background:#152033;box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+  .pfabIt{color:#e6ecf7;border-bottom-color:rgba(255,255,255,.08)}
+  .pfabIt:active{background:#1b2942}
+  .pfabIt span{color:#8fa1bb}
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="application-name" content="橙芽学堂">
@@ -497,6 +522,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
 
 <!-- ========== 3 设置 ========== -->
 <div class="pane" id="pane-set">
+<div class="wrap"><div class="tips" id="pVer" style="margin-bottom:10px">版本 —</div></div>
 <div class="wrap">
   <div class="card full">
     <h3>怎么连上孩子端</h3>
@@ -650,6 +676,14 @@ var LOCALHOST_SVC = (function(){
 /* v40：真正的云端后端。电脑关机后页面直接打 Netlify 函数，不再是「只能看」的快照。
    CY_API 由构建脚本写入；家里的 8090 / APK 内置服务仍然同源直连，最快。 */
 var CY_API = 'https://chengya-api.netlify.app';
+var P_BUILD = 202612082370;   /* v58fix7：家长端构建号，和儿童端同步 */
+/* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
+window.PFIDURL = (function(){
+  try{
+    var m = (location.search + '&' + (location.hash || '')).match(/[?&#]fid=([A-Za-z0-9_-]{4,16})/);
+    return m ? m[1] : '';
+  }catch(e){ return ''; }
+})();
 var API = (function(){
   try{
     if (LOCALHOST_SVC) return '';
@@ -664,6 +698,20 @@ var DATA = null;
 /* v58：家长绑定的档案号。存本机，换手机重新绑一次即可 */
 var BIND = '';
 try{ BIND = localStorage.getItem('cy_bind_fid') || ''; }catch(e){ BIND = ''; }
+/* v58fix7：本机存储被清过也能从 cookie 里认回来，不用重新绑 */
+if (!BIND){
+  try{
+    var ck = document.cookie.match(/(?:^|; )cy_bind_fid=([^;]+)/);
+    if (ck){ BIND = decodeURIComponent(ck[1] || ''); try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e0){} }
+  }catch(eC){}
+}
+function bindRemember(f){
+  BIND = f || '';
+  try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
+  try{
+    document.cookie = 'cy_bind_fid=' + encodeURIComponent(BIND) + ';path=/;max-age=63072000;SameSite=Lax';
+  }catch(e){}
+}
 /* v58：云端接口出错时留个原因，顶栏要用 */
 var CLOUD_ERR = '';
 /* 8090 服务会把下面这行的占位换成真数据；Pages 或 APK 上换不了，就会报错被吃掉，DATA 留空走云快照 */
@@ -954,6 +1002,13 @@ function bindDraw(){
   var go = document.getElementById('bindGo');
   var off = document.getElementById('bindOff');
   if (!tip) return;
+  /* v58fix7：绑上档号就把整张卡收起来，只在悬浮菜单里留入口 */
+  var bc = document.getElementById('bindCard');
+  if (bc) bc.style.display = (BIND && !window.BIND_SHOW) ? 'none' : 'block';
+  try{
+    var ft = document.getElementById('pfabFidTx');
+    if (ft) ft.textContent = BIND ? ('当前：' + BIND) : '当前：未绑定（会自动识别）';
+  }catch(eFT){}
   var cn1 = (DATA && DATA.child) || '';
   var nm = (typeof cn1 === 'object') ? (cn1.name || '') : String(cn1 || '');
   if (BIND){
@@ -993,9 +1048,11 @@ function bindQ(f, n){
     }
     if (!d.exists){ bindSay('没找到「' + f + '」这个档案：先在孩子端建好档，或者检查大小写', 1); return; }
     BIND = f;
-    try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
+    bindRemember(BIND);
+    window.BIND_SHOW = 0;
     bindSay('已绑定「' + (d.name || '这个孩子') + '」 · ' + BIND);
     bindDraw();
+    bindSay('已绑定「' + (d.name || '这个孩子') + '」 · ' + BIND + '（要换档号点右下角菜单）');
     load();
   };
   x.ontimeout = function(){ if (n < 2) setTimeout(function(){ bindQ(f, n + 1); }, 800); };
@@ -1056,7 +1113,7 @@ function bindChipList(items){
       var f = this.getAttribute('data-fid');
       if (!f) return;
       BIND = f;
-      try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
+      bindRemember(BIND);
       bindDraw();
       bindSay('正在查「' + f + '」…');
       load();
@@ -1078,12 +1135,19 @@ function autoBind(){
       if (d.items.length === 1){
         var it = d.items[0];
         BIND = String(it.fid || '');
-        try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
+        bindRemember(BIND);
         try{ bindSay('已自动绑定「' + (it.name || '这个孩子') + '」 · ' + BIND + '（云端只有一个档号）'); }catch(e){}
         bindDraw();
         load();
       } else {
-        bindChipList(d.items);
+        /* v58fix7：多个档号也不让家长选，直接绑最近更新的那个，菜单里随时能换 */
+        var it2 = d.items[0] || {};
+        BIND = String(it2.fid || '');
+        bindRemember(BIND);
+        bindDraw();
+        try{ bindSay('已自动接上最近在用的档案「' + (it2.name || '这个孩子') + '」 · ' + BIND +
+                     '（要换档号点右下角菜单）'); }catch(eB){}
+        load();
       }
       return;
     }
@@ -1103,7 +1167,7 @@ function autoBindRemote(){
     var s = (d && d.set) || {};
     if (s._kidFid && /^[A-Za-z0-9_-]{4,16}$/.test(String(s._kidFid))){
       BIND = String(s._kidFid);
-      try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
+      bindRemember(BIND);
       try{ bindSay('已自动绑定「' + (s._kidName || '这个孩子') + '」 · ' + BIND); }catch(e){}
       bindDraw();
       load();
@@ -1204,6 +1268,7 @@ if (API && CLOUD_WAIT){
 setInterval(function(){ if (HAS_API){ load(); } }, 20000);
 setInterval(function(){ if (!HAS_API){ bootCloud(); } }, 90000);
 /* v58fix3：没绑档号就先自己找（云端只有一个档号就自动绑上） */
+if (!BIND && window.PFIDURL){ BIND = window.PFIDURL; bindRemember(BIND); try{ bindDraw(); }catch(e){} }
 if (!BIND && API) setTimeout(function(){ try{ autoBind(); }catch(e){} }, 1600);
 
 /* ================= v13：任务 / 设置 ================= */
@@ -4643,6 +4708,64 @@ var qrcode = function() {
     return qrcode;
 }));
 
+</script>
+
+<!-- ================= v58fix7：家长端悬浮快捷菜单 ================= -->
+<button class="pfab" id="pfabBtn" type="button" onclick="pfabOpen()" title="快捷菜单">
+  <i class="pfabD"></i><i class="pfabD"></i><i class="pfabD"></i></button>
+<div class="pfabSheet" id="pfabSheet">
+  <div class="pfabBox">
+    <div class="pfabIt" onclick="pfabDo('refresh')"><b>刷新数据</b><span>马上向云端拉一次</span></div>
+    <div class="pfabIt" onclick="pfabDo('fid')"><b>档案号 / 换档号</b><span id="pfabFidTx">当前：未绑定</span></div>
+    <div class="pfabIt" onclick="pfabDo('task')"><b>布置任务</b><span>给孩子定今天做什么</span></div>
+    <div class="pfabIt" onclick="pfabDo('work')"><b>作业与批改</b><span>拍照录入、按题拆时长</span></div>
+    <div class="pfabIt" onclick="pfabDo('set')"><b>设置</b><span>目标题量 / 专注锁 / 语音</span></div>
+    <div class="pfabIt" onclick="pfabDo('kid')"><b>打开儿童端</b><span>切到孩子那一页</span></div>
+    <div class="pfabIt" onclick="pfabDo('close')"><b>关闭</b></div>
+  </div>
+</div>
+
+<script>
+/* v58fix7：悬浮菜单动作 + 版本号显示（儿童端/家长端同一构建号） */
+function pfabOpen(){
+  var s = document.getElementById('pfabSheet');
+  if (s) s.className = 'pfabSheet on';
+}
+function pfabClose(){
+  var s = document.getElementById('pfabSheet');
+  if (s) s.className = 'pfabSheet';
+}
+function ptabGo(p){
+  var tb = document.querySelectorAll('.tab'), i;
+  for (i = 0; i < tb.length; i++){
+    if (tb[i].getAttribute('data-p') === p){ tb[i].click(); return 1; }
+  }
+  return 0;
+}
+function pfabDo(k){
+  pfabClose();
+  if (k === 'refresh'){ try{ load(); }catch(e){} return; }
+  if (k === 'fid'){
+    /* 绑定卡平时藏着，只有从这里能翻出来 */
+    window.BIND_SHOW = 1;
+    try{ if (typeof bindDraw === 'function') bindDraw(); }catch(e){}
+    var c = document.getElementById('bindCard');
+    if (c) c.style.display = 'block';
+    ptabGo('rep');
+    setTimeout(function(){
+      try{ c.scrollIntoView ? c.scrollIntoView(true) : null; }catch(e){}
+      var i2 = document.getElementById('bindIn');
+      if (i2) i2.focus();
+    }, 260);
+    return;
+  }
+  if (k === 'task' || k === 'work' || k === 'set'){ ptabGo(k); return; }
+  if (k === 'kid'){ location.href = 'student.html'; return; }
+}
+(function(){
+  var f = document.getElementById('pVer');
+  if (f) f.textContent = '家长端构建 ' + P_BUILD + ' · 和儿童端同一次构建';
+})();
 </script>
 </body>
 </html>
