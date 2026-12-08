@@ -1915,9 +1915,9 @@ function v34Copy(txt, elx){
   }catch(e){ done(false); }
 }
 function renderConnect(){
-  var host = location.hostname || '127.0.0.1';
-  var port = location.port ? (':' + location.port) : '';
-  var base = location.protocol + '//' + host + port;
+  /* v57：保留子目录（Pages 部署在 /chengya-xuetang/ 下），否则孩子端地址会丢层级打不开 */
+  var dir = location.pathname.replace(/[^/]*$/, '').replace(/\/$/, '');
+  var base = location.origin + dir;
   var kid = base + '/quiz.html';
   if (v34El('connLan')) v34El('connLan').textContent = kid;
   if (v34El('connLanCpy')){
