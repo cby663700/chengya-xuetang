@@ -155,6 +155,26 @@
 <link rel="apple-touch-icon" sizes="76x76" href="icon/icon-76.png">
 <link rel="apple-touch-icon-precomposed" href="icon/icon-180.png">
 <link rel="apple-touch-icon" href="icon/icon-180.png">
+<link rel="apple-touch-icon" sizes="1024x1024" href="icon/icon-1024.png">
+<link rel="apple-touch-icon" sizes="any" href="icon/icon-180.png">
+<script>
+/* v56：iPad「添加到主屏幕」不显示图标，常见原因是它按相对地址取 180 图标时被子目录/缓存绊住。
+   这里再补两条绝对地址（带版本号绕缓存），iOS 取到的就是真图。 */
+(function(){
+  try{
+    var dir = (location.origin + location.pathname).replace(/\/[^\/]*$/, '');
+    function put(href, sizes){
+      var l = document.createElement('link');
+      l.rel = 'apple-touch-icon';
+      l.sizes = sizes;
+      l.href = href;
+      document.head.appendChild(l);
+    }
+    put(dir + '/icon/icon-180.png?v=56', '180x180');
+    put(dir + '/icon/icon-1024.png?v=56', '1024x1024');
+  }catch(e){}
+})();
+</script>
 <link rel="mask-icon" href="icon/icon-512.png" color="#5b83ff">
 <script>
 (function(){
@@ -3073,6 +3093,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 
       <button class="big" id="startBtn">开始练习</button>
       <div class="bankline" id="bankLine">题库 0 道</div>
+      <div class="focusline" id="focusLine"></div>
       <div class="taskcard" id="taskBox" style="display:none"></div>
 
       <div class="quad">
@@ -3325,6 +3346,16 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
     <div class="tabrow" id="tbTabs"></div>
     <div class="subrow" id="tbSubs"></div>
     <div class="tbhead"><b id="tbName">&mdash;</b><em id="tbCnt">0 / 0</em></div>
+    <div class="tbnow" id="tbNow">
+      <div class="tbnowx" id="tbNowX">准备好了吗</div>
+      <div class="tbnov" id="tbNowV">点格子，或按下面播放键，老师读一句你跟一句</div>
+      <div class="tbnod" id="tbNowD">本组共 0 句</div>
+    </div>
+    <div class="tbtools">
+      <button class="tbt" id="tbSlow" type="button">正常速度</button>
+      <button class="tbt" id="tbOnly" type="button">全组都要读</button>
+      <button class="tbt" id="tbRep" type="button">再读这一句</button>
+    </div>
     <div id="tbTrack"><div id="tbFill"></div></div>
     <div class="tbgrid" id="tbGrid"></div>
   </div></div>
@@ -3671,6 +3702,8 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         <select id="setAudOn"><option value="1">真人语音</option><option value="0">设备发音</option></select></div>
       <div class="row"><div><div class="k">试听设备朗读</div><div class="d">平板自带的普通话</div></div>
         <button class="iconbtn" id="testVoice">试听</button></div>
+      <div class="row"><div><div class="k">声音自检</div><div class="d" id="sndDiagTx">两路声音各试一次：包里真人语音 + 平板自带朗读</div></div>
+        <button class="iconbtn" id="sndDiag">自检</button></div>
       <div class="row"><div><div class="k">老师声线</div><div class="d" id="voiceNow">清亮活泼 · 语速适中</div></div>
         <span style="font-size:14px;font-weight:800;color:#2f57c8">固定使用</span></div>
       <div class="d" style="margin-top:8px">全站朗读（题目、口算、学写字、学一学、游戏）统一用「清亮活泼」这条神经声线，孩子听得最清楚</div>
@@ -4197,8 +4230,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v55';
-var APP_BUILD = 202612082200;
+var APP_VER = 'v56';
+var APP_BUILD = 202612082300;
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -5208,15 +5241,20 @@ function vsWarm(url){
     try{ a.load(); }catch(e2){}
   });
 }
-var AUD_OK = 0;
+var AUD_OK = 0, AUD_UNLOCK_EL = null;
 function audUnlock(){
   if (AUD_OK) return;
   AUD_OK = 1;
   try{
+    /* v56：iOS 对 0 字节的静音 WAV 可以直接拒播，解锁就白做了。
+       换成包里真实存在的短 mp3（静音播一遍），iPad 上才算真的解锁。 */
     var sil = new Audio();
     sil.setAttribute('playsinline', '');
-    sil.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+    sil.setAttribute('webkit-playsinline', '');
+    sil.preload = 'auto';
+    sil.src = (typeof AUDROOT === 'string' ? AUDROOT : '') + 'aud16/clip/clip_n0_a.mp3';
     sil.volume = 0;
+    AUD_UNLOCK_EL = sil;
     var p = sil.play(); if (p && p['catch']) p['catch'](function(){});
   }catch(e){}
   try{
@@ -5247,12 +5285,41 @@ function vsStopAll(){
 function speakDev(txt, cb){
   try{
     if (!window.speechSynthesis){ if (cb) cb(); return; }
-    var u = new SpeechSynthesisUtterance(txt);
+    /* v56：iPad 上「没朗读声」的三个真凶都在这儿治：
+       ① cancel() 紧接着 speak()，iOS 常把这句直接吞掉 → 先 cancel，隔一拍再说；
+       ② 说了不回调，队列就卡死 → 看门狗：700 毫秒还没开声就 resume 并重说一次；
+       ③ utterance 被垃圾回收，声音断在半路 → 全局留引用。 */
+    try{ window.speechSynthesis.cancel(); }catch(eC){}
+    var u = new SpeechSynthesisUtterance(String(txt));
     u.lang = 'zh-CN';
     if (zhVoice) u.voice = zhVoice;
     applyVoice(u);
-    if (cb){ u.onend = function(){ cb(); }; u.onerror = function(){ cb(); }; }
-    window.speechSynthesis.speak(u);
+    var done = false, started = false, said = 0;
+    function fin(){
+      if (done) return;
+      done = true;
+      if (window.__DEV_U === u) window.__DEV_U = null;
+      if (cb) cb();
+    }
+    u.onend = fin;
+    u.onerror = fin;
+    u.onstart = function(){ started = true; };
+    window.__DEV_U = u;
+    setTimeout(function(){
+      said++;
+      try{ window.speechSynthesis.speak(u); }catch(eS){ fin(); }
+    }, 60);
+    setTimeout(function(){
+      if (done || started) return;
+      try{ window.speechSynthesis.resume(); }catch(eR){}
+      if (said < 2){
+        said++;
+        try{ window.speechSynthesis.speak(u); }catch(eS2){}
+        return;
+      }
+      try{ window.__DEV_FAIL = 1; }catch(eF){}
+      fin();
+    }, 700);
   }catch(e){ if (cb) cb(); }
 }
 /* v33：离线包里放了一批真人 TTS 缓存，文件名就是 md5(声线|文本)。有个 md5 就能直接取本地文件，不用走网络 */
@@ -12634,12 +12701,648 @@ try{
     safeInit('pendingTap', coverGo);
   }
 }catch(eP){}
-if (window.speechSynthesis){
-  try{ window.speechSynthesis.onvoiceschanged = loadVoices; }catch(e){}
-  loadVoices();
-  setTimeout(loadVoices, 800);
+
+
+/* ================= v56：按学情出题 · 错题本瘦身 · 读表更易学 =================
+   ① 开始练习不再随机抽题：先看「能力评估 / 最近 7 天 / AI 学情」，按三科各自的
+      正确率算权重，科目之间有最低配额，弱科先补、强科也不丢，避免偏科；
+   ② 错题本只报数量和占比，不铺题干；
+   ③ 读表加了大字当前句、慢速跟读、只读没掌握的。
+   这一层用「后声明覆盖前声明」，不动上面的老实现。 */
+var V56 = {slow: 0, only: 0, last: null};
+
+/* ---- 学科口径 ---- */
+function v56Raw(s){
+  s = String(s === null || s === undefined ? '' : s);
+  if (s.indexOf('数学') >= 0 || s.indexOf('口算') >= 0) return '数学';
+  if (s.indexOf('英语') >= 0) return '英语';
+  if (s.indexOf('颜色') >= 0 || s.indexOf('图形') >= 0 || s.indexOf('图片') >= 0) return '认知';
+  return '语文';
 }
+function v56Area(s){
+  s = String(s === null || s === undefined ? '' : s);
+  if (s.indexOf('数学') >= 0 || s.indexOf('计算') >= 0 || s.indexOf('口算') >= 0 || s.indexOf('应用题') >= 0) return '数学';
+  if (s.indexOf('英语') >= 0) return '英语';
+  if (s.indexOf('识字') >= 0 || s.indexOf('拼音') >= 0 || s.indexOf('阅读') >= 0 ||
+      s.indexOf('语文') >= 0 || s.indexOf('字') >= 0) return '语文';
+  if (s.indexOf('认知') >= 0 || s.indexOf('颜色') >= 0 || s.indexOf('图形') >= 0) return '认知';
+  return '';
+}
+function v56QSub(q){
+  var id = qSub(q);
+  if (id === 'ma') return '数学';
+  if (id === 'en') return '英语';
+  if (id === 'ot') return '认知';
+  return '语文';
+}
+/* 三科（加英语）的掌握度：长期 S.sub + 最近 7 天 S.qt */
+function v56Stats(){
+  subInit();
+  var out = {}, names = ['语文', '数学', '认知'], i, k, L, R, acc;
+  var now = new Date().getTime() / 1000, cut = now - 7 * 86400;
+  var q7 = {}, arr = (S.qt && S.qt.length) ? S.qt : [], b;
+  for (i = 0; i < arr.length; i++){
+    R = arr[i];
+    if (!R || !R.t || R.t < cut) continue;
+    b = v56Raw(R.k);
+    if (!q7[b]) q7[b] = {n: 0, c: 0};
+    q7[b].n++;
+    if (R.ok) q7[b].c++;
+  }
+  for (i = 0; i < names.length; i++){
+    k = names[i];
+    L = S.sub[k] || {n: 0, c: 0};
+    R = q7[k] || {n: 0, c: 0};
+    acc = null;
+    if (L.n >= 5) acc = L.c / L.n;
+    else if (R.n >= 3) acc = R.c / R.n;
+    out[k] = {n: L.n, c: L.c, n7: R.n, c7: R.c, acc: acc,
+              acc7: (R.n >= 3) ? R.c / R.n : null};
+  }
+  R = q7['英语'] || {n: 0, c: 0};
+  out['英语'] = {n: 0, c: 0, n7: R.n, c7: R.c,
+                 acc: (R.n >= 3) ? R.c / R.n : null,
+                 acc7: (R.n >= 3) ? R.c / R.n : null};
+  return out;
+}
+/* AI 学情分析里点名的方向，算一票加权（没网 / 没跑分析就是空） */
+function v56AiBoost(){
+  var out = {}, d = (typeof AI !== 'undefined' && AI && AI.evd) ? AI.evd : [], i, a;
+  for (i = 0; i < d.length; i++){
+    if (!d[i]) continue;
+    a = v56Area((d[i].area || '') + ' ' + (d[i].act || ''));
+    if (a) out[a] = 1;
+  }
+  return out;
+}
+/* 粗略难度：题干越长、所在单元正确率越低、错过的，分越高 */
+function v56Hard(qd){
+  if (!qd) return 0;
+  var L = String(qd.q || '').length, h = 0, u;
+  if (L > 24) h += 3; else if (L > 14) h += 2;
+  if (qd.img) h += 1;
+  u = qd.unit ? (S.study && S.study[qd.unit]) : null;
+  if (u && u.n >= 3) h += Math.round((1 - u.c / u.n) * 5);
+  if (S.wrong[String(qd.idx)]) h += 2;
+  return h;
+}
+function v56Rank(ids, want){
+  var arr = [], i, qd, wr, u, rate, sc;
+  for (i = 0; i < ids.length; i++){
+    qd = Q[ids[i]];
+    if (!qd) continue;
+    wr = S.wrong[String(ids[i])] ? S.wrong[String(ids[i])].n : 0;
+    u = qd.unit ? (S.study && S.study[qd.unit]) : null;
+    rate = (u && u.n >= 3) ? (u.c / u.n) : null;
+    sc = Math.random() * 0.8;
+    if (wr) sc += 1.4 + Math.min(2.2, wr * 0.5);
+    if (rate !== null) sc += (1 - rate) * 2.4;
+    else sc += 0.25;
+    arr.push({i: ids[i], sc: sc, u: qd.unit || ('#' + ids[i]), w: wr});
+  }
+  arr.sort(function(a, b){ return b.sc - a.sc; });
+  var out = [], uc = {}, second = [], j, e;
+  for (j = 0; j < arr.length && out.length < want; j++){
+    e = arr[j];
+    if (!e.w && (uc[e.u] || 0) >= 3){ second.push(e); continue; }
+    uc[e.u] = (uc[e.u] || 0) + 1;
+    out.push(e);
+  }
+  for (j = 0; j < second.length && out.length < want; j++) out.push(second[j]);
+  out.sort(function(a, b){ return v56Hard(Q[a.i]) - v56Hard(Q[b.i]); });
+  var res = [];
+  for (j = 0; j < out.length; j++) res.push(out[j].i);
+  return res;
+}
+/* 核心：按科目配额 + 科内按薄弱度选题 */
+function v56Pick(ids, num){
+  var buckets = {}, order = [], i, qd, bk, B, st, boost, w, cnt, quota, left, j;
+  for (i = 0; i < ids.length; i++){
+    qd = Q[ids[i]];
+    if (!qd) continue;
+    bk = v56QSub(qd);
+    if (!buckets[bk]){ buckets[bk] = {k: bk, ids: [], acc: null, w: 0.7}; order.push(bk); }
+    buckets[bk].ids.push(ids[i]);
+  }
+  cnt = order.length;
+  if (!cnt) return {list: [], plan: []};
+  st = v56Stats(); boost = v56AiBoost();
+  for (i = 0; i < cnt; i++){
+    bk = order[i]; B = buckets[bk];
+    B.acc = st[bk] ? st[bk].acc : null;
+    w = (B.acc === null) ? 0.78 : (1.1 - B.acc);
+    if (w < 0.18) w = 0.18;
+    if (st[bk] && st[bk].acc7 !== null && st[bk].acc7 < 0.65) w += 0.15;
+    if (boost[bk]) w += 0.2;
+    B.w = w;
+  }
+  quota = {};
+  var minQ = Math.max(1, Math.round(num * 0.25));
+  if (minQ * cnt > num) minQ = Math.floor(num / cnt);
+  if (minQ < 1) minQ = (num >= cnt) ? 1 : 0;
+  left = num;
+  for (i = 0; i < cnt; i++){
+    bk = order[i];
+    quota[bk] = Math.min(minQ, buckets[bk].ids.length);
+    left -= quota[bk];
+  }
+  var cap = Math.ceil(num * 0.6);
+  if (cap < minQ) cap = minQ;
+  var guard = 0;
+  while (left > 0 && guard < 400){
+    guard++;
+    var best = -1, bi = '';
+    for (i = 0; i < cnt; i++){
+      bk = order[i]; B = buckets[bk];
+      if (quota[bk] >= B.ids.length) continue;
+      if (quota[bk] >= cap) continue;
+      var sc = B.w * (1 + Math.random() * 0.3);
+      if (sc > best){ best = sc; bi = bk; }
+    }
+    if (bi === '') break;
+    quota[bi]++;
+    left--;
+  }
+  var ord = order.slice(0);
+  ord.sort(function(a, b){ return buckets[b].w - buckets[a].w; });
+  var list = [], plan = [];
+  for (i = 0; i < ord.length; i++){
+    bk = ord[i];
+    var want = quota[bk];
+    if (!want) continue;
+    var sel = v56Rank(buckets[bk].ids, want);
+    for (j = 0; j < sel.length; j++) list.push(sel[j]);
+    plan.push({k: bk, n: sel.length, acc: buckets[bk].acc});
+  }
+  return {list: list, plan: plan};
+}
+/* 首页那行「今日重点」 */
+function v56FocusLine(){
+  var n = el('focusLine');
+  if (!n) return;
+  var r = null;
+  try{
+    var p = pickScope();
+    var ids = scopeIds(p.st, p.sub, p.u);
+    var num = (p.num > 0) ? p.num : Math.min(20, ids.length);
+    if (ids.length && num > 0) r = v56Pick(ids, num);
+  }catch(e){ r = null; }
+  if (!r || !r.plan.length){ n.innerHTML = ''; return; }
+  var seg = [], i, h = '今天重点：', weak = '', mw = 0;
+  for (i = 0; i < r.plan.length; i++) seg.push(r.plan[i].k + ' <b>' + r.plan[i].n + '</b> 题');
+  h += seg.join(' · ');
+  for (i = 0; i < r.plan.length; i++){
+    if (r.plan[i].acc !== null && r.plan[i].acc < 0.75 && (1 - r.plan[i].acc) > mw){
+      mw = 1 - r.plan[i].acc; weak = r.plan[i].k;
+    }
+  }
+  if (weak) h += '　·　' + weak + '偏弱，多练';
+  h += '<span class="fsrc">按能力评估 / 最近 7 天 / AI 学情自动配的，弱科先补、别的也不丢</span>';
+  n.innerHTML = h;
+}
+
+/* ---- 开始练习：换成按学情出题 ---- */
+function startPractice(){
+  var p = pickScope();
+  PICK.st = p.st; PICK.sub = p.sub; PICK.u = p.u; PICK.num = p.num;
+  PICKMODE = 'kid';
+  initAudio(); loadVoices();
+  var msg = checkLimit();
+  if (msg){ alert(msg); return; }
+  aiFetchBank(false);
+  S.set.level = p.st;
+  saveS();
+  var ids = scopeIds(p.st, p.sub, p.u);
+  if (!ids.length){ alert('这个范围还没有题，换一个试试。'); return; }
+  if (p.num > 0){
+    var r = v56Pick(ids, p.num);
+    if (r.list.length){ V56.last = r.plan; startRound(r.list); return; }
+  }
+  startRound(shuffle(ids));
+}
+
+/* ---- 首页：加「今日重点」一行 ---- */
+function renderHome(){
+  var d = day();
+  el('stN').innerHTML = d.n;
+  el('stA').innerHTML = d.n > 0 ? Math.round(d.c / d.n * 100) + '%' : '--';
+  el('stD').innerHTML = streak();
+  var nm = S.child.name || '小朋友';
+  el('hiTx').innerHTML = '你好，' + nm;
+  el('avaTx').innerHTML = avaView();
+  var wc = wrongCount(), wn = el('wrongNum');
+  wn.innerHTML = wc;
+  wn.className = wc > 0 ? 'on' : '';
+  var lvTxt = S.set.level === 'p' ? '一年级'
+            : (S.set.level === 'all' ? '混合同步' : stageNameOf(S.set.level || 'k'));
+  el('bankLine').innerHTML = '题库 ' + practiceCount() + ' 道 · ' + lvTxt +
+      (AI.added > 0 ? ' · AI 新增 ' + AI.added + ' 道' : '');
+  renderGoal();
+  subInit();
+  if (el('rewNum')) el('rewNum').innerHTML = ptGet();
+  wkRender();
+  v56FocusLine();
+}
+
+/* ---- 错题本：只报数量与占比 ---- */
+function renderWrong(){
+  var box = el('wrongList');
+  if (!box) return;
+  var wc = wrongCount(), tot = S.total || 0;
+  var pct = tot ? Math.round(wc / tot * 100) : 0;
+  var names = ['语文', '数学', '认知'], h = '', rows = '', i, k, qd, g;
+  var WN = {};
+  for (k in S.wrong){
+    if (!S.wrong[k] || !S.wrong[k].n) continue;
+    qd = Q[parseInt(k, 10)];
+    g = qd ? grp(qd) : '语文';
+    WN[g] = (WN[g] || 0) + 1;
+  }
+  subInit();
+  for (i = 0; i < names.length; i++){
+    k = names[i];
+    var sn = (S.sub[k] && S.sub[k].n) || 0;
+    var wn = WN[k] || 0;
+    if (!sn && !wn) continue;
+    var pp = sn ? Math.round(wn / sn * 100) : 0;
+    rows += '<div class="wrow"><span class="wn">' + k + '</span>' +
+            '<i class="wbar"><u style="width:' + Math.min(100, pp) + '%"></u></i>' +
+            '<em>' + wn + ' 道 · ' + (sn ? (pp + '%') : '—') + '</em></div>';
+  }
+  if (wc > 0){
+    h += '<div class="wsum">' +
+         '<div class="wbox"><b>' + wc + '</b><span>道错题</span></div>' +
+         '<div class="wbox"><b>' + pct + '%</b><span>占总做题 ' + tot + ' 道</span></div>' +
+         '</div>' +
+         '<div class="wstip">这里只报数量，不列题目。想练就点下面的「练这些错题」。</div>';
+    if (rows) h += '<div class="wsub">分科目看</div>' + rows;
+  } else {
+    h += '<div class="empty">还没有错题，做几轮再来看看</div>';
+  }
+  box.innerHTML = h;
+  if (el('wrongPractice'))
+    el('wrongPractice').innerHTML = (wc > 0) ? ('练这些错题（' + wc + ' 题）') : '练这些错题';
+}
+
+/* ---- 学习报告里的「最该补的地方」：只报单元和正确率 ---- */
+function v56WeakUnits(){
+  var arr = [], k, u, rate, info;
+  if (!S.study) return arr;
+  for (k in S.study){
+    u = S.study[k];
+    if (!u || !u.n || u.n < 3) continue;
+    rate = u.c / u.n;
+    if (rate >= 0.72) continue;
+    info = unitInfo(k);
+    arr.push({id: k, name: info ? info.name : k, rate: rate, n: u.n});
+  }
+  arr.sort(function(a, b){ return a.rate - b.rate; });
+  return arr;
+}
+function v56PracticeUnits(list){
+  var ids = [], i, k, uid;
+  for (i = 0; i < list.length && i < 4; i++){
+    uid = list[i].id;
+    for (k = 0; k < Q.length; k++){
+      if (Q[k].unit === uid && Q[k].lv !== 'zx') ids.push(k);
+    }
+  }
+  if (!ids.length){ alert('这几处还没有配套题，先做别的吧'); return; }
+  initAudio();
+  var r = v56Pick(ids, Math.min(S.set.round || 20, ids.length));
+  if (!r.list.length) return;
+  V56.last = r.plan;
+  startRound(r.list);
+}
+function renderReport(){
+  subInit();
+  var d = day(), tot = S.total || 0, rt = S.totalRight || 0;
+  var acc = tot ? Math.round(rt / tot * 100) + '%' : '--';
+  var h = '';
+  h += '<div class="card">' +
+       '<div class="row"><div class="k">今日</div><div class="k">' + d.n + ' 题 · ' +
+         (d.n ? Math.round((d.c || 0) / d.n * 100) : 0) + '%</div></div>' +
+       '<div class="row"><div class="k">累计</div><div class="k">' + tot + ' 题 · ' + acc + '</div></div>' +
+       '<div class="row"><div class="k">连续天数</div><div class="k">' + streak() + ' 天</div></div>' +
+       '<div class="row"><div class="k">小游戏</div><div class="k">' + gamesTotal() + ' 场</div></div>' +
+       '<div class="row"><div class="k">错题本</div><div class="k">' + wrongCount() + ' 题</div></div>' +
+       '</div>';
+  h += '<div class="sec-t">能力评估</div><div class="card">' + evalRowsHTML() + '</div>';
+  h += '<div class="sec-t">最近 7 天</div><div class="card"><div class="weekbars">' + weekHTML() + '</div></div>';
+  var wk = v56WeakUnits(), nw = wk.length > 4 ? 4 : wk.length, i;
+  if (nw){
+    h += '<div class="sec-t">最该补的地方</div><div class="card">';
+    for (i = 0; i < nw; i++){
+      h += '<div class="wrow"><span class="wn">' + wk[i].name + '</span>' +
+           '<i class="wbar"><u style="width:' + Math.round(wk[i].rate * 100) + '%"></u></i>' +
+           '<em>' + Math.round(wk[i].rate * 100) + '%</em></div>';
+    }
+    h += '<div class="wstip">按单元正确率排的，不列具体题目。</div>' +
+         '<button class="act sec" id="repWeakGo" style="margin-top:10px;width:100%">就练这几处（' + nw + ' 个点）</button>' +
+         '</div>';
+  }
+  h += '<div style="height:16px"></div>';
+  h += '<div class="sec-t">AI 学情分析</div><div class="card">' +
+       '<div class="d" id="aiEvalTx">' + (AI.ev || '点下面按钮，让 AI 看一遍最近的对错和答题速度。') + '</div>' +
+       '<button class="act sec" id="aiEvalBtn" style="margin-top:8px;width:100%">让 AI 分析一下</button>' +
+       '</div>';
+  el('repBody').innerHTML = h;
+  var _ae = el('aiEvalBtn');
+  if (_ae) _ae.onclick = aiEvalRun;
+  var _wg = el('repWeakGo');
+  if (_wg) _wg.onclick = function(){ v56PracticeUnits(wk); };
+}
+
+/* ---- AI 学情分析：把结构化方向留下来，给选题加权 ---- */
+function aiEvalRun(){
+  var tx = el('aiEvalTx');
+  if (!aiUsable()){
+    if (tx) tx.innerHTML = '没连上 AI。确认有网络，再点「AI 体检」修一下通道。';
+    return;
+  }
+  if (tx) tx.innerHTML = 'AI 正在看数据…'; else if (window.toast) toast('AI 正在分析，稍等几秒');
+  var d = aiQ({d: JSON.stringify(aiStuInfo())});
+  xget(aiEp() + '/api/ai/eval?' + d, function(t){
+    var j = jsonOf(t);
+    if (!j || !j.ok){
+      if (tx) tx.innerHTML = '分析失败：' + ((j && j.msg) ? j.msg : 'AI 服务没响应');
+      return;
+    }
+    var h = '<b>' + (j.text || '') + '</b>', i;
+    if (j.dirs && j.dirs.length){
+      for (i = 0; i < j.dirs.length; i++){
+        h += '<div style="margin-top:6px">· ' +
+             (j.dirs[i].area ? '[' + j.dirs[i].area + '] ' : '') +
+             (j.dirs[i].act || '') + '</div>';
+      }
+    }
+    AI.ev = h;
+    AI.evd = (j.dirs && j.dirs.length) ? j.dirs : [];
+    if (tx) tx.innerHTML = h;
+  }, 45000);
+}
+
+/* ---- 读表：大字当前句 + 慢读 + 只读没掌握的 ---- */
+function v56TbNow(){
+  var items = tbItems(), x = el('tbNowX'), v = el('tbNowV'), d = el('tbNowD'), i = TB.i;
+  if (!x) return;
+  if (i < 0 || i >= items.length){
+    x.innerHTML = '准备好了吗';
+    v.innerHTML = '点格子，或按下面播放键，老师读一句你跟一句';
+    if (d) d.innerHTML = '本组共 ' + items.length + ' 句';
+    return;
+  }
+  var it = items[i], done = 0, j, key;
+  x.innerHTML = it.x;
+  v.innerHTML = it.v;
+  for (j = 0; j < items.length; j++){
+    key = TB.k + '|' + TB.g + '|' + j;
+    if (S.tblD && S.tblD[key]) done++;
+  }
+  if (d) d.innerHTML = '第 ' + (i + 1) + ' / ' + items.length + ' 句　·　已读 ' + done;
+}
+function tbProg(){
+  var items = tbItems(), n = items.length, c = 0, i;
+  for (i = 0; i < n; i++){
+    if (S.tblD && S.tblD[TB.k + '|' + TB.g + '|' + i]) c++;
+  }
+  if (el('tbCnt')) el('tbCnt').innerHTML = '已读 ' + c + ' / ' + n + ' 句' + (c >= n && n ? ' · 已读完' : '');
+  if (el('tbFill')) el('tbFill').style.width = (n ? Math.round(c / n * 100) : 0) + '%';
+}
+function tbRender(){
+  var T = TBL[tbIdx(TB.k)], g = tbGroup(), i, h, key;
+  /* v56：进组先落在第一句还没读的地方，不用从头再听一遍 */
+  if (TB.i < 0 && S.tblD){
+    for (i = 0; i < g.items.length; i++){
+      if (!S.tblD[TB.k + '|' + TB.g + '|' + i]){ TB.i = i; break; }
+    }
+  }
+  h = '';
+  for (i = 0; i < TBL.length; i++){
+    h += '<button class="tb' + (TBL[i].k === TB.k ? ' on' : '') + '" data-k="' + TBL[i].k + '">' +
+         TBL[i].n + '</button>';
+  }
+  el('tbTabs').innerHTML = h;
+  h = '';
+  for (i = 0; i < T.gs.length; i++){
+    h += '<button class="sb' + (i === TB.g ? ' on' : '') + '" data-g="' + i + '">' + T.gs[i].t + '</button>';
+  }
+  el('tbSubs').innerHTML = h;
+  el('tbName').innerHTML = T.n + ' · ' + g.t;
+  h = '';
+  for (i = 0; i < g.items.length; i++){
+    key = TB.k + '|' + TB.g + '|' + i;
+    h += '<div class="tcell' + (i === TB.i ? ' on' : '') + (S.tblD && S.tblD[key] ? ' ok' : '') +
+         '" data-i="' + i + '">' + g.items[i].x +
+         (g.items[i].cn ? '<span class="cn">' + g.items[i].cn + '</span>' : '') + '</div>';
+  }
+  el('tbGrid').innerHTML = h;
+  tbProg();
+  v56TbNow();
+}
+function tbHi(i){
+  var g = el('tbGrid');
+  if (!g) return;
+  for (var j = 0; j < g.children.length; j++){
+    var b = g.children[j], c = String(b.className || '');
+    if (c.indexOf('tcell') < 0) continue;
+    var base = 'tcell' + (c.indexOf('ok') >= 0 ? ' ok' : '');
+    b.className = (String(b.getAttribute('data-i')) === String(i)) ? (base + ' on') : base;
+  }
+  v56TbNow();
+}
+function tbStep(){
+  if (!TB.on) return;
+  var items = tbItems(), n = items.length, tok = TB.tok, i, guard = 0;
+  if (TB.only){
+    while (TB.i < n && guard++ < n && S.tblD && S.tblD[TB.k + '|' + TB.g + '|' + TB.i]) TB.i++;
+  }
+  if (TB.i >= n){
+    if (TB.loop && !TB.only){ TB.i = 0; } else {
+      tbStop();
+      setTimeout(function(){
+        if (el('tbl') && String(el('tbl').className).indexOf('on') >= 0) tbqStart();
+      }, 520);
+      return;
+    }
+  }
+  i = TB.i;
+  tbHi(i);
+  var rep = 0;
+  function once(){
+    if (!TB.on || tok !== TB.tok) return;
+    var it = items[i];
+    if (!it){ tbStop(); return; }
+    sayOne(it.v, function(){
+      if (!TB.on || tok !== TB.tok) return;
+      rep++;
+      if (rep < TB.rep){ setTimeout(once, 420); return; }
+      tbMark(i);
+      TB.i++;
+      setTimeout(tbStep, TB.gap);
+    });
+  }
+  once();
+}
+/* 慢读：片段调播放速度，设备声调 rate（都只在读表页生效） */
+function applyVoice(u){
+  var p = vprof();
+  u.rate = p.rate * (V56.slow ? 0.72 : 1);
+  u.pitch = p.pitch;
+  return u;
+}
+function sayPlay(a, u0, txt, cb){
+  var done = false, started = 0;
+  function fin(){ if (done) return; done = true; if (cb) cb(); }
+  a.onended = fin;
+  a.onplaying = function(){ started = 1; };
+  a.onerror = function(){
+    if (done) return; done = true;
+    try{ delete CYDB.url[u0]; }catch(e4){}
+    try{ VS.bad[u0] = 1; }catch(e2){}
+    try{ delete VS.c[u0]; }catch(e3){}
+    speakDev(txt, cb);
+  };
+  VS.el = a;
+  try{
+    try{ a.playbackRate = V56.slow ? 0.72 : 1; }catch(e7){}
+    a.currentTime = 0;
+    var p = a.play();
+    if (p && p['catch']) p['catch'](function(){ if (!done){ done = true; speakDev(txt, cb); } });
+  }catch(e){ if (!done){ done = true; speakDev(txt, cb); } }
+  setTimeout(function(){
+    if (done || started) return;
+    if (a.currentTime > 0 || a.readyState >= 3) return;
+    try{ a.pause(); }catch(e1){}
+    if (VS.el === a) VS.el = null;
+    done = true;
+    speakDev(txt, cb);
+  }, 950);
+}
+
+/* ---- 收尾绑定（DOM 解析完再挂） ---- */
+function sndDiag(){
+  var tx = el('sndDiagTx');
+  function put(t){ if (tx) tx.innerHTML = t; }
+  put('正在试：包里的一段真人语音…');
+  var moved = 0;
+  function ttsTest(){
+    if (!window.speechSynthesis){ put('这台设备没有「设备朗读」'); return; }
+    var started = 0;
+    var u = new SpeechSynthesisUtterance('橙芽学堂，声音测试');
+    u.lang = 'zh-CN';
+    if (zhVoice) u.voice = zhVoice;
+    u.onstart = function(){
+      started = 1;
+      put('真人语音 + 设备朗读都正常。仍然没声音就查三处：侧边静音开关、音量、设置里的中文语音');
+    };
+    u.onend = function(){
+      if (!started) put('设备朗读没启动。多半是①侧边静音开关打开了 ②设置里没装中文语音（设置→辅助功能→朗读内容→声音）');
+    };
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    setTimeout(function(){
+      try{ window.speechSynthesis.resume(); window.speechSynthesis.speak(u); }catch(e2){ put('设备朗读调用失败'); }
+    }, 80);
+  }
+  try{
+    var a = new Audio((typeof AUDROOT === 'string' ? AUDROOT : '') + 'aud16/clip/clip_n0_a.mp3');
+    a.setAttribute('playsinline', '');
+    a.volume = 0.3;
+    a.onplaying = function(){ if (moved) return; moved = 1; put('真人语音正常。再试设备朗读…'); ttsTest(); };
+    a.onerror = function(){ if (moved) return; moved = 1; put('真人语音取不到（路径或网络）。再试设备朗读…'); ttsTest(); };
+    var p = a.play();
+    if (p && p['catch']) p['catch'](function(){ if (!moved){ moved = 1; put('真人语音被系统拦住（要先点一下屏幕）。再试设备朗读…'); ttsTest(); } });
+    setTimeout(function(){ if (!moved){ moved = 1; put('真人语音没有出声。再试设备朗读…'); ttsTest(); } }, 1500);
+  }catch(e){ ttsTest(); }
+}
+function v56Init(){
+  if (el('sndDiag')) el('sndDiag').onclick = sndDiag;
+  try{
+    if (window.speechSynthesis && !speechSynthesis.__v56){
+      speechSynthesis.__v56 = 1;
+      speechSynthesis.onvoiceschanged = function(){ loadVoices(); };
+    }
+  }catch(eV){}
+  if (el('tbSlow')) el('tbSlow').onclick = function(){
+    V56.slow = V56.slow ? 0 : 1;
+    this.className = 'tbt' + (V56.slow ? ' on' : '');
+    this.innerHTML = V56.slow ? '慢速跟读' : '正常速度';
+    var items = tbItems(), i = (TB.i >= 0 && TB.i < items.length) ? TB.i : 0;
+    if (items[i]) sayOne(items[i].v, null);
+  };
+  if (el('tbOnly')) el('tbOnly').onclick = function(){
+    V56.only = V56.only ? 0 : 1;
+    TB.only = V56.only;
+    this.className = 'tbt' + (V56.only ? ' on' : '');
+    this.innerHTML = V56.only ? '只读没掌握的' : '全组都要读';
+    v56TbNow();
+  };
+  if (el('tbRep')) el('tbRep').onclick = function(){
+    var items = tbItems(), i = (TB.i >= 0 && TB.i < items.length) ? TB.i : 0;
+    if (items[i]) sayOne(items[i].v, null);
+  };
+  if (el('againBtn')){
+    el('againBtn').onclick = function(){ initAudio(); startPractice(); };
+  }
+  v56FocusLine();
+}
+if (document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', v56Init, false);
+} else {
+  v56Init();
+}
+
 </script>
+
+<style id="v56css">
+/* ===== v56：今日重点 / 错题本只报数 / 读表大字与慢读 ===== */
+.focusline{margin:10px 2px 0;font-size:13px;line-height:1.7;color:#7b8aa3;text-align:center}
+.focusline b{color:#2c63f5;font-weight:900;font-size:14px}
+.focusline .fsrc{display:block;font-size:11px;color:#9aa7bd;margin-top:3px}
+html.night .focusline{color:#9db0cd}
+html.night .focusline .fsrc{color:#7b8ca6}
+
+.wsum{display:-webkit-flex;display:flex;margin:6px -5px 2px}
+.wbox{-webkit-flex:1;flex:1;margin:0 5px;text-align:center;padding:18px 8px;border-radius:18px;
+ background:-webkit-linear-gradient(150deg,#f2f7ff,#eff9f6);background:linear-gradient(150deg,#f2f7ff,#eff9f6)}
+.wbox b{display:block;font-size:40px;font-weight:900;color:#16233b;line-height:1.1}
+.wbox span{display:block;font-size:12px;color:#7b8aa3;margin-top:6px;font-weight:700}
+html.night .wbox{background:rgba(255,255,255,.06)}
+html.night .wbox b{color:#e8eefb}
+html.night .wbox span{color:#93a2bb}
+.wstip{font-size:12px;color:#8a97ad;line-height:1.7;margin:12px 2px 0}
+.wsub{font-size:13px;font-weight:900;color:#5a6b85;margin:16px 2px 2px}
+.wrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:10px 2px}
+.wrow .wn{font-size:14px;font-weight:800;color:#33415c;min-width:76px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbar{-webkit-flex:1;flex:1;height:10px;border-radius:99px;background:rgba(22,35,59,.10);
+ margin:0 10px;overflow:hidden}
+.wbar u{display:block;height:100%;border-radius:99px;text-decoration:none;
+ background:-webkit-linear-gradient(90deg,#ffb15e,#ff6a5d);background:linear-gradient(90deg,#ffb15e,#ff6a5d)}
+.wrow em{font-style:normal;font-size:13px;color:#7b8aa3;min-width:88px;text-align:right}
+html.night .wrow .wn{color:#dfe8f7}
+html.night .wbar{background:rgba(255,255,255,.12)}
+
+.tbnow{margin:12px 0 0;padding:16px 14px 14px;border-radius:22px;text-align:center;
+ background:-webkit-linear-gradient(165deg,#eff5ff,#f1fbf7);background:linear-gradient(165deg,#eff5ff,#f1fbf7);
+ box-shadow:0 14px 32px -22px rgba(40,70,140,.8)}
+.tbnow .tbnowx{font-size:36px;font-weight:900;color:#16233b;letter-spacing:1px;line-height:1.15}
+.tbnow .tbnov{font-size:16px;font-weight:800;color:#41506b;margin-top:8px;line-height:1.5}
+.tbnow .tbnod{font-size:12px;color:#8a97ad;margin-top:6px}
+.tbtools{display:-webkit-flex;display:flex;margin:10px -5px 0}
+.tbt{-webkit-flex:1;flex:1;margin:0 5px;border:1px solid rgba(22,35,59,.12);background:#fff;
+ border-radius:14px;padding:11px 2px;font-family:inherit;font-size:13px;font-weight:800;color:#4a5b78;
+ -webkit-tap-highlight-color:transparent}
+.tbt.on{background:#16233b;color:#fff;border-color:#16233b}
+html.night .tbnow{background:rgba(255,255,255,.05);box-shadow:none}
+html.night .tbnow .tbnowx{color:#e8eefb}
+html.night .tbnow .tbnov{color:#c3d2e8}
+html.night .tbnow .tbnod{color:#8b9dba}
+html.night .tbt{background:rgba(255,255,255,.06);color:#c3d2e8;border-color:rgba(255,255,255,.12)}
+html.night .wstip{color:#8b9dba}
+html.night .wsub{color:#b9c8e0}
+
+</style>
 
 <!-- v27：手机查看地址 → 弹二维码，手机扫一下就进家长端 -->
 <div class="qrmask" id="qrMask" onclick="qrHide()">
