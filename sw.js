@@ -3,7 +3,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-58-13';
+var VER = 'cy-59-2';
 var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
@@ -140,10 +140,24 @@ self.addEventListener('fetch', function (e) {
   /* v52：云端资料库的 JSON 不能走「回落到 student.html」这条路——
      拿不到就该真报错，页面据此用本机基础库，而不是把一段 HTML 当题库解析。 */
   var isData = /\/data\/(index|q|les)\.json$/.test(p);
+  /* v60：目录/版本号这类 JSON 只要带 fresh=1 或 bld=，就强制走网络，绝不回落到旧缓存。
+     之前家长端 ?t= 换 URL，SW 用 ignoreSearch 命中了旧 parent_data.json，
+     结果学段/册/课全是空的。 */
+  var isCatalog = isData || /parent_data\.json$/.test(p) || /app_ver\.json$/.test(p);
+  var forceNew = /(?:fresh=1|bld=)/.test(url.search);
+  if (isCatalog && forceNew) {
+    e.respondWith(
+      withTimeout(req, 12000).then(function (res) { return res; })['catch'](function () {
+        return new Response('{"offline":1}', { status: 503,
+          headers: { 'Content-Type': 'application/json;charset=utf-8' } });
+      })
+    );
+    return;
+  }
 
-  /* 页面与 JSON：先网后缓存，4.5 秒没回来就用本地那份 */
+  /* 页面与 JSON：先网后缓存；目录类给 10 秒，页面 4.5 秒 */
   e.respondWith(
-    withTimeout(req, 4500).then(function (res) {
+    withTimeout(req, isCatalog ? 10000 : 4500).then(function (res) {
       if (res && res.ok && res.status === 200) {
         try {
           caches.open(CORE_CACHE).then(function (c) { c.put(req, res.clone()); });
