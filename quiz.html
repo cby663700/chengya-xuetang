@@ -11464,12 +11464,16 @@ function fidBoot(){
   window.__FIDASKED = 1;
   fidAsk('new');
 }
-if (el('fidGo')) el('fidGo').onclick = fidSave;
-if (el('fidLater')) el('fidLater').onclick = function(){ fidHide(); toast('随时可以在个人中心里设置档案号'); };
-if (el('fidEdit')) el('fidEdit').onclick = function(){ fidAsk('edit'); };
+/* 弹层在页面尾部才出现，这里不能直接绑（绑定代码跑得比弹层早）——统一在开机后 fidWire 里绑 */
+function fidWire(){
+  if (el('fidGo')) el('fidGo').onclick = fidSave;
+  if (el('fidLater')) el('fidLater').onclick = function(){ fidHide(); toast('随时可以在个人中心里设置档案号'); };
+  if (el('fidEdit')) el('fidEdit').onclick = function(){ fidAsk('edit'); };
+}
 
 /* ---------- 启动 ---------- */
 loadS();
+fidWire();
 /* v22：上次是离线做的题，开机 4 秒后自动补一次（有网就成，没网就继续等） */
 if (S.pend) setTimeout(function(){ syncPush(true); }, 4000);
 if (!S.set.level) S.set.level = 'k';
