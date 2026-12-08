@@ -4295,7 +4295,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v58';
-var APP_BUILD = 202612082300;
+var APP_BUILD = 202612082330;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -11711,6 +11711,10 @@ function fidCopy(){
 function fidBoot(){
   if (S.fid){ fidReg(); fidRow(); return; }
   if (window.__FIDASKED) return;
+  /* 点过「先不设」：7 天内不再弹 */
+  try{
+    if (S.fidLaterT && ((new Date()).getTime() - S.fidLaterT) < 7 * 86400000) return;
+  }catch(eL){}
   window.__FIDASKED = 1;
   fidAsk('new');
 }
@@ -11728,8 +11732,10 @@ function fidManual(){
   try{ el('fidIn').focus(); }catch(e){}
 }
 function fidLaterTap(){
+  /* 点了「先不设」就 7 天内不再弹，别每次开都拦一遍 */
+  try{ S.fidLaterT = (new Date()).getTime(); saveS(); }catch(e){}
   fidHide();
-  toast('随时可以在个人中心里设置档案号');
+  toast('已跳过，7 天内不再提醒；需要时去个人中心「设置/更换」');
 }
 function fidWire(){
   /* 去重：同一控件 600 毫秒内只认一次（touchend + click 会连着来两发） */
@@ -13758,7 +13764,7 @@ html.night .wsub{color:#b9c8e0}
   </div>
   <div class="fidmanual"><span id="fidManualT" onclick="try{fidManual()}catch(e){}">已有旧档号？手动填写</span></div>
   <button class="fidghost" id="fidGo2" type="button" style="display:none;width:100%;margin-top:8px" onclick="try{fidSave()}catch(e){fidErr('JS错误：'+e.message)}">用这个旧档号</button>
-  <div class="fidlater" id="fidLater" onclick="try{fidLaterTap()}catch(e){}">先不设，下次再说</div>
+  <div class="fidlater" id="fidLater" onclick="try{fidLaterTap()}catch(e){}">先不设（7 天内不再提醒）</div>
  </div>
 </div>
 <div class="qrmask" id="qrMask" onclick="qrHide()">
