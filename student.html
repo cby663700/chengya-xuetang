@@ -2875,6 +2875,68 @@ html.night .fbmsg{color:#93a6bd}
 #cySplash .css{margin-top:8px;font-size:13px;color:#6b7c92}
 #cySplash.off{opacity:0;pointer-events:none}
 </style>
+<div id="cyReBtn" role="button" aria-label="刷新页面"><span>⟳</span></div>
+<style>
+#cyReBtn{position:fixed;right:10px;bottom:210px;width:42px;height:42px;border-radius:50%;z-index:9400;
+ background:rgba(255,255,255,.92);color:#3b5aa6;font-size:22px;line-height:42px;text-align:center;font-weight:700;
+ box-shadow:0 6px 16px rgba(31,58,120,.22);border:1px solid rgba(91,131,255,.35);opacity:.9;
+ -webkit-user-select:none;user-select:none;cursor:pointer;display:none}
+#cyReBtn span{display:block;line-height:40px}
+#cyReBtn:active{opacity:.6}
+</style>
+<script>
+(function(){
+  var btn = document.getElementById('cyReBtn');
+  var tm = 0, long = 0;
+  function hard(){
+    try{
+      if (window.caches && caches.keys) {
+        caches.keys().then(function(ks){
+          for (var i = 0; i < ks.length; i++){ try{ caches['delete'](ks[i]); }catch(e){} }
+        })['catch'](function(){});
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function(rs){
+          for (var i = 0; i < rs.length; i++){ try{ rs[i].unregister(); }catch(e){} }
+        })['catch'](function(){});
+      }
+    }catch(e){}
+    setTimeout(function(){ try{ location.reload(); }catch(e2){} }, 250);
+  }
+  function bind(){
+    if (!btn) return;
+    btn.onmouseenter = null;
+    var pr = function(e){ long = 0; try{ clearTimeout(tm); }catch(x){}; tm = setTimeout(function(){ long = 1; hard(); }, 1200); };
+    var up = function(e){ try{ clearTimeout(tm); }catch(x){}; if (long) return; try{ location.reload(); }catch(x){} };
+    if (btn.addEventListener){
+      btn.addEventListener('touchstart', pr, false);
+      btn.addEventListener('touchend', up, false);
+      btn.addEventListener('touchcancel', function(){ try{ clearTimeout(tm); }catch(x){} }, false);
+      btn.addEventListener('mousedown', pr, false);
+      btn.addEventListener('mouseup', up, false);
+    } else {
+      btn.onclick = function(){ location.reload(); };
+    }
+  }
+  bind();
+  var setBtn = document.getElementById('cyReSet');
+  if (setBtn){ setBtn.onclick = function(){ try{ location.reload(); }catch(e){} }; }
+  /* 只在进入正式界面后显示，封面页不挡“开始今天的学习” */
+  setInterval(function(){
+    if (!btn) return;
+    try{
+      var c = document.getElementById('cover');
+      var onC = c && (' ' + c.className + ' ').indexOf(' on ') > -1;
+      btn.style.display = onC ? 'none' : 'block';
+    }catch(e){ btn.style.display = 'block'; }
+  }, 700);
+  /* 设置页里的那一行，晚一点再绑一次，防早于 DOM */
+  var t0 = setTimeout(function(){
+    var sb = document.getElementById('cyReSet');
+    if (sb && !sb.onclick) sb.onclick = function(){ try{ location.reload(); }catch(e){} };
+  }, 2500);
+})();
+</script>
 <div id="bg"></div>
 <div id="nettip"><b>这个地址连不上家里电脑</b><span id="nettipTx">朗读和记录会用不了。请回首页重新扫码，或用 192.168.31.154:8090 打开。</span><i id="nettipX">×</i></div>
 
@@ -3633,6 +3695,8 @@ html.night .fbmsg{color:#93a6bd}
 
     <div class="sec-t">数据</div>
     <div class="card">
+      <div class="row"><div><div class="k">刷新页面</div><div class="d">卡住、白屏、点了没反应时点这里；长按右下角圆球 1.2 秒是强刷（会清缓存）</div></div>
+        <button class="iconbtn" id="cyReSet">刷新</button></div>
       <div class="row"><div><div class="k">重置今天</div><div class="d">题数、时长、轮数清零</div></div>
         <button class="iconbtn" id="resetToday">重置</button></div>
       <div class="row"><div><div class="k">清空错题本</div><div class="d">连同错题记录一起删</div></div>
@@ -4079,8 +4143,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v53';
-var APP_BUILD = 202612081200;
+var APP_VER = 'v54';
+var APP_BUILD = 202612081500;
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
