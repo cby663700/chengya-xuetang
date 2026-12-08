@@ -691,7 +691,7 @@ var LOCALHOST_SVC = (function(){
 /* v40：真正的云端后端。电脑关机后页面直接打 Netlify 函数，不再是「只能看」的快照。
    CY_API 由构建脚本写入；家里的 8090 / APK 内置服务仍然同源直连，最快。 */
 var CY_API = 'https://chengya-api.netlify.app';
-var P_BUILD = 202612082380;   /* v58fix7：家长端构建号，和儿童端同步 */
+var P_BUILD = 202612082420;   /* v58fix7：家长端构建号，和儿童端同步 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -732,6 +732,54 @@ var CLOUD_ERR = '';
 /* 8090 服务会把下面这行的占位换成真数据；Pages 或 APK 上换不了，就会报错被吃掉，DATA 留空走云快照 */
 try{ DATA = __SYNC__; }catch(e){ DATA = null; }
 var CLOUD_WAIT = !DATA;
+
+/* v59：云端快照只带做题记录，不带单元目录 / 作业册课；缺了就补回来，别把下拉框冲成空 */
+var CATALOG = {units:null, hw:null, manifest:null, rewards:null};
+function keepCat(d){
+  if (!d) return;
+  try{
+    if (d.units && d.units.stages && d.units.stages.length) CATALOG.units = d.units;
+    if (d.hw && d.hw.units && d.hw.units.length) CATALOG.hw = d.hw;
+    if (d.manifest && d.manifest.length) CATALOG.manifest = d.manifest;
+    if (d.rewards && d.rewards.length) CATALOG.rewards = d.rewards;
+  }catch(e){}
+}
+function mergeCat(d){
+  if (!d) d = {};
+  if (!d.units && CATALOG.units) d.units = CATALOG.units;
+  if (!d.hw && CATALOG.hw) d.hw = CATALOG.hw;
+  if (!d.manifest && CATALOG.manifest) d.manifest = CATALOG.manifest;
+  if (!d.rewards && CATALOG.rewards) d.rewards = CATALOG.rewards;
+  keepCat(d);
+  return d;
+}
+keepCat(DATA);
+
+/* v59：云端快照回来得早（接口先答），目录还没拉；这时单独补拉一次目录，别让下拉空着 */
+var CAT_TRY = false;
+function fetchCat(){
+  if (CAT_TRY) return;
+  if (DATA && DATA.units && DATA.units.stages && DATA.units.stages.length &&
+      DATA.hw && DATA.hw.units && DATA.hw.units.length) return;
+  CAT_TRY = true;
+  var x = new XMLHttpRequest();
+  x.open('GET', 'parent_data.json?t=' + new Date().getTime(), true);
+  x.timeout = 15000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    CAT_TRY = false;
+    if (x.status !== 200) return;
+    var c = null;
+    try{ c = JSON.parse(x.responseText); }catch(e){ return; }
+    if (!c) return;
+    keepCat(c);
+    DATA = mergeCat(DATA || {});
+    try{ render(DATA); renderDeep(); renderWork(); }catch(e){}
+    try{ pkFill(); }catch(e){}
+    try{ hwAll(); }catch(e){}
+  };
+  x.send();
+}
 
 function cloudBanner(){
   if (LOCALHOST_SVC) return;
@@ -776,7 +824,7 @@ function cloudTry(u, done){
     if (x.readyState !== 4) return;
     var ok = false;
     if (x.status === 200){
-      try{ DATA = JSON.parse(x.responseText); ok = true; }catch(e){ ok = false; }
+      try{ DATA = mergeCat(JSON.parse(x.responseText)); ok = true; }catch(e){ ok = false; }
     }
     done(ok);
   };
@@ -786,7 +834,7 @@ function cloudTry(u, done){
 function bootCloud(){
   /* 先看同目录（Pages 上就是它自己），拿不到再去 GitHub 上的那份（APK 内置页面走这条） */
   cloudTry('parent_data.json', function(ok){
-    if (ok){ CLOUD_WAIT = false; cloudBanner(); bootAll(); return; }
+    if (ok){ CLOUD_WAIT = false; cloudBanner(); bootAll(); try{ fetchCat(); }catch(e){} return; }
     cloudTry(CLOUD_JSON, function(ok2){
       CLOUD_WAIT = !DATA;
       cloudBanner();
@@ -843,7 +891,7 @@ function streak(days){
 }
 
 function render(d){
-  DATA = d || {};
+  DATA = mergeCat(d || {});
   var days = DATA.days || {}, sub = DATA.sub || {};
   var t = tk(new Date());
   var today = days[t] || {n:0, c:0, sec:0, g:0};
@@ -1204,12 +1252,13 @@ function loadXhr(n){
         try{ d = JSON.parse(x.responseText); }catch(e){ d = null; }
         if (d && d.ok){
           if (d.empty){ snapFallback(d); return; }
-          DATA = d;
+          DATA = mergeCat(d);
           CLOUD_WAIT = false;
           CLOUD_ERR = '';
           if (!LOCALHOST_SVC) cloudBanner();
           try{ render(d); }catch(e){}
           try{ renderDeep(); renderWork(); }catch(e){}
+          try{ fetchCat(); }catch(e){}
         }
       } else {
         if (n < 2){ setTimeout(function(){ loadXhr(n + 1); }, 800); return; }
@@ -1252,19 +1301,21 @@ function snapFallback(d){
       d.wrongCnt = (sd.wrong && Object.keys(sd.wrong).length) || 0;
       d.updated = Math.round((sd.ts || 0) / 1000) || (s.updated || 0);
       d.dayCount = dn;
-      DATA = d;
+      DATA = mergeCat(d);
       CLOUD_WAIT = false;
       CLOUD_ERR = '';
       if (!LOCALHOST_SVC) cloudBanner();
       try{ bindSay(BIND ? ('已绑定「' + (d.child || '这个孩子') + '」 · ' + BIND) : ('已读到儿童端最近一次数据 · ' + (d.child || '这个孩子'))); }catch(e){}
       try{ render(d); }catch(e){}
       try{ renderDeep(); renderWork(); }catch(e){}
+      try{ fetchCat(); }catch(e){}
       return;
     }
     bindSay(BIND ? '这个档号云端还没有记录：确认儿童端建过档，或者档号大小写对不上'
                  : '云端还没有收到儿童端的数据：让孩子在儿童端做几道题并保持联网，20 秒内自己会上来', 1);
-    DATA = d;
+    DATA = mergeCat(d);
     CLOUD_WAIT = false;
+    try{ fetchCat(); }catch(e){}
     try{ render(d); }catch(e){}
     try{ renderDeep(); renderWork(); }catch(e){}
     if (!BIND) try{ autoBind(); }catch(e){}
@@ -1410,12 +1461,13 @@ function pkStages(st){
   return out;
 }
 function pkFill(pre){
+  CAT = (DATA && DATA.units && DATA.units.stages) ? DATA.units.stages : [];
   var sS = document.getElementById('stPickSt'),
       bS = document.getElementById('stPickSub'),
       uS = document.getElementById('stPickUnit');
   var ps = pre ? pre.st : sS.value, pb = pre ? pre.sub : bS.value, pu = pre ? pre.u : uS.value;
   var h = '', i, j, k, ss, sb, sid, sbs, subs;
-  h = '<option value="all">混合（各年级都出）</option>';
+  h = '<option value="all">不限学段（全部年级）</option>';
   for (i = 0; i < CAT.length; i++) h += '<option value="' + CAT[i].id + '">' + CAT[i].name + '</option>';
   sS.innerHTML = h;
   sS.value = ps || 'k';
@@ -1681,7 +1733,8 @@ document.getElementById('rwSave').onclick = function(){
 /* ===== v27：课本作业与解析（老师视角，孩子端看不到） ===== */
 function hwUnits(){ return (DATA.hw && DATA.hw.units) || []; }
 /* v27：册的顺序必须是人教版的顺序（一上、一下、二上……），不能跟着数据来的先后乱排 */
-var HWORD = ['k','g1a','g1b','g2a','g2b','g3a','g3b','g4a','g4b','g5a','g5b','g6a','g6b'];
+var HWORD = ['k','g1a','g1b','g2a','g2b','g3a','g3b','g4a','g4b','g5a','g5b','g6a','g6b',
+  'j7a','j7b','j8a','j8b','j9a','j9b'];
 function hwVols(){
   var us = hwUnits(), out = [], seen = {}, i, j, t;
   for (i = 0; i < us.length; i++){
@@ -1735,11 +1788,10 @@ function hwRender(){
   }
   document.getElementById('hwBox').innerHTML = h;
 }
-if (!CLOUD_WAIT){
-  hwFillVol();
-  hwFillUnit();
-  hwRender();
+function hwAll(){
+  try{ hwFillVol(); hwFillUnit(); hwRender(); }catch(e){}
 }
+if (!CLOUD_WAIT){ hwAll(); }
 document.getElementById('hwVol').onchange = function(){ hwFillUnit(); hwRender(); };
 document.getElementById('hwUnit').onchange = hwRender;
 
