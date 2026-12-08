@@ -787,7 +787,7 @@ function fetchCat(){
   try{ pkFill(); }catch(e){}
   try{ hwAll(); }catch(e){}
   if (CAT_TRY >= 3) return;
-  var url = 'parent_data.json?fresh=1&bld=' + (typeof P_BUILD !== 'undefined' ? P_BUILD : 0) +
+  var url = 'parent_data_450.json?fresh=1&bld=' + (typeof P_BUILD !== 'undefined' ? P_BUILD : 0) +
             '&r=' + new Date().getTime();
   var x = new XMLHttpRequest();
   x.open('GET', url, true);
@@ -799,6 +799,27 @@ function fetchCat(){
   }
   x.onreadystatechange = function(){
     if (x.readyState !== 4) return;
+    if (x.status === 404 && !x._fb){
+      x._fb = 1;
+      var y = new XMLHttpRequest();
+      y.open('GET', 'parent_data.json?fresh=1&r=' + new Date().getTime(), true);
+      y.timeout = 12000;
+      y.onreadystatechange = function(){
+        if (y.readyState !== 4) return;
+        if (y.status !== 200){ retry(); return; }
+        var c2 = null;
+        try{ c2 = JSON.parse(y.responseText); }catch(e){ retry(); return; }
+        if (!c2 || !(c2.units && c2.units.stages && c2.units.stages.length)){ retry(); return; }
+        CAT_TRY = 0;
+        keepCat(c2); DATA = mergeCat(DATA || {});
+        try{ render(DATA); renderDeep(); renderWork(); }catch(e){}
+        try{ pkFill(); }catch(e){}
+        try{ hwAll(); }catch(e){}
+      };
+      y.onerror = retry; y.ontimeout = retry;
+      y.send();
+      return;
+    }
     if (x.status !== 200){ retry(); return; }
     var c = null;
     try{ c = JSON.parse(x.responseText); }catch(e){ retry(); return; }
