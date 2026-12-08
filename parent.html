@@ -312,6 +312,21 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
   .pfabIt:active{background:#1b2942}
   .pfabIt span{color:#8fa1bb}
 }
+
+/* v58fix8：刷新改长按 0.7 秒，防止误触（短按只提示不刷新） */
+.refresh{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.refresh .rfBar{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:width .7s linear;pointer-events:none;border-radius:3px}
+.refresh.holding{box-shadow:0 0 0 3px rgba(59,130,246,.22);transform:scale(.97)}
+.refresh::after{content:'长按';position:absolute;right:5px;bottom:1px;font-size:9px;line-height:1;color:rgba(22,35,59,.4);pointer-events:none}
+#pHoldTip{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:99;max-width:78vw;
+  padding:9px 14px;border-radius:12px;background:rgba(22,33,49,.94);color:#fff;font-size:13px;line-height:1.45;
+  box-shadow:0 8px 22px rgba(8,16,30,.28);opacity:0;transition:opacity .22s ease,transform .22s ease;pointer-events:none;text-align:center}
+body.dark #pHoldTip{background:rgba(240,246,255,.96);color:#16233b}
+
+.pfabIt{position:relative;overflow:hidden}
+.pfabIt .pfabBar{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#3b82f6,#22c55e);border-radius:3px;pointer-events:none}
+.pfabIt.holding{background:#eef4ff}
+.pfabIt.holding .pfabBar{width:100%;transition:width .7s linear}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="application-name" content="橙芽学堂">
@@ -332,7 +347,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
     <div class="t" id="tname">孩子的学习报告</div>
     <div class="s" id="tupd">正在读取…</div>
   </div>
-  <button class="refresh" onclick="load()">刷新</button>
+  <button class="refresh" id="rfHold">刷新<span class="rfBar"></span></button>
 </div>
 
 <div class="tabs">
@@ -676,7 +691,7 @@ var LOCALHOST_SVC = (function(){
 /* v40：真正的云端后端。电脑关机后页面直接打 Netlify 函数，不再是「只能看」的快照。
    CY_API 由构建脚本写入；家里的 8090 / APK 内置服务仍然同源直连，最快。 */
 var CY_API = 'https://chengya-api.netlify.app';
-var P_BUILD = 202612082370;   /* v58fix7：家长端构建号，和儿童端同步 */
+var P_BUILD = 202612082380;   /* v58fix7：家长端构建号，和儿童端同步 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -4715,7 +4730,7 @@ var qrcode = function() {
   <i class="pfabD"></i><i class="pfabD"></i><i class="pfabD"></i></button>
 <div class="pfabSheet" id="pfabSheet">
   <div class="pfabBox">
-    <div class="pfabIt" onclick="pfabDo('refresh')"><b>刷新数据</b><span>马上向云端拉一次</span></div>
+    <div class="pfabIt" data-hold="1" oncontextmenu="return false" ontouchstart="pfabHoldStart(this,event)" ontouchend="pfabHoldEnd(this,event)" onmousedown="pfabHoldStart(this,event)" onmouseup="pfabHoldEnd(this,event)"><b>刷新数据</b><span>按住 0.7 秒 · 马上向云端拉一次</span><i class="pfabBar"></i></div>
     <div class="pfabIt" onclick="pfabDo('fid')"><b>档案号 / 换档号</b><span id="pfabFidTx">当前：未绑定</span></div>
     <div class="pfabIt" onclick="pfabDo('task')"><b>布置任务</b><span>给孩子定今天做什么</span></div>
     <div class="pfabIt" onclick="pfabDo('work')"><b>作业与批改</b><span>拍照录入、按题拆时长</span></div>
@@ -4730,6 +4745,32 @@ var qrcode = function() {
 function pfabOpen(){
   var s = document.getElementById('pfabSheet');
   if (s) s.className = 'pfabSheet on';
+}
+var pfabTimer = null, pfabFired = false;
+function pfabHoldStart(it, ev){
+  if (ev && ev.preventDefault) ev.preventDefault();
+  pfabFired = false;
+  it.className += ' holding';
+  var bar = it.querySelector('.pfabBar');
+  if (bar){ bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth; bar.style.transition = 'width .7s linear'; bar.style.width = '100%'; }
+  if (pfabTimer) clearTimeout(pfabTimer);
+  pfabTimer = setTimeout(function(){
+    pfabTimer = null; pfabFired = true;
+    it.className = it.className.replace(/\s*holding/g, '');
+    pfabDo('refresh');
+    try{ var t = document.getElementById('pHoldTip'); if (t){ t.textContent = '已刷新'; t.style.opacity = '1'; t.style.transform = 'translate(-50%,0)'; clearTimeout(t._h); t._h = setTimeout(function(){ t.style.opacity = '0'; }, 1500); } }catch(e){}
+    setTimeout(pfabClose, 900);
+  }, 700);
+}
+function pfabHoldEnd(it, ev){
+  if (ev && ev.preventDefault) ev.preventDefault();
+  it.className = it.className.replace(/\s*holding/g, '');
+  var bar = it.querySelector('.pfabBar');
+  if (bar){ bar.style.transition = 'none'; bar.style.width = '0'; }
+  if (pfabTimer){ clearTimeout(pfabTimer); pfabTimer = null; }
+  if (!pfabFired){
+    try{ var t = document.getElementById('pHoldTip'); if (t){ t.textContent = '按住 0.7 秒才刷新'; t.style.opacity = '1'; t.style.transform = 'translate(-50%,0)'; clearTimeout(t._h); t._h = setTimeout(function(){ t.style.opacity = '0'; }, 1400); } }catch(e){}
+  }
 }
 function pfabClose(){
   var s = document.getElementById('pfabSheet');
@@ -4765,6 +4806,73 @@ function pfabDo(k){
 (function(){
   var f = document.getElementById('pVer');
   if (f) f.textContent = '家长端构建 ' + P_BUILD + ' · 和儿童端同一次构建';
+})();
+</script>
+
+<div id="pHoldTip">按住 0.7 秒再刷新 · 防止误触</div>
+<script>
+(function(){
+  var btn = document.getElementById('rfHold');
+  var tip = document.getElementById('pHoldTip');
+  if (!btn) return;
+  var bar = btn.querySelector ? btn.querySelector('.rfBar') : null;
+  var timer = null, fired = false, busy = false;
+
+  function say(txt, ms){
+    if (!tip) return;
+    tip.textContent = txt;
+    tip.style.opacity = '1';
+    tip.style.transform = 'translate(-50%,0)';
+    clearTimeout(tip._h);
+    tip._h = setTimeout(function(){
+      tip.style.opacity = '0';
+      tip.style.transform = 'translate(-50%,10px)';
+    }, ms || 1500);
+  }
+  function noHold(){
+    if (btn.className.indexOf('holding') >= 0) btn.className = btn.className.replace(/\s*holding/g, '');
+  }
+  function endHold(){
+    noHold();
+    if (bar){ bar.style.transition = 'none'; bar.style.width = '0'; }
+    if (timer){ clearTimeout(timer); timer = null; }
+  }
+  function fire(){
+    timer = null; fired = true;
+    endHold();
+    try{ load(); }catch(e){}
+    var upd = document.getElementById('tupd');
+    say('已刷新' + (upd && upd.textContent ? '：' + upd.textContent : ''), 1600);
+  }
+  function start(e){
+    if (busy) return;
+    if (e && e.preventDefault) e.preventDefault();
+    fired = false;
+    noHold();
+    btn.className += ' holding';
+    if (bar){
+      bar.style.transition = 'none';
+      bar.style.width = '0';
+      void bar.offsetWidth;
+      bar.style.transition = 'width .7s linear';
+      bar.style.width = '100%';
+    }
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(fire, 700);
+  }
+  function cancel(){
+    var wasFired = fired;
+    endHold();
+    if (!wasFired) say('按住 0.7 秒才刷新 · 刚才那下不算', 1400);
+  }
+  btn.addEventListener('touchstart', start, false);
+  btn.addEventListener('touchend', function(e){ if (e && e.preventDefault) e.preventDefault(); cancel(); }, false);
+  btn.addEventListener('touchcancel', function(){ endHold(); }, false);
+  btn.addEventListener('mousedown', start, false);
+  btn.addEventListener('mouseup', cancel, false);
+  btn.addEventListener('mouseleave', function(){ if (!fired) endHold(); }, false);
+  /* 键盘 / 读屏：Enter 直接算一次刷新 */
+  btn.addEventListener('keydown', function(e){ if (e.keyCode === 13){ fired = true; endHold(); try{ load(); }catch(err){} } }, false);
 })();
 </script>
 </body>
