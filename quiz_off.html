@@ -3664,7 +3664,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         <button class="iconbtn" id="syncNow">立即同步</button></div>
       <div class="row" id="rowPhone"><div><div class="k">手机查看地址</div><div class="d" id="phoneUrl">—</div></div>
         <button class="iconbtn" id="qrBtn">&#9638; 二维码</button></div>
-      <div class="row"><div><div class="k">说明</div><div class="d">手机和平板连同一个 WiFi，浏览器打开上面的地址就能看到学习报告，不需要装 App</div></div></div>
+      <div class="row"><div><div class="k">说明</div><div class="d">手机和儿童端都联网，浏览器打开上面的地址就能看到学习报告，不需要装 App（手机流量也行）</div></div></div>
     </div>
 
     <div class="sec-t">练习额度</div>
@@ -4264,7 +4264,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v58';
-var APP_BUILD = 202612081755;
+var APP_BUILD = 202612082035;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -6694,6 +6694,24 @@ function applyRemoteSet(s){
   if (el('setRead')) el('setRead').value = S.set.read ? '1' : '0';
   if (el('setLockOn')) lockPanelInit();
 }
+function kvHash(o){ try{ return JSON.stringify(o); }catch(e){ return ''; } }
+var KF = { last: 0 };
+/* v58fix4：把本机档号写进云端设置里，家长端在别的地方打开、没绑过档号也能自己找到这台儿童端 */
+function kidFidPublish(force){
+  try{
+    if (!apiUsable()) return;
+    var f = fidNow();
+    if (!f) return;
+    var now = new Date().getTime();
+    if (!force && KF.last && (now - KF.last) < 300000) return;
+    KF.last = now;
+    var x = new XMLHttpRequest();
+    x.open('POST', apiBase() + '/api/remote', true);
+    x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+    x.timeout = 8000;
+    x.send(JSON.stringify({ set: { _kidFid: f, _kidName: (S.child && S.child.name) || '', _kidTs: Math.round(now / 1000) } }));
+  }catch(e){}
+}
 function remotePull(){
   if (!apiUsable()) return;
   var now = new Date().getTime();
@@ -6705,11 +6723,15 @@ function remotePull(){
     RM.ok = 1;
     RM.tasks = d.tasks || [];
     var s = d.set || {};
-    if (s.v && s.v > (S.set.remoteV || 0)){
-      S.set.remoteV = s.v;
+    /* v58fix4：家长端保存时会带新 v；万一某条没带 v，就按内容判断，不能整包丢掉 */
+    var hv = kvHash(s);
+    if ((s.v && s.v > (S.set.remoteV || 0)) || (!s.v && hv && hv !== (S.set.remoteH || ''))){
+      if (s.v) S.set.remoteV = s.v;
+      S.set.remoteH = hv;
       saveS();
       applyRemoteSet(s);
     }
+    kidFidPublish();
     renderTasks();
   });
 }
@@ -11488,6 +11510,7 @@ function fidSave(){
   try{ SN.ready = 1; }catch(e){}
   setTimeout(function(){ try{ snapPull(); }catch(e){} }, 300);
   setTimeout(function(){ try{ snapPush(true); }catch(e){} }, 900);
+  setTimeout(function(){ try{ kidFidPublish(true); }catch(e){} }, 1200);
 }
 function fidBoot(){
   if (S.fid){ fidReg(); fidRow(); return; }
@@ -13471,7 +13494,7 @@ html.night .wsub{color:#b9c8e0}
     <div class="qrt">用手机扫这个码</div>
     <div class="qrimg"><img id="qrImg" alt="家长端二维码"></div>
     <div class="qru" id="qrUrlTx">—</div>
-    <div class="qrn">手机和平板要连同一个 WiFi。扫进去能看到学习报告、奖励库和作业解析。</div>
+    <div class="qrn">手机和儿童端都联网就能扫进来，能看到学习报告、奖励库和作业解析。</div>
     <div class="qrbtn" id="qrClose" onclick="event.stopPropagation();qrHide()">关掉</div>
   </div>
 </div>

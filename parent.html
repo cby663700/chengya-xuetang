@@ -368,7 +368,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
     <div id="advBox"></div>
     <div id="advRes"></div>
     <div style="margin-top:12px"><button class="tbtn" id="advApply">执行勾选的更新</button></div>
-    <div style="margin-top:8px"><button class="gbtn" id="advGo">重新自查（需在家里的 WiFi）</button></div>
+    <div style="margin-top:8px"><button class="gbtn" id="advGo">重新自查</button></div>
     <div class="tips" style="margin-top:8px">系统按孩子最近 7 天的做题量、正确率、薄弱学科自己算出该调什么，AI 只能从「改目标 / 改范围 / 改口算 / 改锁屏 / 布置任务 / 生成新题」这些它能真正执行的项里选。勾哪条你定，不勾就不动。</div>
   </div>
 
@@ -378,10 +378,10 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
   </div>
 
   <div class="warn" id="emptyTip" style="display:none">
-    还没有收到平板的数据。请在平板上打开练习页，连着同一个 WiFi 做几道题，数据会自动上传。
+    还没有收到儿童端的数据。先确认两件事：① 家长端右侧「绑定档案号」里填的是儿童端那个档号；② 儿童端做过题并且联过网（打开儿童端首页就能看到「已同步」）。两边只要都能上网就会自动对上，不需要连同一个 WiFi。
   </div>
 
-  <div class="foot">数据来自平板的练习页 · 每 60 秒自动同步一次<br>局域网、公网都能看 · 公网地址由电脑上的隧道提供</div>
+  <div class="foot">数据来自儿童端的练习页 · 自动同步（云端每 20 秒刷新一次）<br>手机流量、外面 WiFi、家里网络都一样用，不需要同一个 WiFi</div>
 </div>
 </div>
 
@@ -415,7 +415,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
       <div class="chip" data-d="3">挑战</div>
     </div>
     <div class="tips" id="ddDiffTip" style="margin-top:10px">自动：最近 7 天正确率高于 85% 升一档，低于 60% 降一档；标准档是默认。</div>
-    <button class="tbtn" id="ddDiffSave">保存难度到平板</button>
+    <button class="tbtn" id="ddDiffSave">保存难度到儿童端</button>
     <div class="saved" id="ddDiffSaved"></div>
   </div>
 
@@ -447,7 +447,18 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
     <button class="tbtn" id="hwPhotoBtn">选截图 / 拍一张</button>
     <div id="hwPhotoBox" style="margin-top:12px"></div>
     <div class="saved" id="hwPhotoSaved"></div>
-    <div class="tips" style="margin-top:10px;font-size:12px">识别要联网，照片会发到 AI 接口认字；认完只把文字留在你手机里，原图不上传保存。</div>
+    <div class="tips" style="margin-top:10px;font-size:12px">识别在云端做，只要手机能上网就行（不必和儿童端连同一个 WiFi），一般 5-15 秒；认完只把文字留在你手机里，原图不保存。</div>
+  </div>
+
+  <div class="card">
+    <h3>手动录入作业（不用识别，直接打字）</h3>
+    <div class="tips" style="padding:2px 0 6px">一行一条，可以直接照老师原话打，比如「语文：朗读第 5 课三遍」「数学：练习册 28 页 1-6 题」。开头写「语文 / 数学 / 英语」会自动分科，没写就归到「其他」。</div>
+    <textarea id="hwManual" rows="7" style="width:100%;min-height:170px;padding:12px 14px;border-radius:12px;border:1px solid rgba(28,50,95,.20);font-size:15px;line-height:1.75;font-family:inherit;background:#fff;color:#22304a;resize:vertical;box-sizing:border-box" placeholder="语文：朗读第 5 课三遍&#10;数学：练习册 28 页 1-6 题&#10;英语：背 5 个单词"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="tbtn" id="hwManualGo" style="flex:1;min-width:170px;margin:0">发到儿童端「今日作业」</button>
+      <button class="gbtn" id="hwManualClear" style="flex:0 0 auto;margin:0">清空</button>
+    </div>
+    <div class="saved" id="hwManualSaved"></div>
   </div>
 
   <div class="card">
@@ -463,7 +474,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
 <div class="wrap">
   <div class="card" style="padding-bottom:14px">
     <h3>给孩子布置今天的任务</h3>
-    <div class="tips" style="padding:2px 0 4px">布置后，孩子在平板上打开就会看到一张「家长布置的练习」卡片，点一下就开始做；做完自动打勾。</div>
+    <div class="tips" style="padding:2px 0 4px">布置后，孩子在儿童端上打开就会看到一张「家长布置的练习」卡片，点一下就开始做；做完自动打勾。</div>
     <div class="pkl">选学段</div>
     <div class="chips" id="tkStage"></div>
     <div class="pkl">选学科</div>
@@ -480,7 +491,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
     <h3>已布置的任务</h3>
     <div id="tkList"><div class="tips">还没有布置任务。</div></div>
   </div>
-  <div class="foot">平板每 45 秒拉一次；也可以让他在平板上点一下「刷新」</div>
+  <div class="foot">儿童端每 45 秒拉一次；也可以让他在儿童端上点一下「刷新」</div>
 </div>
 </div>
 
@@ -489,7 +500,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
 <div class="wrap">
   <div class="card full">
     <h3>怎么连上孩子端</h3>
-    <div class="tips" style="padding:2px 0 8px">这张码就是孩子端，扫了直接打开；和手机在同一 WiFi 时走本机地址最快，换了网络就用云端地址。</div>
+    <div class="tips" style="padding:2px 0 8px">这张码就是孩子端，扫了直接打开；只要两边都能上网就走云端，手机流量、外面 WiFi 都行，不要求同一个网络。</div>
     <div class="qrc">
       <img id="connQr" alt="二维码">
       <div class="qi">
@@ -518,7 +529,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
       <option value="0">全部做完</option>
     </select>
     <div class="tips" id="stPickTip" style="margin-top:8px">这里是孩子点「开始练习」时直接出的范围。</div>
-    <button class="tbtn" id="stPickSave">保存范围到平板</button>
+    <button class="tbtn" id="stPickSave">保存范围到儿童端</button>
     <div class="saved" id="stPickSaved"></div>
   </div>
   <div class="card" style="padding-bottom:16px">
@@ -546,11 +557,11 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
       <option value="0">一直刷（做到点「不刷了」）</option>
     </select>
     <div class="tips" id="stDrTip" style="margin-top:8px">每题会自动念出来，答错会把正确答案再念一遍。</div>
-    <button class="tbtn" id="stDrSave">保存模式到平板</button>
+    <button class="tbtn" id="stDrSave">保存模式到儿童端</button>
     <div class="saved" id="stDrSaved"></div>
   </div>
   <div class="card" style="padding-bottom:16px">
-    <h3>平板上的设置（改完自动同步）</h3>
+    <h3>儿童端上的设置（改完自动同步）</h3>
     <div class="pkl">每天做多少题</div>
     <select class="tsel" id="stGoal">
       <option value="10">10 题（轻松）</option>
@@ -580,13 +591,13 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
         <input class="tsel" id="stLockE" type="time" value="07:00">
       </div>
     </div>
-    <button class="tbtn" id="stSave">保存到平板</button>
+    <button class="tbtn" id="stSave">保存到儿童端</button>
     <div class="saved" id="stSaved"></div>
   </div>
   <div class="card">
     <h3>奖励库 · 做题攒分换奖励</h3>
     <div class="tips" style="padding:2px 0 8px">孩子做 1 道题攒 1 分（练一练、口算题海都算），读表 1 句 1 分。
-      攒够就能在平板「我的奖励」里换，换了立刻在这里看到，用掉后自动标记。</div>
+      攒够就能在儿童端「我的奖励」里换，换了立刻在这里看到，用掉后自动标记。</div>
     <div id="rwRows"></div>
     <div style="display:flex;gap:10px;margin-top:12px">
       <button class="tbtn" id="rwAdd" style="flex:1;margin:0;background:#eef3ff;color:#2b62ff;box-shadow:none">＋ 再加一条奖励</button>
@@ -598,7 +609,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
   </div>
   <div class="card">
     <h3>课本作业与解析 · 只有家长看得到</h3>
-    <div class="tips" style="padding:2px 0 8px">平板上的作业只有题目，孩子看不到答案和讲解。
+    <div class="tips" style="padding:2px 0 8px">儿童端上的作业只有题目，孩子看不到答案和讲解。
       这里是人教版每课配套的作业，点开就能看到正确答案和怎么讲给孩子听。</div>
     <div class="row2">
       <div><div class="pkl">哪一册</div><select class="tsel" id="hwVol"></select></div>
@@ -609,10 +620,10 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
   <div class="card">
     <h3>说明</h3>
     <div class="tips">
-      · 保存后平板最多 45 秒生效（回到主页时也会立刻拉一次）。<br>
+      · 保存后儿童端最多 45 秒生效（回到主页时也会立刻拉一次）。<br>
       · 锁屏只显示「锁屏时间」和「请输入密码」，孩子看不到密码。<br>
-      · 密码在平板「家长控制」里改，建议进站后立刻改掉。<br>
-      · 想让孩子现在就用上，在平板上点一下右上角的刷新或回主页。
+      · 密码在儿童端「家长控制」里改，建议进站后立刻改掉。<br>
+      · 想让孩子现在就用上，在儿童端上点一下右上角的刷新或回主页。
     </div>
   </div>
   <div class="card" style="box-shadow:none;background:transparent">
@@ -871,8 +882,8 @@ function studyHTML(){
   }
   var st = DATA.study || {}, n = 0, dn = 0, kk;
   for (kk in st){ n++; if (st[kk] && st[kk].done) dn++; }
-  if (!n) return '<div class="tips">还没有开始学一学，让他去平板上点「学一学」。</div>';
-  return '<div class="tips">已完成 ' + dn + ' / ' + n + ' 个单元（旧版数据，平板升级后会自动变成分年级统计）</div>';
+  if (!n) return '<div class="tips">还没有开始学一学，让他去儿童端上点「学一学」。</div>';
+  return '<div class="tips">已完成 ' + dn + ' / ' + n + ' 个单元（旧版数据，儿童端升级后会自动变成分年级统计）</div>';
 }
 
 var PUB = (DATA && DATA.pub) || '';
@@ -947,7 +958,7 @@ function bindDraw(){
   var nm = (typeof cn1 === 'object') ? (cn1.name || '') : String(cn1 || '');
   if (BIND){
     tip.innerHTML = '已绑定档案 <b>' + BIND + '</b>' + (nm ? (' · ' + nm) : '') +
-      '<br>报告只来自这个档号，不会和别的平板混在一起。';
+      '<br>报告只来自这个档号，不会和别的儿童端混在一起。';
     if (inp) inp.value = BIND;
     if (go) go.textContent = '按这个档号重新拉一次';
     if (off) off.style.display = 'block';
@@ -999,6 +1010,85 @@ function bindOff(){
   bootCloud();
 }
 
+/* v58fix3：家长端在别处打开、没绑过档号时，自己把档号找回来：
+   ① 云端有档号列表（/api/fid?list=1）——只有一个就自动绑，多个就列出来点一下
+   ② 列表拿不到，就看云端设置里儿童端留下的 _kidFid
+   全程只需要联网，不需要和儿童端同一个 WiFi。 */
+var AUTOB = 0;
+function bindChipList(items){
+  var tip = document.getElementById('bindTip');
+  if (!tip) return;
+  var h = '云端检测到 ' + items.length + ' 个档号，点一个绑定（只影响这一份报告）：' +
+    '<div class="chips" style="margin-top:8px">', i, it;
+  for (i = 0; i < items.length; i++){
+    it = items[i] || {};
+    h += '<div class="chip" data-fid="' + v34Esc(String(it.fid || '')) + '">' +
+      v34Esc(String(it.fid || '')) + (it.name ? (' · ' + v34Esc(String(it.name))) : '') + '</div>';
+  }
+  h += '</div>';
+  tip.innerHTML = h;
+  var ch = tip.querySelectorAll('[data-fid]'), j;
+  for (j = 0; j < ch.length; j++){
+    ch[j].onclick = function(){
+      var f = this.getAttribute('data-fid');
+      if (!f) return;
+      BIND = f;
+      try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
+      bindDraw();
+      bindSay('正在查「' + f + '」…');
+      load();
+      setTimeout(function(){ bindQ(f, 0); }, 300);
+    };
+  }
+}
+function autoBind(){
+  if (BIND || AUTOB) return;
+  AUTOB = 1;
+  var x = new XMLHttpRequest();
+  x.open('GET', API + '/api/fid?list=1&t=' + new Date().getTime(), true);
+  x.timeout = 10000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var d = null;
+    try{ d = JSON.parse(x.responseText); }catch(e){}
+    if (d && d.ok && d.items && d.items.length){
+      if (d.items.length === 1){
+        var it = d.items[0];
+        BIND = String(it.fid || '');
+        try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
+        try{ bindSay('已自动绑定「' + (it.name || '这个孩子') + '」 · ' + BIND + '（云端只有一个档号）'); }catch(e){}
+        bindDraw();
+        load();
+      } else {
+        bindChipList(d.items);
+      }
+      return;
+    }
+    autoBindRemote();
+  };
+  x.ontimeout = function(){ autoBindRemote(); };
+  x.send();
+}
+function autoBindRemote(){
+  var x = new XMLHttpRequest();
+  x.open('GET', API + '/api/remote?t=' + new Date().getTime(), true);
+  x.timeout = 10000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var d = null;
+    try{ d = JSON.parse(x.responseText); }catch(e){}
+    var s = (d && d.set) || {};
+    if (s._kidFid && /^[A-Za-z0-9_-]{4,16}$/.test(String(s._kidFid))){
+      BIND = String(s._kidFid);
+      try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
+      try{ bindSay('已自动绑定「' + (s._kidName || '这个孩子') + '」 · ' + BIND); }catch(e){}
+      bindDraw();
+      load();
+    }
+  };
+  x.send();
+}
+
 function load(){ loadXhr(0); }
 /* v58fix2：云端 Blobs 会偶发 500（票据过期），同一个域名多打两次多半就落到正常的实例上 */
 function loadXhr(n){
@@ -1011,7 +1101,7 @@ function loadXhr(n){
         var d = null;
         try{ d = JSON.parse(x.responseText); }catch(e){ d = null; }
         if (d && d.ok){
-          if (BIND && d.empty){ snapFallback(d); return; }
+          if (d.empty){ snapFallback(d); return; }
           DATA = d;
           CLOUD_WAIT = false;
           CLOUD_ERR = '';
@@ -1037,7 +1127,8 @@ function loadXhr(n){
    绑了档号时，汇总为空就先拿这个档号的快照兜一层，别让家长一打开就是「还没有数据」。 */
 function snapFallback(d){
   var x = new XMLHttpRequest();
-  x.open('GET', API + '/api/snap?fid=' + encodeURIComponent(BIND) + '&t=' + new Date().getTime(), true);
+  /* v58fix3：没绑档号时也读一份云端快照（儿童端整机备份），别再空着 */
+  x.open('GET', API + (BIND ? ('/api/snap?fid=' + encodeURIComponent(BIND)) : '/api/snap') + '&t=' + new Date().getTime(), true);
   x.timeout = 8000;
   x.onreadystatechange = function(){
     if (x.readyState !== 4) return;
@@ -1063,16 +1154,18 @@ function snapFallback(d){
       CLOUD_WAIT = false;
       CLOUD_ERR = '';
       if (!LOCALHOST_SVC) cloudBanner();
-      try{ bindSay('已绑定「' + (d.child || '这个孩子') + '」 · ' + BIND); }catch(e){}
+      try{ bindSay(BIND ? ('已绑定「' + (d.child || '这个孩子') + '」 · ' + BIND) : ('已读到儿童端最近一次数据 · ' + (d.child || '这个孩子'))); }catch(e){}
       try{ render(d); }catch(e){}
       try{ renderDeep(); renderWork(); }catch(e){}
       return;
     }
-    bindSay('这个档号云端还没有记录：确认孩子端建过档，或者档号大小写对不上', 1);
+    bindSay(BIND ? '这个档号云端还没有记录：确认儿童端建过档，或者档号大小写对不上'
+                 : '云端还没有收到儿童端的数据：让孩子在儿童端做几道题并保持联网，20 秒内自己会上来', 1);
     DATA = d;
     CLOUD_WAIT = false;
     try{ render(d); }catch(e){}
     try{ renderDeep(); renderWork(); }catch(e){}
+    if (!BIND) try{ autoBind(); }catch(e){}
   };
   x.ontimeout = function(){
     bindSay('云端暂时连不上，报告先拿不到；孩子端本机记录还在', 1);
@@ -1091,6 +1184,8 @@ if (API && CLOUD_WAIT){
 } else if (CLOUD_WAIT){ bootCloud(); } else { render(DATA); }
 setInterval(function(){ if (HAS_API){ load(); } }, 20000);
 setInterval(function(){ if (!HAS_API){ bootCloud(); } }, 90000);
+/* v58fix3：没绑档号就先自己找（云端只有一个档号就自动绑上） */
+if (!BIND && API) setTimeout(function(){ try{ autoBind(); }catch(e){} }, 1600);
 
 /* ================= v13：任务 / 设置 ================= */
 var RS = {st:'k', sub:'all', num:10, set:null, tasks:[]};
@@ -1201,7 +1296,7 @@ document.getElementById('tkAdd').onclick = function(){
         sbName(RS.sub) + ' · ' + RS.num + ' 题';
       renderTaskList();
     } else {
-      document.getElementById('tkSaved').textContent = '没保存成功，检查电脑上的服务';
+      document.getElementById('tkSaved').textContent = '没保存成功：云端没接上（不是 WiFi 问题），过几秒再点一次';
     }
   });
 };
@@ -1306,10 +1401,10 @@ document.getElementById('stPickSave').onclick = function(){
   var b = this;
   b.textContent = '保存中…';
   post({set:{pick: pkVal()}}, function(d){
-    b.textContent = '保存范围到平板';
+    b.textContent = '保存范围到儿童端';
     document.getElementById('stPickSaved').textContent = (d && d.ok)
-      ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) + '，平板 45 秒内生效')
-      : '没保存成功，检查电脑上的服务';
+      ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) + '，儿童端 45 秒内生效')
+      : '没保存成功：云端没接上（不是 WiFi 问题），过几秒再点一次';
   });
 };
 
@@ -1335,10 +1430,10 @@ document.getElementById('stDrSave').onclick = function(){
   var b = this;
   b.textContent = '保存中…';
   post({set:{drill: drVal()}}, function(d){
-    b.textContent = '保存模式到平板';
+    b.textContent = '保存模式到儿童端';
     document.getElementById('stDrSaved').textContent = (d && d.ok)
-      ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) + '，平板 45 秒内生效')
-      : '没保存成功，检查电脑上的服务';
+      ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) + '，儿童端 45 秒内生效')
+      : '没保存成功：云端没接上（不是 WiFi 问题），过几秒再点一次';
   });
 };
 
@@ -1371,10 +1466,10 @@ document.getElementById('stSave').onclick = function(){
            lockEnd: document.getElementById('stLockE').value};
   b.textContent = '保存中…';
   post({set:o}, function(d){
-    b.textContent = '保存到平板';
+    b.textContent = '保存到儿童端';
     document.getElementById('stSaved').textContent =
       (d && d.ok) ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes())) :
-      '没保存成功，检查电脑上的服务';
+      '没保存成功：云端没接上（不是 WiFi 问题），过几秒再点一次';
   });
 };
 
@@ -1480,7 +1575,7 @@ document.getElementById('rwSave').onclick = function(){
     b.textContent = '保存奖励库';
     document.getElementById('rwSaved').textContent =
       (d && d.ok) ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) +
-                     ' · 平板最多 45 秒生效') : '没保存成功，检查电脑上的服务';
+                     ' · 儿童端最多 45 秒生效') : '没保存成功：云端没接上（不是 WiFi 问题），过几秒再点一次';
   });
 };
 
@@ -1555,10 +1650,16 @@ function post(obj, cb){
     if (cb) cb(null);
     return;
   }
+  var o = (obj && typeof obj === 'object') ? obj : {};
+  /* v58fix3：儿童端只在 set.v 变大时才应用家长改的设置，以前这边根本没带 v，所以设置/作业一直发不过去 */
+  if (o.set && typeof o.set === 'object'){
+    o.set.v = Math.round(new Date().getTime() / 1000);
+    o.set._by = 'parent';
+  }
   var x = new XMLHttpRequest();
   x.open('POST', API + '/api/remote', true);
   x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
-  x.timeout = 9000;
+  x.timeout = 12000;
   x.onreadystatechange = function(){
     if (x.readyState === 4){
       var d = null;
@@ -1568,7 +1669,9 @@ function post(obj, cb){
       if (cb) cb(d);
     }
   };
-  x.send(JSON.stringify(obj));
+  x.ontimeout = function(){ if (cb) cb(null); };
+  x.onerror = function(){ if (cb) cb(null); };
+  x.send(JSON.stringify(o));
 }
 function loadRemote(){
   var x = new XMLHttpRequest();
@@ -1945,7 +2048,8 @@ function onPhoto(){
   fr.readAsDataURL(f);
   this.value = '';
 }
-function hwOcrSend(b64){
+function hwOcrSend(b64, n){
+  n = n || 0;
   var x = new XMLHttpRequest();
   x.open('POST', API + '/api/ai/ocr', true);
   x.setRequestHeader('Content-Type', 'application/json');
@@ -1957,25 +2061,36 @@ function hwOcrSend(b64){
     if (d && d.ok && d.items && d.items.length){
       HWOC = d.items;
       hwOcrRender();
+    } else if ((x.status === 0 || x.status >= 500) && n < 1){
+      setTimeout(function(){ hwOcrSend(b64, n + 1); }, 900);
     } else {
-      hwOcrFail((d && d.msg) || '没认出来');
+      hwOcrFail((d && d.msg) || ('识别接口没返回（状态 ' + x.status + '）'));
     }
+  };
+  x.ontimeout = function(){
+    if (n < 1){ hwOcrSend(b64, n + 1); return; }
+    hwOcrFail('识别超时了，可能是网慢或图片太大');
+  };
+  x.onerror = function(){
+    if (n < 1){ hwOcrSend(b64, n + 1); return; }
+    hwOcrFail('连不上云端识别接口，检查手机网络');
   };
   x.send(JSON.stringify({img: b64}));
 }
 function hwOcrFail(msg){
   var box = v34El('hwPhotoBox');
   if (!box) return;
-  var h = '<div class="phr">没认出来：' + v34Esc(msg) + '<br>' +
-    '可以重拍一张更清楚的（把无关的聊天记录裁掉、字拍大一点），或者直接手写作业内容。</div>' +
-    '<div class="trow"><div class="k">手动录入</div><div class="v"><input id="hwOcrOne" placeholder="语文：朗读课文三遍" style="width:100%;padding:8px;border-radius:9px;border:1px solid rgba(28,50,95,.18)"></div></div>' +
-    '<button class="tbtn" id="hwOcrManual">加进去</button>';
+  var h = '<div class="phr">这次没认出来：' + v34Esc(msg) + '<br>' +
+    '① 可以重拍一张更清楚的（把无关的聊天记录裁掉、字拍大一点）；<br>' +
+    '② 也可以直接用手动录入，下面「手动录入作业」那个框，一行一条，发出去效果一样。</div>' +
+    '<button class="tbtn" id="hwOcrToManual" style="margin-top:10px">改用手动录入</button>';
   box.innerHTML = h;
-  if (v34El('hwOcrManual')) v34El('hwOcrManual').onclick = function(){
-    var v = (v34El('hwOcrOne') && v34El('hwOcrOne').value || '').replace(/^\s+|\s+$/g, '');
-    if (!v) return;
-    HWOC = [{n: v, sub: '其他', m: 15}];
-    hwOcrRender();
+  if (v34El('hwOcrToManual')) v34El('hwOcrToManual').onclick = function(){
+    var ta = v34El('hwManual');
+    if (ta){
+      try{ ta.scrollIntoView({ block: 'center' }); }catch(e){ ta.scrollIntoView(); }
+      try{ ta.focus(); }catch(e){}
+    }
   };
 }
 function hwOcrRender(){
@@ -2030,7 +2145,7 @@ function hwOcrRender(){
           }catch(e){}
           renderHwHistory();
         } else if (v34El('hwOcrSaved')){
-          v34El('hwOcrSaved').textContent = '没发出去：连不上孩子端。确认两边在同一个 wifi。';
+          v34El('hwOcrSaved').textContent = '没发出去：云端没接上（不是 WiFi 问题）。过几秒点一次「发送」，或者刷新页面再发。';
         }
       });
     };
@@ -2059,7 +2174,79 @@ function renderWork(){
     };
   }
   if (v34El('hwPhoto')) v34El('hwPhoto').onchange = onPhoto;
+  if (v34El('hwManualGo')) v34El('hwManualGo').onclick = hwManualSend;
+  if (v34El('hwManualClear')){
+    v34El('hwManualClear').onclick = function(){
+      var ta = v34El('hwManual');
+      if (ta) ta.value = '';
+      var s = v34El('hwManualSaved');
+      if (s) s.textContent = '';
+    };
+  }
   renderHwHistory();
+}
+
+/* v58fix3：手动录入 —— 不走识别，打字直接发到儿童端「今日作业」，只依赖云端接口（联网即可） */
+function hwSubOf(line){
+  if (/^(语文|语)/.test(line)) return '语文';
+  if (/^(数学|数)/.test(line)) return '数学';
+  if (/^(英语|英)/.test(line)) return '英语';
+  return '其他';
+}
+function hwManualRows(){
+  var ta = v34El('hwManual');
+  if (!ta) return [];
+  var raw = String(ta.value || '').split(/\n+/), out = [], i, l;
+  for (i = 0; i < raw.length; i++){
+    l = raw[i].replace(/^\s+|\s+$/g, '').replace(/^[0-9０-９]+[、.．)）]\s*/, '');
+    if (!l) continue;
+    out.push({ n: l.slice(0, 120), sub: hwSubOf(l), m: 15 });
+  }
+  return out.slice(0, 8);
+}
+function hwGetSet(cb){
+  if (RS && RS.set && RS.set.hwSplit){ cb(RS.set); return; }
+  var x = new XMLHttpRequest();
+  x.open('GET', API + '/api/remote?t=' + new Date().getTime(), true);
+  x.timeout = 9000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var d = null;
+    try{ d = JSON.parse(x.responseText); }catch(e){}
+    cb((d && d.set) ? d.set : (RS.set || {}));
+  };
+  x.ontimeout = function(){ cb(RS.set || {}); };
+  x.onerror = function(){ cb(RS.set || {}); };
+  x.send();
+}
+function hwManualSend(){
+  var rows = hwManualRows(), out = v34El('hwManualSaved'), btn = v34El('hwManualGo');
+  if (!rows.length){ if (out) out.textContent = '先写一条再发，一行一条'; return; }
+  if (btn) btn.disabled = true;
+  if (out) out.textContent = '正在发给云端…';
+  hwGetSet(function(set){
+    var old = (set && set.hwSplit && set.hwSplit.length) ? set.hwSplit.slice(0) : [];
+    var merged = old.concat(rows).slice(0, 12);
+    post({set: {hwSplit: merged}}, function(r){
+      if (btn) btn.disabled = false;
+      if (r && r.ok){
+        if (r.set) RS.set = r.set;
+        if (out) out.textContent = '已发到儿童端「今日作业」：新增 ' + rows.length + ' 条，现在共 ' + merged.length +
+          ' 条。儿童端 20 秒内自己刷新出来，不用连同一个 WiFi。';
+        var ta = v34El('hwManual');
+        if (ta) ta.value = '';
+        try{
+          var rec = JSON.parse(localStorage.getItem('cy_hwrec') || '[]'), tt = 0, q;
+          for (q = 0; q < rows.length; q++) tt += rows[q].m;
+          rec.unshift({t: Math.round(new Date().getTime() / 1000), g: rows.length, m: tt});
+          localStorage.setItem('cy_hwrec', JSON.stringify(rec.slice(0, 20)));
+        }catch(e){}
+        renderHwHistory();
+      } else {
+        if (out) out.textContent = '没发出去：云端没接上（不是 WiFi 问题）。过几秒点一次；还不行就刷新页面再发。';
+      }
+    });
+  });
 }
 
 function v34Copy(txt, elx){
