@@ -162,13 +162,13 @@ body{
 <div class="wrap">
 
   <div class="pick">
-    <a class="pick-c kid" href="https://github.com/cby663700/chengya-xuetang/releases/latest/download/chengya.apk" download="橙芽学堂.apk">
+    <a class="pick-c kid" href="/apk" download="橙芽学堂.apk">
       <div class="pi">🧒</div>
       <div class="pt">儿童端</div>
       <div class="pd">装在孩子的手机 / 平板<br>断网也能做题、听语音</div>
       <span class="pb">一键下载 <i><span id="apkSz3">50.5 MB</span></i></span>
     </a>
-    <a class="pick-c par" href="parent.html">
+    <a class="pick-c par" href="/parent">
       <div class="pi">👨‍👩‍👧</div>
       <div class="pt">家长端</div>
       <div class="pd">用你自己的手机看<br>学情、布置作业</div>
@@ -199,7 +199,7 @@ body{
   <div class="card" id="c-android">
     <h2>儿童端 · 安卓 / 鸿蒙<span class="badge">推荐</span></h2>
     <p>装好后桌面出现「橙芽学堂」，点开就是全屏学习台。包体 <span class="k" id="apkSz2">50.5 MB</span>，因为把 1669 段真人语音全塞进去了——装上之后<span class="k">一次都不用联网</span>。</p>
-    <a class="btn" href="https://github.com/cby663700/chengya-xuetang/releases/latest/download/chengya.apk" download="橙芽学堂.apk">下载安装包 · <span id="apkSz">50.5 MB</span></a>
+    <a class="btn" href="/apk" download="橙芽学堂.apk">下载安装包 · <span id="apkSz">50.5 MB</span></a>
     <div class="tip">建议在 WiFi 下下载，约 1～2 分钟。若提示「未知来源」，在设置里允许此浏览器安装应用。旧版本可直接覆盖安装，存档不丢。</div>
   </div>
 
@@ -215,7 +215,7 @@ body{
     <p>Android 5 以上、iOS 9 以上都行，<span class="k">不用装任何 App</span>。浏览器打开这个网址就能做题、听语音，家里、外面都一样。</p>
     <a class="btn" href="student.html">在浏览器中打开</a>
     <div class="urlbox">cby663700.github.io/chengya-xuetang/student.html</div>
-    <div class="tip">iPhone / iPad 用 <b>Safari</b> 打开后，点底部「分享」→「添加到主屏幕」，桌面就多一个图标，点开全屏、没有地址栏。安卓浏览器菜单里也有「添加到桌面」。<br>第一次打开会下载约 3 MB，之后有缓存，再开就快了。</div>
+    <div class="tip">iPhone / iPad 用 <b>Safari</b> 打开后，点底部「分享」→「添加到主屏幕」，桌面就多一个图标，点开全屏、没有地址栏。安卓浏览器菜单里也有「添加到桌面」。<br>第一次打开页面本体约 1.1 MB，随后自动从云端取题库和教材约 0.5 MB（一次性，之后存在本机）；断网也能照常练。<br>如果以前加过桌面图标、显示的是灰块，删掉重新加一次就好——图标地址这次已经修好了。</div>
   </div>
 
   <div class="card" id="c-pc">
@@ -227,7 +227,7 @@ body{
   <div class="card" id="c-offline">
     <h2>完全离线包<span class="badge">全部资源</span></h2>
     <p>1669 段朗读、243 段碎片、1425 段讲解、470 张插图，全在一个压缩包里。解压后双击里面的网页就能用，<span class="k">一次都不用联网</span>。</p>
-    <a class="btn alt" href="https://github.com/cby663700/chengya-xuetang/releases/latest/download/chengya-offline.zip" download="橙芽学堂-离线包.zip">下载离线包 · 129.5 MB</a>
+    <a class="btn alt" href="/offline" download="橙芽学堂-离线包.zip">下载离线包 · 129.5 MB</a>
     <div class="tip">解压后是「橙芽学堂-离线版.html」加 aud16、aud 两个文件夹，<b>三样放在同一个目录里</b>再双击网页。只把网页单独拎出来，就又会没声音。</div>
   </div>
 
@@ -248,11 +248,11 @@ body{
   (function(){
     var o = location.origin || '';
     if (!o || o === 'null' || o.indexOf('file:') === 0) return;
-    var appUrl = location.href.split('?')[0].split('#')[0], apkUrl = 'https://github.com/cby663700/chengya-xuetang/releases/latest/download/chengya.apk';
+    var appUrl = o + '/app', apkUrl = o + '/apk';
     var qa = document.getElementById('qrApp');
-    if (qa) qa.src = 'https://quickchart.io/qr?text=' + encodeURIComponent(appUrl) + '&size=320';
+    if (qa) qa.src = o + '/qr.png?u=' + encodeURIComponent(appUrl);
     var qb = document.getElementById('qrApk');
-    if (qb) qb.src = 'https://quickchart.io/qr?text=' + encodeURIComponent(apkUrl) + '&size=320';
+    if (qb) qb.src = o + '/qr.png?u=' + encodeURIComponent(apkUrl);
     var un = document.getElementById('urlNow');
     if (un) un.textContent = appUrl;
     var cb = document.getElementById('copyBtn');
@@ -285,7 +285,7 @@ body{
   (function(){
     try{
       var x = new XMLHttpRequest();
-      x.open('GET', 'app_ver.json?t=' + new Date().getTime(), true);
+      x.open('GET', '/app_ver.json?t=' + new Date().getTime(), true);
       x.onreadystatechange = function(){
         if (x.readyState !== 4 || x.status !== 200) return;
         var d = null;

@@ -2,7 +2,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-51-1';
+var VER = 'cy-52-1';
 var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
@@ -136,6 +136,10 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
+  /* v52：云端资料库的 JSON 不能走「回落到 student.html」这条路——
+     拿不到就该真报错，页面据此用本机基础库，而不是把一段 HTML 当题库解析。 */
+  var isData = /\/data\/(index|q|les)\.json$/.test(p);
+
   /* 页面与 JSON：先网后缓存，4.5 秒没回来就用本地那份 */
   e.respondWith(
     withTimeout(req, 4500).then(function (res) {
@@ -148,6 +152,7 @@ self.addEventListener('fetch', function (e) {
     }).catch(function () {
       return caches.match(req, { ignoreSearch: true }).then(function (hit) {
         if (hit) return hit;
+        if (isData) return Response.error();
         return caches.match('./student.html');
       });
     })
