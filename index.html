@@ -270,7 +270,11 @@ body{
   (function(){
     var o = location.origin || '';
     if (!o || o === 'null' || o.indexOf('file:') === 0) return;
-    var kidUrl = o + '/student.html', pageUrl = o + '/';
+    /* 站点可能挂在子目录（GitHub Pages 就在 /chengya-xuetang/ 下），
+       所以按当前页所在目录拼，不能只拿 origin */
+    var base = (o + location.pathname).replace(/\/[^\/]*$/, '');
+    if (!base) base = o;
+    var kidUrl = base + '/student.html', pageUrl = base + '/';
     /* v55：二维码在本机用 qr.js 画出来。以前指向服务器 /qr.png 路由，
        静态站上根本没有这个接口，两个码一直是碎的 */
     function drawQr(img, txt){
