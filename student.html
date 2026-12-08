@@ -2105,6 +2105,27 @@ html.night .wkrow{border-color:#2c2d33}
 html.night .wkrow .wn{color:#e6ecf5}
 html.night .wkrow .wtk{background:#2a2c34}
 html.night .wkbig{color:#7fe3c8}
+/* ================= v55：家长端设备锁定指引 ================= */
+.lockdev{font-size:13px;line-height:1.7;color:#3b4b68;background:#f2f6ff;border:1px solid #dfe8fb;
+ border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.lockdev b{color:#2f4a8f}
+.capgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+@media(min-width:560px){.capgrid{grid-template-columns:1fr 1fr}}
+@media(min-width:980px){.capgrid{grid-template-columns:1fr 1fr 1fr}}
+.capbox{border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.6}
+.capbox .ct{display:block;font-weight:900;font-size:12.5px;margin-bottom:2px}
+.capbox .cd{display:block;color:#4a5a78}
+.capbox.ok{background:#edf9f3;border:1px solid #c9ecd9}.capbox.ok .ct{color:#1d7a4f}
+.capbox.ok2{background:#eef3ff;border:1px solid #d3e0fb}.capbox.ok2 .ct{color:#2f4a8f}
+.capbox.no{background:#fff3f3;border:1px solid #ffd6d6}.capbox.no .ct{color:#b03636}
+.locksteps{font-size:13px;line-height:1.75;color:#2b3a55;margin:2px 0 6px}
+.locksteps .lst{background:#fafbff;border:1px solid #e6ecfa;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.locksteps .lst .nm{font-weight:900;color:#2f4a8f;font-size:13px;margin-bottom:4px}
+.locksteps .lst ol{margin:4px 0 0 18px;padding:0}
+.locksteps .lst ol li{margin-bottom:4px}
+.locksteps .lst .un{margin-top:8px;padding-top:8px;border-top:1px dashed #dfe6f5;color:#8a3a3a;font-size:12.5px}
+.locksteps .lst .un b{color:#b03636}
+.locksteps .done{color:#1d7a4f;font-weight:900}
 /* ================= v32：学习专注锁 ================= */
 #focus{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9998;display:none;
   background:linear-gradient(165deg,#080d1c 0%,#111a30 46%,#1b1233 100%);
@@ -3674,6 +3695,20 @@ html.night .fbmsg{color:#93a6bd}
         <button class="iconbtn" id="focusDist0">清零</button></div>
     </div>
 
+    <div class="sec-t">设备锁定与防退出（防卸载看这里）</div>
+    <div class="card">
+      <div class="lockdev" id="lockDevNow">正在识别这台设备&hellip;</div>
+      <div class="capgrid">
+        <div class="capbox ok"><span class="ct">页面里能锁住</span><span class="cd">全屏、拦返回键、切后台自动盖回并计次、退出要解锁码、关页面拦截</span></div>
+        <div class="capbox ok2"><span class="ct">系统能锁死</span><span class="cd">苹果「引导式访问」、安卓「屏幕固定 / 儿童空间」，锁在一个应用里，孩子出不去</span></div>
+        <div class="capbox no"><span class="ct">页面锁不住</span><span class="cd">Home 键、下拉通知栏、切到别的 App、关浏览器、删主屏图标——这些只有系统能管</span></div>
+      </div>
+      <div class="chips" id="lockChips" style="padding:0 2px 10px"></div>
+      <div class="locksteps" id="lockSteps"></div>
+      <div class="row" style="margin-top:4px"><div><div class="k">照步骤设好了</div><div class="d" id="lockDoneTip">勾一下，下次进来还看得到进度</div></div>
+        <button class="iconbtn" id="lockDoneBtn">标记完成</button></div>
+    </div>
+
     <div class="sec-t">软件更新</div>
     <div class="card">
       <div class="uptipbar" id="upBar">
@@ -4143,8 +4178,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v54';
-var APP_BUILD = 202612081500;
+var APP_VER = 'v55';
+var APP_BUILD = 202612081900;
 var DEF = { child:{name:'', ava:'', grade:''},
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
@@ -10501,6 +10536,169 @@ function focusSteps(){
   }
   return a;
 }
+/* ============ v55：设备锁定指引库（家长端「设备锁定与防退出」） ============ */
+var LOCKG = [
+ { id:'ios', chip:'苹果 iPad/iPhone', name:'苹果 iPad / iPhone（iOS 9 及以上）',
+   can:['引导式访问会把整台设备锁在橙芽学堂里：Home 键、下拉通知、切换 App 全部失效',
+        '能顺带锁住屏幕旋转、音量键和触摸范围'],
+   steps:[
+     '打开「设置」→「辅助功能」→「引导式访问」，把开关打开。',
+     '在同一个页面点「密码设置」，设置一个 6 位密码，只你自己知道。',
+     '回到主屏，用 Safari 或主屏图标打开橙芽学堂。',
+     '连按三下侧边按钮（iPhone 8 及更早机型：连按三下 Home 键）。',
+     '右下角点「开始」。建议把「触摸」以外的选项都保持开启；想连键盘都锁，就把「键盘」也关掉。',
+     '退出时：再连按三下 → 输入密码 → 左上角点「结束」。'
+   ],
+   un:'网页端不存在“卸载”，但有两条要防：一是主屏图标能被孩子长按删掉，二是清浏览器数据会把进度清空。<b>设置 → 屏幕使用时间 → 内容和隐私访问限制 → 删除 App → 不允许</b>（部分系统版本叫「允许删除 App」），再把「Safari 网页浏览」的内容限制打开。要彻底防删，只能靠学校/企业的 MDM 受监管设备，个人做不到。'
+ },
+ { id:'android', chip:'安卓（原生/三星）', name:'安卓平板 / 手机（原生系统、三星、摩托等）',
+   can:['屏幕固定：只显示当前这一个应用，返回键、主页键、最近任务全部失效',
+        '儿童空间（部分机型才有）：只放行白名单里的应用'],
+   steps:[
+     '打开「设置」→「安全」→「屏幕固定」，打开开关（三星：设置 → 安全 → 其他安全设置 → 固定应用）。',
+     '打开橙芽学堂，进入首页后调出「最近任务」（方形键，或从底部上滑并停住）。',
+     '在那张应用卡片上点图钉图标 → 确认「固定」。',
+     '退出时：同时长按「返回」+「最近任务」键（全面屏是上滑并长按）→ 输入锁屏密码。',
+     '想连装新软件一起管：设置 → 安全 → 安装未知应用 → 全部不允许；应用商店用家长密码保护。'
+   ],
+   un:'纯网页不会被“卸载”，但主屏图标可以删、浏览器数据可以清（清了进度就没了）。建议先把孩子这台设备的「应用商店」加密码，再禁止“安装未知来源应用”，这样他装不了新东西、也删不掉商店里的东西。'
+ },
+ { id:'huawei', chip:'华为 / 荣耀', name:'华为、荣耀（鸿蒙 HarmonyOS、EMUI、MagicOS）',
+   can:['健康使用手机：设家长密码后，孩子能用的应用由你定',
+        '「停用时间」到点自动锁屏，除了电话什么也打不开'],
+   steps:[
+     '打开「设置」→「健康使用手机」（荣耀路径相同）→ 选「这是孩子的手机」。',
+     '设置家长密码 → 进入「屏幕时间管理」。',
+     '「应用限额」里只勾橙芽学堂和必需应用；「停用时间」设好睡觉时段。',
+     '回到上一层，进「可用应用」或「应用白名单」，把游戏、视频类关掉。',
+     '鸿蒙 NEXT：设置 → 健康使用设备 → 儿童模式 → 选择允许的应用。'
+   ],
+   un:'设置 → 安全 → 更多安全设置 → 安装外部来源应用 → 关闭；华为应用市场 → 我的 → 设置 → 打开「密码保护」。这样孩子既装不了新应用，也改不了你的设置。'
+ },
+ { id:'xiaomi', chip:'小米 / 红米', name:'小米、红米（MIUI / HyperOS）',
+   can:['儿童空间：只显示你选的应用，退出要密码',
+        '应用锁：给「设置、应用商店」单独加密码'],
+   steps:[
+     '打开「设置」→「特色功能」→「儿童空间」（部分机型在 设置 → 应用设置 → 儿童空间）。',
+     '选「可用应用」，只留橙芽学堂和必需应用。',
+     '设置退出密码，再把设备交给孩子。',
+     '再补一步：设置 → 应用设置 → 应用锁 → 给「设置」「应用商店」「浏览器」加锁。'
+   ],
+   un:'应用商店 → 我的 → 设置 → 关闭「安装未知应用」并开启安装密码；应用锁里给「设置」加密码，孩子就改不了白名单。'
+ },
+ { id:'oppo', chip:'OPPO / 一加', name:'OPPO、一加、realme（ColorOS）',
+   can:['儿童空间：白名单应用 + 退出密码', '应用锁：给系统设置单独上锁'],
+   steps:[
+     '打开「设置」→「权限与隐私」→「儿童空间」（部分版本：设置 → 便捷工具 → 儿童空间）。',
+     '选择可用应用，只留橙芽学堂，设置退出密码。',
+     '补充：设置 → 安全 → 应用锁 → 给「设置」「软件商店」加锁。'
+   ],
+   un:'设置 → 安全 → 安装外部来源应用 → 关闭；软件商店 → 我的 → 设置 → 打开密码保护。'
+ },
+ { id:'vivo', chip:'vivo / iQOO', name:'vivo、iQOO（OriginOS / Funtouch）',
+   can:['儿童模式：只允许白名单应用，退出要密码', '顺带能开护眼、距离提醒'],
+   steps:[
+     '打开「设置」→「快捷与辅助」→「儿童模式」（部分版本直接在 设置 → 儿童模式）。',
+     '添加允许应用，只留橙芽学堂。',
+     '设置退出密码；把「护眼模式」「距离提醒」一起打开。'
+   ],
+   un:'设置 → 应用与权限 → 安装未知应用 → 关闭；应用商店 → 设置 → 开启「安装密码」。'
+ },
+ { id:'win', chip:'Windows 电脑', name:'Windows 电脑 / 笔记本',
+   can:['分配访问权限（展台模式）：整台电脑只剩一个应用', '孩子账户改不了系统设置'],
+   steps:[
+     '设置 → 账户 → 家庭和其他用户 → 添加一个专门给孩子用的本地账户。',
+     '用这个账户登录 → 设置 → 账户 → 家庭和其他用户 → 「设置展台」（Assigned Access）。',
+     '选择「Microsoft Edge 展台」→ 填入橙芽学堂网址 → 保存。',
+     '注销/重启进入该账户：桌面只剩浏览器，Alt+F4、任务管理器都退不出去。'
+   ],
+   un:'网页没有安装，不存在卸载；展台账户本身改不了设置、也清不了浏览器数据。'
+ },
+ { id:'tv', chip:'电视 / 盒子', name:'电视、电视盒子（安卓 TV）',
+   can:['多数电视有儿童模式/应用锁，可只放行一个应用', '遥控器返回键已拦，主页键要看系统'],
+   steps:[
+     '电视 设置 → 儿童模式 / 应用锁（各品牌叫法不同，小米电视在「设置 → 账号与安全 → 儿童模式」）。',
+     '把橙芽学堂设为唯一允许的应用，设好退出密码。',
+     '如果电视没有儿童模式：设置 → 应用 → 默认启动应用 → 选浏览器并固定。'
+   ],
+   un:'电视端一般禁止安装未知来源应用，默认比较安全；不要在电视上登录应用商店的支付账号。'
+ }
+];
+var LOCKCUR = '';
+function lockAutoId(){
+  var d = devInfo();
+  if (d.ios) return 'ios';
+  if (d.sys === 'Android'){
+    if (d.brand === 'HUAWEI') return 'huawei';
+    if (d.brand === 'XIAOMI') return 'xiaomi';
+    if (d.brand === 'OPPO') return 'oppo';
+    if (d.brand === 'VIVO') return 'vivo';
+    return 'android';
+  }
+  if (d.sys === 'Windows') return 'win';
+  if (d.tv) return 'tv';
+  return 'android';
+}
+function lockById(id){
+  for (var i = 0; i < LOCKG.length; i++){ if (LOCKG[i].id === id) return LOCKG[i]; }
+  return LOCKG[0];
+}
+function lockRender(){
+  var box = el('lockChips'), out = el('lockSteps'), now = el('lockDevNow');
+  if (!box || !out) return;
+  var d = devInfo();
+  var auto = lockAutoId();
+  if (!LOCKCUR) LOCKCUR = auto;
+  if (now){
+    var name = d.brandName || '未知设备';
+    now.innerHTML = '当前这台：<b>' + name + ' ' + (d.sys || '') + ' ' + (d.ver || '') + '</b>' +
+      (d.apk ? '（App 内）' : '（网页里）') + '<br>推荐锁法：<b>' + lockById(auto).chip + '</b>，下面按型号点开看步骤。';
+  }
+  var html = '', i;
+  for (i = 0; i < LOCKG.length; i++){
+    var g = LOCKG[i];
+    html += '<span class="chip' + (g.id === LOCKCUR ? ' on' : '') + '" data-lk="' + g.id + '">' + g.chip + '</span>';
+  }
+  box.innerHTML = html;
+  var g2 = lockById(LOCKCUR);
+  var done = (S.set && S.set.lockDone && S.set.lockDone[g2.id]) ? 1 : 0;
+  var sh = '<div class="lst"><div class="nm">' + g2.name + (done ? ' · <span class="done">已设置</span>' : '') + '</div>';
+  sh += '<div style="color:#1d7a4f;font-size:12.5px">✔ ' + g2.can[0] + '</div>';
+  if (g2.can[1]) sh += '<div style="color:#1d7a4f;font-size:12.5px">✔ ' + g2.can[1] + '</div>';
+  sh += '<ol>';
+  for (i = 0; i < g2.steps.length; i++){ sh += '<li>' + g2.steps[i] + '</li>'; }
+  sh += '</ol><div class="un"><b>防卸载提醒：</b>' + g2.un + '</div></div>';
+  out.innerHTML = sh;
+  var tip = el('lockDoneTip');
+  if (tip) tip.innerHTML = done ? '已标记完成；换设备或重置后记得重设一次' : '勾一下，下次进来还看得到进度';
+  var btn = el('lockDoneBtn');
+  if (btn) btn.innerHTML = done ? '撤销' : '标记完成';
+}
+function lockBind(){
+  var box = el('lockChips');
+  if (box && !box.getAttribute('data-b')){
+    box.setAttribute('data-b', '1');
+    box.onclick = function(ev){
+      var t = ev && ev.target;
+      while (t && t !== box && !(t.getAttribute && t.getAttribute('data-lk'))){ t = t.parentNode; }
+      if (!t || !t.getAttribute) return;
+      var id = t.getAttribute('data-lk');
+      if (id){ LOCKCUR = id; lockRender(); }
+    };
+  }
+  var btn = el('lockDoneBtn');
+  if (btn && !btn.getAttribute('data-b')){
+    btn.setAttribute('data-b', '1');
+    btn.onclick = function(){
+      if (!S.set.lockDone) S.set.lockDone = {};
+      if (S.set.lockDone[LOCKCUR]) delete S.set.lockDone[LOCKCUR];
+      else S.set.lockDone[LOCKCUR] = new Date().getTime();
+      saveS(); lockRender();
+      toast(S.set.lockDone[LOCKCUR] ? '已标记：这里设置好了' : '已撤销标记');
+    };
+  }
+}
+/* ============ v55 end ============ */
 function focusCode(){
   var s = '', c = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', i;
   for (i = 0; i < 6; i++) s += c.charAt(Math.floor(Math.random() * c.length));
@@ -10517,6 +10715,12 @@ function focusLeftMs(){
   if (!f || !f.until) return 0;
   var r = f.until - new Date().getTime();
   return r > 0 ? r : 0;
+}
+function focusAwayText(){
+  var ms = (S && S.focus && S.focus.awayMs) || 0;
+  if (ms < 3000) return '';
+  if (ms < 60000) return '（累计 ' + Math.round(ms / 1000) + ' 秒）';
+  return '（累计 ' + Math.round(ms / 60000) + ' 分钟）';
 }
 function focusFmt(ms){
   var mm = Math.floor(ms / 60000), ss = Math.floor((ms % 60000) / 1000);
@@ -10611,10 +10815,21 @@ document.addEventListener('visibilitychange', function(){
   if (!focusOn()) return;
   if (document.hidden || document.visibilityState === 'hidden'){
     S.focus.distract = (S.focus.distract || 0) + 1;
+    S.focus.leaveTs = new Date().getTime();
     saveS();
     if (el('fkDist')) el('fkDist').innerHTML = String(S.focus.distract);
-    if (el('focusDist')) el('focusDist').innerHTML = String(S.focus.distract);
+    if (el('focusDist')) el('focusDist').innerHTML = S.focus.distract + ' 次' + focusAwayText();
   } else {
+    if (S.focus.leaveTs){
+      var away = new Date().getTime() - S.focus.leaveTs;
+      if (away > 0){
+        S.focus.awayMs = (S.focus.awayMs || 0) + away;
+        if (away >= 3000){ try{ toast('刚才离开了 ' + Math.round(away / 1000) + ' 秒，记 1 次分心'); }catch(eT){} }
+      }
+      S.focus.leaveTs = 0;
+      saveS();
+      if (el('focusDist')) el('focusDist').innerHTML = (S.focus.distract || 0) + ' 次' + focusAwayText();
+    }
     focusApply();
     if (focusTier() !== 'A' && document.documentElement.requestFullscreen){
       try{ document.documentElement.requestFullscreen(); }catch(e){}
@@ -10887,7 +11102,7 @@ function focusRefreshUI(){
   if (el('focusNow')){
     el('focusNow').innerHTML = on ? ('已开启，' + (f.until ? '剩 ' + focusFmt(focusLeftMs()) : '做完为止')) : '未开启';
   }
-  if (el('focusDist')) el('focusDist').innerHTML = String(f.distract || 0) + ' 次';
+  if (el('focusDist')) el('focusDist').innerHTML = String(f.distract || 0) + ' 次' + focusAwayText();
   if (el('focusCodeTip') && on && f.code){
     el('focusCodeTip').innerHTML = '解锁码 <b>' + f.code + '</b>（只显示一次，记下来）';
   }
@@ -10933,7 +11148,7 @@ if (el('setFocusOn')) el('setFocusOn').onchange = function(){
   focusRefreshUI();
 };
 setTimeout(function(){ try{ focusApply(); }catch(e){} }, 900);
-setTimeout(function(){ try{ verMaybeCheck(); focusRefreshUI(); }catch(e){} }, 2600);
+setTimeout(function(){ try{ verMaybeCheck(); focusRefreshUI(); lockBind(); lockRender(); }catch(e){} }, 2600);
 setInterval(function(){ try{ focusTick(); }catch(e){} }, 1000);
 setInterval(function(){ try{ if (focusOn()) checkUpdate(false); }catch(e){} }, 30000);
 el('lockPin').onkeydown = function(e){

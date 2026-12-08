@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#e2752a">
+<title>橙芽学堂 · 安装</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#f7f5f0;color:#2c2a26;padding:0 0 44px;
+  -webkit-text-size-adjust:100%;
+}
+.hero{
+  background:linear-gradient(160deg,#f9a94e 0%,#e2752a 55%,#d2611c 100%);
+  padding:34px 20px 30px;text-align:center;color:#fff;
+  border-radius:0 0 26px 26px;position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{
+  content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.13);
+}
+.hero:before{width:190px;height:190px;top:-72px;right:-62px}
+.hero:after{width:130px;height:130px;bottom:-52px;left:-40px}
+.logo{
+  width:76px;height:76px;margin:0 auto 14px;border-radius:21px;
+  background:rgba(255,255,255,.95);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 26px rgba(120,50,0,.28);
+  font-size:40px;line-height:1;position:relative;z-index:1;
+  animation:pop .55s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes pop{from{transform:scale(.72);opacity:0}to{transform:scale(1);opacity:1}}
+.hero h1{font-size:24px;letter-spacing:2px;font-weight:700;position:relative;z-index:1}
+.hero .sub{font-size:12.5px;opacity:.94;margin-top:8px;line-height:1.7;position:relative;z-index:1}
+.stats{
+  display:flex;margin:20px auto 0;max-width:330px;position:relative;z-index:1;
+}
+.stat{flex:1;text-align:center}
+.stat b{display:block;font-size:17px;letter-spacing:.5px}
+.stat span{display:block;font-size:10.5px;opacity:.85;margin-top:2px}
+.stat + .stat{border-left:1px solid rgba(255,255,255,.24)}
+
+.wrap{padding:18px 16px 0;max-width:520px;margin:0 auto}
+.card{
+  background:#fff;border-radius:17px;padding:17px 16px;margin-bottom:13px;
+  border:1px solid #eae6de;box-shadow:0 2px 12px rgba(0,0,0,.04);
+  transition:border-color .25s,box-shadow .25s,transform .25s;
+  animation:rise .45s ease both;
+}
+.card:nth-of-type(1){animation-delay:.05s}
+.card:nth-of-type(2){animation-delay:.11s}
+.card:nth-of-type(3){animation-delay:.17s}
+.card:nth-of-type(4){animation-delay:.23s}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.card.hi{border-color:#e2752a;box-shadow:0 0 0 2px rgba(226,117,42,.16),0 4px 16px rgba(226,117,42,.12)}
+.card h2{font-size:16px;margin-bottom:7px;font-weight:700}
+.badge{
+  display:inline-block;font-size:10.5px;font-weight:400;color:#fff;background:#5c8d4e;
+  padding:2px 7px;border-radius:9px;letter-spacing:.4px;margin-left:6px;vertical-align:2px;
+}
+.badge.o{background:#e2752a}
+.card p{font-size:13px;color:#77726a;line-height:1.75;margin-bottom:13px}
+.k{color:#e2752a;font-weight:600}
+.btn{
+  display:block;text-align:center;text-decoration:none;
+  background:linear-gradient(180deg,#f59a3c,#e2752a);color:#fff;
+  font-size:15.5px;font-weight:600;letter-spacing:.8px;
+  padding:13px;border-radius:12px;
+  box-shadow:0 4px 14px rgba(226,117,42,.3);
+  transition:transform .12s,box-shadow .2s;
+  -webkit-user-select:none;user-select:none;
+}
+.btn:active{transform:translateY(1px) scale(.995);box-shadow:0 2px 8px rgba(226,117,42,.28)}
+.btn.alt{background:linear-gradient(180deg,#6fa35e,#547f45);box-shadow:0 4px 14px rgba(84,127,69,.26)}
+.btn.ghost{background:#f3f0e9;color:#5f5a52;box-shadow:none;font-size:14px;font-weight:500}
+.tip{
+  font-size:12px;color:#9a948a;line-height:1.72;margin-top:11px;
+  padding-left:11px;border-left:2px solid #ece7de;
+}
+.steps{margin:10px 0 13px;padding:0;list-style:none}
+.steps li{
+  font-size:12.5px;color:#6d6860;line-height:1.66;padding:7px 0 7px 26px;position:relative;
+  border-bottom:1px dashed #f0ece4;
+}
+.steps li:last-child{border-bottom:none}
+.steps li > b:first-child{
+  position:absolute;left:0;top:7px;width:18px;height:18px;border-radius:50%;
+  background:#fdf0e3;color:#e2752a;font-size:11px;font-weight:700;
+  text-align:center;line-height:18px;
+}
+.urlbox{
+  margin-top:11px;background:#faf8f3;border:1px dashed #ddd6c8;border-radius:10px;
+  padding:11px 12px;font-size:12.5px;color:#5f5a52;word-break:break-all;
+  font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.75;
+}
+.foot{text-align:center;font-size:11.5px;color:#b0aaa0;margin-top:24px;line-height:1.85;padding:0 20px}
+.foot b{color:#8a857c;font-weight:600}
+.newbar{max-width:520px;margin:18px auto 0;padding:13px 16px;border-radius:15px;
+  background:linear-gradient(135deg,#fff4e2,#ffe9d2);border:1px solid #ffd9b0;
+  font-size:12.5px;line-height:1.7;color:#8a5a1e;text-align:left}
+.newbar b{display:inline-block;margin-right:6px;padding:2px 8px;border-radius:7px;
+  background:#ff7a2f;color:#fff;font-size:11px;letter-spacing:.5px;vertical-align:1px}
+.qrcard{max-width:520px;margin:16px auto 0;background:#fff;border-radius:20px;padding:18px 16px 16px;
+  box-shadow:0 6px 24px rgba(60,40,20,.07);border:1px solid #f0e8dd;text-align:center}
+.qrcard h2{font-size:16px;margin:0 0 4px}
+.qrcard .qsub{font-size:12px;color:#a8a196;margin-bottom:12px}
+.qrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.qbox{flex:1 1 130px;max-width:158px}
+.qbox img{width:100%;height:auto;display:block;border-radius:12px;background:#fff;
+  border:1px solid #efe7dc;padding:7px;box-sizing:border-box}
+.qbox .lb{font-size:12.5px;color:#5c564c;margin-top:8px;font-weight:600;line-height:1.45}
+.qbox .lb span{display:block;font-size:11px;color:#a8a196;font-weight:400;margin-top:2px}
+.urlrow{margin-top:14px;padding:11px 12px;border-radius:12px;background:#faf7f2;
+  border:1px dashed #e6dccd;display:flex;align-items:center;gap:10px}
+.urlrow .u{flex:1;min-width:0;font-size:12.5px;color:#3a352c;text-align:left;
+  font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;line-height:1.5}
+.copybtn{flex:0 0 auto;padding:7px 13px;border-radius:9px;border:0;cursor:pointer;
+  background:#ff7a2f;color:#fff;font-size:12px;font-weight:600}
+.copybtn:active{transform:scale(.96)}
+.qtip{text-align:left;margin-top:10px;font-size:12px;color:#8a857c;line-height:1.7}
+
+/* v34.1：顶部两个一键入口，儿童端 / 家长端分开 */
+.pick{display:flex;gap:11px;max-width:520px;margin:16px auto 0;padding:0 16px}
+.pick-c{
+  flex:1;display:block;background:#fff;border-radius:17px;padding:15px 11px 13px;
+  text-decoration:none;color:inherit;border:1px solid #eae6de;
+  box-shadow:0 3px 14px rgba(0,0,0,.05);text-align:center;
+  transition:transform .14s,box-shadow .2s;
+  animation:rise .45s ease both;
+}
+.pick-c:active{transform:scale(.972)}
+.pick-c.kid{border-color:#f5bd82;box-shadow:0 5px 18px rgba(226,117,42,.16)}
+.pick-c.par{border-color:#bcd6ae;box-shadow:0 5px 18px rgba(92,141,78,.14);animation-delay:.07s}
+.pick-c .pi{font-size:28px;line-height:1;margin-bottom:8px}
+.pick-c .pt{font-size:15.5px;font-weight:700;letter-spacing:.6px}
+.pick-c .pd{font-size:11px;color:#9a948a;margin-top:6px;line-height:1.55;min-height:2.8em}
+.pick-c .pb{
+  display:block;margin-top:10px;padding:10px 4px;border-radius:11px;
+  font-size:12.5px;font-weight:600;color:#fff;letter-spacing:.3px;
+  background:linear-gradient(180deg,#f59a3c,#e2752a);
+}
+.pick-c.par .pb{background:linear-gradient(180deg,#6fa35e,#547f45)}
+.pick-c .pb i{font-style:normal;font-size:11px;opacity:.9;font-weight:400}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="application-name" content="橙芽学堂">
+<meta name="apple-mobile-web-app-title" content="橙芽学堂">
+<link rel="apple-touch-icon" sizes="180x180" href="icon/icon-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icon/icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon/icon-152.png">
+<link rel="apple-touch-icon" sizes="144x144" href="icon/icon-144.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icon/icon-120.png">
+<link rel="apple-touch-icon" sizes="76x76" href="icon/icon-76.png">
+<link rel="apple-touch-icon-precomposed" href="icon/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon/icon-192.png">
+</head>
+<body>
+
+<div class="hero">
+  <div class="logo">🍊</div>
+  <h1>橙芽学堂</h1>
+  <div class="sub">装一次 · 断网也能做 · 数据只在你自己机器里</div>
+  <div class="stats">
+    <div class="stat"><b>1247</b><span>道题</span></div>
+    <div class="stat"><b>1669</b><span>段真人语音</span></div>
+    <div class="stat"><b>57</b><span>课教材</span></div>
+  </div>
+  <div class="newbar"><b id="nbVer">v34 新版</b><span id="nbText">家长端从 3 个页签扩到 5 个：能看到孩子每道题花了多久、哪类知识点容易卡住，可以把难度调成简单或挑战，能把今天的作业拆成三段下发到孩子端；孩子端首页新增「今日作业」入口，照着做就行。旧版直接覆盖安装，存档不丢。</span></div>
+</div>
+
+<div class="wrap">
+
+  <div class="pick">
+    <a class="pick-c kid" href="https://github.com/cby663700/chengya-xuetang/releases/download/v39/chengya.apk" download="橙芽学堂.apk">
+      <div class="pi">🧒</div>
+      <div class="pt">儿童端</div>
+      <div class="pd">装在孩子的手机 / 平板<br>断网也能做题、听语音</div>
+      <span class="pb">一键下载 <i><span id="apkSz3">75.1 MB</span></i></span>
+    </a>
+    <a class="pick-c par" href="/parent">
+      <div class="pi">👨‍👩‍👧</div>
+      <div class="pt">家长端</div>
+      <div class="pd">用你自己的手机看<br>学情、布置作业</div>
+      <span class="pb">一键打开 <i>免安装</i></span>
+    </a>
+  </div>
+
+  <div class="qrcard">
+    <h2>扫码直达</h2>
+    <div class="qsub">二维码跟着当前网址走，从哪个地址打开，扫出来就是哪个地址</div>
+    <div class="qrow">
+      <div class="qbox">
+        <img id="qrApp" alt="扫码打开本页">
+        <div class="lb">扫码打开本页<span>看说明、选版本</span></div>
+      </div>
+      <div class="qbox">
+        <img id="qrApk" alt="扫码直接下载">
+        <div class="lb">扫码直接下 APK<span>安卓 / 华为扫这个</span></div>
+      </div>
+    </div>
+    <div class="urlrow">
+      <div class="u" id="urlNow">正在获取当前地址…</div>
+      <button class="copybtn" id="copyBtn" type="button">复制</button>
+    </div>
+    <div class="qtip">同一个 WiFi 下用上面这两个最稳。不方便扫码就在浏览器里输入上面的网址，末尾的 <b>/app</b> 是下载页、<b>/apk</b> 是直接下安装包。</div>
+  </div>
+
+  <div class="card" id="c-android">
+    <h2>儿童端 · 安卓 / 鸿蒙<span class="badge">推荐</span></h2>
+    <p>装好后桌面出现「橙芽学堂」，点开就是全屏学习台。包体 <span class="k" id="apkSz2">75.1 MB</span>，因为把 1669 段真人语音全塞进去了——装上之后<span class="k">一次都不用联网</span>。</p>
+    <a class="btn" href="https://github.com/cby663700/chengya-xuetang/releases/download/v39/chengya.apk" download="橙芽学堂.apk">下载安装包 · <span id="apkSz">75.1 MB</span></a>
+    <div class="tip">建议在 WiFi 下下载，约 1～2 分钟。若提示「未知来源」，在设置里允许此浏览器安装应用。旧版本可直接覆盖安装，存档不丢。</div>
+  </div>
+
+  <div class="card" id="c-ios">
+    <h2>iPhone / iPad（iOS 12 以上）</h2>
+    <p>不用上架商店。装一个「桌面图标」，点开全屏，没有地址栏。</p>
+    <a class="btn alt" href="/chengya-ios.mobileconfig">安装桌面图标</a>
+    <div class="tip">必须用 <b>Safari</b> 打开本页（微信里点会失败）。弹出「此网站正尝试下载配置描述文件」→ 允许 → 到「设置」顶部点「已下载描述文件」→ 安装。<br>万一没反应：Safari 打开页面 → 底部「分享」→「添加到主屏幕」，效果一样。</div>
+  </div>
+
+  <div class="card" id="c-old">
+    <h2>老平板 / 老手机<span class="badge">网址直接用</span></h2>
+    <p>Android 5 以上、iOS 9 以上都行，<span class="k">不用装任何 App</span>。浏览器打开这个网址就能做题、听语音，家里、外面都一样。</p>
+    <a class="btn" href="student.html">在浏览器中打开</a>
+    <div class="urlbox">cby663700.github.io/chengya-xuetang/student.html</div>
+    <div class="tip">iPhone / iPad 用 <b>Safari</b> 打开后，点底部「分享」→「添加到主屏幕」，桌面就多一个图标，点开全屏、没有地址栏。安卓浏览器菜单里也有「添加到桌面」。<br>第一次打开页面本体约 0.8 MB，随后自动从云端取题库和教材约 0.5 MB（一次性，之后存在本机）；断网也能照常练。<br>如果以前加过桌面图标、显示的是灰块，删掉重新加一次就好——图标地址这次已经修好了。</div>
+  </div>
+
+  <div class="card" id="c-pc">
+    <h2>电脑 / 电视 / 投影</h2>
+    <p>什么都不装，浏览器直接开。大屏适合投到电视上看教材、跟读。</p>
+    <a class="btn ghost" href="https://aka.doubaocdn.com/s/nDtonIvDJc">在浏览器中打开</a>
+  </div>
+
+  <div class="card" id="c-offline">
+    <h2>完全离线包<span class="badge">全部资源</span></h2>
+    <p>1669 段朗读、243 段碎片、1425 段讲解、470 张插图，全在一个压缩包里。解压后双击里面的网页就能用，<span class="k">一次都不用联网</span>。</p>
+    <a class="btn alt" href="https://github.com/cby663700/chengya-xuetang/releases/latest" download="橙芽学堂-离线包.zip">下载离线包 · 129.5 MB</a>
+    <div class="tip">解压后是「橙芽学堂-离线版.html」加 aud16、aud 两个文件夹，<b>三样放在同一个目录里</b>再双击网页。只把网页单独拎出来，就又会没声音。</div>
+  </div>
+
+</div>
+
+<div class="foot">
+  <b>橙芽学堂</b> · 家庭学习辅助<br>
+  数据保存在本机，不上传、不注册、无广告
+</div>
+
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+
+  /* v34：二维码和网址都由当前地址推出来。局域网打开就指向局域网，
+     隧道打开就指向隧道，不存在"给了个外网二维码但家里扫不通"的情况 */
+  (function(){
+    var o = location.origin || '';
+    if (!o || o === 'null' || o.indexOf('file:') === 0) return;
+    var appUrl = o + '/app', apkUrl = o + '/apk';
+    var qa = document.getElementById('qrApp');
+    if (qa) qa.src = o + '/qr.png?u=' + encodeURIComponent(appUrl);
+    var qb = document.getElementById('qrApk');
+    if (qb) qb.src = o + '/qr.png?u=' + encodeURIComponent(apkUrl);
+    var un = document.getElementById('urlNow');
+    if (un) un.textContent = appUrl;
+    var cb = document.getElementById('copyBtn');
+    if (cb) cb.onclick = function(){
+      var ok = false;
+      try{
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(appUrl); ok = true;
+        }
+      }catch(e){}
+      if (!ok){
+        try{
+          var ta = document.createElement('textarea');
+          ta.value = appUrl;
+          ta.style.cssText = 'position:fixed;left:-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        }catch(e){}
+      }
+      var old = cb.textContent;
+      cb.textContent = ok ? '已复制' : '长按复制';
+      setTimeout(function(){ cb.textContent = old; }, 1600);
+    };
+  })();
+
+  /* v34：版本号和包体大小从 app_ver.json 读。以后换上新 APK、改一下这个文件，
+     页面上显示的版本就跟着变，不用再手改这里 */
+  (function(){
+    try{
+      var x = new XMLHttpRequest();
+      x.open('GET', '/app_ver.json?t=' + new Date().getTime(), true);
+      x.onreadystatechange = function(){
+        if (x.readyState !== 4 || x.status !== 200) return;
+        var d = null;
+        try{ d = JSON.parse(x.responseText); }catch(e){ return; }
+        if (!d) return;
+        if (d.ver){
+          var v = document.getElementById('nbVer');
+          if (v) v.textContent = d.ver + ' 新版';
+        }
+        if (d.notes){
+          var tx = document.getElementById('nbText');
+          if (tx) tx.textContent = d.notes + ' 旧版直接覆盖安装，存档不丢。';
+        }
+        if (d.size){
+          var s1 = document.getElementById('apkSz');
+          if (s1) s1.textContent = d.size;
+          var s2 = document.getElementById('apkSz2');
+          if (s2) s2.textContent = d.size;
+          var s3 = document.getElementById('apkSz3');
+          if (s3) s3.textContent = d.size;
+        }
+      };
+      x.send();
+    }catch(e){}
+  })();
+  var isIOS = /iPhone|iPad|iPod/i.test(ua);
+  var isOld = /OS 9_|OS 8_|OS 7_|OS 10_|OS 11_/i.test(ua);
+  var id = null;
+  if (isOld) id = "c-old";
+  else if (isAndroid) id = "c-android";
+  else if (isIOS) id = "c-ios";
+  if (id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.className = "card hi";
+      setTimeout(function(){
+        try{ el.scrollIntoView({block:"center"}); }catch(e){ try{ el.scrollIntoView(); }catch(e2){} }
+      }, 420);
+    }
+  }
+})();
+</script>
+</body>
+</html>
