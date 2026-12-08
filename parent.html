@@ -773,8 +773,12 @@ function render(d){
   var cname0 = (typeof cn0 === 'object') ? (cn0.name || '') : String(cn0 || '');
   document.getElementById('tname').textContent = (cname0 || '孩子') + '的学习报告';
   /* v58：绑了档号，顶栏同时显示档号，家长一眼能确认看的是不是自己孩子 */
-  var upd0 = fmt(DATA.ts ? Math.round(DATA.ts / 1000) : 0);
-  document.getElementById('tupd').textContent = BIND ? ('档案号 ' + BIND + (cname0 ? ' · ' + cname0 : '') + ' · 更新 ' + upd0) : upd0;
+  /* v58fix：云端汇总返回的是 updated（秒），老代码只认 ts，结果顶栏写成「更新 还没有数据」 */
+  var u0 = DATA.ts ? Math.round(DATA.ts / 1000) : (DATA.updated || 0);
+  var upd0 = u0 ? fmt(u0).replace('更新于 ', '') : '还没有数据';
+  document.getElementById('tupd').textContent = BIND
+    ? ('档案号 ' + BIND + (cname0 ? ' · ' + cname0 : '') + (u0 ? (' · 更新于 ' + upd0) : ' · 还没有数据'))
+    : (u0 ? ('更新于 ' + upd0) : '还没有数据');
 
   document.getElementById('heroN').textContent =
     n > 0 ? '今天已经做了 ' + n + ' 题' : '今天还没有开始';
