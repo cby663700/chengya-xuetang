@@ -3822,11 +3822,19 @@ function clMark(){
   for (i = 0; i < Q.length; i++){ QMK[clKey(Q[i])] = 1; }
   return QMK;
 }
-function clBase(){
-  if (CL.base) return CL.base;
+var CLMIRROR = 'https://cdn.jsdelivr.net/gh/cby663700/chengya-xuetang@main/data/';
+function clUrls(){
   var h = String(location.hostname || '');
-  if (h === 'cby663700.github.io') CL.base = 'data/';                 /* 同源最快 */
-  else CL.base = 'https://cby663700.github.io/chengya-xuetang/data/'; /* APK/其它域走绝对地址 */
+  /* 页面在 Pages 或 jsDelivr 上：先走同源 data/（最快），不行再退镜像 */
+  if (h === 'cby663700.github.io' || h === 'cdn.jsdelivr.net' || h === 'fastly.jsdelivr.net' || h === 'gcore.jsdelivr.net'){
+    return ['data/', CLMIRROR];
+  }
+  /* APK / 华为 / iOS 的 127.0.0.1：包里没有 data/，先打 Pages，再退镜像 */
+  return ['https://cby663700.github.io/chengya-xuetang/data/', CLMIRROR];
+}
+function clBase(){
+  var u;
+  if (!CL.base){ u = clUrls(); CL.base = u[0]; }
   return CL.base;
 }
 function clAbs(){
@@ -3952,44 +3960,49 @@ function clPaint(){
   if (el('clBig')) el('clBig').innerHTML = '题库 ' + CL.qn + ' 道 · 资料 ' + CL.ln + ' 课';
 }
 function clSync(force){
-  var b, cacheVer;
+  var urls, ui = 0, cacheVer, bad = '';
   if (!clOk()){ CL.st = 3; clPaint(); return; }
   if (CL.busy) return;
-  CL.busy = 1; CL.st = 1; CL.err = ''; clPaint();
-  b = clBase();
+  urls = clUrls();
   cacheVer = clGet('cy_cl_ver');
-  clXhr(b + 'index.json?t=' + (new Date()).getTime(), function(e, t){
-    var idx = null;
-    if (e){ CL.busy = 0; CL.st = 4; CL.err = e; clPaint(); return; }
-    try{ idx = JSON.parse(t); }catch(e0){ idx = null; }
-    if (!idx || !idx.ver){ CL.busy = 0; CL.st = 4; CL.err = 'bad-index'; clPaint(); return; }
-    CL.qc = (idx.q && idx.q.n) ? idx.q.n : 0;
-    CL.lc = (idx.les && idx.les.n) ? idx.les.n : 0;
-    if (!force && cacheVer === idx.ver && (clGet('cy_cl_q') || !WEBLITE)){
-      CL.ver = idx.ver; CL.busy = 0; CL.st = 2; clCount(); clPaint();
-      return;
-    }
-    clXhr(b + 'q.json?v=' + encodeURIComponent(idx.ver), function(e1, t1){
-      if (e1){ CL.busy = 0; CL.st = 4; CL.err = e1; clPaint(); return; }
+  CL.busy = 1; CL.st = 1; CL.err = ''; clPaint();
+  function next(){
+    if (ui >= urls.length){ CL.busy = 0; CL.st = 4; CL.err = bad || 'net'; clPaint(); return; }
+    var b = urls[ui++], idx = null;
+    clXhr(b + 'index.json?t=' + (new Date()).getTime(), function(e, t){
       var addQ = 0;
-      try{ addQ = clAddQ(t1); }catch(e2){ addQ = -1; }
-      clXhr(b + 'les.json?v=' + encodeURIComponent(idx.ver), function(e3, t3){
-        var addL = 0;
-        if (!e3){ try{ addL = clAddLes(t3); }catch(e4){ addL = -1; } }
-        CL.busy = 0;
-        CL.ver = idx.ver;
-        CL.st = 2;
-        CL.err = '';
-        CL.last = (new Date()).getTime();
-        clCount();
-        clSave('cy_cl_ver', idx.ver);
-        clSave('cy_cl_t', String(CL.last));
-        if (WEBLITE && addQ >= 0 && t1) clSave('cy_cl_q', t1);
-        if (WEBLITE && !e3 && t3) clSave('cy_cl_les', t3);
-        clPaint();
+      if (e){ bad = e; next(); return; }
+      try{ idx = JSON.parse(t); }catch(e0){ idx = null; }
+      if (!idx || !idx.ver){ bad = 'bad-index'; next(); return; }
+      CL.base = b;
+      CL.qc = (idx.q && idx.q.n) ? idx.q.n : 0;
+      CL.lc = (idx.les && idx.les.n) ? idx.les.n : 0;
+      if (!force && cacheVer === idx.ver && (clGet('cy_cl_q') || !WEBLITE)){
+        CL.ver = idx.ver; CL.busy = 0; CL.st = 2; clCount(); clPaint();
+        return;
+      }
+      clXhr(b + 'q.json?v=' + encodeURIComponent(idx.ver), function(e1, t1){
+        if (e1){ bad = e1; next(); return; }
+        try{ addQ = clAddQ(t1); }catch(e2){ addQ = -1; }
+        clXhr(b + 'les.json?v=' + encodeURIComponent(idx.ver), function(e3, t3){
+          var addL = 0;
+          if (!e3){ try{ addL = clAddLes(t3); }catch(e4){ addL = -1; } }
+          CL.busy = 0;
+          CL.ver = idx.ver;
+          CL.st = 2;
+          CL.err = '';
+          CL.last = (new Date()).getTime();
+          clCount();
+          clSave('cy_cl_ver', idx.ver);
+          clSave('cy_cl_t', String(CL.last));
+          if (WEBLITE && addQ >= 0 && t1) clSave('cy_cl_q', t1);
+          if (WEBLITE && !e3 && t3) clSave('cy_cl_les', t3);
+          clPaint();
+        });
       });
     });
-  });
+  }
+  next();
 }
 function clOpen(){
   clCount();
