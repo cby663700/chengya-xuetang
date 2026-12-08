@@ -4403,6 +4403,9 @@ function _hasKeys(o){
 }
 function snapPull(){
   if (!S || !apiUsable()){ SN.ready = 1; return; }
+  /* v58：没档号就不去拉云端那份 —— 谁上传的都有可能，拉下来就串线了。
+     清过缓存的老设备也别慌：在个人中心填回档号，云端记录会原样接回来。 */
+  if (!fidNow()){ SN.ready = 1; SN.got = 1; SN.pend = 0; return; }
   /* v37：刚用备份恢复过就先别拉 —— 合并规则是"取大"，旧设备的数字会掺进来，
      恢复出来的成绩就比原来多了。恢复后第一次开机只推不拉。 */
   var imp = 0;

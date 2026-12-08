@@ -765,8 +765,10 @@ function render(d){
   var acc = n ? Math.round(c / n * 100) : null;
 
   /* v34fix2：child 是对象，直接拼会变成 [object Object]；时间字段是 ts（毫秒） */
-  document.getElementById('tname').textContent =
-    ((DATA.child && DATA.child.name) ? DATA.child.name : '孩子') + '的学习报告';
+  /* v58：云端的 child 可能是名字字符串，也可能是 {name} 对象，两种都认 */
+  var cn0 = (DATA && DATA.child) || '';
+  var cname0 = (typeof cn0 === 'object') ? (cn0.name || '') : String(cn0 || '');
+  document.getElementById('tname').textContent = (cname0 || '孩子') + '的学习报告';
   /* v58：绑了档号，顶栏同时显示档号，家长一眼能确认看的是不是自己孩子 */
   var upd0 = fmt(DATA.ts ? Math.round(DATA.ts / 1000) : 0);
   document.getElementById('tupd').textContent = BIND ? ('档案号 ' + BIND + ' · 更新 ' + upd0) : upd0;
@@ -922,7 +924,8 @@ function bindDraw(){
   var go = document.getElementById('bindGo');
   var off = document.getElementById('bindOff');
   if (!tip) return;
-  var nm = (DATA && DATA.child && DATA.child.name) ? DATA.child.name : '';
+  var cn1 = (DATA && DATA.child) || '';
+  var nm = (typeof cn1 === 'object') ? (cn1.name || '') : String(cn1 || '');
   if (BIND){
     tip.innerHTML = '已绑定档案 <b>' + BIND + '</b>' + (nm ? (' · ' + nm) : '') +
       '<br>报告只来自这个档号，不会和别的平板混在一起。';
