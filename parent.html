@@ -992,7 +992,7 @@ function load(){
         var d = null;
         try{ d = JSON.parse(x.responseText); }catch(e){ d = null; }
         if (d && d.ok){
-          if (BIND && d.empty){ bindSay('这个档号云端还没有记录：确认孩子端建过档，或者档号大小写对不上', 1); }
+          if (BIND && d.empty){ snapFallback(d); return; }
           DATA = d;
           CLOUD_WAIT = false;
           CLOUD_ERR = '';
@@ -1012,7 +1012,52 @@ function load(){
   x.send();
 }
 
-if (document.getElementById('bindGo')){
+/* v58fix：孩子端常常只来得及推「快照」（关页面走 sendBeacon），/api/sync 的按天汇总可能还没落地。
+   绑了档号时，汇总为空就先拿这个档号的快照兜一层，别让家长一打开就是「还没有数据」。 */
+function snapFallback(d){
+  var x = new XMLHttpRequest();
+  x.open('GET', API + '/api/snap?fid=' + encodeURIComponent(BIND) + '&t=' + new Date().getTime(), true);
+  x.timeout = 8000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var s = null;
+    try{ s = JSON.parse(x.responseText); }catch(e){ s = null; }
+    var sd = (s && s.ok) ? (s.data || null) : null;
+    var dd = (sd && sd.days) ? sd.days : {};
+    var dn = 0, k;
+    for (k in dd){ if (dd.hasOwnProperty(k)) dn++; }
+    if (sd && ((sd.total || 0) > 0 || dn)){
+      var cn = sd.child;
+      d.empty = false;
+      d.src = 'snap';
+      d.days = dd;
+      d.child = (cn && typeof cn === 'object') ? (cn.name || '') : String(cn || '');
+      d.total = sd.total || 0;
+      d.totalRight = sd.totalRight || 0;
+      d.games = sd.games || 0;
+      d.wrongCnt = (sd.wrong && Object.keys(sd.wrong).length) || 0;
+      d.updated = Math.round((sd.ts || 0) / 1000) || (s.updated || 0);
+      d.dayCount = dn;
+      DATA = d;
+      CLOUD_WAIT = false;
+      CLOUD_ERR = '';
+      if (!LOCALHOST_SVC) cloudBanner();
+      try{ bindSay('已绑定「' + (d.child || '这个孩子') + '」 · ' + BIND); }catch(e){}
+      try{ render(d); }catch(e){}
+      try{ renderDeep(); renderWork(); }catch(e){}
+      return;
+    }
+    bindSay('这个档号云端还没有记录：确认孩子端建过档，或者档号大小写对不上', 1);
+    DATA = d;
+    CLOUD_WAIT = false;
+    try{ render(d); }catch(e){}
+    try{ renderDeep(); renderWork(); }catch(e){}
+  };
+  x.ontimeout = function(){
+    bindSay('云端暂时连不上，报告先拿不到；孩子端本机记录还在', 1);
+  };
+  x.send();
+}
   document.getElementById('bindGo').onclick = bindGo;
   document.getElementById('bindOff').onclick = bindOff;
   bindDraw();
