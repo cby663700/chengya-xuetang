@@ -840,6 +840,9 @@ function render(d){
 
   document.getElementById('emptyTip').style.display =
     (tot === 0 && !DATA.updated) ? 'block' : 'none';
+
+  /* v58fix：绑定卡上的名字不能沿用公共数据里的旧名字，数据一到就按档号重画一次 */
+  try{ if (BIND) bindDraw(); }catch(e){}
 }
 
 function studyHTML(){
