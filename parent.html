@@ -318,6 +318,18 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
 <!-- ========== 1 学习报告 ========== -->
 <div class="pane on" id="pane-rep">
 <div class="wrap">
+  <div class="card" id="bindCard">
+    <h3>绑定孩子档案</h3>
+    <div class="tips" id="bindTip">还没绑定。孩子端第一次会建一个档案号（比如 Yaya2026），填进来以后，报告只认这个档案。</div>
+    <input class="tin" id="bindIn" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off"
+           placeholder="档案号，如 Yaya2026"/>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="tbtn" id="bindGo" style="flex:1;margin-top:0">绑定这个档案号</button>
+      <button class="gbtn" id="bindOff" style="flex:0 0 88px;margin-top:0;display:none">解绑</button>
+    </div>
+    <div class="saved" id="bindSaved"></div>
+  </div>
+
   <div class="hero">
     <div class="n" id="heroN">今天还没有开始</div>
     <div class="big" id="heroBig">0 题</div>
@@ -629,6 +641,9 @@ var API = (function(){
 })();
 var HAS_API = LOCALHOST_SVC || !!API;
 var DATA = null;
+/* v58：家长绑定的档案号。存本机，换手机重新绑一次即可 */
+var BIND = '';
+try{ BIND = localStorage.getItem('cy_bind_fid') || ''; }catch(e){ BIND = ''; }
 /* 8090 服务会把下面这行的占位换成真数据；Pages 或 APK 上换不了，就会报错被吃掉，DATA 留空走云快照 */
 try{ DATA = __SYNC__; }catch(e){ DATA = null; }
 var CLOUD_WAIT = !DATA;
@@ -752,7 +767,9 @@ function render(d){
   /* v34fix2：child 是对象，直接拼会变成 [object Object]；时间字段是 ts（毫秒） */
   document.getElementById('tname').textContent =
     ((DATA.child && DATA.child.name) ? DATA.child.name : '孩子') + '的学习报告';
-  document.getElementById('tupd').textContent = fmt(DATA.ts ? Math.round(DATA.ts / 1000) : 0);
+  /* v58：绑了档号，顶栏同时显示档号，家长一眼能确认看的是不是自己孩子 */
+  var upd0 = fmt(DATA.ts ? Math.round(DATA.ts / 1000) : 0);
+  document.getElementById('tupd').textContent = BIND ? ('档案号 ' + BIND + ' · 更新 ' + upd0) : upd0;
 
   document.getElementById('heroN').textContent =
     n > 0 ? '今天已经做了 ' + n + ' 题' : '今天还没有开始';
@@ -890,9 +907,71 @@ var QRD = '';
   };
 })();
 
+/* ================= v58：绑定孩子档案 =================
+   背景：不绑档号时，家长端看到的是「最近一次上传」的合并数据，多台设备会掺在一起。
+   绑了档号以后，只拉这个档案的汇总，顶栏也显示孩子名字和档号。 */
+function bindSay(msg, bad){
+  var b = document.getElementById('bindSaved');
+  if (!b) return;
+  b.style.color = bad ? '#c02434' : '#0a7d55';
+  b.textContent = msg || '';
+}
+function bindDraw(){
+  var tip = document.getElementById('bindTip');
+  var inp = document.getElementById('bindIn');
+  var go = document.getElementById('bindGo');
+  var off = document.getElementById('bindOff');
+  if (!tip) return;
+  var nm = (DATA && DATA.child && DATA.child.name) ? DATA.child.name : '';
+  if (BIND){
+    tip.innerHTML = '已绑定档案 <b>' + BIND + '</b>' + (nm ? (' · ' + nm) : '') +
+      '<br>报告只来自这个档号，不会和别的平板混在一起。';
+    if (inp) inp.value = BIND;
+    if (go) go.textContent = '按这个档号重新拉一次';
+    if (off) off.style.display = 'block';
+  } else {
+    tip.innerHTML = '还没绑定。孩子端第一次会建一个档案号（比如 Yaya2026），填进来以后，报告只认这个档案。';
+    if (inp && inp.value === '') inp.value = '';
+    if (go) go.textContent = '绑定这个档案号';
+    if (off) off.style.display = 'none';
+  }
+}
+function bindGo(){
+  var inp = document.getElementById('bindIn');
+  var f = String((inp && inp.value) || '').replace(/\s+/g, '');
+  if (!/^[A-Za-z0-9_-]{4,16}$/.test(f) || !/[A-Za-z]/.test(f)){
+    bindSay('档案号要 4-16 位，字母、数字、- 和 _，至少一个字母', 1); return;
+  }
+  bindSay('正在查这个档案…');
+  var x = new XMLHttpRequest();
+  x.open('GET', API + '/api/fid?fid=' + encodeURIComponent(f) + '&t=' + new Date().getTime(), true);
+  x.timeout = 10000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var d = null;
+    try{ d = JSON.parse(x.responseText); }catch(e){ d = null; }
+    if (!d || !d.ok){ bindSay('查不到云端，检查网络后再点一次', 1); return; }
+    if (!d.exists){ bindSay('没找到「' + f + '」这个档案：先在孩子端建好档，或者检查大小写', 1); return; }
+    BIND = f;
+    try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
+    bindSay('已绑定「' + (d.name || '这个孩子') + '」 · ' + BIND);
+    bindDraw();
+    load();
+  };
+  x.send();
+}
+function bindOff(){
+  if (!confirm('解除绑定？解除后只能看最近一次上传的公共数据。')) return;
+  BIND = '';
+  try{ localStorage.removeItem('cy_bind_fid'); }catch(e){}
+  bindSay('已解绑');
+  bindDraw();
+  bootCloud();
+}
+
 function load(){
   var x = new XMLHttpRequest();
-  x.open('GET', API + '/api/sync?t=' + new Date().getTime(), true);
+  x.open('GET', API + '/api/sync?t=' + new Date().getTime() + (BIND ? ('&fid=' + encodeURIComponent(BIND)) : ''), true);
   x.timeout = 8000;
   x.onreadystatechange = function(){
     if (x.readyState === 4){
@@ -900,6 +979,7 @@ function load(){
         var d = null;
         try{ d = JSON.parse(x.responseText); }catch(e){ d = null; }
         if (d && d.ok){
+          if (BIND && d.empty){ bindSay('这个档号云端还没有记录：确认孩子端建过档，或者档号大小写对不上', 1); }
           DATA = d;
           CLOUD_WAIT = false;
           if (!LOCALHOST_SVC) cloudBanner();
@@ -910,6 +990,12 @@ function load(){
     }
   };
   x.send();
+}
+
+if (document.getElementById('bindGo')){
+  document.getElementById('bindGo').onclick = bindGo;
+  document.getElementById('bindOff').onclick = bindOff;
+  bindDraw();
 }
 
 if (API && CLOUD_WAIT){

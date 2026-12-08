@@ -855,6 +855,24 @@ html.night .tabs.vols .tab.on{background:#3f6fe0;border-color:#3f6fe0;color:#fff
 .qrmask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;display:none;background:rgba(14,22,40,.55);
   -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:20px}
 .qrmask.show{display:-webkit-flex;display:flex}
+/* v58：档案号建档弹层 */
+.fidmask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9100;display:none;background:rgba(14,22,40,.62);
+  -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:18px}
+.fidmask.show{display:-webkit-flex;display:flex}
+.fidcard{background:#fff;border-radius:22px;padding:20px 18px 16px;max-width:360px;width:100%;
+  box-shadow:0 24px 60px rgba(8,18,40,.34);-webkit-animation:qrin .22s ease both;animation:qrin .22s ease both}
+.fidcard .fidt{font-size:18px;font-weight:900;color:#1d2b42;text-align:center}
+.fidcard .fidd{font-size:12.5px;color:#7d8da6;line-height:1.7;margin:8px 0 12px}
+.fidcard .fidin{width:100%;box-sizing:border-box;border:1px solid rgba(22,35,59,.16);border-radius:14px;
+  padding:13px 14px;font-size:16px;font-family:inherit;margin-bottom:10px;color:#22304a;background:#f7f9fe}
+.fidcard .fiderr{min-height:18px;color:#e02d3c;font-size:12.5px;line-height:1.5;margin-bottom:6px}
+.fidcard .fidgo{width:100%;padding:13px 0;border-radius:14px;font-size:16px;font-weight:900;color:#fff;
+  background:#2b62ff;box-shadow:0 8px 18px rgba(43,98,255,.28)}
+.fidcard .fidlater{text-align:center;font-size:13px;color:#8a97ad;margin-top:12px;text-decoration:underline}
+html.night .fidcard{background:#1a2233}
+html.night .fidcard .fidt{color:#e6eefc}
+html.night .fidcard .fidd{color:#94a4bd}
+html.night .fidcard .fidin{background:#22304d;border-color:rgba(255,255,255,.12);color:#e6eefc}
 .qrbox{background:#fff;border-radius:22px;padding:20px 18px 16px;max-width:330px;width:100%;text-align:center;
   box-shadow:0 24px 60px rgba(8,18,40,.32);-webkit-animation:qrin .22s ease both;animation:qrin .22s ease both}
 @-webkit-keyframes qrin{from{opacity:0;-webkit-transform:scale(.94)}to{opacity:1;-webkit-transform:none}}
@@ -3554,6 +3572,9 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
     <div class="card">
       <div class="row"><div><div class="k">孩子的小名</div><div class="d">显示在首页和鼓励语里</div></div>
         <input id="nameIn" type="text" maxlength="8"/></div>
+      <div class="row" style="border-top:1px dashed rgba(22,35,59,.10)"><div><div class="k">档案号</div>
+        <div class="d" id="fidShow">还没设置 · 换设备就靠它认档案</div></div>
+        <button class="iconbtn" id="fidEdit" style="white-space:nowrap">设置/更换</button></div>
     </div>
     <div class="sec-t">学习统计</div>
     <div class="card" id="statList"></div>
@@ -4235,9 +4256,11 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v57';
-var APP_BUILD = 202612082400;
+var APP_VER = 'v58';
+var APP_BUILD = 202612082620;
 var DEF = { child:{name:'', ava:'', grade:''},
+            /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
+            fid:'',
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
                  /* v34 孩子端：难度档位 0 自动 / 1 简单 / 2 标准 / 3 挑战（家长端下发） */
@@ -4329,7 +4352,7 @@ function saveS(){
    做法：每次存盘顺手推一份快照到家里电脑；启动时如果本地比服务端少，就合并回来。 */
 var SN = {last: 0, busy: 0, got: 0, pend: 0, ready: 0};
 function snapData(){
-  return {v: 27, ts: new Date().getTime(),
+  return {v: 27, ts: new Date().getTime(), fid: fidNow(),
           child: S.child || {}, days: S.days || {},
           total: S.total || 0, totalRight: S.totalRight || 0,
           pt: S.pt || 0, ptAll: S.ptAll || 0, cp: S.cp || [],
@@ -4390,7 +4413,7 @@ function snapPull(){
     setTimeout(function(){ try{ snapPush(true); }catch(e1b){} }, 400);
     return;
   }
-  xget(apiBase() + '/api/snap?t=' + new Date().getTime(), function(t){
+  xget(apiBase() + '/api/snap?t=' + new Date().getTime() + (fidNow() ? ('&fid=' + encodeURIComponent(fidNow())) : ''), function(t){
     var d = jsonOf(t);
     SN.ready = 1;
     if (SN.pend){ SN.pend = 0; setTimeout(function(){ try{ snapPush(true); }catch(e1){} }, 200); }
@@ -8212,6 +8235,7 @@ function bind(){
   if (el('lockBtn')) el('lockBtn').onclick = function(){ lockNow(); };
   el('tileWrong').onclick = function(){ renderWrong(); show('wrong'); scrollTop('wrong'); };
   el('tileProfile').onclick = function(){
+    fidRow();
     el('nameIn').value = S.child.name || '';
     renderProfileStats(); show('profile'); scrollTop('profile');
   };
@@ -8384,6 +8408,7 @@ function bind(){
     if (v) S.child.name = v;
     this.value = S.child.name || '';
     saveS(); renderHome();
+    fidReg(); fidRow();
   };
   /* v20：清空学习记录只在家长面板（#resetStat2）出现，孩子端不再有入口 */
   if (el('resetStat2')) el('resetStat2').onclick = function(){
@@ -8725,7 +8750,7 @@ function syncPush(force){
   var now = new Date().getTime();
   if (!force && SY.last && (now - SY.last) < 15000) return;
   SY.last = now;
-  var payload = {device: devId(), child: S.child.name || '', days: S.days, sub: S.sub || {},
+  var payload = {fid: fidNow(), device: devId(), child: S.child.name || '', days: S.days, sub: S.sub || {},
                  total: S.total || 0, totalRight: S.totalRight || 0,
                  wrongCnt: wrongCount(), games: gamesTotal(), ver: 22,
                  study: S.study || {}, units: unitTotal(),
@@ -11367,6 +11392,79 @@ if (el('qrCloudCp')) el('qrCloudCp').onclick = function(){
   setTimeout(function(){ b.innerHTML = t; }, 1500);
 };
 
+/* ================= v58：档案号（跨设备认档案的唯一凭证） =================
+   问题：孩子端和家长端各存一份数据，只靠设备 id 认人；换平板、清缓存、重装就接不上，
+   家长只能看到「最近一次上传」，几台设备还会互相掺数。
+   做法：第一次建档先起档号；同步按档号分开存；家长端输档号绑定，顶部显示孩子名字；
+   换设备输同一个档号，云端记录原样接回来。档号规则：4-16 位，字母（大小写都算）、
+   数字、- 和 _，至少含一个字母，区分大小写。 */
+var FID_RE = /^[A-Za-z0-9_-]{4,16}$/;
+function fidOk(v){
+  v = String(v || '').replace(/\s+/g, '');
+  return FID_RE.test(v) && /[A-Za-z]/.test(v);
+}
+function fidNow(){ return (S && S.fid) ? S.fid : ''; }
+function fidReg(){
+  if (!fidNow() || !apiUsable()) return;
+  try{
+    var x = new XMLHttpRequest();
+    x.open('POST', apiBase() + '/api/fid', true);
+    x.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
+    x.timeout = 8000;
+    x.send(JSON.stringify({fid: fidNow(), name: (S.child && S.child.name) || ''}));
+  }catch(e){}
+}
+function fidRow(){
+  var d = el('fidShow');
+  if (!d) return;
+  if (S.fid) d.innerHTML = '<b style="color:#1f8f5f">' + S.fid + '</b> · 换设备填它就能调回记录';
+  else d.innerHTML = '还没设置 · 换设备就靠它认档案';
+}
+function fidAsk(kind){
+  var m = el('fidMask');
+  if (!m) return;
+  el('fidTitle').innerHTML = (kind === 'edit') ? '更换档案号' : '给这台设备建个档案';
+  el('fidIn').value = (kind === 'edit' && S.fid) ? S.fid : '';
+  el('fidNameIn').value = (S.child && S.child.name) || '';
+  el('fidErr').innerHTML = '';
+  el('fidLater').style.display = (kind === 'edit') ? 'none' : 'block';
+  m.className = 'fidmask show';
+  setTimeout(function(){ try{ el('fidIn').focus(); }catch(e){} }, 260);
+}
+function fidHide(){ if (el('fidMask')) el('fidMask').className = 'fidmask'; }
+function fidSave(){
+  var f = String(el('fidIn').value || '').replace(/\s+/g, '');
+  var nm = String(el('fidNameIn').value || '').replace(/\s+/g, '');
+  if (!fidOk(f)){ el('fidErr').innerHTML = '档案号要 4-16 位，只能字母、数字、- 和 _，并且至少有一个字母'; return; }
+  if (!nm){ el('fidErr').innerHTML = '再填一下孩子名字，家长端靠它认人'; return; }
+  var old = fidNow(), hasData = (parseInt(S.total, 10) || 0) > 0;
+  if (hasData && !old && !confirm('这台设备已经有 ' + S.total + ' 题记录，会用新档号一起存到云端。继续？')) return;
+  if (hasData && old && old !== f && !confirm('改成 ' + f + ' 以后，新记录进新档；旧档 ' + old + ' 的记录还在云端，填回来就能看。继续？')) return;
+  S.fid = f;
+  if (!S.child) S.child = {};
+  S.child.name = nm;
+  saveS();
+  el('fidLater').style.display = 'block';
+  fidHide();
+  if (el('nameIn')) el('nameIn').value = nm;
+  fidRow(); renderHome();
+  fidReg();
+  toast(old ? ('档案号改成 ' + f) : ('档案号建好了：' + f));
+  /* 第一次输档号 / 换新档号：马上去云端拉一次，把以前的记录接回来 */
+  try{ SN.ready = 1; }catch(e){}
+  setTimeout(function(){ try{ snapPull(); }catch(e){} }, 300);
+  setTimeout(function(){ try{ snapPush(true); }catch(e){} }, 900);
+}
+function fidBoot(){
+  if (S.fid){ fidReg(); fidRow(); return; }
+  if (window.__FIDASKED) return;
+  window.__FIDASKED = 1;
+  fidAsk('new');
+}
+if (el('fidGo')) el('fidGo').onclick = fidSave;
+if (el('fidLater')) el('fidLater').onclick = function(){ fidHide(); toast('随时可以在个人中心里设置档案号'); };
+if (el('fidEdit')) el('fidEdit').onclick = function(){ fidAsk('edit'); };
+
 /* ---------- 启动 ---------- */
 loadS();
 /* v22：上次是离线做的题，开机 4 秒后自动补一次（有网就成，没网就继续等） */
@@ -11382,6 +11480,8 @@ for (var qi = 0; qi < Q.length; qi++){ Q[qi].idx = qi; }
 AI.base = practiceCount();
 bind();
 bindPanel();
+/* v58：开机看一眼档号 —— 没有就请家长建，有就顺手往云端登记一次名字 */
+setTimeout(fidBoot, 1500);
 /* ================= v25：读表跟读 + 奖励库 + 首页刷新 ================= */
 /* ---- 数字→汉字（0-99），表里的朗读文本全靠它 ---- */
 var CNU = ['零','一','二','三','四','五','六','七','八','九'];
@@ -13308,6 +13408,19 @@ html.night .wsub{color:#b9c8e0}
 </style>
 
 <!-- v27：手机查看地址 → 弹二维码，手机扫一下就进家长端 -->
+<div class="fidmask" id="fidMask">
+ <div class="fidcard">
+  <div class="fidt" id="fidTitle">给这台设备建个档案</div>
+  <div class="fidd" id="fidDesc">档案号是孩子的档案身份证：换平板、重装、家长手机看报告，都靠它认人。<br>
+   以前用过、已经有档号的，直接把旧档号填进来，会自动把云端记录拉回来。</div>
+  <input class="fidin" id="fidIn" type="text" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off"
+         placeholder="档案号：4-16 位，字母+数字，如 Yaya2026"/>
+  <input class="fidin" id="fidNameIn" type="text" maxlength="8" placeholder="孩子名字，如 芽芽"/>
+  <div class="fiderr" id="fidErr"></div>
+  <button class="fidgo" id="fidGo" type="button">保存档案号</button>
+  <div class="fidlater" id="fidLater">先不设，下次再说</div>
+ </div>
+</div>
 <div class="qrmask" id="qrMask" onclick="qrHide()">
   <div class="qrbox" id="qrBox" onclick="event.stopPropagation()">
     <div class="qrt">用手机扫这个码</div>
