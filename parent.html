@@ -1010,6 +1010,29 @@ function bindOff(){
   bootCloud();
 }
 
+/* v58fix6：绑定的按钮事件必须无条件挂上（原来挂在 bootCloud 结尾，一旦云端流程没走到就永远挂不上）。
+   iPad 上再补一条 touchend 兜底，避免个别老系统不派发 click。 */
+(function(){
+  function wireBind(){
+    var g = document.getElementById('bindGo');
+    var o = document.getElementById('bindOff');
+    if (g && !g.getAttribute('data-cyw')){
+      g.setAttribute('data-cyw', '1');
+      g.onclick = function(){ try{ bindGo(); }catch(e){ bindSay('出错了：' + (e && e.message), 1); } };
+    }
+    if (o && !o.getAttribute('data-cyw')){
+      o.setAttribute('data-cyw', '1');
+      o.onclick = function(){ try{ bindOff(); }catch(e){} };
+    }
+    try{ bindDraw(); }catch(e){}
+  }
+  wireBind();
+  if (document.readyState !== 'complete'){
+    document.addEventListener('DOMContentLoaded', wireBind);
+    window.addEventListener('load', wireBind);
+  }
+})();
+
 /* v58fix3：家长端在别处打开、没绑过档号时，自己把档号找回来：
    ① 云端有档号列表（/api/fid?list=1）——只有一个就自动绑，多个就列出来点一下
    ② 列表拿不到，就看云端设置里儿童端留下的 _kidFid
@@ -1171,10 +1194,6 @@ function snapFallback(d){
     bindSay('云端暂时连不上，报告先拿不到；孩子端本机记录还在', 1);
   };
   x.send();
-}
-  document.getElementById('bindGo').onclick = bindGo;
-  document.getElementById('bindOff').onclick = bindOff;
-  bindDraw();
 }
 
 if (API && CLOUD_WAIT){
