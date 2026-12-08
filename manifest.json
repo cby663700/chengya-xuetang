@@ -6,13 +6,20 @@
  "start_url": "student.html",
  "scope": "./",
  "display": "standalone",
- "display_override": ["standalone", "minimal-ui", "browser"],
+ "display_override": [
+  "standalone",
+  "minimal-ui",
+  "browser"
+ ],
  "orientation": "any",
  "background_color": "#eef1ff",
  "theme_color": "#5b83ff",
  "lang": "zh-CN",
  "dir": "ltr",
- "categories": ["education", "kids"],
+ "categories": [
+  "education",
+  "kids"
+ ],
  "prefer_related_applications": false,
  "icons": [
   {
@@ -60,6 +67,12 @@
   {
    "src": "icon/icon-120.png",
    "sizes": "120x120",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon/icon-1024.png",
+   "sizes": "1024x1024",
    "type": "image/png",
    "purpose": "any"
   }
