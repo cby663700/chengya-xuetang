@@ -2000,6 +2000,11 @@ html.night .tbbar{background:-webkit-linear-gradient(top,rgba(11,18,32,0),rgba(1
  background:linear-gradient(135deg,#5b83ff,#2fc3a8);color:#fff;border-color:transparent;
  font-size:20px;font-weight:900;box-shadow:0 16px 32px -14px rgba(70,120,255,.95)}
 .tbbar button.on{background:#16233b;color:#fff;border-color:#16233b}
+.tbbar button.main{white-space:nowrap}
+@media (max-width:480px){
+  .tbbar button{padding:14px 10px;font-size:16px;margin:0 4px}
+  .tbbar button.main{font-size:17px;padding:14px 8px}
+}
 .ptcard{border-radius:26px;padding:24px;color:#fff;
  background:-webkit-linear-gradient(135deg,#7c5bff,#2fc3a8);
  background:linear-gradient(135deg,#7c5bff,#2fc3a8);
@@ -9669,7 +9674,7 @@ function lsayAll(){
   var myid = ++lsay.id;
   lsay.on = true; lsay.stop = false;
   var bs = el('lessonBox').getElementsByClassName('lplay');
-  if (bs && bs[0]) bs[0].innerHTML = '■ 先停一下';
+  if (bs && bs[0]) bs[0].innerHTML = '■ 暂停';
   var k = 0;
   function next(){
     if (lsay.stop || myid !== lsay.id || k >= list.length){
@@ -11605,7 +11610,7 @@ function tbStart(){
   TB.on = true;
   TB.tok++;
   if (el('tbPlay')){
-    el('tbPlay').innerHTML = '⏸ 先停一下';
+    el('tbPlay').innerHTML = '⏸ 暂停';
     el('tbPlay').className = 'main on';
   }
   tbStep();
@@ -11656,7 +11661,7 @@ function tbJump(d){
   if (playing){
     TB.on = true;
     TB.tok++;
-    el('tbPlay').innerHTML = '⏸ 先停一下';
+    el('tbPlay').innerHTML = '⏸ 暂停';
     el('tbPlay').className = 'main on';
     TB.i++;
     setTimeout(tbStep, 1600);
@@ -13298,7 +13303,7 @@ if (document.readyState === 'loading'){
 /* ===== v56：今日重点 / 错题本只报数 / 读表大字与慢读 ===== */
 .focusline{margin:10px 2px 0;font-size:13px;line-height:1.7;color:#7b8aa3;text-align:center}
 .focusline b{color:#2c63f5;font-weight:900;font-size:14px}
-.focusline .fsrc{display:block;font-size:11px;color:#9aa7bd;margin-top:3px}
+.focusline .fsrc{display:block;font-size:11px;color:#9aa7bd;margin-top:3px;padding:0 54px}
 html.night .focusline{color:#9db0cd}
 html.night .focusline .fsrc{color:#7b8ca6}
 
