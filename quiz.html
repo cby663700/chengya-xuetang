@@ -2991,7 +2991,13 @@ html.night .fbmsg{color:#93a6bd}
   inset 0 1px 0 rgba(255,255,255,.46),inset 0 -2px 6px rgba(0,0,0,.12);
  -webkit-transition:-webkit-transform .18s cubic-bezier(.34,1.4,.64,1),opacity .18s;
  transition:transform .18s cubic-bezier(.34,1.4,.64,1),opacity .18s;
- -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+ -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+ -webkit-transition:right .28s cubic-bezier(.3,1.35,.5,1),-webkit-transform .18s cubic-bezier(.34,1.4,.64,1),opacity .18s;
+ transition:right .28s cubic-bezier(.3,1.35,.5,1),transform .18s cubic-bezier(.34,1.4,.64,1),opacity .18s}
+#cyReBtn.edgeOff{right:-31px;opacity:.82}
+#cyReBtn.edgeOff .crIc{opacity:.9}
+#cyReBtn.edgeOff:before{content:'';position:absolute;left:5px;top:50%;width:3px;height:16px;margin-top:-8px;
+ border-radius:2px;background:rgba(255,255,255,.85);z-index:2}
 #cyReBtn:active{-webkit-transform:scale(.9);transform:scale(.9);opacity:1}
 /* v58fix9：轻点刷新先弹确认条，防误触 */
 #cyReAsk{position:fixed;right:14px;bottom:266px;z-index:9600;display:none;width:186px;padding:10px 11px 11px;
@@ -3012,6 +3018,13 @@ html.night #cyReAsk .no{background:#24344f;color:#c9daf0}
 #cyReBtn .crIc svg{position:absolute;left:50%;top:50%;width:23px;height:23px;margin:-11.5px 0 0 -11.5px;
  display:block;fill:#fff;stroke:none}
 #cyReBtn:active .crIc{-webkit-transform:rotate(180deg);transform:rotate(180deg)}
+/* v58fix10：贴边隐藏 + 提示气泡 */
+#cyReHint{position:fixed;right:14px;bottom:266px;z-index:9500;max-width:62vw;padding:9px 13px;border-radius:12px;
+ background:rgba(20,32,52,.93);color:#fff;font-size:13px;font-weight:800;line-height:1.4;text-align:center;
+ opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease;pointer-events:none;
+ box-shadow:0 10px 24px -8px rgba(8,16,30,.5)}
+#cyReHint.on{opacity:1;transform:translateY(0)}
+html.night #cyReHint{background:rgba(240,246,255,.96);color:#16233b}
 html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48%,#1a8f7e);
  background:linear-gradient(145deg,#3f5aa8,#22409c 48%,#1a8f7e);
  box-shadow:0 14px 26px -14px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.28)}
@@ -3019,7 +3032,20 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 <script>
 (function(){
   var btn = document.getElementById('cyReBtn');
-  var tm = 0, long = 0;
+  if (!btn) return;
+  var tm = 0, long = 0, tapN = 0, tapT = 0, edgeT = 0, hintT = 0, expanded = false, expAt = 0;
+  /* v58fix10：默认贴边隐藏；?rbm=triple 切「连点三下」做对比 */
+  var RB = 'triple';  /* v58fix10 实测后定稿：连点 3 下（?rbm=edge 可切贴边方案对比） */
+  try{
+    var mm = (location.search.match(/[?&]rbm=(triple|edge)/) || [])[1];
+    if (mm) RB = mm;
+  }catch(e){}
+  window.CY_RB = RB;
+
+  function reloadPage(){
+    try{ if (typeof window.CY_RE_TEST !== 'undefined'){ window.CY_RE_TEST++; return; } }catch(e0){}
+    try{ location.reload(); }catch(e2){}
+  }
   function hard(){
     try{
       if (window.caches && caches.keys) {
@@ -3033,49 +3059,87 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         })['catch'](function(){});
       }
     }catch(e){}
-    setTimeout(function(){ try{ location.reload(); }catch(e2){} }, 250);
+    setTimeout(function(){ reloadPage(); }, 250);
   }
-  function bind(){
-    if (!btn) return;
-    btn.onmouseenter = null;
-    var pr = function(e){ long = 0; try{ clearTimeout(tm); }catch(x){}; tm = setTimeout(function(){ long = 1; hard(); }, 1200); };
-    /* v58fix9：轻点只弹确认条，不再直接刷新，防误触 */
-    var up = function(e){ try{ clearTimeout(tm); }catch(x){}; if (long) return; reAsk(); };
-    if (btn.addEventListener){
-      btn.addEventListener('touchstart', pr, false);
-      btn.addEventListener('touchend', up, false);
-      btn.addEventListener('touchcancel', function(){ try{ clearTimeout(tm); }catch(x){} }, false);
-      btn.addEventListener('mousedown', pr, false);
-      btn.addEventListener('mouseup', up, false);
-    } else {
-      btn.onclick = function(){ location.reload(); };
+  function hintBox(){
+    var el = document.getElementById('cyReHint');
+    if (!el){
+      el = document.createElement('div');
+      el.id = 'cyReHint';
+      document.body.appendChild(el);
     }
+    return el;
   }
-  bind();
-  /* v58fix9：轻点刷新先出确认条，点「刷新」才真的刷；4 秒不理它自己收 */
-  var askT = 0, askEl = null;
-  function reAsk(){
-    if (!askEl){
-      askEl = document.createElement('div');
-      askEl.id = 'cyReAsk';
-      askEl.innerHTML = '<div class="q">要刷新这个页面吗？</div><div class="bs">' +
-        '<button class="ok" type="button">刷新</button>' +
-        '<button class="no" type="button">算了</button></div>';
-      document.body.appendChild(askEl);
-      askEl.querySelector('.ok').onclick = function(){ try{ location.reload(); }catch(e){} };
-      askEl.querySelector('.no').onclick = function(){ askEl.className = ''; };
+  function say(txt, ms){
+    var el = hintBox();
+    el.textContent = txt;
+    el.className = 'on';
+    try{ clearTimeout(hintT); }catch(e){}
+    hintT = setTimeout(function(){ el.className = ''; }, ms || 1400);
+  }
+  function hideSay(){
+    try{ clearTimeout(hintT); }catch(e){}
+    var el = document.getElementById('cyReHint');
+    if (el) el.className = '';
+  }
+  function collapse(){
+    expanded = false;
+    if (btn.className.indexOf('edgeOff') < 0) btn.className = (btn.className + ' edgeOff').replace(/^\s+|\s+$/g, '');
+  }
+  function expand(){
+    expanded = true;
+    expAt = (new Date()).getTime();
+    btn.className = btn.className.replace(/\s*edgeOff/g, '');
+    try{ clearTimeout(edgeT); }catch(e){}
+    edgeT = setTimeout(function(){ if (expanded) collapse(); }, 6000);
+  }
+  function doRefresh(){
+    hideSay();
+    say('正在刷新…', 900);
+    setTimeout(reloadPage, 120);
+  }
+  function onShortTap(){
+    if (RB === 'triple'){
+      var t = (new Date()).getTime();
+      if (tapN && t - tapT > 1700) tapN = 0;
+      tapN++; tapT = t;
+      if (tapN >= 3){ tapN = 0; doRefresh(); return; }
+      say('再点 ' + (3 - tapN) + ' 下就刷新（防误触）', 1200);
+      return;
     }
-    askEl.className = 'on';
-    try{ clearTimeout(askT); }catch(e){}
-    askT = setTimeout(function(){ if (askEl) askEl.className = ''; }, 4000);
+    /* 贴边模式 */
+    if (!expanded){
+      expand();
+      say('滑出来了 · 再点一下才刷新', 2200);
+      return;
+    }
+    if ((new Date()).getTime() - expAt < 420){
+      say('稳一下，再点一下才刷新', 1200);
+      return;
+    }
+    doRefresh();
   }
+  var pr = function(e){ long = 0; try{ clearTimeout(tm); }catch(x){}; tm = setTimeout(function(){ long = 1; hard(); }, 1200); };
+  var up = function(e){ try{ clearTimeout(tm); }catch(x){}; if (long) return; onShortTap(); };
+  btn.onmouseenter = null;
+  if (btn.addEventListener){
+    btn.addEventListener('touchstart', pr, false);
+    btn.addEventListener('touchend', up, false);
+    btn.addEventListener('touchcancel', function(){ try{ clearTimeout(tm); }catch(x){} }, false);
+    btn.addEventListener('mousedown', pr, false);
+    btn.addEventListener('mouseup', up, false);
+  } else {
+    btn.onclick = function(){ onShortTap(); };
+  }
+  if (RB === 'edge') collapse();
+
   var setBtn = document.getElementById('cyReSet');
-  /* v58fix9：设置页那一行刷新也改成「点两次」确认 */
+  /* 设置页那一行刷新：点两次确认 */
   function setArm(b){
     if (!b) return;
     var armed = false, t = 0;
     b.onclick = function(){
-      if (armed){ try{ location.reload(); }catch(e){} return; }
+      if (armed){ reloadPage(); return; }
       armed = true;
       b.setAttribute('data-arm', '1');
       b.textContent = '再点一次确认';
@@ -4345,7 +4409,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v58';
-var APP_BUILD = 202612082390;
+var APP_BUILD = 202612082410;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
