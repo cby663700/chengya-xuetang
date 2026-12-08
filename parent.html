@@ -771,7 +771,7 @@ function render(d){
   document.getElementById('tname').textContent = (cname0 || '孩子') + '的学习报告';
   /* v58：绑了档号，顶栏同时显示档号，家长一眼能确认看的是不是自己孩子 */
   var upd0 = fmt(DATA.ts ? Math.round(DATA.ts / 1000) : 0);
-  document.getElementById('tupd').textContent = BIND ? ('档案号 ' + BIND + ' · 更新 ' + upd0) : upd0;
+  document.getElementById('tupd').textContent = BIND ? ('档案号 ' + BIND + (cname0 ? ' · ' + cname0 : '') + ' · 更新 ' + upd0) : upd0;
 
   document.getElementById('heroN').textContent =
     n > 0 ? '今天已经做了 ' + n + ' 题' : '今天还没有开始';
@@ -989,6 +989,10 @@ function load(){
           try{ render(d); }catch(e){}
           try{ renderDeep(); renderWork(); }catch(e){}
         }
+      } else {
+        /* v58：云端挂了（比如 500）别静悄悄空着，家长要看得见原因 */
+        try{ bindSay('云端暂时连不上（错误码 ' + x.status + '），报告先拿不到；孩子端本机记录还在，云端恢复后会补上', 1); }catch(e){}
+        try{ render(DATA); }catch(e){}
       }
     }
   };

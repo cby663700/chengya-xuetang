@@ -11407,15 +11407,17 @@ function fidOk(v){
   return FID_RE.test(v) && /[A-Za-z]/.test(v);
 }
 function fidNow(){ return (S && S.fid) ? S.fid : ''; }
-function fidReg(){
-  if (!fidNow() || !apiUsable()) return;
+function fidReg(cb){
+  if (!fidNow() || !apiUsable()){ if (cb) cb(false); return; }
   try{
     var x = new XMLHttpRequest();
     x.open('POST', apiBase() + '/api/fid', true);
     x.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
     x.timeout = 8000;
+    x.onload = function(){ var ok = false; try{ ok = JSON.parse(x.responseText).ok === true; }catch(e){} if (cb) cb(ok); };
+    x.onerror = function(){ if (cb) cb(false); };
     x.send(JSON.stringify({fid: fidNow(), name: (S.child && S.child.name) || ''}));
-  }catch(e){}
+  }catch(e){ if (cb) cb(false); }
 }
 function fidRow(){
   var d = el('fidShow');
@@ -11451,7 +11453,10 @@ function fidSave(){
   fidHide();
   if (el('nameIn')) el('nameIn').value = nm;
   fidRow(); renderHome();
-  fidReg();
+  /* v58：云端存不上要说清楚，别让家长以为换设备一定调得回来 */
+  fidReg(function(ok){
+    if (!ok) toast('档案号已存在这台设备；云端这会儿连不上，等网络正常后回个人中心再存一次');
+  });
   toast(old ? ('档案号改成 ' + f) : ('档案号建好了：' + f));
   /* 第一次输档号 / 换新档号：马上去云端拉一次，把以前的记录接回来 */
   try{ SN.ready = 1; }catch(e){}
