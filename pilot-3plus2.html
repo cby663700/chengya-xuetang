@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>试讲 · 3+2=5（零基础五步法）</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f6f1e6;color:#24313f;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.wrap{width:100%;max-width:620px;background:#fffdf7;border-radius:26px;box-shadow:0 18px 50px rgba(90,70,30,.16);overflow:hidden;border:1px solid #efe4cd}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#fff7e3;border-bottom:1px solid #f1e5c9}
+.top b{font-size:16px;letter-spacing:1px}
+.top em{font-style:normal;font-size:12px;color:#9a8458}
+.bar{height:6px;background:#eadfc6}.bar i{display:block;height:6px;width:0;background:#2fc3a8;transition:width .35s}
+.body{padding:22px 20px 26px;min-height:430px}
+h1{font-size:26px;line-height:1.35;margin:0 0 10px;letter-spacing:1px}
+h2{font-size:21px;line-height:1.4;margin:0 0 8px}
+p{font-size:16px;line-height:1.75;color:#54606e;margin:8px 0}
+.big{font-size:30px;font-weight:900;color:#1d2b42;letter-spacing:2px}
+.hint{font-size:14px;color:#9a8458;line-height:1.7}
+.stage{display:none}.stage.on{display:block;animation:in .3s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dots{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:22px 0 10px;min-height:80px}
+.dot{width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;position:relative;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.08);
+  transition:transform .16s,opacity .2s;font-size:20px;color:#fff;font-weight:900}
+.dot.red{background:#e8573f}.dot.blue{background:#3b7ddd}
+.dot:active{transform:scale(.94)}
+.dot.counted{opacity:.45;transform:scale(.9)}
+.dot.counted:after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff}
+.zone{display:flex;gap:24px;justify-content:center;align-items:center;min-height:100px;margin:12px 0}
+.grp{padding:14px;border-radius:18px;background:#fbf3df;border:1px dashed #e3d2ac}
+.grp em{display:block;text-align:center;font-style:normal;font-size:13px;color:#9a8458;margin-bottom:6px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;font-size:18px;font-weight:900;
+  background:#2fc3a8;color:#fff;margin-top:16px;cursor:pointer;letter-spacing:1px;box-shadow:0 5px 0 #1e9c86}
+.btn:active{transform:translateY(2px);box-shadow:0 3px 0 #1e9c86}
+.btn.ghost{background:#fff;color:#4a5a6d;border:1.5px solid #d9cdb4;box-shadow:none}
+.btn.orange{background:#f4a62a;box-shadow:0 5px 0 #c9820f}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.eq{display:flex;align-items:center;justify-content:center;gap:6px;margin:24px 0;flex-wrap:wrap}
+.tok{min-width:52px;height:82px;border-radius:14px;background:#fff;border:2px solid #e7dcc4;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:32px;font-weight:900;cursor:pointer;color:#1d2b42;padding:0 4px;line-height:1.05}
+.tok:active{transform:scale(.96)}
+.tok.num{color:#c0392b}.tok.op{color:#1f6fd0;font-size:34px}.tok.res{color:#0f8a68}
+.tok small{font-size:10px;color:#9a8458;font-weight:400;display:block;text-align:center;margin-top:3px;line-height:1.2}
+.speak{font-size:13px;color:#1f6fd0;text-align:center;margin-top:-8px}
+.qdots{display:flex;gap:18px;justify-content:center;margin:18px 0}
+.qopt{display:flex;gap:12px;justify-content:center;margin:18px 0}
+.qopt button{width:86px;height:86px;border-radius:20px;border:2px solid #e7dcc4;background:#fff;font-size:36px;font-weight:900;color:#1d2b42;cursor:pointer}
+.qopt button:active{transform:scale(.95)}
+.qopt button.ok{background:#e7fbf4;border-color:#2fc3a8;color:#0f8a68}
+.qopt button.no{background:#fff0ec;border-color:#e8573f;color:#c0392b;animation:shake .3s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.msg{margin-top:14px;padding:13px 14px;border-radius:14px;font-size:15px;line-height:1.7;display:none}
+.msg.on{display:block}.msg.ok{background:#e7fbf4;color:#0f6b57;border:1px solid #b7e8d8}
+.msg.bad{background:#fff3ee;color:#a6402c;border:1px solid #f2c9bb}
+.tips{margin-top:18px;border-top:1px dashed #e5d8bd;padding-top:14px}
+.tips summary{cursor:pointer;font-size:14px;color:#8a754f;font-weight:700}
+.tips pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.85;color:#5b6675;margin:10px 0 0}
+.evidence{display:grid;gap:8px;margin:16px 0}
+.evidence div{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#fbf6e9;font-size:14px;color:#54606e}
+.evidence b{color:#0f8a68;flex:0 0 auto}
+.foot{padding:0 20px 18px;font-size:12px;color:#a29476;line-height:1.7}
+@media(max-width:420px){.body{padding:18px 14px 22px}h1{font-size:22px}.dot{width:52px;height:52px}.tok{min-width:48px;height:76px;font-size:29px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b>试讲 · 3 + 2 = 5</b><em id="stepNo">第 1 / 8 步</em></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="body" id="body"></div>
+  <div class="foot">零基础五步法：看见 → 动手 → 说出 → 写符号 → 当堂查。不靠“我学会了”的点头。</div>
+</div>
+<script>
+var CLIP = 'aud16/clip/';
+var VOICE = 'b';
+var AU = {};
+var ST = {stage:0, red:0, blue:0, merged:0, all:0, guessed:0, tried:0, wrong:0, tokens:0};
+var NKEY = ['','n1','n2','n3','n4','n5','n6'];
+
+function el(id){ return document.getElementById(id); }
+function clip(k){ return CLIP + 'clip_' + k + '_' + VOICE + '.mp3'; }
+function play(k, cb){
+  try{
+    if (!AU[k]){ AU[k] = new Audio(clip(k)); AU[k].preload = 'auto'; }
+    var a = AU[k];
+    a.pause(); a.currentTime = 0; a.volume = 1;
+    a.onended = function(){ if (cb) cb(); };
+    var p = a.play();
+    if (p && p.catch) p.catch(function(){ if (cb) cb(); });
+  }catch(e){ if (cb) cb(); }
+}
+function seq(list, cb){
+  var i = 0;
+  function nxt(){
+    if (i >= list.length){ if (cb) cb(); return; }
+    play(list[i++], nxt);
+  }
+  nxt();
+}
+function sayNum(n, cb){ play(NKEY[n] || 'n0', cb); }
+
+function go(s){
+  ST.stage = s;
+  el('stepNo').innerHTML = '第 ' + (s + 1) + ' / 8 步';
+  el('prog').style.width = Math.round((s + 1) / 8 * 100) + '%';
+  render();
+}
+function render(){
+  var h = '';
+  if (ST.stage === 0) h = cover();
+  else if (ST.stage === 1) h = redStage();
+  else if (ST.stage === 2) h = blueStage();
+  else if (ST.stage === 3) h = mergeStage();
+  else if (ST.stage === 4) h = picStage();
+  else if (ST.stage === 5) h = eqStage();
+  else if (ST.stage === 6) h = quizStage();
+  else h = doneStage();
+  el('body').innerHTML = h;
+}
+
+function cover(){
+  return '<div class="stage on"><h1>先看，不读。<br>今天只做三件事：看、摆、说。</h1>' +
+    '<p>不考试。说错了也没关系——错了，老师才知道哪里要帮。</p>' +
+    '<div class="stage" style="display:block;margin:14px 0;font-size:40px;letter-spacing:10px">🍎🍎🍎 + 🍎🍎</div>' +
+    '<p class="hint">家长/老师：把 3 个红瓶盖、2 个蓝瓶盖放在桌上。先让孩子猜，不急着教算式。</p>' +
+    '<button class="btn" data-act="start">开始 · 先数一数</button>' +
+    tips('第 1 步 · 老师照着念', '小豆，今天我们不考试。\n你只要做三件事：看、摆、说。\n说错了老师给你鼓掌，因为错了才知道哪里要帮。\n先看，不数。你猜这里有几个红盖盖？') +
+    '</div>';
+}
+
+function redStage(){
+  var h = '<div class="stage on"><h2>1. 先看：这里有几个红盖盖？</h2>' +
+    '<p class="hint">用手指点一个、数一个。手和嘴要一起走。</p><div class="dots">';
+  for (var i = 0; i < 3; i++) h += '<button class="dot red' + (i < ST.red ? ' counted' : '') + '" data-act="red" data-i="' + i + '"></button>';
+  h += '</div>';
+  if (ST.red >= 3) h += '<p class="big" style="text-align:center;color:#0f8a68">3 个</p>' +
+    '<button class="btn" data-act="toBlue">3 个，记住了 · 再看蓝的</button>';
+  else h += '<p class="big" style="text-align:center">' + (ST.red ? '你数了 ' + ST.red + ' 个' : '点一下，开始数') + '</p>';
+  h += tips('第 1 步 · 老师照着念', '你数给我看。手指一个，嘴里数一个，手和嘴要一起走。\n（孩子数完）手和嘴对上了，3 个。') + '</div>';
+  return h;
+}
+
+function blueStage(){
+  var h = '<div class="stage on"><h2>2. 再看：蓝盖盖有几个？</h2>' +
+    '<p class="hint">还是点一个、数一个。这次从 1 开始数。</p><div class="dots">';
+  for (var i = 0; i < 2; i++) h += '<button class="dot blue' + (i < ST.blue ? ' counted' : '') + '" data-act="blue" data-i="' + i + '"></button>';
+  h += '</div>';
+  if (ST.blue >= 2) h += '<p class="big" style="text-align:center;color:#0f8a68">2 个</p>' +
+    '<button class="btn" data-act="toMerge">3 个和 2 个 · 现在合起来</button>';
+  else h += '<p class="big" style="text-align:center">' + (ST.blue ? '你数了 ' + ST.blue + ' 个' : '点一下，开始数') + '</p>';
+  h += tips('第 2 步 · 老师照着念', '那这里呢？你数给我看。\n（孩子数完）对。3 是三个，2 是两个。\n现在老师要考考你的手：给我拿 3 个红盖盖，不多不少。') + '</div>';
+  return h;
+}
+
+function mergeStage(){
+  var h = '<div class="stage on"><h2>3. 动手：把两堆“合起来”</h2>';
+  if (!ST.merged){
+    h += '<p>看老师做一遍：把红盖盖和蓝盖盖推到一个小碗里，这叫“合起来”。</p>' +
+      '<div class="zone"><div class="grp"><em>3 个红的</em><div class="dots" style="margin:0;min-height:0">';
+    for (var i = 0; i < 3; i++) h += '<span class="dot red" style="width:40px;height:40px"></span>';
+    h += '</div></div><div class="grp"><em>2 个蓝的</em><div class="dots" style="margin:0;min-height:0">';
+    for (var j = 0; j < 2; j++) h += '<span class="dot blue" style="width:40px;height:40px"></span>';
+    h += '</div></div></div><button class="btn orange" data-act="merge">合起来（让孩子亲手推）</button>';
+  } else {
+    h += '<p>合起来了。现在从 1 开始数，手指不要跳，也不要倒回去。</p><div class="dots">';
+    for (var k = 0; k < 5; k++) h += '<button class="dot ' + (k < 3 ? 'red' : 'blue') + (k < ST.all ? ' counted' : '') + '" data-act="all" data-i="' + k + '"></button>';
+    h += '</div><p class="hint" style="text-align:center">' + (ST.all ? '数到 ' + ST.all : '点一个、数一个') + '</p>';
+    if (ST.all >= 5){
+      h += '<p class="big" style="text-align:center;color:#0f8a68">3 个和 2 个合起来，是 5 个</p>' +
+        '<p class="speak">听：三 · 加 · 二 · 等于 · 五</p>' +
+        '<button class="btn" data-act="hearEq">再听一遍：3 + 2 = 5</button>' +
+        '<button class="btn ghost" data-act="toPic">我会摆了 · 换成圆圈</button>';
+    }
+  }
+  h += tips('第 3 步 · 老师照着念', '现在你来。把 3 个红的和 2 个蓝的，一起推到碗里。\n现在碗里有几个？从 1 开始数，手指不要跳，也不要倒回去。\n3 个和 2 个合起来，是 5 个。你跟着我说一遍。') + '</div>';
+  return h;
+}
+
+function picStage(){
+  var h = '<div class="stage on"><h2>4. 不用瓶盖，用圆圈也能记</h2>' +
+    '<p>红盖盖画成红圈，蓝盖盖画成蓝圈。你数圈，不数盖盖。</p>' +
+    '<div class="zone" style="background:#fffdf7;border:2px dashed #e3d2ac;border-radius:22px;padding:22px">';
+  for (var i = 0; i < 3; i++) h += '<span style="width:34px;height:34px;border-radius:50%;background:#e8573f;display:inline-block;margin:6px"></span>';
+  h += '<b style="font-size:28px;color:#9a8458">+</b>';
+  for (var j = 0; j < 2; j++) h += '<span style="width:34px;height:34px;border-radius:50%;background:#3b7ddd;display:inline-block;margin:6px"></span>';
+  h += '</div><p class="big" style="text-align:center">3 个 + 2 个 = 5 个</p>' +
+    '<p class="hint">这一步是“图像”：没有瓶盖，只有图，孩子也要能说对。</p>' +
+    '<button class="btn" data-act="toEq">说对了 · 看算式</button>' +
+    tips('第 4 步 · 老师照着念', '苹果可以画成圆圈。3 个红盖盖，我画 3 个圈；2 个蓝盖盖，我画 2 个圈。\n现在不用盖盖，你数圈。') + '</div>';
+  return h;
+}
+
+function eqStage(){
+  var h = '<div class="stage on"><h2>5. 写符号：每个符号都要对回图</h2>' +
+    '<p class="hint">点每个数字/符号，听它读什么。点一个，讲一个。</p>' +
+    '<div class="eq">' +
+    tok('3','num','3 个红圈','n3') +
+    tok('+','op','合起来','p_add') +
+    tok('2','num','2 个蓝圈','n2') +
+    tok('=','op','一共','p_eq') +
+    tok('5','res','数出来的总数','n5') +
+    '</div><p class="big" style="text-align:center">3 + 2 = 5</p>' +
+    '<p class="hint">现在你当小老师，讲给小玩偶听：这个“+”在干什么？</p>' +
+    '<div id="teachMsg" class="msg"></div>' +
+    '<button class="btn" data-act="teach">我讲给小玩偶听</button>' +
+    '<button class="btn ghost" data-act="toQuiz">讲完了 · 换一道题考考我</button>' +
+    tips('第 5 步 · 老师照着念', '这个 3，就是 3 个红圈；这个 +，就是“合起来”；这个 2，就是 2 个蓝圈；\n这个 =，就是“一共”；这个 5，就是我们数出来的 5 个。\n现在你当小老师，讲给小玩偶听：这个“+”在干什么？') + '</div>';
+  return h;
+}
+function tok(t, cls, label, key){
+  return '<button class="tok ' + cls + '" data-act="tok" data-k="' + key + '">' + t + '<small>' + label + '</small></button>';
+}
+
+function quizStage(){
+  var h = '<div class="stage on"><h2>6. 当堂查：换一道题，自己摆</h2>' +
+    '<p>小玩偶有 2 颗糖，你有 3 颗糖，合起来是几颗？</p>' +
+    '<div class="zone"><div class="grp"><em>小玩偶 2 颗</em><div class="dots" style="margin:0;min-height:0">';
+  for (var i = 0; i < 2; i++) h += '<span class="dot blue" style="width:40px;height:40px"></span>';
+  h += '</div></div><div class="grp"><em>你 3 颗</em><div class="dots" style="margin:0;min-height:0">';
+  for (var j = 0; j < 3; j++) h += '<span class="dot red" style="width:40px;height:40px"></span>';
+  h += '</div></div></div><p class="hint" style="text-align:center">先摆一摆，再选答案。不许背。</p>' +
+    '<div class="qopt"><button data-act="q" data-v="4">4</button><button data-act="q" data-v="5">5</button><button data-act="q" data-v="6">6</button></div>' +
+    '<div id="qMsg" class="msg"></div>';
+  if (ST.guessed === 5) h += '<button class="btn" data-act="toDone">做对了 · 看验收结果</button>';
+  if (ST.guessed === 5) h = h.replace('<div id="qMsg" class="msg"></div>',
+    '<div id="qMsg" class="msg ok on"><b>对了。</b>2 个和 3 个合起来，是 5 个。谁先谁后，合起来都一样多。</div>');
+  else if (ST.wrong) h = h.replace('<div id="qMsg" class="msg"></div>',
+    '<div id="qMsg" class="msg bad on"><b>先不选答案。</b>把两堆分开，数完 2 停一下，再从 3 开始数：3、4、5。再试一次。</div>');
+  h += tips('第 6 步 · 老师照着念', '小玩偶有 2 颗糖，你有 3 颗糖，合起来是几颗？你摆给我看。\n（孩子摆完）你怎么知道是 5？\n换一下，你有 3 颗，小玩偶有 2 颗，合起来呢？') + '</div>';
+  return h;
+}
+
+function doneStage(){
+  return '<div class="stage on"><h1>这一轮，他真正做到了</h1>' +
+    '<div class="evidence">' +
+    '<div><b>L2</b><span>能亲手把 3 个和 2 个合起来，数到 5。</span></div>' +
+    '<div><b>L3</b><span>不用瓶盖，看圆圈图也能说出“3 个和 2 个合起来是 5 个”。</span></div>' +
+    '<div><b>L4</b><span>能指着 3+2=5，把每个符号对回图。</span></div>' +
+    '<div><b>迁移</b><span>换成 2+3，仍能摆出来、算出 5。</span></div>' +
+    '</div><p>还没结束：明天换 4+1，后天把 3+2、2+3 混着问。连续三天都对，才算 L5。</p>' +
+    '<button class="btn" data-act="again">再讲一遍（从数瓶盖开始）</button>' +
+    '<button class="btn ghost" data-act="close">收起</button>' +
+    tips('验收 · 家长照着念', '第二天：先不复习算式，直接问“4 个和 1 个合起来是几？”让孩子摆。\n第三天：把 3+2、2+3、4+1 混着问，一次一题，答对就收。\n不靠“你学会了吗”，只看他做不做得出。') + '</div>';
+}
+
+function tips(title, text){
+  return '<details class="tips"><summary>' + title + '</summary><pre>' + text + '</pre></details>';
+}
+
+document.addEventListener('click', function(e){
+  var n = e.target;
+  while (n && n !== document && !(n.getAttribute && n.getAttribute('data-act'))) n = n.parentNode;
+  if (!n || n === document) return;
+  var act = n.getAttribute('data-act');
+  if (act === 'start'){ play('p_start'); go(1); return; }
+  if (act === 'red'){
+    if (ST.red >= 3) return;
+    ST.red++; sayNum(ST.red); render(); return;
+  }
+  if (act === 'blue'){
+    if (ST.blue >= 2) return;
+    ST.blue++; sayNum(ST.blue); render(); return;
+  }
+  if (act === 'toBlue'){ go(2); return; }
+  if (act === 'toMerge'){ go(3); return; }
+  if (act === 'merge'){
+    ST.merged = 1; play('p_add'); render(); return;
+  }
+  if (act === 'all'){
+    if (ST.all >= 5) return;
+    ST.all++; sayNum(ST.all, function(){
+      if (ST.all >= 5) seq(['n3','p_add','n2','p_eq','n5'], null);
+    }); render(); return;
+  }
+  if (act === 'hearEq'){ seq(['n3','p_add','n2','p_eq','n5'], null); return; }
+  if (act === 'toPic'){ go(4); return; }
+  if (act === 'toEq'){ go(5); return; }
+  if (act === 'tok'){ play(n.getAttribute('data-k')); return; }
+  if (act === 'teach'){
+    var m = el('teachMsg');
+    m.className = 'msg ok on';
+    m.innerHTML = '句式：<b>3 个和 2 个合起来，是 5 个。</b><br>“+”就是合起来，不是变多，也不是加一个。';
+    seq(['n3','p_add','n2','p_eq','n5'], null);
+    return;
+  }
+  if (act === 'toQuiz'){ go(6); return; }
+  if (act === 'q'){
+    ST.tried++;
+    var v = parseInt(n.getAttribute('data-v'), 10);
+    if (v === 5){
+      ST.guessed = 5; ST.wrong = 0; n.className = 'ok';
+      play('p_great'); render(); return;
+    }
+    ST.wrong = 1; n.className = 'no';
+    play('p_wrong_again');
+    var qm2 = el('qMsg'); qm2.className = 'msg bad on';
+    qm2.innerHTML = '<b>先不选答案。</b>把两堆分开，数完 2 停一下，再从 3 开始数：3、4、5。再试一次。';
+    return;
+  }
+  if (act === 'toDone'){ go(7); return; }
+  if (act === 'again'){ ST = {stage:0, red:0, blue:0, merged:0, all:0, guessed:0, tried:0, wrong:0, tokens:0}; go(0); return; }
+  if (act === 'close'){ document.querySelector('.wrap').style.display = 'none'; return; }
+});
+
+go(0);
+</script>
+</body>
+</html>
