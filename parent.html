@@ -1026,8 +1026,17 @@ function render(d){
   var u0 = DATA.ts ? Math.round(DATA.ts / 1000) : (DATA.updated || 0);
   var upd0 = u0 ? fmt(u0).replace('更新于 ', '') : '还没有数据';
   document.getElementById('tupd').textContent = BIND
-    ? ('档案号 ' + fidDisp(BIND) + (fidIsTest(BIND) ? ' · 测试号' : '') + (cname0 ? ' · ' + cname0 : '') + (u0 ? (' · 更新于 ' + upd0) : ' · 还没有数据'))
+    ? ('档案号 ' + fidDisp(BIND) + (fidIsTest(BIND) ? ' · 测试号' : '') + (cname0 && cname0 !== '测试号' ? ' · ' + cname0 : '') + (u0 ? (' · 更新于 ' + upd0) : ' · 还没有数据'))
     : (u0 ? ('更新于 ' + upd0) : '还没有数据');
+  /* 设置页的测试号状态：每次刷新都写成这次拉到的真实结果 */
+  try{
+    var tsx = document.getElementById('testSay');
+    if (tsx && BIND && fidIsTest(BIND)){
+      tsx.textContent = '测试号已接入：累计 ' + (DATA.total || 0) + ' 题 · 答对 ' + (DATA.totalRight || 0) +
+        ' · 今天 ' + n + ' 题' + (acc === null ? '' : ('（正确率 ' + acc + '%）')) +
+        (u0 ? (' · 云端更新于 ' + upd0) : ' · 云端还没有记录');
+    }
+  }catch(eTS){}
 
   document.getElementById('heroN').textContent =
     n > 0 ? '今天已经做了 ' + n + ' 题' : '今天还没有开始';
