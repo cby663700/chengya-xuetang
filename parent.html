@@ -327,6 +327,38 @@ body.dark #pHoldTip{background:rgba(240,246,255,.96);color:#16233b}
 .pfabIt .pfabBar{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#3b82f6,#22c55e);border-radius:3px;pointer-events:none}
 .pfabIt.holding{background:#eef4ff}
 .pfabIt.holding .pfabBar{width:100%;transition:width .7s linear}
+
+/* v59：一家多胎 —— 家长端孩子切换 */
+.kidCard{margin-bottom:12px}
+.kidChips{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 6px;-webkit-overflow-scrolling:touch}
+.kidChip{flex:0 0 auto;min-width:118px;border:1px solid rgba(22,35,59,.10);border-radius:14px;background:#f7f9fe;
+ padding:9px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kidChip.on{border-color:#9db5ff;background:#ecf3ff;box-shadow:0 0 0 2px rgba(59,130,246,.10)}
+.kidChip:active{opacity:.7}
+.kidChip .kcTop{display:flex;align-items:center;gap:6px;min-width:0}
+.kidChip .kcAva{width:24px;height:24px;line-height:24px;text-align:center;border-radius:8px;background:#fff;
+ font-size:16px;overflow:hidden;flex:0 0 24px}
+.kidChip .kcAva img{width:100%;height:100%;object-fit:cover;display:block}
+.kidChip b{font-size:13px;color:#22304a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kidChip i{display:block;font-style:normal;font-size:10.5px;line-height:1.5;color:#8a97ad;margin-top:4px;white-space:nowrap}
+.kidChip .kcNow{display:none;font-style:normal;font-size:9.5px;color:#2b62ff;font-weight:800;margin-left:auto}
+.kidChip.on .kcNow{display:inline}
+.kidBar{display:flex;align-items:center;justify-content:space-between;margin-top:7px;gap:8px}
+.kidBar span{font-size:11.5px;color:#8a97ad}
+.kidBar button{border:1px dashed #9db5ff;background:#f5f8ff;color:#2b62ff;border-radius:10px;
+ padding:5px 10px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+.kidBar button:active{opacity:.65}
+.kidInRow{display:none;gap:7px;margin-top:8px}
+.kidInRow.on{display:flex}
+.kidInRow input{flex:1}
+.kidInRow button{flex:0 0 72px}
+#kidTip{font-size:11px;color:#8a97ad;line-height:1.6;margin-top:6px}
+body.dark .kidChip{background:#1b2942;border-color:rgba(255,255,255,.08)}
+body.dark .kidChip.on{background:#22345a;border-color:#4267b2}
+body.dark .kidChip b{color:#e6ecf7}
+body.dark .kidChip .kcAva{background:#152033}
+body.dark .kidChip i,body.dark .kidBar span,body.dark #kidTip{color:#8fa1bb}
+body.dark .kidBar button{background:#1b2942;color:#9db5ff}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="application-name" content="橙芽学堂">
@@ -361,6 +393,21 @@ body.dark #pHoldTip{background:rgba(240,246,255,.96);color:#16233b}
 <!-- ========== 1 学习报告 ========== -->
 <div class="pane on" id="pane-rep">
 <div class="wrap">
+  <div class="card kidCard" id="kidCard">
+    <h3>家里的孩子</h3>
+    <div class="kidChips" id="kidChips"></div>
+    <div class="kidBar">
+      <span id="kidSum">保存多个档案号，一屏切换查看</span>
+      <button type="button" id="kidAddBtn">＋ 添加档案</button>
+    </div>
+    <div class="kidInRow" id="kidInRow">
+      <input class="tin" id="kidIn" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off"
+             placeholder="输入另一个孩子的档案号"/>
+      <button class="tbtn" id="kidInGo" style="margin-top:0">添加</button>
+    </div>
+    <div id="kidTip">每个档案号对应一个孩子，学习记录分开算；点上面的名字就能切过去看他的实时报告。</div>
+  </div>
+
   <div class="card" id="bindCard">
     <h3>绑定孩子档案</h3>
     <div class="tips" id="bindTip">还没绑定。孩子端第一次会建一个档案号（比如 Yaya2026），填进来以后，报告只认这个档案。</div>
@@ -538,14 +585,6 @@ body.dark #pHoldTip{background:rgba(240,246,255,.96);color:#16233b}
 <!-- ========== 3 设置 ========== -->
 <div class="pane" id="pane-set">
 <div class="wrap"><div class="tips" id="pVer" style="margin-bottom:10px">版本 —</div></div>
-<div class="wrap"><div class="card full">
-  <h3>测试号（每次升级都用它验收）</h3>
-  <div class="tips">测试档号 <b style="color:#1f8f5f">csh—88888888</b><br>
-    以后每次改功能，我都会用这个档号在儿童端跑一遍，题目、正确率、错题记录都留在云端；
-    你在手机、平板、电脑任何一端切到这个号，看到的就是测试留下的结果。</div>
-  <button class="tbtn" id="testGo" style="margin-top:10px">一键切到测试号</button>
-  <div class="tips" id="testSay" style="margin-top:8px"></div>
-</div></div>
 <script>
 (function(){
   function disp(f){ return String(f || '').replace(/-/g, '\u2014'); }
@@ -573,24 +612,6 @@ body.dark #pHoldTip{background:rgba(240,246,255,.96);color:#16233b}
     inp.addEventListener('input', function(){ norm(true); });
     inp.addEventListener('blur', function(){ norm(false); if (!inp.value) inp.value = DASH; });
     if (!inp.value) { inp.value = DASH; try{ inp.setSelectionRange(0,0); }catch(e){} }
-  }
-  var b = document.getElementById('testGo');
-  if (b){
-    b.onclick = function(){
-      try{
-        BIND = 'csh-88888888';
-        bindRemember(BIND);
-        window.BIND_SHOW = 0;
-        bindDraw();
-        bindSay('已切到测试号 ' + disp(BIND));
-        var ts = document.getElementById('testSay');
-        if (ts) ts.textContent = '正在拉这个测试号的记录…';
-        load();
-      }catch(e){
-        var ts2 = document.getElementById('testSay');
-        if (ts2) ts2.textContent = '切换失败：' + e.message;
-      }
-    };
   }
 })();
 </script>
@@ -747,7 +768,7 @@ var LOCALHOST_SVC = (function(){
 /* v40：真正的云端后端。电脑关机后页面直接打 Netlify 函数，不再是「只能看」的快照。
    CY_API 由构建脚本写入；家里的 8090 / APK 内置服务仍然同源直连，最快。 */
 var CY_API = 'https://chengya-api.netlify.app';
-var P_BUILD = 202612082490;   /* v58fix7：家长端构建号，和儿童端同步 */
+var P_BUILD = 202612091800;   /* v59：多胎档案切换 + 去掉设置页测试号卡片 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -783,6 +804,149 @@ function bindRemember(f){
     document.cookie = 'cy_bind_fid=' + encodeURIComponent(BIND) + ';path=/;max-age=63072000;SameSite=Lax';
   }catch(e){}
 }
+
+/* v59：一家多胎 —— 家长端保存多个档号，一键切换，分别看每个孩子的实时报告。
+   档号列表只存在家长这台设备的 localStorage；每个孩子的数据仍从云端按档号各拉各的。 */
+var KB = {key:'cy_bind_list', list:[]};
+function kbRead(){
+  KB.list = [];
+  try{
+    var raw = localStorage.getItem(KB.key);
+    if (raw){
+      var a = JSON.parse(raw);
+      if (a && a.length) KB.list = a;
+    }
+  }catch(e){ KB.list = []; }
+}
+function kbSave(){
+  try{ localStorage.setItem(KB.key, JSON.stringify(KB.list)); }catch(e){}
+}
+function kbFind(fid){
+  var i;
+  for (i = 0; i < KB.list.length; i++) if (KB.list[i] && KB.list[i].fid === fid) return i;
+  return -1;
+}
+function kbUpsert(fid, name, extra){
+  fid = fidApiForm(fid);
+  if (!fid) return;
+  var i = kbFind(fid), e;
+  if (i >= 0) e = KB.list[i];
+  else { e = {fid:fid}; KB.list.push(e); }
+  if (name) e.name = String(name);
+  if (extra) for (var k in extra) if (extra.hasOwnProperty(k)) e[k] = extra[k];
+  kbSave();
+}
+function kbToday(){
+  var d = new Date(), m = d.getMonth() + 1, z = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (z < 10 ? '0' : '') + z;
+}
+function kbAva(e){
+  var a = String((e && e.ava) || '');
+  if (a && (a.indexOf('http') === 0 || a.indexOf('data:') === 0 || a.indexOf('/') === 0)){
+    return '<img src="' + v34Esc(a) + '" alt="">';
+  }
+  if (a) return v34Esc(a);
+  return v34Esc(String((e && e.name) || '?').slice(0, 1));
+}
+function kbDraw(){
+  var box = document.getElementById('kidChips');
+  if (!box) return;
+  if (BIND && kbFind(BIND) < 0) kbUpsert(BIND, '');
+  var h = '', i, e, on;
+  for (i = 0; i < KB.list.length; i++){
+    e = KB.list[i] || {};
+    on = !!(BIND && e.fid === BIND);
+    h += '<div class="kidChip' + (on ? ' on' : '') + '" data-kidfid="' + v34Esc(e.fid) + '">' +
+      '<div class="kcTop"><div class="kcAva">' + kbAva(e) + '</div><b>' + v34Esc(e.name || '未命名') + '</b>' +
+      '<i class="kcNow">当前</i></div><i>' +
+      (e.today ? ('今天 ' + e.today + ' 题') : '今天还没做') +
+      ' · 累计 ' + (e.total || 0) + ' 题' + (e.total ? (' · ' + (e.acc || 0) + '%') : '') +
+      '</i></div>';
+  }
+  if (!KB.list.length) h = '<div style="font-size:12px;color:#8a97ad;padding:8px 2px;line-height:1.6">还没保存孩子档案。点右边「添加档案」把另一个孩子的档号存进来。</div>';
+  box.innerHTML = h;
+  var chips = box.querySelectorAll('[data-kidfid]'), j;
+  for (j = 0; j < chips.length; j++){
+    chips[j].onclick = function(){
+      try{ kbSwitch(this.getAttribute('data-kidfid')); }catch(eS){}
+    };
+  }
+  var sum = document.getElementById('kidSum');
+  if (sum) sum.textContent = KB.list.length ? ('共 ' + KB.list.length + ' 个孩子，点名字切换') : '保存多个档案号，一屏切换查看';
+}
+function kbSwitch(fid){
+  fid = fidApiForm(fid);
+  if (!fid) return;
+  if (fid === BIND){ try{ load(); kbProbe(fid); }catch(e){ } return; }
+  BIND = fid;
+  bindRemember(BIND);
+  window.BIND_SHOW = 0;
+  DATA = null;
+  CLOUD_WAIT = true;
+  try{
+    var hn = document.getElementById('heroN'); if (hn) hn.textContent = '正在切换…';
+    var hb = document.getElementById('heroBig'); if (hb) hb.textContent = '0 题';
+  }catch(e){}
+  kbDraw();
+  try{ bindSay('正在切换「' + fid + '」…'); }catch(e){}
+  try{ load(); }catch(eL){}
+  kbProbe(fid);
+  setTimeout(function(){ try{ load(); }catch(e2){} }, 1800);
+}
+function kbProbe(fid){
+  fid = fidApiForm(fid);
+  if (!fid || !API) return;
+  var x = new XMLHttpRequest();
+  x.open('GET', API + '/api/sync?fid=' + encodeURIComponent(fid) + '&t=' + new Date().getTime(), true);
+  x.timeout = 9000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4 || x.status !== 200) return;
+    var d = null;
+    try{ d = JSON.parse(x.responseText); }catch(e){ d = null; }
+    if (!d || !d.ok) return;
+    var ch = d.child, nm = (ch && typeof ch === 'object') ? (ch.name || '') : String(ch || '');
+    var dd = d.days || {}, td = dd[kbToday()] || {};
+    var tot = parseInt(d.total, 10) || 0, rt = parseInt(d.totalRight, 10) || 0;
+    var extra = {today:parseInt(td.n, 10) || 0, total:tot, acc:tot ? Math.round(rt / tot * 100) : 0};
+    if (ch && typeof ch === 'object') extra.ava = ch.ava || '';
+    kbUpsert(fid, nm, extra);
+    kbDraw();
+  };
+  x.send();
+}
+function kbProbeAll(){
+  var i;
+  for (i = 0; i < KB.list.length; i++){
+    (function(f, n){ setTimeout(function(){ try{ kbProbe(f); }catch(e){} }, n * 260); })(KB.list[i].fid, i);
+  }
+}
+function kbBoot(){
+  kbRead();
+  if (BIND) kbUpsert(BIND, '');
+  kbDraw();
+  setTimeout(function(){ try{ kbProbeAll(); }catch(e){} }, 1200);
+}
+function kbAddToggle(){
+  var row = document.getElementById('kidInRow');
+  if (!row) return;
+  row.className = (row.className.indexOf('on') >= 0) ? 'kidInRow' : 'kidInRow on';
+  if (row.className.indexOf('on') >= 0){
+    try{ var inp = document.getElementById('kidIn'); if (inp) inp.focus(); }catch(e){}
+  }
+}
+function kbAddGo(){
+  var inp = document.getElementById('kidIn');
+  var f = fidApiForm((inp && inp.value) || '');
+  if (!/^[A-Za-z0-9_-]{4,16}$/.test(f) || !/[A-Za-z]/.test(f)){
+    try{ bindSay('档案号要 4-16 位，字母、数字、- 和 _，至少一个字母', 1); }catch(e){}
+    return;
+  }
+  try{ bindSay('正在查「' + f + '」…'); }catch(e){}
+  bindQ(f, 0);
+  var row = document.getElementById('kidInRow');
+  if (row) row.className = 'kidInRow';
+}
+
 /* v58：云端接口出错时留个原因，顶栏要用 */
 var CLOUD_ERR = '';
 /* 8090 服务会把下面这行的占位换成真数据；Pages 或 APK 上换不了，就会报错被吃掉，DATA 留空走云快照 */
@@ -1028,15 +1192,6 @@ function render(d){
   document.getElementById('tupd').textContent = BIND
     ? ('档案号 ' + fidDisp(BIND) + (fidIsTest(BIND) ? ' · 测试号' : '') + (cname0 && cname0 !== '测试号' ? ' · ' + cname0 : '') + (u0 ? (' · 更新于 ' + upd0) : ' · 还没有数据'))
     : (u0 ? ('更新于 ' + upd0) : '还没有数据');
-  /* 设置页的测试号状态：每次刷新都写成这次拉到的真实结果 */
-  try{
-    var tsx = document.getElementById('testSay');
-    if (tsx && BIND && fidIsTest(BIND)){
-      tsx.textContent = '测试号已接入：累计 ' + (DATA.total || 0) + ' 题 · 答对 ' + (DATA.totalRight || 0) +
-        ' · 今天 ' + n + ' 题' + (acc === null ? '' : ('（正确率 ' + acc + '%）')) +
-        (u0 ? (' · 云端更新于 ' + upd0) : ' · 云端还没有记录');
-    }
-  }catch(eTS){}
 
   document.getElementById('heroN').textContent =
     n > 0 ? '今天已经做了 ' + n + ' 题' : '今天还没有开始';
@@ -1101,6 +1256,11 @@ function render(d){
 
   /* v58fix：绑定卡上的名字不能沿用公共数据里的旧名字，数据一到就按档号重画一次 */
   try{ if (BIND) bindDraw(); }catch(e){}
+  /* v59：把当前孩子的真实进度写进多胎列表，切回别的孩子时也保留最后一次摘要 */
+  try{
+    if (BIND) kbUpsert(BIND, cname0, {today:n, total:tot, acc:(tot ? Math.round(rt / tot * 100) : 0)});
+    kbDraw();
+  }catch(eK){}
 }
 
 function studyHTML(){
@@ -1247,10 +1407,12 @@ function bindQ(f, n){
     BIND = f;
     bindRemember(BIND);
     window.BIND_SHOW = 0;
+    try{ kbUpsert(f, d.name); kbDraw(); }catch(eK){}
     bindSay('已绑定「' + (d.name || '这个孩子') + '」 · ' + BIND);
     bindDraw();
     bindSay('已绑定「' + (d.name || '这个孩子') + '」 · ' + fidDisp(BIND) + '（要换档号点右下角菜单）');
     load();
+    try{ kbProbe(f); }catch(eP){}
   };
   x.ontimeout = function(){ if (n < 2) setTimeout(function(){ bindQ(f, n + 1); }, 800); };
   x.send();
@@ -1329,6 +1491,12 @@ function autoBind(){
     var d = null;
     try{ d = JSON.parse(x.responseText); }catch(e){}
     if (d && d.ok && d.items && d.items.length){
+      /* v59：云端能列出来的档号，全部存进本机多胎列表，家长不用一个个手输 */
+      var ii;
+      for (ii = 0; ii < d.items.length; ii++){
+        try{ kbUpsert(d.items[ii] && d.items[ii].fid, d.items[ii] && d.items[ii].name); }catch(eI){}
+      }
+      try{ kbDraw(); }catch(eD){}
       if (d.items.length === 1){
         var it = d.items[0];
         BIND = String(it.fid || '');
@@ -1470,6 +1638,28 @@ setInterval(function(){ if (!HAS_API){ bootCloud(); } }, 90000);
 /* v58fix3：没绑档号就先自己找（云端只有一个档号就自动绑上） */
 if (!BIND && window.PFIDURL){ BIND = window.PFIDURL; bindRemember(BIND); try{ bindDraw(); }catch(e){} }
 if (!BIND && API) setTimeout(function(){ try{ autoBind(); }catch(e){} }, 1600);
+
+/* v59：多胎档案列表开机加载 + 添加档案按钮 */
+kbBoot();
+(function(){
+  var a = document.getElementById('kidAddBtn');
+  var g = document.getElementById('kidInGo');
+  var i = document.getElementById('kidIn');
+  if (a && !a.getAttribute('data-kbw')){
+    a.setAttribute('data-kbw', '1');
+    a.onclick = function(){ try{ kbAddToggle(); }catch(e){} };
+  }
+  if (g && !g.getAttribute('data-kbw')){
+    g.setAttribute('data-kbw', '1');
+    g.onclick = function(){ try{ kbAddGo(); }catch(e){} };
+  }
+  if (i && !i.getAttribute('data-kbw')){
+    i.setAttribute('data-kbw', '1');
+    i.onkeydown = function(ev){
+      if (ev && (ev.keyCode === 13 || ev.which === 13)){ try{ kbAddGo(); }catch(e){} }
+    };
+  }
+})();
 
 /* ================= v13：任务 / 设置 ================= */
 var RS = {st:'k', sub:'all', num:10, set:null, tasks:[]};
