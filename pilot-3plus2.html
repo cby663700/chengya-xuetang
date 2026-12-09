@@ -76,17 +76,23 @@ p{font-size:16px;line-height:1.75;color:#54606e;margin:8px 0}
 var CLIP = 'aud16/clip/';
 var VOICE = 'b';
 var AU = {};
+var CUR = null;
 var ST = {stage:0, red:0, blue:0, merged:0, all:0, guessed:0, tried:0, wrong:0, tokens:0};
 var NKEY = ['','n1','n2','n3','n4','n5','n6'];
 
 function el(id){ return document.getElementById(id); }
 function clip(k){ return CLIP + 'clip_' + k + '_' + VOICE + '.mp3'; }
+function stopAll(){
+  if (CUR){ try{ CUR.pause(); CUR.currentTime = 0; }catch(e){} CUR = null; }
+}
 function play(k, cb){
   try{
+    stopAll();
     if (!AU[k]){ AU[k] = new Audio(clip(k)); AU[k].preload = 'auto'; }
     var a = AU[k];
-    a.pause(); a.currentTime = 0; a.volume = 1;
-    a.onended = function(){ if (cb) cb(); };
+    CUR = a;
+    a.currentTime = 0; a.volume = 1;
+    a.onended = function(){ if (CUR === a) CUR = null; if (cb) cb(); };
     var p = a.play();
     if (p && p.catch) p.catch(function(){ if (cb) cb(); });
   }catch(e){ if (cb) cb(); }
