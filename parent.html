@@ -365,7 +365,7 @@ body.dark #pHoldTip{background:rgba(240,246,255,.96);color:#16233b}
     <h3>绑定孩子档案</h3>
     <div class="tips" id="bindTip">还没绑定。孩子端第一次会建一个档案号（比如 Yaya2026），填进来以后，报告只认这个档案。</div>
     <input class="tin" id="bindIn" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off"
-           placeholder="档案号，如 Yaya2026"/>
+           placeholder="例 csh—88888888（前 3 位字母 · 后 8 位数字）"/>
     <div style="display:flex;gap:8px;margin-top:10px">
       <button class="tbtn" id="bindGo" style="flex:1;margin-top:0">绑定这个档案号</button>
       <button class="gbtn" id="bindOff" style="flex:0 0 88px;margin-top:0;display:none">解绑</button>
@@ -538,6 +538,62 @@ body.dark #pHoldTip{background:rgba(240,246,255,.96);color:#16233b}
 <!-- ========== 3 设置 ========== -->
 <div class="pane" id="pane-set">
 <div class="wrap"><div class="tips" id="pVer" style="margin-bottom:10px">版本 —</div></div>
+<div class="wrap"><div class="card full">
+  <h3>测试号（每次升级都用它验收）</h3>
+  <div class="tips">测试档号 <b style="color:#1f8f5f">csh—88888888</b><br>
+    以后每次改功能，我都会用这个档号在儿童端跑一遍，题目、正确率、错题记录都留在云端；
+    你在手机、平板、电脑任何一端切到这个号，看到的就是测试留下的结果。</div>
+  <button class="tbtn" id="testGo" style="margin-top:10px">一键切到测试号</button>
+  <div class="tips" id="testSay" style="margin-top:8px"></div>
+</div></div>
+<script>
+(function(){
+  function disp(f){ return String(f || '').replace(/-/g, '\u2014'); }
+  /* 档号输入框：预设「—」，只填前 3 位和后 8 位 */
+  var inp = document.getElementById('bindIn');
+  if (inp && !inp.__fidm){
+    inp.__fidm = 1;
+    var DASH = '\u2014';
+    var norm = function(put){
+      var al = String(inp.value || '').replace(/[^A-Za-z0-9]/g, '');
+      var a = al.slice(0, 3), b = al.slice(3, 11);
+      var v = a + DASH + b;
+      if (inp.value !== v) inp.value = v;
+      if (put){
+        var pos = (al.length <= 3) ? al.length : (4 + (al.length - 3));
+        try{ inp.setSelectionRange(pos, pos); }catch(e){}
+      }
+    };
+    inp.addEventListener('focus', function(){
+      if (!String(inp.value || '').replace(/[^A-Za-z0-9]/g, '')){
+        inp.value = DASH;
+        try{ inp.setSelectionRange(0, 0); }catch(e){}
+      }
+    });
+    inp.addEventListener('input', function(){ norm(true); });
+    inp.addEventListener('blur', function(){ norm(false); if (!inp.value) inp.value = DASH; });
+    if (!inp.value) { inp.value = DASH; try{ inp.setSelectionRange(0,0); }catch(e){} }
+  }
+  var b = document.getElementById('testGo');
+  if (b){
+    b.onclick = function(){
+      try{
+        BIND = 'csh-88888888';
+        bindRemember(BIND);
+        window.BIND_SHOW = 0;
+        bindDraw();
+        bindSay('已切到测试号 ' + disp(BIND));
+        var ts = document.getElementById('testSay');
+        if (ts) ts.textContent = '正在拉这个测试号的记录…';
+        load();
+      }catch(e){
+        var ts2 = document.getElementById('testSay');
+        if (ts2) ts2.textContent = '切换失败：' + e.message;
+      }
+    };
+  }
+})();
+</script>
 <div class="wrap">
   <div class="card full">
     <h3>怎么连上孩子端</h3>
@@ -691,7 +747,7 @@ var LOCALHOST_SVC = (function(){
 /* v40：真正的云端后端。电脑关机后页面直接打 Netlify 函数，不再是「只能看」的快照。
    CY_API 由构建脚本写入；家里的 8090 / APK 内置服务仍然同源直连，最快。 */
 var CY_API = 'https://chengya-api.netlify.app';
-var P_BUILD = 202612082470;   /* v58fix7：家长端构建号，和儿童端同步 */
+var P_BUILD = 202612082490;   /* v58fix7：家长端构建号，和儿童端同步 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -970,7 +1026,7 @@ function render(d){
   var u0 = DATA.ts ? Math.round(DATA.ts / 1000) : (DATA.updated || 0);
   var upd0 = u0 ? fmt(u0).replace('更新于 ', '') : '还没有数据';
   document.getElementById('tupd').textContent = BIND
-    ? ('档案号 ' + BIND + (cname0 ? ' · ' + cname0 : '') + (u0 ? (' · 更新于 ' + upd0) : ' · 还没有数据'))
+    ? ('档案号 ' + fidDisp(BIND) + (fidIsTest(BIND) ? ' · 测试号' : '') + (cname0 ? ' · ' + cname0 : '') + (u0 ? (' · 更新于 ' + upd0) : ' · 还没有数据'))
     : (u0 ? ('更新于 ' + upd0) : '还没有数据');
 
   document.getElementById('heroN').textContent =
@@ -1115,6 +1171,12 @@ var QRD = '';
 /* ================= v58：绑定孩子档案 =================
    背景：不绑档号时，家长端看到的是「最近一次上传」的合并数据，多台设备会掺在一起。
    绑了档号以后，只拉这个档案的汇总，顶栏也显示孩子名字和档号。 */
+/* v60fix1：档号界面统一「XXX—XXXXXXXX」，云端仍用半角 - ；测试号 csh—88888888 */
+var FID_TEST = 'csh-88888888';
+var FID_DASH = '\u2014';
+function fidDisp(v){ return String(v || '').replace(/-/g, FID_DASH); }
+function fidApiForm(v){ return String(v || '').replace(/[\u2014\u2013\u2212]/g, '-').replace(/\s+/g, '').trim(); }
+function fidIsTest(v){ return fidApiForm(v).toLowerCase() === FID_TEST; }
 function bindSay(msg, bad){
   var b = document.getElementById('bindSaved');
   if (!b) return;
@@ -1132,14 +1194,15 @@ function bindDraw(){
   if (bc) bc.style.display = (BIND && !window.BIND_SHOW) ? 'none' : 'block';
   try{
     var ft = document.getElementById('pfabFidTx');
-    if (ft) ft.textContent = BIND ? ('当前：' + BIND) : '当前：未绑定（会自动识别）';
+    if (ft) ft.textContent = BIND ? ('当前：' + fidDisp(BIND) + (fidIsTest(BIND) ? '（测试号）' : '')) : '当前：未绑定（会自动识别）';
   }catch(eFT){}
   var cn1 = (DATA && DATA.child) || '';
   var nm = (typeof cn1 === 'object') ? (cn1.name || '') : String(cn1 || '');
   if (BIND){
-    tip.innerHTML = '已绑定档案 <b>' + BIND + '</b>' + (nm ? (' · ' + nm) : '') +
+    tip.innerHTML = '已绑定档案 <b>' + fidDisp(BIND) + '</b>' + (nm ? (' · ' + nm) : '') +
+      (fidIsTest(BIND) ? ' <span style="background:#fff3d6;color:#a05a00;border-radius:6px;padding:1px 6px;font-weight:800">测试号</span>' : '') +
       '<br>报告只来自这个档号，不会和别的儿童端混在一起。';
-    if (inp) inp.value = BIND;
+    if (inp) inp.value = fidDisp(BIND);
     if (go) go.textContent = '按这个档号重新拉一次';
     if (off) off.style.display = 'block';
   } else {
@@ -1151,7 +1214,7 @@ function bindDraw(){
 }
 function bindGo(){
   var inp = document.getElementById('bindIn');
-  var f = String((inp && inp.value) || '').replace(/\s+/g, '');
+  var f = fidApiForm((inp && inp.value) || '');
   if (!/^[A-Za-z0-9_-]{4,16}$/.test(f) || !/[A-Za-z]/.test(f)){
     bindSay('档案号要 4-16 位，字母、数字、- 和 _，至少一个字母', 1); return;
   }
@@ -1177,7 +1240,7 @@ function bindQ(f, n){
     window.BIND_SHOW = 0;
     bindSay('已绑定「' + (d.name || '这个孩子') + '」 · ' + BIND);
     bindDraw();
-    bindSay('已绑定「' + (d.name || '这个孩子') + '」 · ' + BIND + '（要换档号点右下角菜单）');
+    bindSay('已绑定「' + (d.name || '这个孩子') + '」 · ' + fidDisp(BIND) + '（要换档号点右下角菜单）');
     load();
   };
   x.ontimeout = function(){ if (n < 2) setTimeout(function(){ bindQ(f, n + 1); }, 800); };
