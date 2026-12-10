@@ -2724,6 +2724,11 @@ body{background:#eef2f9;color:#101828;
 .v36h .hrTag{font-size:10px;font-weight:800;line-height:1.6;padding:2px 7px;border-radius:999px;
  background:rgba(255,255,255,.13);color:rgba(255,255,255,.82);margin-right:6px;white-space:nowrap}
 .v36h .hrTag.loc{background:rgba(34,211,182,.18);color:#8ff0da}
+/* 两位数/三位数名次自动缩字，防止全国 128 名和同城名次挤在一起 */
+.v36h .hrR.w2 b{font-size:23px}
+.v36h .hrR.w3 b{font-size:19px;letter-spacing:-.4px}
+.v36h .hrR.w2 .hrTag,.v36h .hrR.w3 .hrTag{font-size:9px;padding:2px 5px;margin-right:4px}
+.v36h .hrR.w3 em{font-size:9px;margin-left:1px}
 .v36h .hrR b{font-size:27px;font-weight:900;line-height:1;letter-spacing:-.6px;color:#fff}
 .v36h .hrR em{font-style:normal;font-size:10px;font-weight:600;color:rgba(255,255,255,.58);margin-left:2px}
 .v36h .hrR.top b{color:#ffe08a;text-shadow:0 0 18px rgba(255,190,80,.42)}
@@ -4651,8 +4656,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v62';
-var APP_BUILD = 202612101915;
+var APP_VER = 'v63';
+var APP_BUILD = 202612101935;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -9495,6 +9500,9 @@ function hRankBadge(id, rowId, pos, eligible){
     return;
   }
   b.innerHTML = String(pos);
+  var pds = String(pos).length;
+  if (pds >= 3) row.className += ' w3';
+  else if (pds >= 2) row.className += ' w2';
   if (pos <= 3) row.className += ' top';
   if (HR[id] !== pos){
     void row.offsetWidth;
