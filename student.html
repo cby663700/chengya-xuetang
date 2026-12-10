@@ -11040,6 +11040,8 @@ function openZx(){ show('zx'); renderZx(); }
 var CURST = 0;
 function openStory(i){
   if (!ZXS.length) return;
+  i = parseInt(i, 10) || 0;
+  if (i < 0 || i >= ZXS.length) i = 0;
   CURST = i;
   var s = ZXS[i], h = '', k, w, j, ph;
   el('storyTtl').innerHTML = s.t;
