@@ -768,7 +768,9 @@ var LOCALHOST_SVC = (function(){
 /* v40：真正的云端后端。电脑关机后页面直接打 Netlify 函数，不再是「只能看」的快照。
    CY_API 由构建脚本写入；家里的 8090 / APK 内置服务仍然同源直连，最快。 */
 var CY_API = 'https://chengya-api.netlify.app';
-var P_BUILD = 202612091800;   /* v59：多胎档案切换 + 去掉设置页测试号卡片 */
+/* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
+var OCR_API = 'https://chengya-ocr.pages.dev';
+var P_BUILD = 202612102330;   /* v66：OCR 走 Pages + 预处理增强 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -2515,14 +2517,16 @@ function onPhoto(){
       '<div class="phr" id="phr">正在认字…第一次要等 5-15 秒，别切页面。</div>';
     var im = new Image();
     im.onload = function(){
-      var w = im.width, h = im.height, mx = 1280, r;
+      var w = im.width, h = im.height, mx = 1800, r;
       if (w > mx || h > mx){ r = Math.min(mx / w, mx / h); w = Math.round(w * r); h = Math.round(h * r); }
       var cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
       var cx = cv.getContext('2d');
       cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+      try{ cx.filter = 'grayscale(0.25) contrast(1.25)'; }catch(e){}
       cx.drawImage(im, 0, 0, w, h);
-      hwOcrSend(cv.toDataURL('image/jpeg', 0.72));
+      try{ cx.filter = 'none'; }catch(e){}
+      hwOcrSend(cv.toDataURL('image/jpeg', 0.85));
     };
     im.onerror = function(){ hwOcrSend(src); };
     im.src = src;
@@ -2533,7 +2537,7 @@ function onPhoto(){
 function hwOcrSend(b64, n){
   n = n || 0;
   var x = new XMLHttpRequest();
-  x.open('POST', API + '/api/ai/ocr', true);
+  x.open('POST', (OCR_API || API) + '/api/ai/ocr', true);
   x.setRequestHeader('Content-Type', 'application/json');
   x.timeout = 70000;
   x.onreadystatechange = function(){
