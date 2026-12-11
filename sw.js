@@ -3,7 +3,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-73-v72';
+var VER = 'cy-73-v73';
 var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
@@ -157,22 +157,32 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  /* 页面与 JSON：先网后缓存；目录类给 10 秒，页面 4.5 秒 */
-  e.respondWith(
-    withTimeout(req, isCatalog ? 10000 : 4500).then(function (res) {
+  /* v73：页面与 JSON 都先走网络。页面给 22 秒——
+     4.7MB 的大页在国内网络 4.5 秒根本回不来，一超时就回落旧缓存，
+     平板就永远停在旧版（这就是「每次都一样」的真凶）。
+     第一次超时再补一次重试，最后才用缓存兜底。 */
+  function netGet(ms) {
+    return withTimeout(req, ms).then(function (res) {
       if (res && res.ok && res.status === 200) {
         try {
           caches.open(CORE_CACHE).then(function (c) { c.put(req, res.clone()); });
         } catch (x) { }
       }
       return res;
-    }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (hit) {
-        if (hit) return hit;
-        if (isData) return Response.error();
-        return caches.match('./student.html');
-      });
-    })
+    });
+  }
+  e.respondWith(
+    netGet(isCatalog ? 10000 : 22000)
+      .catch(function () { return netGet(isCatalog ? 8000 : 14000); })
+      .catch(function () {
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+          if (hit) return hit;
+          if (isData) return Response.error();
+          return caches.match('./student.html').then(function (h2) {
+            return h2 || new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+          });
+        });
+      })
   );
 });
 
