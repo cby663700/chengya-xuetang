@@ -4814,8 +4814,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v93';
-var APP_BUILD='202612130030';
+var APP_VER='v94';
+var APP_BUILD='202612130130';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -8977,42 +8977,47 @@ function drKey(e){
     return;
   }
   if (k === 'ok'){ drSubmit(); return; }
-  if (DR.buf.length >= 3) return;
+  if (DR.buf.length >= String(DR.q.ans).length + 1) return;
   if (DR.buf === '0') DR.buf = '';
   DR.buf += k;
   el('dbox').innerHTML = DR.buf;
   tone(720, 0.04, 0, 0.05);
+  var v = parseInt(DR.buf, 10);
+  if (v === DR.q.ans){ drSubmit(); return; }
+  if (DR.buf.length >= String(DR.q.ans).length && v !== DR.q.ans){ drWrong(); }
+}
+
+function drWrong(){
+  if (DR.done) return;
+  DR.buf = '';
+  DR.streak = 0;
+  sfxNo();
+  var b = el('dbox');
+  if (b){ b.className = 'dans no'; b.innerHTML = '再试试'; }
+  el('dmsg').innerHTML = '不对，再想想';
+  try { if (window.cyVoiceSay) cyVoiceSay('再想想'); } catch(e){}
+  setTimeout(function(){
+    var b2 = el('dbox');
+    if (b2 && !DR.done){ b2.className = 'dans'; b2.innerHTML = '?'; }
+    if (!DR.done) el('dmsg').innerHTML = '点数字，答对自动跳下一题';
+  }, 700);
 }
 function drSubmit(){
   if (!DR.buf){ derrBox('先点数字'); return; }
-  addPt(1);   /* v25：口算一题一分 */
   var v = parseInt(DR.buf, 10);
-  if (v === DR.q.ans){
-    DR.right++;
-    DR.streak++;
-    if (DR.streak > DR.best) DR.best = DR.streak;
-    sfxOk();
-    drillFb(1);
-    el('dbox').className = 'dans ok';
-    el('dmsg').innerHTML = DR.streak >= 10 ? ('连对 ' + DR.streak + ' 题，太快了！')
-                        : (DR.streak >= 5 ? '真快，继续！' : '对！');
-    DR.i++;
-    if (DR.total && DR.i >= DR.total){ setTimeout(drillFinish, 480); return; }
-    setTimeout(nextDrill, 620);
-  } else {
-    DR.streak = 0;
-    sfxNo();
-    el('dbox').className = 'dans no';
-    el('dmsg').innerHTML = DR.q.txt + ' <b>' + DR.q.ans + '</b>，过三题再来一次';
-    drillAnsSay(DR.q);
-    DR.wrong.push(DR.q);
-    var again = DR.q;
-    if (DR.queue.length > 3) DR.queue.splice(3, 0, again);
-    else DR.queue.push(again);
-    DR.i++;
-    if (DR.total && DR.i >= DR.total && !DR.queue.length){ setTimeout(drillFinish, 900); return; }
-    setTimeout(nextDrill, 1500);
-  }
+  if (v !== DR.q.ans){ drWrong(); return; }
+  addPt(1);
+  DR.right++;
+  DR.streak++;
+  if (DR.streak > DR.best) DR.best = DR.streak;
+  sfxOk();
+  try{ drillFb(1); }catch(e){}
+  el('dbox').className = 'dans ok';
+  el('dmsg').innerHTML = DR.streak >= 10 ? ('连对 ' + DR.streak + ' 题，太快了！')
+                      : (DR.streak >= 5 ? '真快，继续！' : '对！');
+  DR.i++;
+  if (DR.total && DR.i >= DR.total){ setTimeout(drillFinish, 420); return; }
+  setTimeout(nextDrill, 420);
 }
 function drillStop(){
   if (DR.done){ toHome(); return; }
@@ -20731,8 +20736,17 @@ window.CYZX = {
 
 <script>/* v92：口算键盘触摸即响应，不等 iOS 的 300ms click 延迟 */
 (function(){
+  function inFL(t){
+    var p=t;
+    while(p && p!==document){
+      try{ if(p.className && String(p.className).indexOf('flkeys')>=0) return true; }catch(e){}
+      p=p.parentNode;
+    }
+    return false;
+  }
   function handle(e){
     var t=e.target;
+    if(!inFL(t)) return;
     while(t && t!==document && !(t.getAttribute && t.getAttribute('data-k'))) t=t.parentNode;
     if(!t || t===document) return;
     var k=t.getAttribute('data-k');
@@ -20744,6 +20758,7 @@ window.CYZX = {
   document.addEventListener('touchstart', handle, true);
   document.addEventListener('click', function(e){
     var t=e.target;
+    if(!inFL(t)) return;
     while(t && t!==document && !(t.getAttribute && t.getAttribute('data-k'))) t=t.parentNode;
     if(!t || t===document) return;
     if(t.__tt && Date.now()-t.__tt < 900){ try{ e.preventDefault(); e.stopPropagation(); }catch(e2){} }
