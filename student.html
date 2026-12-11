@@ -4810,8 +4810,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v86';
-var APP_BUILD='202612120130';
+var APP_VER='v87';
+var APP_BUILD='202612120215';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -20431,5 +20431,116 @@ window.CYZX = {
 <script>/* v80 图片异步解码，减轻老设备主线程阻塞 */
 (function(){function d(){try{var im=document.getElementsByTagName('img');for(var i=0;i<im.length;i++){try{im[i].decoding='async';}catch(e){}}}catch(e){}}if(document.readyState!=='loading')d();else document.addEventListener('DOMContentLoaded',d);window.addEventListener('load',d);})();
 </script>
+
+<script>
+/* ===== v87 朗读总闸：一套实现，绕过之前所有分层引擎 =====
+   老 iPad（iOS 9）上系统语音只有一个硬规矩：没在手指动作里发起的 speak 会被静默丢掉，
+   而且不会报错。所以这里做三件事：
+   1) 所有文字朗读都走这里，不再经过在线 TTS / mp3 碎片 / 多套旧引擎；
+   2) speak 立即发起，不等 220ms；没 onstart 就记为“待补读”；
+   3) 下一次手指抬起时，把待补读的那句重新在手指动作里发一遍——这样一定会出声。 */
+(function () {
+  'use strict';
+  var PD = null, LAST_ERR = '', LAST_TXT = '', CUR = null;
+  function ua() { return navigator.userAgent || ''; }
+  function norm(t) {
+    t = String(t === null || t === undefined ? '' : t);
+    t = t.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&[a-z]+;/gi, ' ');
+    return t.replace(/\s+/g, ' ').replace(/^ +| +$/g, '');
+  }
+  function pickVoice() {
+    try {
+      var vs = window.speechSynthesis.getVoices() || [], i, l;
+      for (i = 0; i < vs.length; i++) {
+        l = (vs[i].lang || '') + ' ' + (vs[i].name || '');
+        if (/zh|Chinese|中文|普通话|Ting|Tingting/i.test(l)) return vs[i];
+      }
+    } catch (e) { }
+    return null;
+  }
+  function say(t, cb) {
+    t = norm(t);
+    if (!t) { if (cb) cb(); return; }
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      LAST_ERR = '设备不支持语音合成'; if (cb) cb(); return;
+    }
+    LAST_TXT = t;
+    var started = 0, fin = 0;
+    function done() { if (!fin) { fin = 1; if (cb) cb(); } }
+    function fire() {
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'zh-CN'; u.volume = 1; u.rate = 1.0; u.pitch = 1.05;
+      var v = pickVoice();
+      if (v) { try { u.voice = v; } catch (e0) { } }
+      u.onstart = function () { started = 1; LAST_ERR = ''; if (PD === t) PD = null; };
+      u.onerror = function (ev) { LAST_ERR = (ev && ev.error) ? ev.error : 'error'; PD = t; };
+      u.onend = function () { done(); };
+      CUR = u;
+      try { window.speechSynthesis.resume(); } catch (e1) { }
+      try { window.speechSynthesis.speak(u); } catch (e2) { LAST_ERR = 'speak抛出'; PD = t; }
+    }
+    /* iOS：先 cancel 会把刚排进去的那句一起清掉，所以只在确实有队列时清 */
+    try { if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel(); } catch (e3) { }
+    fire();
+    setTimeout(function () {
+      if (started) return;
+      if (!LAST_ERR) LAST_ERR = '未开始（可能被系统拦下）';
+      PD = t;
+    }, 500);
+  }
+  function retryPending() {
+    if (!PD) return;
+    var t = PD; PD = null;
+    say(t);
+  }
+  window.cyVoiceSay = say;
+  window.cyVoiceState = function () {
+    var n = -1;
+    try { n = (window.speechSynthesis.getVoices() || []).length; } catch (e) { }
+    return { err: LAST_ERR, txt: LAST_TXT, voices: n, pending: PD || '' };
+  };
+  /* 覆盖全部旧入口（都是全局函数，后覆盖后生效） */
+  window.sayOne = function (t, cb) { say(t, cb); };
+  window.speakDev = function (t, cb) { say(t, cb); };
+  window.speak = function (t) { say(t); };
+  window.cyQuickSay = function (t) { say(t); return 1; };
+  try { if (window.CYAUD2) window.CYAUD2.say = function (t) { say(t); }; } catch (e4) { }
+  try { window.CY_SOUND = { say: say, state: window.cyVoiceState }; } catch (e5) { }
+
+  /* 手指动作 = 唯一合法发声窗口：每次抬手都把没读出来的补上 */
+  document.addEventListener('touchend', function () { setTimeout(retryPending, 0); }, true);
+  document.addEventListener('click', function () { setTimeout(retryPending, 0); }, true);
+
+  /* 朗读开关被家长端/历史设置关掉时，本机强制开一次（之后仍可手动关） */
+  try {
+    if (!window.localStorage.getItem('cyRead87')) {
+      window.localStorage.setItem('cyRead87', '1');
+      if (window.S && S.set && !S.set.read) {
+        S.set.read = 1;
+        try { if (typeof saveS === 'function') saveS(); } catch (e6) { }
+        try { if (typeof syncSound === 'function') syncSound(); } catch (e7) { }
+      }
+    }
+  } catch (e8) { }
+
+  /* 诊断：地址后加 ?snd=1，屏幕右上角显示语音状态，便于回家反馈 */
+  try {
+    if (/[?&]snd=1/.test(location.search)) {
+      var box = document.createElement('div');
+      box.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;background:#fff;color:#123;' +
+        'font:13px/1.5 -apple-system,sans-serif;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:70%';
+      box.innerHTML = '语音自检：<div id="cySndTxt">点一下屏幕开始</div>';
+      document.body.appendChild(box);
+      var tick = setInterval(function () {
+        var st = window.cyVoiceState();
+        var el = document.getElementById('cySndTxt');
+        if (el) el.innerHTML = '声线数：' + st.voices + '<br>状态：' + (st.err || '正常') +
+          '<br>待补读：' + (st.pending ? '有' : '无') + '<br>最后一句：' + (st.txt || '').slice(0, 18);
+      }, 400);
+    }
+  } catch (e9) { }
+})();
+</script>
+
 </body>
 </html>
