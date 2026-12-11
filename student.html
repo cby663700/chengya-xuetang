@@ -427,9 +427,9 @@ html.night .rkSt.on{background:#173c35;color:#7fe0c2;border-color:#2b6a59}
  padding:18px 22px 14px;margin-bottom:18px;box-shadow:0 14px 34px rgba(28,50,95,.09)}
 #tag{display:inline-block;font-size:13px;font-weight:700;color:#4a6bd8;
  background:rgba(91,131,255,.10);border-radius:99px;padding:5px 13px;margin-bottom:10px;letter-spacing:.4px}
-#stem{font-size:25px;line-height:1.45;font-weight:800;letter-spacing:.2px;color:#12203a}
+#stem{font-size:25px;line-height:1.45;font-weight:800;letter-spacing:.2px;color:#12203a;text-align:center;margin-left:auto;margin-right:auto;max-width:760px}
 #stem.stem-big{font-size:34px;letter-spacing:2px}
-#qimg{text-align:center;margin-top:12px}
+#qimg{text-align:center;margin-top:12px}.gq{text-align:center!important}
 #qimg img{max-height:32vh;max-width:100%;border-radius:14px}
 #hintbar{font-size:13px;color:#9aa6ba;margin-top:12px;text-align:center}
 
@@ -780,7 +780,7 @@ html.night #stars,html.night .gstars{color:#ffbe4d}
 html.night #themeBtn{color:#ffd88a}
 html.night #lockBtn{color:#a9c0e6}
 html.night #cnt b{color:#eef4ff}
-html.night .glyph{-webkit-filter:invert(1);filter:invert(1)}
+html.night .glyph{-webkit-filter:none;filter:none;background:#fff;border-radius:10px;padding:4px}
 
 /* ============ 横屏适配 ============ */
 @media (orientation:landscape){
@@ -4814,8 +4814,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v94';
-var APP_BUILD='202612130130';
+var APP_VER='v95';
+var APP_BUILD='202612111700';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -6514,11 +6514,30 @@ function speakSeq(list, tk){
   vsPre(list[0]); vsPre(list[1]);
   step();
 }
+
+/* v95：题干/题图里的「X」必须先报字 + 声调，再提问 */
+window.cyLitSay = function (qt, base) {
+  try {
+    qt = String(qt || ''); base = String(base || '');
+    var m = /「([^」]{1,3})」/.exec(qt);
+    if (!m) return '';
+    var ch = m[1].charAt(0);
+    var py = (window.ZPY && ZPY[ch]) || '';
+    var tone = '';
+    if (/\u0304/.test(py) || /[\u0101\u0113\u012b\u014d\u016b]/.test(py)) tone = '第一声';
+    else if (/\u0301/.test(py) || /[\u00e1\u00e9\u00ed\u00f3\u00fa]/.test(py)) tone = '第二声';
+    else if (/\u030c/.test(py) || /[\u01ce\u0115\u01d0\u01d2\u01d4]/.test(py)) tone = '第三声';
+    else if (/\u0300/.test(py) || /[\u00e0\u00e8\u00ec\u00f2\u00f4\u00f9]/.test(py)) tone = '第四声';
+    if (base.indexOf(ch) >= 0 && base.length < 18) return '';
+    return '「' + ch + '」字' + (tone ? ('，' + tone) : '');
+  } catch (e) { return ''; }
+};
+
 /* 题干读一遍；选项是文字的，按屏幕上从左到右 / 从上到下 的顺序各读一遍 */
 function readQ(q, disp, hasImg){
   if (!S || !S.set || !S.set.read) return;
   var __base = stripHtml(q.say || q.q), __head = '';
-  try { if (window.cyLitSay) __head = window.cyLitSay(q.q || '', __base); } catch (eL) { }
+  try { if (window.cyLitSay) __head = window.cyLitSay((q.q || '') + ' ' + (q.tip || ''), __base); } catch (eL) { }
   var list = [__head ? (__head + '。' + __base) : __base], i, t; /* v83：题干里的字要先读音再提问 */
   if (!hasImg){
     for (i = 0; i < disp.length; i++){
@@ -19554,7 +19573,8 @@ html.night #litGame .gopts button{background:#232c42}
   function norm(t) {
     t = String(t === null || t === undefined ? '' : t);
     try { if (typeof sayNorm === 'function') t = sayNorm(t); } catch (e) { }
-    t = t.replace(/(\d)\s*[-–—－~～]\s*(\d)/g, '$1减$2')
+    t = t.replace(/[（(]\s*[）)]/g, '什么').replace(/_{3,}|＿{2,}/g, '什么')
+      .replace(/(\d)\s*[-–—－~～]\s*(\d)/g, '$1减$2')
       .replace(/[（(]\s*[-－]\s*/g, '（负')
       .replace(/～|~|〜/g, '到')
       .replace(/℃/g, '摄氏度').replace(/‰/g, '千分之').replace(/%/g, '百分之')
@@ -20598,7 +20618,7 @@ window.CYZX = {
       c.decodeAudioData(arr, function (buf) {
         var url = CDN + rel;
         AKEYS.push(url); ABUF[url] = buf;
-        if (AKEYS.length > 70) { var old = AKEYS.shift(); try { delete ABUF[old]; } catch (e) { } }
+        if (AKEYS.length > 12) { var old = AKEYS.shift(); try { delete ABUF[old]; } catch (e) { } }
         startBuf(buf, cb);
       }, function () { playH(rel, cb); });
     } catch (e) { tts(LAST_TXT, cb); }
