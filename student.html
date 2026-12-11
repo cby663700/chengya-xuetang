@@ -3516,19 +3516,30 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         </div>
       </div>
 
-      <!-- v76：识字卡提到首页顶部（不再塞在「常用」里） -->
-      <button class="litEntry" id="tileLit" type="button" style="display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;border-radius:18px;padding:13px 15px;margin:0 0 12px;background:linear-gradient(135deg,#eef4ff,#f8f0ff);box-shadow:0 8px 22px rgba(80,110,190,.14);text-align:left;cursor:pointer;font-family:inherit">
-        <span style="flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;box-shadow:0 3px 10px rgba(80,110,190,.14)">&#128214;</span>
+      <!-- v78：识字卡 + 本周测验合并成一行（左右各占一半） -->
+      <div id="cyRow2" style="display:flex;gap:10px;align-items:stretch;margin:0 0 12px">
+      <button class="litEntry" id="tileLit" type="button" style="flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;box-sizing:border-box;border:0;border-radius:16px;padding:11px 12px;background:linear-gradient(135deg,#eef4ff,#f8f0ff);box-shadow:0 8px 22px rgba(80,110,190,.14);text-align:left;cursor:pointer;font-family:inherit">
+        <span style="flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 3px 10px rgba(80,110,190,.14)">&#128214;</span>
         <span style="flex:1 1 auto;min-width:0">
-          <b style="display:block;font-size:17px;color:#1e2c45;font-weight:800">今日识字卡</b>
-          <span style="display:block;font-size:12.5px;color:#6b7c96;margin-top:3px">每天 6 个字 · 拼音声调 · 组词 · 整句讲解</span>
+          <b style="display:block;font-size:14.5px;color:#1e2c45;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">今日识字卡</b>
+          <span style="display:block;font-size:11px;color:#6b7c96;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">6 字 · 拼音 · 组词</span>
         </span>
         <span style="flex:0 0 auto;text-align:right">
-          <em id="litNum" style="display:block;font-style:normal;font-weight:800;font-size:16px;color:#3157ff;line-height:1.1">0</em>
-          <span style="font-size:11.5px;color:#8a97ae">已掌握</span>
+          <em id="litNum" style="display:block;font-style:normal;font-weight:800;font-size:14px;color:#3157ff;line-height:1.1">0</em>
+          <span style="font-size:10.5px;color:#8a97ae">已掌握</span>
         </span>
-        <span style="flex:0 0 auto;color:#9aa8bf;font-size:20px">›</span>
       </button>
+
+      <!-- v31：每周测验入口。没做的时候是红的，点一下就开始；做完变灰，显示成绩和下周重点 -->
+      <div class="wkbar" id="wkBar" style="display:none;flex:1 1 0;min-width:0;margin:0">
+        <span class="wi" style="flex:0 0 auto">&#128197;</span>
+        <div style="min-width:0">
+          <div class="wt" id="wkT">本周测验</div>
+          <div class="wd" id="wkD">12 道综合题</div>
+        </div>
+        <span class="wg" id="wkG" style="flex:0 0 auto">开始</span>
+      </div>
+      </div>
 
       <!-- v34.1：家长端地址。Toast 会被安卓系统截断，改成页面内可换行、可复制的横幅 -->
       <div class="lanbar" id="lanBar" style="display:none">
@@ -3538,16 +3549,6 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
           <button id="lanCpy" type="button">复制地址</button>
           <button class="ghost2" id="lanClose" type="button">收起</button>
         </div>
-      </div>
-
-      <!-- v31：每周测验入口。没做的时候是红的，点一下就开始；做完变灰，显示成绩和下周重点 -->
-      <div class="wkbar" id="wkBar" style="display:none">
-        <span class="wi">&#128197;</span>
-        <div>
-          <div class="wt" id="wkT">本周测验</div>
-          <div class="wd" id="wkD">12 道综合题</div>
-        </div>
-        <span class="wg" id="wkG">开始</span>
       </div>
 
       <button class="big" id="startBtn">开始练习</button>
@@ -4773,8 +4774,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v77';
-var APP_BUILD='202612112300';
+var APP_VER='v78';
+var APP_BUILD='202612111900';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -20106,11 +20107,20 @@ window.CYZX = {
       try { say(t, 1); } catch (e) { }
     }, 420);
   }
-  try { setInterval(autoTick, 700); } catch (e) { }
+  /* v78 防闪退：不再挂全站 MutationObserver（老 iPad 会被 DOM 变动风暴拖死），
+     改成单一定时轮询 + 页面隐藏时不跑；低配机型关掉自动朗读，只留按钮。 */
+  var LOW = 0;
   try {
-    var ob = window.MutationObserver || window.WebKitMutationObserver;
-    if (ob) { new ob(function () { autoTick(); }).observe(document.body, { childList: true, subtree: true, characterData: true }); }
-  } catch (e) { }
+    LOW = /iPad|iPhone|iPod/.test(navigator.userAgent) ? 1 : 0;
+    if ((navigator.hardwareConcurrency || 4) <= 2) LOW = 1;
+  } catch (eL) { }
+  try {
+    setInterval(function () {
+      try { if (document.hidden) return; } catch (eD) { }
+      showBtn();
+      if (!LOW) autoTick();
+    }, 1200);
+  } catch (eI) { }
 
   /* ---------- 5. 常驻“听题”按钮：一次真点击就一定出声 ---------- */
   var btn = null;
@@ -20143,7 +20153,22 @@ window.CYZX = {
       if (btn) btn.style.display = on ? 'block' : 'none';
     } catch (e) { }
   }
-  try { setInterval(showBtn, 900); showBtn(); } catch (e) { }
+  try { showBtn(); } catch (e) { }
+})();
+
+/* v78.2：答完题的自动切题计时 —— 原来按解析文本长度算，动辄 8~15 秒，孩子以为卡住了。
+   这里把 nextQ 的延时统一压到 4.2 秒内，答对答错都能顺畅进下一题。 */
+(function () {
+  try {
+    var _st = window.setTimeout;
+    window.setTimeout = function (fn, ms) {
+      var a = arguments;
+      if (fn && fn.name === 'nextQ' && ms > 4200) {
+        return _st(function () { fn(); }, 4200);
+      }
+      return _st.apply(window, a);
+    };
+  } catch (e) { }
 })();
 
 </script>
@@ -20218,15 +20243,16 @@ window.CYZX = {
   function boot() {
     style();
     fix();
-    try { setInterval(fix, 700); } catch (e) { }
+    /* v78 防闪退：单一定时轮询，页面不可见时不跑，不再挂 MutationObserver */
     try {
-      var ob = window.MutationObserver || window.WebKitMutationObserver;
-      if (ob) { new ob(fix).observe(document.body, { childList: true, subtree: true }); }
+      setInterval(function () {
+        try { if (document.hidden) return; } catch (eD) { }
+        fix();
+      }, 1200);
     } catch (e) { }
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }
   style(); fix();
-  try { setInterval(fix, 900); } catch (e) { }
 })();
 
 </script>
