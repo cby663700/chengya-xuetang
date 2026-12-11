@@ -3212,12 +3212,16 @@ html.night .fbc .fa{background:rgba(90,140,255,.12);color:#a9c3e6}
 html.night .fbmsg{color:#93a6bd}
 </style>
 <script>/* v80 老设备提速：仅对 iPad/iPhone 老机型加 cy-low 类 */
-(function(){try{var ua=navigator.userAgent||'';var old=/CPU OS (9|10|11|12)_/.test(ua)||((/iPad|iPhone|iPod/.test(ua))&&((navigator.hardwareConcurrency||4)<=2));if(old){document.documentElement.className+=' cy-low';}}catch(e){}})();
+(function(){try{var ua=navigator.userAgent||'';var old=/CPU OS (9|10|11|12)_/.test(ua)||((/iPad|iPhone|iPod/.test(ua))&&((navigator.hardwareConcurrency||4)<=2));if(old){document.documentElement.className+=' cy-low';window.__CY_SLOW=1;}else{window.__CY_SLOW=0;}}catch(e){}})();
 </script>
 <style id="cyLite80">
 .cy-low *{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
 .cy-low .card,.cy-low .dock,.cy-low .sheet,.cy-low .pop,.cy-low #cover .cv,.cy-low .btn{-webkit-box-shadow:0 2px 6px rgba(10,20,40,.10)!important;box-shadow:0 2px 6px rgba(10,20,40,.10)!important}
 .cy-low .glow,.cy-low .blob,.cy-low .aura{-webkit-filter:none!important;filter:none!important;opacity:.25!important}
+</style>
+<style id="cyLite81">/* v81：老设备去掉全部投影与滤镜，滚动不再每帧重绘阴影 */
+.cy-low *{-webkit-box-shadow:none!important;box-shadow:none!important}
+.cy-low img,.cy-low .ico,.cy-low .icon{-webkit-filter:none!important;filter:none!important}
 </style>
 </head>
 <body>
@@ -4782,8 +4786,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v80';
-var APP_BUILD='202612112200';
+var APP_VER='v81';
+var APP_BUILD='202612112330';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -9438,7 +9442,7 @@ function bind(){
         scrollTopSmooth();
       }, 320);
     };
-    setInterval(sync, 700);
+    setInterval(sync, (window.__CY_SLOW ? 1400 : 700));
   })();
   dockHide();
 
@@ -12813,7 +12817,7 @@ if (el('setFocusOn')) el('setFocusOn').onchange = function(){
 setTimeout(function(){ try{ focusApply(); }catch(e){} }, 900);
 setTimeout(function(){ try{ verMaybeCheck(); focusRefreshUI(); lockBind(); lockRender(); }catch(e){} }, 2600);
 setInterval(function(){ try{ focusTick(); }catch(e){} }, 1000);
-setInterval(function(){ try{ if (focusOn()) checkUpdate(false); }catch(e){} }, 30000);
+setInterval(function(){ try{ if (focusOn()) checkUpdate(false); }catch(e){} }, (window.__CY_SLOW ? 180000 : 30000));
 el('lockPin').onkeydown = function(e){
   var k = e.keyCode || e.which;
   if (k === 13){ tryUnlock(); }
@@ -14845,14 +14849,14 @@ if (document.readyState === 'loading'){
 /* v18.1：电视/平板常年开着，切回前台或亮屏时立刻按当前时间重算一次，别停在旧主题 */
 try{ document.addEventListener('visibilitychange', function(){ if (!document.hidden){ applyTheme(); themeSchedule(); } }); }catch(e){}
 try{ window.addEventListener('focus', function(){ applyTheme(); themeSchedule(); }); }catch(e){}
-setInterval(function(){ syncPush(false); }, 60000);
+setInterval(function(){ syncPush(false); }, (window.__CY_SLOW ? 240000 : 60000));
 safeInit('intervals', function(){
-  setInterval(applyLock, 20000);
+  setInterval(applyLock, (window.__CY_SLOW ? 40000 : 20000));
   applyLock();
   setTimeout(renderEntryQR, 1800);
   if (!LITE){
     setTimeout(remotePull, 900);
-    setInterval(function(){ remotePull(); }, 45000);
+    setInterval(function(){ remotePull(); }, (window.__CY_SLOW ? 180000 : 45000));
   }
 });
 /* ===== v51：标记开机完成，封面上把诊断信息撤掉；先点过按钮的这时自动进首页 ===== */
@@ -19624,9 +19628,9 @@ html.night #litGame .gopts button{background:#232c42}
   setTimeout(prescan, 400);
   setTimeout(function () {
     try {
-      setInterval(function () { try { if (!document.hidden) prescan(); } catch (e) { } }, 2500); /* v80 perf: no MutationObserver */
+      window.CY_PRESCAN = prescan; /* v81: 统一 tick 调用 */
     } catch (e) { }
-    setInterval(prescan, 1800);
+    /* v81: 统一 tick，不再单独定时 */
   }, 900);
 
   /* ---------- 探测 ---------- */
@@ -19924,7 +19928,7 @@ window.CYZX = {
     if (t && t.tagName === 'IMG') heal(t);
   }, true);
   try {
-    setInterval(function () { try { if (!document.hidden) scan(); } catch (e2b) { } }, 3000); /* v80 perf: no MutationObserver */
+    /* v81: 统一 tick 调用（每 3 拍扫一次） */
   } catch (e2) { }
   window.CYIMG = { scan: scan, heal: heal, patch: patchData };
 })();
@@ -20123,11 +20127,7 @@ window.CYZX = {
     if ((navigator.hardwareConcurrency || 4) <= 2) LOW = 1;
   } catch (eL) { }
   try {
-    setInterval(function () {
-      try { if (document.hidden) return; } catch (eD) { }
-      showBtn();
-      autoTick();
-    }, 1200);
+    /* v81: 朗读并入统一 tick */
   } catch (eI) { }
 
   /* ---------- 5. 常驻“听题”按钮：一次真点击就一定出声 ---------- */
@@ -20253,10 +20253,17 @@ window.CYZX = {
     fix();
     /* v78 防闪退：单一定时轮询，页面不可见时不跑，不再挂 MutationObserver */
     try {
+      /* v81：六个巡检定时器合并为一个（低配 2.4s / 普通 1.8s） */
+      var __cyN = 0;
+      var __cyFast = ((' ' + document.documentElement.className + ' ').indexOf(' cy-low ') >= 0) ? 2400 : 1800;
       setInterval(function () {
         try { if (document.hidden) return; } catch (eD) { }
-        fix();
-      }, 1200);
+        __cyN++;
+        try { autoTick(); } catch (e1) { }
+        try { fix(); } catch (e2) { }
+        if (__cyN % 3 === 0) { try { if (window.CYIMG) CYIMG.scan(); } catch (e3) { } }
+        if (__cyN % 4 === 0) { try { if (window.CY_PRESCAN) CY_PRESCAN(); } catch (e4) { } }
+      }, __cyFast);
     } catch (e) { }
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }
