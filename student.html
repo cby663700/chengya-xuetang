@@ -4814,8 +4814,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v95';
-var APP_BUILD='202612111700';
+var APP_VER='v96';
+var APP_BUILD='202612111830';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -6506,12 +6506,12 @@ function speakSeq(list, tk){
     var txt = list[i++];
     if (!txt) { setTimeout(step, 40); return; }
     /* v35：当前这句一开播，后面两句同时在后台取，轮到就是秒出声 */
-    vsPre(list[i]); vsPre(list[i + 1]);
+    try{ if (window.cyPrefetch) cyPrefetch([list[i], list[i + 1]]); }catch(eS){}
     /* v19：逐句都走自有语音库，播完接着下一句 */
     sayOne(txt, function(){ setTimeout(step, 60); });
   }
   /* 进页面就把整段的头和尾先热起来，第一句也不用等 */
-  vsPre(list[0]); vsPre(list[1]);
+  try{ if (window.cyPrefetch) cyPrefetch([list[0], list[1]]); }catch(eS2){}
   step();
 }
 
@@ -6547,7 +6547,8 @@ function readQ(q, disp, hasImg){
   }
   var tk = ++seqToken;
   vsStopAll();
-  vsPreList(list);
+  try { if (window.cyPrefetch) cyPrefetch(list); } catch (eP) { }
+  try { if (window.cyPrefetch) cyPrefetch([list[0]]); } catch (eP2) { }
   if (list.length === 1){ speak(list[0], true); return; }
   speakSeq(list, tk);
 }
@@ -8897,6 +8898,13 @@ function startDrill(){
   el('drPlay').style.display = 'block';
   derrBox('');
   el('dpad').onclick = drKey;
+  el('dpad').ontouchstart = function(ev){
+    var now = Date.now();
+    if (drTouchAt && now - drTouchAt < 350) { try{ ev.preventDefault(); }catch(e0){} return; }
+    var t = ev.target || ev.srcElement;
+    while (t && t !== document && !(t.getAttribute && t.getAttribute('data-k'))) t = t.parentNode;
+    if (t && t !== document && t.getAttribute('data-k')) { drTouchAt = now; drKey(ev); try{ ev.preventDefault(); }catch(e1){} }
+  };
   if (!DR.total){
     for (var k = 0; k < 8; k++){ DR.queue.push(drQ()); }
   } else {
@@ -8905,6 +8913,15 @@ function startDrill(){
   /* v26：先把前几题的语音碎片拉进内存，第一题不再等网络 */
   audioUnlock();
   for (var w = 0; w < Math.min(4, DR.queue.length); w++){ warmDrill(DR.queue[w]); }
+  try{
+    if (window.cyPrefetch && window.cyNumCn){
+      var __w = [];
+      for (var __n = 0; __n <= 20; __n++) __w.push(cyNumCn(__n));
+      for (var __t = 30; __t <= 100; __t += 10) __w.push(cyNumCn(__t));
+      __w = __w.concat(['加','减','等于几','对','再想想']);
+      cyPrefetch(__w);
+    }
+  }catch(eW){}
   nextDrill();
   drClock(true);
 }
@@ -8987,7 +9004,9 @@ function drillAnsSay(q){
 }
 function drKey(e){
   var t = e.target || e.srcElement;
-  if (!t || !t.getAttribute) return;
+  if (!t) return;
+  while (t && t !== document && !(t.getAttribute && t.getAttribute('data-k'))) t = t.parentNode;
+  if (!t || t === document || !t.getAttribute) return;
   var k = t.getAttribute('data-k');
   if (!k || DR.done) return;
   if (k === 'del'){
@@ -20497,7 +20516,7 @@ window.CYZX = {
   'use strict';
   var CDN = 'https://gcore.jsdelivr.net/gh/cby663700/chengya-xuetang@main/';
   var PD = null, LAST_ERR = '', LAST_TXT = '', BUSY = 0, Q = [], UNLOCK = 0;
-  var AC = null, ABUF = {}, AKEYS = [], SRC = null, HPLAY = null;
+  var AC = null, ABUF = {}, AKEYS = [], SRC = null, HPLAY = null, PREF = {}, PREFU = {};
   function norm(t) {
     t = String(t === null || t === undefined ? '' : t);
     t = t.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&[a-z]+;/gi, ' ');
@@ -20590,23 +20609,20 @@ window.CYZX = {
     var url = CDN + rel;
     if (ABUF[url]) { LAST_TXT = LAST_TXT; startBuf(ABUF[url], cb); return true; }
     var x = new XMLHttpRequest();
-    function fail() { return false; }
-    x.open('GET', url, true);
+    x.open('GET', rel, true);
     try { x.responseType = 'arraybuffer'; } catch (e) { return false; }
     x.onload = function () {
-      if (x.status !== 200 || !x.response) {
-        /* CDN 不通再试本地 */
-        var y = new XMLHttpRequest();
-        y.open('GET', rel, true);
-        try { y.responseType = 'arraybuffer'; } catch (e2) { tts(LAST_TXT, cb); return; }
-        y.onload = function () {
-          if (y.status !== 200 || !y.response) { tts(LAST_TXT, cb); return; }
-          decode(y.response, rel, cb);
-        };
-        y.onerror = function () { tts(LAST_TXT, cb); };
-        y.send(); return;
-      }
-      decode(x.response, rel, cb);
+      if (x.status === 200 && x.response) { decode(x.response, rel, cb); return; }
+      /* 本地 Pages 不通用 CDN 再试一次 */
+      var y = new XMLHttpRequest();
+      y.open('GET', url, true);
+      try { y.responseType = 'arraybuffer'; } catch (e2) { tts(LAST_TXT, cb); return; }
+      y.onload = function () {
+        if (y.status !== 200 || !y.response) { tts(LAST_TXT, cb); return; }
+        decode(y.response, rel, cb);
+      };
+      y.onerror = function () { tts(LAST_TXT, cb); };
+      y.send();
     };
     x.onerror = function () { playH(rel, cb); };
     try { x.send(); } catch (e3) { playH(rel, cb); return true; }
@@ -20660,22 +20676,26 @@ window.CYZX = {
   }
   /* 预热：数字 0-20 + 口算常用词，第一次手指后悄悄拉到本地 */
   function prefetch(list) {
-    var i, rel, url, x;
+    var i, rel, url, x, one;
     for (i = 0; i < list.length; i++) {
-      if (!known(list[i])) continue;
-      rel = relOf(list[i]); url = CDN + rel;
-      if (ABUF[url]) continue;
+      one = norm(list[i]);
+      if (!one || !known(one)) continue;
+      rel = relOf(one); url = CDN + rel;
+      if (ABUF[url] || PREF[url]) continue;
+      PREF[url] = 1;
       try {
-        x = new XMLHttpRequest(); x.open('GET', url, true); x.responseType = 'arraybuffer';
+        x = new XMLHttpRequest(); x.open('GET', rel, true); x.responseType = 'arraybuffer';
         (function (u) {
           x.onload = function () {
+            delete PREF[u];
             if (x.status !== 200 || !x.response) return;
             var c = ctx(); if (!c) return;
-            try { c.decodeAudioData(x.response, function (b) { ABUF[u] = b; }, function () { }); } catch (e) { }
+            try { c.decodeAudioData(x.response, function (b) { ABUF[u] = b; PREFU[u] = 1; AKEYS.push(u); if (AKEYS.length > 12) { var __old = AKEYS.shift(); if (__old !== (SRC && SRC.__u)) { try { delete ABUF[__old]; } catch (e) { } } } }, function () { }); } catch (e) { }
           };
+          x.onerror = function () { delete PREF[u]; };
         })(url);
         x.send();
-      } catch (e) { }
+      } catch (e) { delete PREF[url]; }
     }
   }
   window.cyPrefetch = prefetch;
