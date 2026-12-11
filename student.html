@@ -3214,6 +3214,19 @@ html.night .fbmsg{color:#93a6bd}
 <script>/* v84 极速模式只给老旧设备：iOS 12 及以下、2 核及以下、内存 2G 及以下、或手动 ?fast=1；
               其余设备（新 iPad/新手机/电脑）自动恢复全部特效与动画 */
 (function(){try{
+/* iOS 语音解锁：第一次触摸时用极轻的一声把合成器唤醒，否则后面的自动朗读会被系统静音 */
+var __unlocked=0;
+function __unlock(){
+  if(__unlocked) return; __unlocked=1;
+  try{
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance) return;
+    var u=new SpeechSynthesisUtterance(' '); u.volume=0.01; u.lang='zh-CN';
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+document.addEventListener('touchstart', __unlock, true);
+document.addEventListener('touchend', __unlock, true);
+document.addEventListener('mousedown', __unlock, true);
 var ua=navigator.userAgent||'', de=document.documentElement, old=0;
 if(/CPU OS (5|6|7|8|9|10|11|12)_/.test(ua)) old=1;
 if(/CPU iPhone OS (5|6|7|8|9|10|11|12)_/.test(ua)) old=1;
@@ -4797,8 +4810,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v85';
-var APP_BUILD='202612120115';
+var APP_VER='v86';
+var APP_BUILD='202612120130';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -20177,10 +20190,12 @@ window.CYZX = {
       u.lang = 'zh-CN'; u.rate = 1.15; u.pitch = 1.02;
       var vs = window.speechSynthesis.getVoices() || [], i, v = null;
       for (i = 0; i < vs.length; i++){ if (/zh|Chinese|中文|普通话/i.test(vs[i].lang + ' ' + vs[i].name)){ v = vs[i]; break; } }
-      if (v) u.voice = v;
+      if (!v) return 0; /* 没有中文声线就别硬读，交回原来的语音链路 */
+      u.voice = v;
       try { window.speechSynthesis.cancel(); } catch (eC) { }
       window.speechSynthesis.speak(u);
-      return 1;
+      try { if (window.speechSynthesis.speaking || window.speechSynthesis.pending) return 1; } catch (eK) { }
+      return 0;
     } catch (e) { return 0; }
   };
 
