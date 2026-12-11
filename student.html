@@ -3561,6 +3561,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 
       <div class="sec-t">常用</div>
       <div class="tiles">
+        <div class="tile" id="tileLit" style="order:-1"><span class="ti"><i>&#128289;</i><span>识字卡</span></span><em id="litNum">0</em></div>
         <div class="tile" id="tileHwDay"><span class="ti"><i>&#128221;</i><span>今日作业</span></span></div>
         <div class="tile" id="tableBtn"><span class="ti"><i>&#128290;</i><span>读表跟读</span></span></div>
         <div class="tile" id="rewBtn"><span class="ti"><i>&#127873;</i><span>我的奖励</span></span><em id="rewNum">0</em></div>
@@ -4759,8 +4760,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v74';
-var APP_BUILD = 202612111657;
+var APP_VER='v75';
+var APP_BUILD='202612110927';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -19159,6 +19160,263 @@ button:active,.qcard:active,.tile:active,.ditem:active{transform:scale(.965);}
       x.send();
     } catch (e) { }
   }, 2200);
+})();
+</script>
+
+<!-- ===== v75 识字卡（借鉴「北大田博士带娃学习」公开方法 + 说读结合字卡路线） ===== -->
+<style id="v75lit">
+#litWrap{position:fixed;top:0;left:0;right:0;bottom:0;z-index:960;background:linear-gradient(180deg,#f7fbff,#eef4ff 60%,#f9f7ff);display:none;flex-direction:column;overflow:hidden}
+#litWrap.on{display:flex;animation:v75in .28s ease both}
+@keyframes v75in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#litWrap .litTop{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+#litWrap .litBack{border:0;background:#fff;box-shadow:0 4px 14px rgba(40,70,140,.14);width:42px;height:42px;border-radius:14px;font-size:19px;color:#2b3a55;cursor:pointer}
+#litWrap .litTtl{font-size:17px;font-weight:800;color:#22314b;letter-spacing:.5px}
+#litWrap .litCnt{margin-left:auto;font-size:13px;color:#6c7d99;background:#fff;border-radius:12px;padding:5px 11px;box-shadow:0 3px 10px rgba(40,70,140,.10)}
+#litWrap .litBar{flex:0 0 auto;height:6px;margin:2px 16px 10px;background:#e2eaf8;border-radius:99px;overflow:hidden}
+#litWrap .litBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f8bff,#7c5cff);border-radius:99px;transition:width .35s ease}
+#litWrap .litBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 8px}
+#litWrap .litCard{background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(40,70,140,.12);padding:18px 18px 20px;text-align:center;position:relative}
+#litWrap .litZi{font-size:118px;line-height:1.05;font-weight:700;color:#1d2b45;font-family:"Kaiti SC","STKaiti","KaiTi",serif;letter-spacing:2px;transition:transform .3s ease}
+#litWrap .litZi.pop{transform:scale(1.08)}
+#litWrap .litPy{margin-top:2px;font-size:22px;color:#5a70a0;letter-spacing:1px}
+#litWrap .litTone{display:inline-block;margin-left:8px;font-size:12px;color:#fff;background:#7c5cff;border-radius:99px;padding:2px 9px;vertical-align:3px}
+#litWrap .litWords{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+#litWrap .litWords span{font-size:15px;color:#27405f;background:#f1f6ff;border:1px solid #dfeaff;border-radius:12px;padding:6px 11px}
+#litWrap .litHint{margin-top:14px;font-size:14px;line-height:1.7;color:#4b5c78;text-align:left;background:#f8faff;border-radius:14px;padding:11px 13px}
+#litWrap .litHint b{color:#2b62ff}
+#litWrap .litSt{margin-top:10px;font-size:13px;line-height:1.7;color:#71809a;text-align:left}
+#litWrap .litActs{flex:0 0 auto;display:flex;gap:10px;padding:10px 16px 18px}
+#litWrap .litActs button{flex:1;border:0;border-radius:18px;padding:14px 6px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(40,70,140,.12)}
+#litWrap .litSay{background:#eef5ff;color:#2b62ff}
+#litWrap .litNo{background:#fff;color:#7a86a0}
+#litWrap .litYes{background:linear-gradient(180deg,#4f8bff,#3157ff);color:#fff}
+#litWrap .litActs button:active{transform:scale(.96)}
+#litDone{position:fixed;top:0;left:0;right:0;bottom:0;z-index:970;background:rgba(18,28,48,.55);display:none;align-items:center;justify-content:center;padding:24px}
+#litDone.on{display:flex}
+#litDone .dbox{background:#fff;border-radius:26px;padding:24px 20px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(10,20,40,.3);animation:v75in .3s ease both}
+#litDone h3{margin:0 0 6px;font-size:20px;color:#22314b}
+#litDone .dstar{font-size:34px;letter-spacing:4px;margin:8px 0 4px}
+#litDone p{margin:6px 0 0;font-size:14px;color:#6c7d99;line-height:1.7}
+#litDone .dbtns{display:flex;gap:10px;margin-top:16px}
+#litDone .dbtns button{flex:1;border:0;border-radius:16px;padding:13px 6px;font-size:15px;font-weight:800;cursor:pointer}
+#litDone .d1{background:#eef2f9;color:#5b6b85}
+#litDone .d2{background:linear-gradient(180deg,#4f8bff,#3157ff);color:#fff}
+#litGame .gq{font-size:17px;font-weight:800;color:#22314b;margin:0 0 14px}
+#litGame .gopts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#litGame .gopts button{font-size:46px;padding:18px 0;border:0;border-radius:20px;background:#f4f8ff;color:#1d2b45;font-family:"Kaiti SC","STKaiti","KaiTi",serif;cursor:pointer;box-shadow:0 6px 16px rgba(40,70,140,.10)}
+#litGame .gopts button:active{transform:scale(.96)}
+#lite tile style
+.tile#tileLit i{background:#e8f1ff}
+html.night #litWrap{background:linear-gradient(180deg,#141b2c,#171e33)}
+html.night #litWrap .litCard,html.night #litDone .dbox{background:#1d2537;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+html.night #litWrap .litZi,html.night #litGame .gopts button{color:#eaf1ff}
+html.night #litWrap .litHint{background:#232c42;color:#c3d0e6}
+html.night #litWrap .litWords span{background:#232c42;border-color:#2f3a55;color:#d5e2f7}
+html.night #litGame .gopts button{background:#232c42}
+</style>
+<div id="litWrap">
+  <div class="litTop"><button class="litBack" id="litBack" type="button">‹</button><div class="litTtl" id="litTtl">识字卡</div><div class="litCnt" id="litCnt">0 / 6</div></div>
+  <div class="litBar"><i id="litBarF"></i></div>
+  <div class="litBody"><div class="litCard" id="litCard"></div></div>
+  <div class="litActs" id="litActs">
+    <button class="litSay" id="litSay" type="button">🔊 读给我听</button>
+    <button class="litNo" id="litNo" type="button">再看一遍</button>
+    <button class="litYes" id="litYes" type="button">我认识</button>
+  </div>
+</div>
+<div id="litDone"><div class="dbox">
+  <h3 id="litDoneT">今天学完了</h3><div class="dstar" id="litDoneStars">⭐</div>
+  <p id="litDoneP"></p>
+  <div class="dbtns"><button class="d1" id="litDoneClose" type="button">明天再来</button><button class="d2" id="litDoneMore" type="button">再学几个</button></div>
+</div></div>
+<script>
+(function(){
+  "use strict";
+  var LS = 'cy_lit_v1_';
+  var D = {};
+  function key(){
+    var w = 'main';
+    try{ var r = localStorage.getItem('cy_kids_v1'); if(r){ var o=JSON.parse(r); w = (o && (o.id || o.name)) || 'main'; } }catch(e){}
+    return LS + w;
+  }
+  function load(){
+    try{ D = JSON.parse(localStorage.getItem(key()) || '{}') || {}; }catch(e){ D = {}; }
+    if(!D.known) D.known = {};
+    if(!D.day) D.day = '';
+    if(!D.done) D.done = [];
+    if(!D.stars) D.stars = 0;
+  }
+  function save(){ try{ localStorage.setItem(key(), JSON.stringify(D)); }catch(e){} }
+  function today(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+  function dayNum(){ var s=D.day||'1970-1-1'; var p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2]).getTime()/86400000; }
+  function dueOf(ch, add){ var k=(D.known[ch]||{}); k.due = Math.floor(Date.now()/86400000) + add; D.known[ch]=k; }
+  /* ---- 字库：复用系统 ZWI（含拼音/声调/笔画/笔顺/部首/组词/整句讲解），再补一批一年级常用字 ---- */
+  var EXTRA = {
+    '女':{py:'nǚ',tone:'三',w:['女孩','女儿'],cat:'入门'},
+    '子':{py:'zǐ',tone:'三',w:['儿子','桌子'],cat:'入门'},
+    '力':{py:'lì',tone:'四',w:['力气','用力'],cat:'基础'},
+    '又':{py:'yòu',tone:'四',w:['又一次','又大又圆'],cat:'基础'},
+    '王':{py:'wáng',tone:'二',w:['王子','国王'],cat:'基础'},
+    '生':{py:'shēng',tone:'一',w:['学生','生日'],cat:'基础'},
+    '是':{py:'shì',tone:'四',w:['是的','不是'],cat:'基础'},
+    '和':{py:'hé',tone:'二',w:['和好','我和你'],cat:'基础'},
+    '在':{py:'zài',tone:'四',w:['在家','正在'],cat:'基础'},
+    '也':{py:'yě',tone:'三',w:['也好','也是'],cat:'基础'},
+    '有':{py:'yǒu',tone:'三',w:['有趣','没有'],cat:'基础'},
+    '这':{py:'zhè',tone:'四',w:['这里','这个'],cat:'基础'},
+    '个':{py:'gè',tone:'四',w:['一个','个子'],cat:'入门'},
+    '见':{py:'jiàn',tone:'四',w:['看见','再见'],cat:'基础'},
+    '里':{py:'lǐ',tone:'三',w:['里面','家里'],cat:'基础'},
+    '头':{py:'tóu',tone:'二',w:['头发','石头'],cat:'基础'},
+    '耳':{py:'ěr',tone:'三',w:['耳朵','木耳'],cat:'入门'},
+    '目':{py:'mù',tone:'四',w:['目光','题目'],cat:'入门'},
+    '牙':{py:'yá',tone:'二',w:['牙齿','牙刷'],cat:'入门'},
+    '舌':{py:'shé',tone:'二',w:['舌头','口舌'],cat:'入门'},
+    '鼻':{py:'bí',tone:'二',w:['鼻子','鼻音'],cat:'入门'},
+    '心':{py:'xīn',tone:'一',w:['开心','小心'],cat:'入门'},
+    '身':{py:'shēn',tone:'一',w:['身体','身边'],cat:'基础'},
+    '毛':{py:'máo',tone:'二',w:['毛巾','羊毛'],cat:'基础'},
+    '红':{py:'hóng',tone:'二',w:['红色','红花'],cat:'基础'},
+    '黄':{py:'huáng',tone:'二',w:['黄色','黄豆'],cat:'基础'},
+    '蓝':{py:'lán',tone:'二',w:['蓝色','蓝天'],cat:'基础'},
+    '绿':{py:'lǜ',tone:'四',w:['绿色','绿叶'],cat:'基础'},
+    '黑':{py:'hēi',tone:'一',w:['黑色','黑夜'],cat:'基础'},
+    '色':{py:'sè',tone:'四',w:['颜色','彩色'],cat:'基础'},
+    '明':{py:'míng',tone:'二',w:['明天','明亮'],cat:'基础'},
+    '光':{py:'guāng',tone:'一',w:['阳光','灯光'],cat:'基础'},
+    '电':{py:'diàn',tone:'四',w:['电灯','电话'],cat:'入门'},
+    '灯':{py:'dēng',tone:'一',w:['电灯','红灯'],cat:'入门'},
+    '话':{py:'huà',tone:'四',w:['说话','电话'],cat:'基础'},
+    '说':{py:'shuō',tone:'一',w:['说话','说明'],cat:'基础'},
+    '读':{py:'dú',tone:'二',w:['读书','朗读'],cat:'基础'},
+    '写':{py:'xiě',tone:'三',w:['写字','写下'],cat:'基础'},
+    '字':{py:'zì',tone:'四',w:['汉字','写字'],cat:'基础'},
+    '文':{py:'wén',tone:'二',w:['语文','文字'],cat:'基础'},
+    '数':{py:'shù',tone:'四',w:['数字','数学'],cat:'基础'},
+    '校':{py:'xiào',tone:'四',w:['学校','校长'],cat:'基础'},
+    '班':{py:'bān',tone:'一',w:['班级','全班'],cat:'基础'},
+    '同':{py:'tóng',tone:'二',w:['同学','一同'],cat:'基础'},
+    '爱':{py:'ài',tone:'四',w:['爱心','可爱'],cat:'基础'},
+    '好':{py:'hǎo',tone:'三',w:['好人','你好'],cat:'入门'},
+    '快':{py:'kuài',tone:'四',w:['快跑','快乐'],cat:'基础'},
+    '乐':{py:'lè',tone:'四',w:['快乐','音乐'],cat:'基础'},
+    '新':{py:'xīn',tone:'一',w:['新年','新的'],cat:'基础'},
+    '年':{py:'nián',tone:'二',w:['过年','今年'],cat:'基础'},
+    '时':{py:'shí',tone:'二',w:['时间','小时'],cat:'基础'},
+    '半':{py:'bàn',tone:'四',w:['一半','半个'],cat:'基础'}
+  };
+  var BANK = [];
+  function buildBank(){
+    var Z = (typeof ZWI !== 'undefined' && ZWI) ? ZWI : {};
+    var k, i, o;
+    for(k in Z){ if(Z.hasOwnProperty(k)){
+      o = Z[k]; BANK.push({ch:k, py:o.py, tone:o.tone, w:o.w||[], n:o.n, st:o.st, rad:o.rad, cat:o.cat||'基础', say:o.say});
+    }}
+    for(k in EXTRA){ if(EXTRA.hasOwnProperty(k)){
+      o = EXTRA[k]; if(Z[k]) continue;
+      BANK.push({ch:k, py:o.py, tone:o.tone, w:o.w||[], n:0, st:'', rad:'', cat:o.cat||'基础', say:''});
+    }}
+    var order = {'入门':0,'基础':1,'进阶':2};
+    BANK.sort(function(a,b){
+      var d = (order[a.cat]===null?1:order[a.cat]) - (order[b.cat]===null?1:order[b.cat]);
+      if(d) return d; return a.n - b.n;
+    });
+  }
+  function conf(ch){ for(var i=0;i<BANK.length;i++) if(BANK[i].ch===ch) return BANK[i]; return null; }
+  function mastered(ch){ var k=D.known[ch]; return k && k.stage >= 3; }
+  function pick(n){
+    if(D.day !== today()){ D.day = today(); D.done = []; save(); }
+    var out = [], i, c, dn = Math.floor(Date.now()/86400000);
+    /* 先复习到期字 */
+    for(i=0;i<BANK.length;i++){ c=BANK[i].ch; var k=D.known[c];
+      if(k && k.stage>0 && k.stage<3 && (k.due||0) <= dn && D.done.indexOf(c)<0){ out.push(c); if(out.length>=2) break; }
+    }
+    /* 再学新字：按级别从低到高，每天总量少而精 */
+    for(i=0;i<BANK.length && out.length<n;i++){ c=BANK[i].ch;
+      if(mastered(c)) continue; if(D.done.indexOf(c)>=0) continue; if(out.indexOf(c)>=0) continue;
+      out.push(c);
+    }
+    return out;
+  }
+  function say(t){
+    try{ if(typeof sayOne === 'function'){ sayOne(t); return; } }catch(e){}
+    try{ if(typeof speakDev === 'function'){ speakDev(t); return; } }catch(e){}
+    try{ var u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; u.rate=0.9; speechSynthesis.speak(u); }catch(e){}
+  }
+  var W = null; /* 当前字表 */
+  var idx = 0;
+  function el(id){ return document.getElementById(id); }
+  function render(){
+    var ch = W[idx], c = conf(ch);
+    el('litCnt').textContent = (idx+1) + ' / ' + W.length + '　已掌握 ' + countMastered();
+    el('litBarF').style.width = Math.round(((idx)/W.length)*100) + '%';
+    var words = (c && c.w && c.w.length) ? c.w : [];
+    var hint = '先看这个字，再听一遍，然后跟着读出来。';
+    if(c){
+      var rad = c.rad ? '部首是「' + c.rad + '」。' : '';
+      var st = c.st ? '笔顺：' + c.st + '。' : '';
+      hint = '<b>' + ch + '</b> 读作 ' + (c.py||'') + '，第' + (c.tone||'') + '声。' +
+             (c.n ? '一共' + c.n + '画。' : '') + rad + (words.length ? '组词：' + words.join('、') + '。' : '') +
+             '<br><span style="color:#8a97ae">' + st + '</span>';
+    }
+    el('litCard').innerHTML =
+      '<div class="litZi" id="litZi">' + ch + '</div>' +
+      '<div class="litPy">' + (c&&c.py?c.py:'') + '<span class="litTone">第' + (c&&c.tone?c.tone:'') + '声</span></div>' +
+      '<div class="litWords">' + words.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>' +
+      '<div class="litHint">' + hint + '</div>';
+    var z = el('litZi'); if(z){ setTimeout(function(){ z.className='litZi pop'; setTimeout(function(){ z.className='litZi'; },300); }, 60); }
+    /* 自动朗读：字 → 组词（静默模式尊重旧行为，只读字与讲解要点） */
+    say(ch + '。' + (c&&c.py?c.py:''));
+  }
+  function countMastered(){ var n=0,k; for(k in D.known){ if(mastered(k)) n++; } return n; }
+  function next(){
+    idx++;
+    if(idx >= W.length){ finish(); return; }
+    render();
+  }
+  function mark(ok){
+    var ch = W[idx], k = D.known[ch] || {ok:0,bad:0,stage:0,due:0};
+    if(ok){ k.ok++; if(k.ok >= 3 && k.bad === 0) k.stage = 3; else if(k.ok >= 2) k.stage = 2; else k.stage = 1;
+      dueOf(ch, k.stage>=3 ? 7 : 2); k.due = Math.floor(Date.now()/86400000) + (k.stage>=3?7:2); D.known[ch]=k;
+      D.stars = (D.stars||0) + 1;
+    } else { k.bad++; k.stage = 0; D.known[ch] = k; k.due = Math.floor(Date.now()/86400000) + 1; D.known[ch]=k; }
+    if(D.done.indexOf(ch) < 0) D.done.push(ch);
+    save(); next();
+  }
+  function finish(){
+    el('litBarF').style.width = '100%';
+    var m = countMastered();
+    var _sn = Math.round(W.length/2); if(_sn<1)_sn=1; if(_sn>5)_sn=5; var _ss=''; for(var _si=0;_si<_sn;_si++){ _ss+='⭐'; } el('litDoneStars').textContent = _ss;
+    el('litDoneP').innerHTML = '今天学了 <b>' + W.length + '</b> 个字，已掌握 <b>' + m + '</b> 个字。<br>明天先复习这几个，再学新的 3 到 5 个。';
+    el('litDone').className = 'on';
+  }
+  function open(mode){
+    load(); buildBank();
+    if(!BANK.length){ say('字库还没有准备好。'); return; }
+    var n = 6;
+    W = pick(n); idx = 0;
+    if(!W.length){ el('litCard').innerHTML = '<div class="litHint">今天的字都学完了，明天再来吧。</div>'; }
+    el('litWrap').className = 'on';
+    el('litActs').style.display = '';
+    render();
+  }
+  function close(){ el('litWrap').className=''; el('litDone').className=''; }
+  function boot(){
+    if(document.getElementById('tileLit') && !document.getElementById('litWrap')) {}
+    var b = el('litBack'); if(b) b.onclick = function(){ close(); try{ if(typeof sayStop==='function') sayStop(); }catch(e){} };
+    var s = el('litSay'); if(s) s.onclick = function(){ var ch=W?W[idx]:''; var c=conf(ch); say((c&&c.say) ? c.say : ch); };
+    var no = el('litNo'); if(no) no.onclick = function(){ mark(0); };
+    var yes = el('litYes'); if(yes) yes.onclick = function(){ mark(1); };
+    var dc = el('litDoneClose'); if(dc) dc.onclick = function(){ close(); };
+    var dm = el('litDoneMore'); if(dm) dm.onclick = function(){ el('litDone').className=''; open('more'); };
+  }
+  window.CYLIT = {open:open, close:close};
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  /* 挂首页入口：tileLit 由页面注入 */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    while(t && t !== document.body){ if(t.id === 'tileLit'){ open('main'); return; } t = t.parentNode; }
+  }, false);
 })();
 </script>
 
