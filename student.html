@@ -4795,8 +4795,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v82';
-var APP_BUILD='202612112355';
+var APP_VER='v83';
+var APP_BUILD='202612120030';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -6498,7 +6498,9 @@ function speakSeq(list, tk){
 /* 题干读一遍；选项是文字的，按屏幕上从左到右 / 从上到下 的顺序各读一遍 */
 function readQ(q, disp, hasImg){
   if (!S || !S.set || !S.set.read) return;
-  var list = [stripHtml(q.say || q.q)], i, t;
+  var __base = stripHtml(q.say || q.q), __head = '';
+  try { if (window.cyLitSay) __head = window.cyLitSay(q.q || '', __base); } catch (eL) { }
+  var list = [__head ? (__head + '。' + __base) : __base], i, t; /* v83：题干里的字要先读音再提问 */
   if (!hasImg){
     for (i = 0; i < disp.length; i++){
       t = stripHtml(disp[i].t);
@@ -20111,11 +20113,52 @@ window.CYZX = {
   }
 
   /* ---------- 4. 每题自动朗读（手势解锁后即可用；失败由按钮兜底） ---------- */
+  /* v83：题干里的「X」必须先报字、报拼音、报声调，再问问题 */
+  var CY_TONE_MAP = [
+    ['\u0304', '第一声'], ['\u0101', '第一声'], ['\u0113', '第一声'], ['\u012b', '第一声'], ['\u014d', '第一声'], ['\u016b', '第一声'], ['\u01d6', '第一声'], ['\u01d5', '第一声'],
+    ['\u0301', '第二声'], ['\u00e1', '第二声'], ['\u00e9', '第二声'], ['\u00ed', '第二声'], ['\u00f3', '第二声'], ['\u00fa', '第二声'], ['\u01d8', '第二声'], ['\u01d7', '第二声'],
+    ['\u030c', '第三声'], ['\u01ce', '第三声'], ['\u0115', '第三声'], ['\u01d0', '第三声'], ['\u01d2', '第三声'], ['\u01d4', '第三声'], ['\u01da', '第三声'], ['\u01d9', '第三声'],
+    ['\u0300', '第四声'], ['\u00e0', '第四声'], ['\u00e8', '第四声'], ['\u00ec', '第四声'], ['\u00f2', '第四声'], ['\u00f9', '第四声'], ['\u01dc', '第四声'], ['\u01db', '第四声']
+  ];
+  function cyToneName(py) {
+    if (!py) return '';
+    for (var i = 0; i < CY_TONE_MAP.length; i++) { if (py.indexOf(CY_TONE_MAP[i][0]) >= 0) return CY_TONE_MAP[i][1]; }
+    return '';
+  }
+  window.cyToneName = cyToneName;
+  window.cyLitSay = function (stem, spoken) {
+    try {
+      var m = /[「“]([^」”]{1,4})[」”]/.exec(String(stem || ''));
+      if (!m) return '';
+      var ch = m[1];
+      if (ch === 'X' || ch === 'x' || ch === '□') return '';
+      if (spoken && String(spoken).indexOf(ch) >= 0) return '';  /* 已经读过这个字，不重复 */
+      var py = '';
+      try { if (typeof ZPY !== 'undefined' && ZPY && ZPY[ch]) py = ZPY[ch]; } catch (e1) { }
+      if (!py) { try { if (typeof PY !== 'undefined' && PY && PY[ch]) py = PY[ch]; } catch (e2) { } }
+      var toneFix = '';
+      if (!py) {
+        try {
+          if (typeof Z !== 'undefined' && Z && Z[ch] && Z[ch].py) { py = Z[ch].py; if (Z[ch].tone) toneFix = '第' + Z[ch].tone + '声'; }
+        } catch (e3) { }
+      }
+      var head = '「' + ch + '」字';
+      var tn = py ? (toneFix || cyToneName(py)) : '';
+      if (py) head += '，读作 ' + py + (tn ? '，' + tn : '');
+      return head;
+    } catch (e) { return ''; }
+  };
   function stemText() {
     var s = el('stem');
     if (s) {
       var t = (s.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
-      if (t) return t;
+      if (t) {
+        try {
+          var h = window.cyLitSay ? window.cyLitSay(t, '') : '';
+          if (h) return h + '。' + t;
+        } catch (eL) { }
+        return t;
+      }
     }
     return '';
   }
