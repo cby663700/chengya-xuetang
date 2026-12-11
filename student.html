@@ -4814,8 +4814,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v96';
-var APP_BUILD='202612111830';
+var APP_VER='v97';
+var APP_BUILD='202612112000';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -20608,24 +20608,23 @@ window.CYZX = {
     var c = ctx(); if (!c) return false;
     var url = CDN + rel;
     if (ABUF[url]) { LAST_TXT = LAST_TXT; startBuf(ABUF[url], cb); return true; }
-    var x = new XMLHttpRequest();
-    x.open('GET', rel, true);
-    try { x.responseType = 'arraybuffer'; } catch (e) { return false; }
-    x.onload = function () {
-      if (x.status === 200 && x.response) { decode(x.response, rel, cb); return; }
-      /* 本地 Pages 不通用 CDN 再试一次 */
-      var y = new XMLHttpRequest();
-      y.open('GET', url, true);
-      try { y.responseType = 'arraybuffer'; } catch (e2) { tts(LAST_TXT, cb); return; }
-      y.onload = function () {
-        if (y.status !== 200 || !y.response) { tts(LAST_TXT, cb); return; }
-        decode(y.response, rel, cb);
-      };
-      y.onerror = function () { tts(LAST_TXT, cb); };
-      y.send();
-    };
-    x.onerror = function () { playH(rel, cb); };
-    try { x.send(); } catch (e3) { playH(rel, cb); return true; }
+    var done = 0, left = 2, timer;
+    function got(arr) {
+      if (done) return; done = 1; clearTimeout(timer); decode(arr, rel, cb);
+    }
+    function bad() {
+      left--;
+      if (!done && left <= 0) { done = 1; clearTimeout(timer); tts(LAST_TXT, cb); }
+    }
+    function get(u) {
+      var x = new XMLHttpRequest();
+      try { x.open('GET', u, true); x.responseType = 'arraybuffer'; } catch (e) { bad(); return; }
+      x.onload = function () { if (x.status === 200 && x.response && x.response.byteLength > 500) got(x.response); else bad(); };
+      x.onerror = function () { bad(); };
+      try { x.send(); } catch (e2) { bad(); }
+    }
+    timer = setTimeout(function () { if (!done) { done = 1; tts(LAST_TXT, cb); } }, 8000);
+    get(rel); get(url);
     return true;
   }
   function decode(arr, rel, cb) {
@@ -20676,26 +20675,40 @@ window.CYZX = {
   }
   /* 预热：数字 0-20 + 口算常用词，第一次手指后悄悄拉到本地 */
   function prefetch(list) {
-    var i, rel, url, x, one;
+    var i, rel, url, one;
     for (i = 0; i < list.length; i++) {
       one = norm(list[i]);
       if (!one || !known(one)) continue;
       rel = relOf(one); url = CDN + rel;
       if (ABUF[url] || PREF[url]) continue;
       PREF[url] = 1;
-      try {
-        x = new XMLHttpRequest(); x.open('GET', rel, true); x.responseType = 'arraybuffer';
-        (function (u) {
-          x.onload = function () {
-            delete PREF[u];
-            if (x.status !== 200 || !x.response) return;
-            var c = ctx(); if (!c) return;
-            try { c.decodeAudioData(x.response, function (b) { ABUF[u] = b; PREFU[u] = 1; AKEYS.push(u); if (AKEYS.length > 12) { var __old = AKEYS.shift(); if (__old !== (SRC && SRC.__u)) { try { delete ABUF[__old]; } catch (e) { } } } }, function () { }); } catch (e) { }
-          };
-          x.onerror = function () { delete PREF[u]; };
-        })(url);
-        x.send();
-      } catch (e) { delete PREF[url]; }
+      (function (u, r) {
+        var done = 0, left = 2, timer;
+        function got(arr) {
+          if (done) return; done = 1; clearTimeout(timer); delete PREF[u];
+          var c = ctx(); if (!c) return;
+          try {
+            c.decodeAudioData(arr, function (b) {
+              ABUF[u] = b; PREFU[u] = 1; AKEYS.push(u);
+              if (AKEYS.length > 12) {
+                var __old = AKEYS.shift();
+                if (__old !== (SRC && SRC.__u)) { try { delete ABUF[__old]; } catch (e2) { } }
+              }
+            }, function () { });
+          } catch (e3) { }
+        }
+        function bad() { left--; if (!done && left <= 0) { done = 1; clearTimeout(timer); delete PREF[u]; } }
+        function get(src2) {
+          try {
+            var x2 = new XMLHttpRequest(); x2.open('GET', src2, true); x2.responseType = 'arraybuffer';
+            x2.onload = function () { if (x2.status === 200 && x2.response && x2.response.byteLength > 500) got(x2.response); else bad(); };
+            x2.onerror = bad;
+            x2.send();
+          } catch (e4) { bad(); }
+        }
+        timer = setTimeout(function () { if (!done) { done = 1; delete PREF[u]; } }, 6000);
+        get(r); get(u);
+      })(url, rel);
     }
   }
   window.cyPrefetch = prefetch;
