@@ -3210,6 +3210,8 @@ html.night .fbc .fh b{color:#e6eefa}
 html.night .fbc .ft{color:#c7d5e6}
 html.night .fbc .fa{background:rgba(90,140,255,.12);color:#a9c3e6}
 html.night .fbmsg{color:#93a6bd}
+/* v91：口算不再需要“对”键，输入即判 */
+.flkeys .ok{display:none !important;}
 </style>
 <script>/* v84 极速模式只给老旧设备：iOS 12 及以下、2 核及以下、内存 2G 及以下、或手动 ?fast=1；
               其余设备（新 iPad/新手机/电脑）自动恢复全部特效与动画 */
@@ -4810,8 +4812,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v90';
-var APP_BUILD='202612120300';
+var APP_VER='v91';
+var APP_BUILD='202612122230';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -8418,10 +8420,11 @@ function flNext(){
   h += '</div></div>';
   el('gbody').innerHTML = h;
   gSetScore('第 ' + FL.round + '/' + FL.total + ' 题 · 对 ' + FL.right);
-  var q = (window.cyNumCn ? window.cyNumCn(FL.a) : FL.a) + (FL.op === '+' ? '加' : '减') + (window.cyNumCn ? window.cyNumCn(FL.b) : FL.b) + '等于几';
-  var __flSaid = 0;
-  try { if (window.cyQuickSay) { __flSaid = window.cyQuickSay(q); } } catch (eFL) { }
-  if (!__flSaid) sayOne(q, null); /* v84：口算题走本地合成器，不再等在线 TTS */
+  /* v91：口算读题走「真人碎片」——数字/加减/等于几 各有本地 mp3，顺序播，点开即响 */
+  try {
+    if (window.cyNumSay) window.cyNumSay(FL.a, FL.op, FL.b);
+    else sayOne((window.cyNumCn?cyNumCn(FL.a):FL.a) + (FL.op==='+'?'加':'减') + (window.cyNumCn?cyNumCn(FL.b):FL.b) + '等于几', null);
+  } catch (eFL) { }
   flStop();
   FL.tmr = setInterval(function(){
     if (FL.lock) return;
@@ -8437,7 +8440,7 @@ function flNext(){
       flStop();
       var n2 = el('flAns');
       if (n2){ n2.innerHTML = FL.ans; n2.className = 'flans no'; }
-      sayOne('时间到，答案是' + FL.ans, null);
+      try { if (window.cySayParts) window.cySayParts(['时间到','答案是', cyNumCn(FL.ans)]); else sayOne('时间到，答案是' + FL.ans, null); } catch (eTO) { sayOne('时间到，答案是' + FL.ans, null); }
       setTimeout(flNext, 1100);
     }
   }, 1000);
@@ -8447,25 +8450,39 @@ function flType(k){
   if (FL.lock) return;
   var n = el('flAns');
   if (!n) return;
-  if (k === 'del'){ FL.buf = FL.buf.slice(0, FL.buf.length - 1); n.innerHTML = FL.buf || ' '; return; }
-  if (k === 'ok'){ flCheck(); return; }
-  if (FL.buf.length >= 3) return;
+  if (k === 'del'){ FL.buf = FL.buf.slice(0, FL.buf.length - 1); n.innerHTML = FL.buf || ' '; return; }
+  if (k === 'ok'){ if (parseInt(FL.buf, 10) === FL.ans) flWin(); else if (FL.buf) flWrong(); return; }
+  var maxLen = String(FL.ans).length;
+  if (FL.buf.length >= maxLen + 1) return;
   FL.buf += String(k);
   n.innerHTML = FL.buf;
+  /* v91：不再点“对”——输入完成即判；对了自动跳，错了报错留在原题 */
+  var v = parseInt(FL.buf, 10);
+  if (v === FL.ans){ flWin(); return; }
+  if (FL.buf.length >= maxLen && v !== FL.ans){ flWrong(); }
 }
 
-function flCheck(){
+function flWin(){
   if (FL.lock) return;
-  if (FL.buf === '') return;
-  FL.lock = true;
-  flStop();
-  var ok = (parseInt(FL.buf, 10) === FL.ans), n = el('flAns');
-  if (ok){ FL.right++; sfxOk(); addPt(1); }
-  else { sfxNo(); }
-  if (n){ n.className = 'flans ' + (ok ? 'ok' : 'no'); if (!ok) n.innerHTML = FL.ans; }
-  sayOne(ok ? '对' : '是' + FL.ans, null);
+  FL.lock = true; flStop();
+  FL.right++; sfxOk(); addPt(1);
+  var n = el('flAns'); if (n){ n.className = 'flans ok'; }
+  sayOne('对', null);
   gSetScore('第 ' + FL.round + '/' + FL.total + ' 题 · 对 ' + FL.right);
-  setTimeout(flNext, ok ? 520 : 1200);
+  setTimeout(flNext, 380);
+}
+
+function flWrong(){
+  if (FL.lock) return;
+  FL.buf = '';
+  var n = el('flAns');
+  if (n){ n.className = 'flans no'; n.innerHTML = '再试试'; }
+  sfxNo();
+  sayOne('再想想', null);
+  setTimeout(function(){
+    var m = el('flAns');
+    if (m && !FL.lock){ m.className = 'flans'; m.innerHTML = ' '; }
+  }, 700);
 }
 
 /* ================= v13.1：学写字（描红 + 重复练） ================= */
@@ -20433,109 +20450,146 @@ window.CYZX = {
 </script>
 
 <script>
-/* ===== v87 朗读总闸：一套实现，绕过之前所有分层引擎 =====
-   老 iPad（iOS 9）上系统语音只有一个硬规矩：没在手指动作里发起的 speak 会被静默丢掉，
-   而且不会报错。所以这里做三件事：
-   1) 所有文字朗读都走这里，不再经过在线 TTS / mp3 碎片 / 多套旧引擎；
-   2) speak 立即发起，不等 220ms；没 onstart 就记为“待补读”；
-   3) 下一次手指抬起时，把待补读的那句重新在手指动作里发一遍——这样一定会出声。 */
+/* ===== v91 朗读引擎：本地真人 mp3 优先，系统 TTS 只兜底 =====
+   仓库 aud16/tts 里已有 5806 条神经语音（题干 100% 覆盖），
+   v87 的总闸把它们绕过了，所以“有声但不是真人”。v91 改成：
+   1) 先按 md5('b|'+文本) 找本地 mp3，有就直接播（点开即响、真人音色、零网络）；
+   2) 本地没有才用系统 TTS；
+   3) 播放器在第一次手指动作里静默解锁，之后连续播放不再被 iOS 拦；
+   4) 数字/加减/等于几 走碎片顺序播，供口算秒读。 */
 (function () {
   'use strict';
-  var PD = null, LAST_ERR = '', LAST_TXT = '', CUR = null;
-  function ua() { return navigator.userAgent || ''; }
+  var PD = null, LAST_ERR = '', LAST_TXT = '', PLAY = null, BUSY = 0, Q = [], UNLOCK = 0;
   function norm(t) {
     t = String(t === null || t === undefined ? '' : t);
     t = t.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&[a-z]+;/gi, ' ');
     return t.replace(/\s+/g, ' ').replace(/^ +| +$/g, '');
   }
-  function pickVoice() {
-    try {
-      var vs = window.speechSynthesis.getVoices() || [], i, l;
-      for (i = 0; i < vs.length; i++) {
-        l = (vs[i].lang || '') + ' ' + (vs[i].name || '');
-        if (/zh|Chinese|中文|普通话|Ting|Tingting/i.test(l)) return vs[i];
-      }
-    } catch (e) { }
-    return null;
+  function keyOf(t) { try { return md5hex('b|' + t).slice(0, 20); } catch (e) { return ''; } }
+  function localURL(t) {
+    var k = keyOf(t); if (!k) return '';
+    if (window.AUD_SET_RDY && !window.AUD_SET[k]) return '';
+    return (typeof AUDROOT === 'string' ? AUDROOT : '') + 'aud16/tts/' + k + '.mp3';
   }
-  function say(t, cb) {
-    t = norm(t);
-    if (!t) { if (cb) cb(); return; }
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-      LAST_ERR = '设备不支持语音合成'; if (cb) cb(); return;
-    }
+  function player() {
+    if (PLAY) return PLAY;
+    PLAY = new Audio();
+    try {
+      PLAY.setAttribute('playsinline', '');
+      PLAY.setAttribute('webkit-playsinline', '');
+      PLAY.playsInline = true;
+      PLAY.preload = 'auto';
+      PLAY.volume = 1;
+    } catch (e) { }
+    return PLAY;
+  }
+  function unlock() {
+    if (UNLOCK) return; UNLOCK = 1;
+    try {
+      var a = player();
+      a.src = (typeof AUDROOT === 'string' ? AUDROOT : '') + 'aud16/tts/' + keyOf('一') + '.mp3';
+      var p = a.play();
+      if (p && p['catch']) p['catch'](function () { UNLOCK = 0; });
+      setTimeout(function () { try { a.pause(); } catch (e) { } }, 60);
+    } catch (e) { }
+  }
+  function nextInQ() {
+    BUSY = 0;
+    if (Q.length) { var it = Q.shift(); kick(it.t, it.cb); }
+  }
+  function tts(t, cb) {
     LAST_TXT = t;
-    var started = 0, fin = 0;
-    function done() { if (!fin) { fin = 1; if (cb) cb(); } }
-    var NO_VOICE = 0;
-  function fire() {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      LAST_ERR = '设备不支持语音合成'; if (cb) cb(); nextInQ(); return;
+    }
+    var fin = 0, started = 0;
+    function done() { if (!fin) { fin = 1; if (cb) cb(); nextInQ(); } }
+    try {
       var u = new SpeechSynthesisUtterance(t);
       u.lang = 'zh-CN'; u.volume = 1; u.rate = 1.0; u.pitch = 1.05;
-      var v = NO_VOICE ? null : pickVoice();
-      if (v) { try { u.voice = v; } catch (e0) { } }
-      u.__cyNoVoice = NO_VOICE ? 1 : 0;
-      u.onstart = function () { started = 1; LAST_ERR = ''; if (PD === t) PD = null; };
-      u.onerror = function (ev) {
-        LAST_ERR = (ev && ev.error) ? ev.error : 'error';
-        /* iOS 9 常见：指定声线不可用（voice 拿不到或已失效），换系统默认再读一次 */
-        if (!u.__cyNoVoice) {
-          NO_VOICE = 1;
-          PD = t;
-          if (PD === t) { PD = null; say(t); }
-          return;
+      try {
+        var vs = window.speechSynthesis.getVoices() || [], i, v = null;
+        for (i = 0; i < vs.length; i++) {
+          if (/zh|Chinese|中文|普通话|Ting|Tingting/i.test((vs[i].lang || '') + ' ' + (vs[i].name || ''))) { v = vs[i]; break; }
         }
-        PD = t;
-      };
+        if (v) u.voice = v;
+      } catch (e0) { }
+      u.onstart = function () { started = 1; LAST_ERR = ''; if (PD === t) PD = null; };
+      u.onerror = function (ev) { LAST_ERR = (ev && ev.error) ? ev.error : 'error'; PD = t; done(); };
       u.onend = function () { done(); };
-      CUR = u;
-      try { window.speechSynthesis.resume(); } catch (e1) { }
-      try { window.speechSynthesis.speak(u); } catch (e2) { LAST_ERR = 'speak抛出'; PD = t; }
-    }
-    /* iOS：先 cancel 会把刚排进去的那句一起清掉，所以只在确实有队列时清 */
-    try { if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel(); } catch (e3) { }
-    fire();
-    setTimeout(function () {
-      if (started) return;
-      if (!LAST_ERR) LAST_ERR = '未开始（可能被系统拦下）';
-      PD = t;
-    }, 500);
-    /* iOS 9 的 onend 有时永远不回调，读句序列会卡在第一句；按字数兜底放行 */
-    setTimeout(function () { done(); }, Math.max(2600, t.length * 300));
+      window.speechSynthesis.speak(u);
+      setTimeout(function () { if (!started) { LAST_ERR = LAST_ERR || '未开始'; PD = t; } }, 500);
+      setTimeout(done, Math.max(2200, t.length * 260));
+    } catch (e2) { LAST_ERR = 'speak抛出'; PD = t; done(); }
   }
-  function retryPending() {
-    if (!PD) return;
-    var t = PD; PD = null;
-    say(t);
+  function kick(t, cb) {
+    t = norm(t);
+    if (!t) { if (cb) cb(); return; }
+    if (BUSY) { Q.push({ t: t, cb: cb }); return; }
+    var u = localURL(t);
+    if (!u) { tts(t, cb); return; }
+    var a = player(), tok = (a.__tok || 0) + 1, closed = 0;
+    a.__tok = tok;
+    BUSY = 1;
+    function fallback() {
+      if (closed || a.__tok !== tok) return;
+      closed = 1; LAST_ERR = '本地音频缺失';
+      try { a.pause(); } catch (e) { }
+      tts(t, cb);
+    }
+    function ok() {
+      if (closed || a.__tok !== tok) return;
+      closed = 1; BUSY = 0;
+      if (cb) cb();
+      nextInQ();
+    }
+    a.onended = ok;
+    a.onerror = fallback;
+    try { a.src = u; } catch (e3) { fallback(); return; }
+    try {
+      var p = a.play();
+      if (p && p['catch']) p['catch'](fallback);
+    } catch (e4) { fallback(); return; }
+    setTimeout(function () {
+      if (closed || a.__tok !== tok) return;
+      try { if (a.currentTime > 0.05) return; } catch (e5) { return; }
+      fallback();
+    }, 800);
+  }
+  function say(t, cb) { kick(t, cb); }
+  function parts(arr) {
+    var i, one;
+    for (i = 0; i < arr.length; i++) {
+      one = norm(arr[i]);
+      if (one) Q.push({ t: one, cb: null });
+    }
+    if (!BUSY && Q.length) { var it = Q.shift(); kick(it.t, it.cb); }
   }
   window.cyVoiceSay = say;
-  window.cyVoiceState = function () {
-    var n = -1;
-    try { n = (window.speechSynthesis.getVoices() || []).length; } catch (e) { }
-    return { err: LAST_ERR, txt: LAST_TXT, voices: n, pending: PD || '', ua: navigator.userAgent || '' };
+  window.cySayParts = parts;
+  window.cyNumSay = function (a, op, b) {
+    try { parts([cyNumCn(a), (op === '+' ? '加' : '减'), cyNumCn(b), '等于几']); }
+    catch (e) { say(cyNumCn(a) + (op === '+' ? '加' : '减') + cyNumCn(b) + '等于几', null); }
   };
-  /* 覆盖全部旧入口（都是全局函数，后覆盖后生效） */
+  window.cyVoiceState = function () {
+    var n = -1; try { n = (window.speechSynthesis.getVoices() || []).length; } catch (e) { }
+    return { err: LAST_ERR, txt: LAST_TXT, voices: n, pending: PD || '', busy: BUSY, q: Q.length, ua: navigator.userAgent || '' };
+  };
   window.sayOne = function (t, cb) { say(t, cb); };
   window.speakDev = function (t, cb) { say(t, cb); };
   window.speak = function (t) { say(t); };
   window.cyQuickSay = function (t) { say(t); return 1; };
   try { if (window.CYAUD2) window.CYAUD2.say = function (t) { say(t); }; } catch (e4) { }
-  try { window.CY_SOUND = { say: say, state: window.cyVoiceState }; } catch (e5) { }
+  try { window.CY_SOUND = { say: say, state: window.cyVoiceState, parts: parts }; } catch (e5) { }
 
-  /* 第一次触摸读一句“声音已开启”：能听见=软件通路正常；听不见=设备静音/音量问题 */
-  var HELLO = 0;
-  function hello() {
-    if (HELLO) return; HELLO = 1;
-    try { if (window.localStorage.getItem('cyHello87')) return; window.localStorage.setItem('cyHello87', '1'); } catch (e) { }
-    say('声音已开启');
-  }
-  document.addEventListener('touchend', hello, true);
-  document.addEventListener('click', hello, true);
+  /* 第一次手指：静默解锁播放器（不抢读题目） */
+  document.addEventListener('touchend', unlock, true);
+  document.addEventListener('click', unlock, true);
+  /* 待补读：只在手指动作里补，保证 iOS 9 一定放行 */
+  function retryPending() { if (PD) { var t = PD; PD = null; say(t); } }
+  document.addEventListener('touchend', retryPending, true);
+  document.addEventListener('click', retryPending, true);
 
-  /* 手指动作 = 唯一合法发声窗口：每次抬手都把没读出来的补上 */
-  document.addEventListener('touchend', function () { retryPending(); }, true);
-  document.addEventListener('click', function () { retryPending(); }, true);
-
-  /* 朗读开关被家长端/历史设置关掉时，本机强制开一次（之后仍可手动关） */
   try {
     if (!window.localStorage.getItem('cyRead87')) {
       window.localStorage.setItem('cyRead87', '1');
@@ -20547,20 +20601,17 @@ window.CYZX = {
     }
   } catch (e8) { }
 
-  /* 诊断：地址后加 ?snd=1，屏幕右上角显示语音状态，便于回家反馈 */
   try {
-    if (/[?&]snd=1/.test(location.search)) {
+    if (/[?&amp;]snd=1/.test(location.search) || /[?&]snd=1/.test(location.search)) {
       var box = document.createElement('div');
-      box.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;background:#fff;color:#123;' +
-        'font:13px/1.5 -apple-system,sans-serif;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:70%';
+      box.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;background:#fff;color:#123;font:13px/1.5 -apple-system,sans-serif;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:70%';
       box.innerHTML = '语音自检：<div id="cySndTxt">点一下屏幕开始</div>';
       document.body.appendChild(box);
-      var tick = setInterval(function () {
-        var st = window.cyVoiceState();
-        var el = document.getElementById('cySndTxt');
-        if (el) el.innerHTML = '声线数：' + st.voices + '<br>状态：' + (st.err || '正常') +
-          '<br>待补读：' + (st.pending ? '有' : '无') + '<br>最后一句：' + (st.txt || '').slice(0, 18);
-      }, 400);
+      setInterval(function () {
+        var st = window.cyVoiceState(), el2 = document.getElementById('cySndTxt');
+        if (el2) el2.innerHTML = '声线数：' + st.voices + '<br>状态：' + (st.err || '正常') +
+          '<br>待补读：' + (st.pending ? '有' : '无') + '<br>队列：' + st.q + '<br>最后一句：' + (st.txt || '').slice(0, 18);
+      }, 500);
     }
   } catch (e9) { }
 })();
