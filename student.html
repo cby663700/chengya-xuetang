@@ -3212,6 +3212,8 @@ html.night .fbc .fa{background:rgba(90,140,255,.12);color:#a9c3e6}
 html.night .fbmsg{color:#93a6bd}
 /* v91：口算不再需要“对”键，输入即判 */
 .flkeys .ok{display:none !important;}
+/* v93：口算不再需要打勾，输入即判 */
+.dpad .dk.ok{display:none !important;}
 </style>
 <script>/* v84 极速模式只给老旧设备：iOS 12 及以下、2 核及以下、内存 2G 及以下、或手动 ?fast=1；
               其余设备（新 iPad/新手机/电脑）自动恢复全部特效与动画 */
@@ -3980,7 +3982,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
           <div class="dk fn" data-k="del">退</div><div class="dk" data-k="0">0</div>
           <div class="dk ok" data-k="ok">&#10003;</div>
         </div>
-        <div class="dtip" id="dmsg">点数字，再点对勾</div>
+        <div class="dtip" id="dmsg">点数字，答对自动跳下一题</div>
         <div class="dquit"><button class="wbtn" id="drEnd">不刷了，看成绩</button></div>
       </div>
     </div>
@@ -4812,8 +4814,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v92';
-var APP_BUILD='202612122345';
+var APP_VER='v93';
+var APP_BUILD='202612130030';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -8915,7 +8917,7 @@ function nextDrill(){
   el('dq').innerHTML = DR.q.txt;
   el('dbox').innerHTML = '?';
   el('dbox').className = 'dans';
-  el('dmsg').innerHTML = '点数字，再点对勾';
+  el('dmsg').innerHTML = '点数字，答对自动跳下一题';
   /* v26：先给"滴"一声（几毫秒内），再读题，孩子不会等成一片安静 */
   blip(760, .07, .10);
   /* v19：每题自动读一遍（自有语音库：数字 + 运算 + 等于几） */
@@ -8938,6 +8940,10 @@ var DOPCLIP = {'+':'p_add', '−':'p_sub', '×':'p_mul', '÷':'p_div'};
 var DOPWORD = {'+':'加', '−':'减', '×':'乘', '÷':'除以'};
 function drillSay(q){
   if (!q) return;
+  /* v93：加减法直接走真人数字碎片（本地/ CDN，解码后秒响），不再等碎片队列 */
+  if ((q.op === 'add' || q.op === 'sub') && window.cyNumSay){
+    try { window.cyNumSay(q.a, q.op === 'add' ? '+' : '-', q.b); return; } catch(e){}
+  }
   var keys = vsNumKeys(q.a);
   keys.push(DOPCLIP[q.op] || 'p_add');
   keys = keys.concat(vsNumKeys(q.b));
@@ -8946,6 +8952,7 @@ function drillSay(q){
 }
 function drillFb(ok){
   if (!S || !S.set.read) return;
+  try { if (window.cyVoiceSay){ window.cyVoiceSay(ok ? '对' : '再想想'); return; } } catch(e){}
   if (ok) vsSay(['p_ok'], '对');
   else vsSay(['p_no'], '再想一想');
 }
