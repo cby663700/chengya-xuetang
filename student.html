@@ -3588,6 +3588,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
       <button class="ditem" id="dkLock" type="button"><i class="dkico">&#128274;</i><span>锁屏</span></button>
       <button class="ditem" id="dkFb" type="button"><i class="dkico">&#128172;</i><span>使用反馈</span><em class="dktag" id="dkFbTag">写</em></button>
       <button class="ditem upOff" id="dkRF" type="button" disabled><i class="dkico">&#8635;</i><span>更新</span><em class="dktag" id="dkRFTag">已最新</em></button>
+      <button class="ditem" id="dkHard" type="button"><i class="dkico">&#9889;</i><span>强制刷新</span><em class="dktag">无图无声时用</em></button>
     </div>
   </div>
   <button class="fab" id="dockFab" type="button" aria-label="菜单">
@@ -4758,8 +4759,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v72';
-var APP_BUILD = 202612111509;
+var APP_VER = 'v73';
+var APP_BUILD = 202612111553;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5607,6 +5608,16 @@ function loadVoices(){
   }
   refreshVoiceTip();
 }
+/* v73：iOS 首次取声线是空的，voice 列表要等 voiceschanged 才补齐。
+   以前只在诊断页里挂了这个监听，正式页面从没挂过，
+   所以老平板一进来 zhVoice 一直是 null，设备语音等于没有声线可选。 */
+try{
+  if (window.speechSynthesis){
+    window.speechSynthesis.onvoiceschanged = function(){ try{ loadVoices(); SPK.novoice = 0; }catch(eV){} };
+    setTimeout(function(){ try{ loadVoices(); }catch(eV2){} }, 400);
+    setTimeout(function(){ try{ if (!zhVoice) loadVoices(); }catch(eV3){} }, 1500);
+  }
+}catch(eV0){}
 function refreshVoiceTip(){
   var n = el('voiceName'), w = el('voiceWarn'), p = vprof();
   var nv = el('voiceNow');
@@ -6145,6 +6156,81 @@ function vsPreList(list){
   var i, n = 0;
   for (i = 0; i < list.length && n < 4; i++){ vsPre(list[i]); n++; }
 }
+/* v73：在线语音兜底。本地没有这段 mp3 时直接用免密钥的中文语音接口，
+   不再等 404 —— iPad 上那 0.5~1 秒足够把手势窗口耗掉，系统就把声音吞了。 */
+function ttsLive(t){
+  try{
+    var s = sayNorm(t);
+    if (!s) return '';
+    if (s.length > 110) s = s.slice(0, 110);
+    return 'https://fanyi.baidu.com/gettts?lan=zh&text=' + encodeURIComponent(s) + '&spd=5&source=web';
+  }catch(e){ return ''; }
+}
+/* v73：语音清单（aud_manifest.json）→ 本地 mp3 到底有没有，开机就心里有数 */
+var AUD_SET = {}, AUD_SET_RDY = 0;
+function loadAudSet(cb){
+    if (AUD_SET_RDY){ if (cb) cb(); return; }
+    try{
+      var x = new XMLHttpRequest();
+      x.open('GET', 'aud_manifest.json?bld=' + APP_BUILD, true);
+      x.onreadystatechange = function(){
+        if (x.readyState !== 4) return;
+        try{
+          var d = JSON.parse(x.responseText), f = d.files || [], p, b;
+          for (var i = 0; i < f.length; i++){
+            p = f[i].p || '';
+            b = p.substring(p.lastIndexOf('/') + 1).replace('.mp3', '');
+            if (b) AUD_SET[b] = 1;
+          }
+          AUD_SET_RDY = 1;
+        }catch(eM){}
+        if (cb) cb();
+      };
+      x.send();
+    }catch(eX){ if (cb) cb(); }
+}
+/* v73：开机就把语音清单拉下来（323KB，SW 会缓存），后面判断“有没有本地 mp3”零等待 */
+setTimeout(function(){ try{ loadAudSet(); }catch(e){ } }, 300);
+var AUD_UNLOCK = null;
+/* v73：iOS 音频解锁——老 iPad 必须有一次“用户手势内”的播放，
+   之后的程序化播放系统才不拦。第一次点屏幕时悄悄放一段极短静音。 */
+(function(){
+  var primed = 0;
+  function prime(){
+    if (primed) return; primed = 1;
+    try{
+      var u = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=');
+      u.volume = 0.01;
+      var p = u.play();
+      if (p && p['catch']) p['catch'](function(){});
+      AUD_UNLOCK = u;
+    }catch(e){}
+  }
+  try{
+    document.addEventListener('touchstart', prime, true);
+    document.addEventListener('mousedown', prime, true);
+    window.__cyAudioPrime = prime;
+  }catch(e){}
+})();
+/* v73：在线语音单独走一条最小链路，失败一律退设备声，保证不哑 */
+function sayLive(txt, cb){
+    var finned = 0;
+    function finErr(){ if (finned) return; finned = 1; speakDev(txt, cb); }
+    try{
+      var u = ttsLive(txt);
+      if (!u){ finErr(); return; }
+      var a = new Audio();
+      a.src = u;
+      try{ a.volume = 1; }catch(e0){}
+      var started = 0;
+      a.onplaying = function(){ started = 1; };
+      a.onended = function(){ if (finned) return; finned = 1; if (cb) cb(); };
+      a.onerror = function(){ if (!finned){ finErr(); } };
+      var p = a.play();
+      if (p && p['catch']) p['catch'](function(){ finErr(); });
+      setTimeout(function(){ if (!started && !finned) finErr(); }, 2600);
+    }catch(e){ finErr(); }
+}
 /* 一句动态文本：先试服务端神经语音，失败退设备声。
    v35：加了看门狗——1.1 秒还没出声就先让设备声顶上，绝不让孩子干等。 */
 function sayOne(txt, cb){
@@ -6153,6 +6239,11 @@ function sayOne(txt, cb){
   if (SPK_DIRECT){ speakDev(txt, cb); return; }
   if (VS.el){ try{ VS.el.pause(); }catch(e0){} }
   var u0 = ttsURL(txt);
+  /* v73：先按语音清单判断这句有没有本地 mp3；没有就直接走在线语音，
+     不再等 404（iPad 上那几百毫秒足够把手势窗口耗掉，声音会被系统吞） */
+  try{
+    if (AUD_SET_RDY && !AUD_SET[md5hex(vsV() + '|' + txt).slice(0, 20)]){ sayLive(txt, cb); return; }
+  }catch(eH){}
   /* v41：这条文本之前取过 404（随机算式、新出的题，本地根本没有这个文件），
      再请求一次就是白等，直接设备声。 */
   if (VS.bad && VS.bad[u0]){ speakDev(txt, cb); return; }
@@ -6170,7 +6261,20 @@ function sayPlay(a, u0, txt, cb){
   a.onended = fin;
   a.onplaying = function(){ started = 1; };
   a.onerror = function(){
-    if (done) return; done = true;
+    if (done) return;
+    if (!a.__mir) a.__mir = cyAudMirrors(u0);
+    var i = a.__mii || 0;
+    if (i < a.__mir.length){
+      a.__mii = i + 1;
+      try{ a.src = a.__mir[i]; a.load(); return; }catch(eM){}
+    }
+    /* v73：镜像也取不到，再试一次在线语音，最后才退设备声 */
+    if (!a.__live && txt){
+      a.__live = 1;
+      var lv = ttsLive(txt);
+      if (lv){ try{ a.src = lv; a.load(); return; }catch(eL){} }
+    }
+    done = true;
     try{ delete CYDB.url[u0]; }catch(e4){}
     try{ VS.bad[u0] = 1; }catch(e2){}
     try{ delete VS.c[u0]; }catch(e3){}
@@ -6272,6 +6376,51 @@ function vsSay(keys, text, force){
   }
   step();
 }
+/* v73：iOS 首次手势解锁。iPad/iPhone 只允许"在手指动作里"第一次发声，
+   之前的朗读都发生在网络取 mp3 之后的几百毫秒，早就出了手势窗口，
+   于是整台设备一路哑巴。这里在第一次触摸时先把系统语音和播放器各放一个空响，
+   后面无论多晚触发都能正常出声。 */
+var CY_UNLOCK = 0;
+function cyUnlockAudio(){
+  if (CY_UNLOCK) return; CY_UNLOCK = 1;
+  try{
+    if (window.speechSynthesis && window.SpeechSynthesisUtterance){
+      var u0 = new SpeechSynthesisUtterance('　');
+      u0.lang = 'zh-CN'; u0.volume = 0;
+      window.speechSynthesis.speak(u0);
+      setTimeout(function(){ try{ window.speechSynthesis.cancel(); }catch(e){} }, 150);
+    }
+  }catch(e1){}
+  try{
+    var s = new Audio();
+    s.src = 'data:audio/mp4;base64,AAAAHGZ0eXBtcDQyAAAAAG1wNDJtcDQxaXNvbTIsAAAADmZyZWWEABEAAAABAAA';
+    s.volume = 0;
+    var p = s.play();
+    if (p && p['catch']) p['catch'](function(){});
+  }catch(e2){}
+}
+try{
+  document.addEventListener('touchstart', cyUnlockAudio, true);
+  document.addEventListener('touchend', cyUnlockAudio, true);
+  document.addEventListener('mousedown', cyUnlockAudio, true);
+}catch(e3){}
+
+/* v73：语音三源热备（同源 → raw.githubusercontent → jsDelivr），
+   任一源通就能出真人声；全不通才退回设备语音，避免整段哑掉。 */
+var CY_RAW = 'https://raw.githubusercontent.com/cby663700/chengya-xuetang/main/';
+var CY_JSDEV = 'https://gcore.jsdelivr.net/gh/cby663700/chengya-xuetang@main/';
+function cyRelPath(u){
+  u = String(u || '');
+  u = u.replace(/^https?:\/\/[^/]+/i, '');
+  u = u.replace(/^\.?\//, '');
+  return u;
+}
+function cyAudMirrors(u0){
+  var rel = cyRelPath(u0);
+  if (rel.indexOf('aud16/') !== 0 && rel.indexOf('aud/') !== 0) return [];
+  return [CY_RAW + rel, CY_JSDEV + rel];
+}
+
 function speak(txt, force){
   if (!txt) return;
   if (!force && (!S || !S.set.read)) return;
@@ -6759,8 +6908,22 @@ function imgGuard(im, src){
   try{ im.setAttribute('data-src', src); }catch(e){}
   im.onerror = function(){
     var s = (im.getAttribute && im.getAttribute('data-src')) || src;
-    if (im.getAttribute && im.getAttribute('data-fb') === '1'){
-      try{
+    var step = 0;
+    try{ step = parseInt(im.getAttribute('data-fbi') || '0', 10) || 0; }catch(eS){ step = 0; }
+    /* v73：三源接力 —— 同源 → GitHub 原始文件 → jsDelivr，最后一档才出占位 */
+    if (step === 0 || step === 1){
+      step++;
+      try{ im.setAttribute('data-fbi', String(step)); }catch(eT){}
+      im.src = (step === 1 ? CY_REMOTE : (CY_RAW || 'https://raw.githubusercontent.com/cby663700/chengya-xuetang/main/')) + String(s).replace(/^\.?\//, '');
+      return;
+    }
+    if (step === 2){
+      step++;
+      try{ im.setAttribute('data-fbi', '3'); }catch(eU){}
+      im.src = (CY_JSDEV || 'https://gcore.jsdelivr.net/gh/cby663700/chengya-xuetang@main/') + String(s).replace(/^\.?\//, '');
+      return;
+    }
+    try{
         im.style.width = '100%';
         im.style.maxWidth = '360px';
         im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -6770,9 +6933,6 @@ function imgGuard(im, src){
           '<text x="160" y="128" font-size="13" fill="#8496b3" text-anchor="middle" font-family="sans-serif">稍等一下就好</text></svg>');
       }catch(e){}
       return;
-    }
-    im.setAttribute('data-fb', '1');
-    im.src = CY_REMOTE + String(s).replace(/^\.?\//, '');
   };
 }
 function qimgSrc(v){
@@ -9107,6 +9267,47 @@ function bind(){
       setTimeout(function(){ fn(); }, 90);
     };
   }
+  /* v73：一键强制刷新——老 iPad 上最有效的自救：
+     注销 Service Worker、清空所有缓存、带时间戳重新打开页面，
+     绕开「服务器早就是新版、平板还在跑旧缓存」的死循环 */
+  function hardRefresh(){
+    try{ if (typeof toast === 'function') toast('正在清缓存并重新载入…'); }catch(eT){}
+    function go(){
+      var u = location.pathname + '?bld=' + (new Date()).getTime();
+      try{ location.replace(u); }catch(eG){ try{ location.href = u; }catch(eH){} }
+    }
+    function dropCaches(then){
+      try{
+        if (window.caches && caches.keys){
+          caches.keys().then(function(ks){
+            var left = ks.length;
+            if (!left){ then(); return; }
+            ks.forEach(function(k){
+              var pr = caches['delete'](k);
+              if (pr && pr.then) pr.then(function(){ if (!--left) then(); }, function(){ if (!--left) then(); });
+              else { if (!--left) then(); }
+            });
+          }, function(){ then(); });
+        } else then();
+      }catch(eC){ then(); }
+    }
+    try{
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+        navigator.serviceWorker.getRegistrations().then(function(rs){
+          var left = rs.length, fired = 0;
+          function oneDone(){ if (++fired >= left) dropCaches(go); }
+          if (!left){ dropCaches(go); return; }
+          for (var j = 0; j < rs.length; j++){
+            try{
+              var pr = rs[j].unregister();
+              if (pr && pr.then) pr.then(oneDone, oneDone); else oneDone();
+            }catch(eR){ oneDone(); }
+          }
+        }, function(){ dropCaches(go); });
+      } else dropCaches(go);
+    }catch(eS){ go(); }
+  }
+  dockDo('dkHard', hardRefresh);
   dockDo('dkCUp', cloudSave);
   dockDo('dkCDn', cloudLoad);
   /* v41：离线包收进悬浮菜单，页面右上角那个「离线」圆球撤掉（它正好压在夜间月亮上） */
@@ -15209,7 +15410,20 @@ function sayPlay(a, u0, txt, cb){
   a.onended = fin;
   a.onplaying = function(){ started = 1; };
   a.onerror = function(){
-    if (done) return; done = true;
+    if (done) return;
+    if (!a.__mir) a.__mir = cyAudMirrors(u0);
+    var i = a.__mii || 0;
+    if (i < a.__mir.length){
+      a.__mii = i + 1;
+      try{ a.src = a.__mir[i]; a.load(); return; }catch(eM){}
+    }
+    /* v73：镜像也取不到，再试一次在线语音，最后才退设备声 */
+    if (!a.__live && txt){
+      a.__live = 1;
+      var lv = ttsLive(txt);
+      if (lv){ try{ a.src = lv; a.load(); return; }catch(eL){} }
+    }
+    done = true;
     try{ delete CYDB.url[u0]; }catch(e4){}
     try{ VS.bad[u0] = 1; }catch(e2){}
     try{ delete VS.c[u0]; }catch(e3){}
