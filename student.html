@@ -4760,8 +4760,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v69';
-var APP_BUILD = 202612111229;
+var APP_VER = 'v70';
+var APP_BUILD = 202612111256;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -6754,6 +6754,29 @@ function startTimer(){
 function stopTimer(){ if (tick) { clearInterval(tick); tick = null; } }
 /* v66：专项里的图片有两种特殊写法：@say1 指向 ui/zx/say1.png，@clock:1:30 指向
    ui/clock/h01_30.png。以前直接塞给 img.src，结果就是一张裂图。 */
+/* v70：图片焊死——本机文件丢了就去云端拉一次，再不行给一个能看懂的占位，绝不裂图 */
+var CY_REMOTE = 'https://cby663700.github.io/chengya-xuetang/';
+function imgGuard(im, src){
+  if (!im || !src) return;
+  try{ im.setAttribute('data-src', src); }catch(e){}
+  im.onerror = function(){
+    var s = (im.getAttribute && im.getAttribute('data-src')) || src;
+    if (im.getAttribute && im.getAttribute('data-fb') === '1'){
+      try{
+        im.style.width = '100%';
+        im.style.maxWidth = '360px';
+        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220">' +
+          '<rect width="320" height="220" fill="#eef3ff"/>' +
+          '<text x="160" y="100" font-size="18" fill="#4a6fa5" text-anchor="middle" font-family="sans-serif">图片正在准备</text>' +
+          '<text x="160" y="128" font-size="13" fill="#8496b3" text-anchor="middle" font-family="sans-serif">稍等一下就好</text></svg>');
+      }catch(e){}
+      return;
+    }
+    im.setAttribute('data-fb', '1');
+    im.src = CY_REMOTE + String(s).replace(/^\.?\//, '');
+  };
+}
 function qimgSrc(v){
   v = String(v || '');
   if (!v) return '';
@@ -6802,6 +6825,7 @@ function render(){
       im.src = src;
       im.alt = '';
       if (q.glyph) im.className = 'glyph';
+      imgGuard(im, src);
       qi.appendChild(im);
     }
   }
@@ -6840,6 +6864,7 @@ function render(){
           g.src = qimgSrc(o.g);
           g.alt = '';
           if (q.glyph) g.className = 'glyph';
+          imgGuard(g, qimgSrc(o.g));
           bd.appendChild(g);
         }
       } else {
@@ -14811,6 +14836,46 @@ function v56Pick(ids, num){
   return {list: list, plan: plan};
 }
 /* 首页那行「今日重点」 */
+/* v70：专项训练 / 学一学 / 口算 这些「练法」也能从首页一键跳进去 */
+function zxOpenType(id){
+  try{
+    show('zx');
+    renderZx();
+    var cs = el('zxGrid').getElementsByClassName('zxcard');
+    for (var i = 0; i < cs.length; i++){
+      if (cs[i].getAttribute('data-zx') === id){ cs[i].onclick(); return; }
+    }
+  }catch(e){}
+}
+function focusGo(act){
+  var a = String(act || '');
+  try{
+    if (a.indexOf('zx:') === 0){ initAudio(); loadVoices(); zxOpenType(a.slice(3)); return; }
+    if (a === 'drill'){ initAudio(); loadVoices(); openDrill(); return; }
+    if (a === 'write'){ initAudio(); loadVoices(); openWrite(); return; }
+    if (a === 'study'){ openStudy(''); return; }
+    if (a === 'play'){ initAudio(); openGames(); return; }
+  }catch(e){}
+}
+function v56FocusChips(){
+  var out = [], sub = (S && S.sub) || {};
+  function accOf(k){
+    var s = sub[k];
+    if (!s || !s.n) return null;
+    return s.c / s.n;
+  }
+  var aCN = accOf('语文'), aMA = accOf('数学');
+  if (aMA !== null && aMA < 0.8) out.push(['zx:ma', '数学专项', '正确率 ' + Math.round(aMA * 100) + '%']);
+  if (aCN !== null && aCN < 0.8) out.push(['zx:zi', '识字认读', '正确率 ' + Math.round(aCN * 100) + '%']);
+  if (aCN !== null && aCN < 0.85) out.push(['zx:say', '看图说话', '练表达']);
+  if (aMA === null || aMA < 0.85) out.push(['drill', '口算题海', '连对拿分']);
+  out.push(['zx:py', '拼音专项', '声母韵母']);
+  out.push(['write', '学写字', '笔顺 + 读音']);
+  out.push(['study', '学一学', '跟课本走']);
+  out.push(['play', '玩一玩', '练手速']);
+  if (out.length > 5) out = out.slice(0, 5);
+  return out;
+}
 function v56FocusLine(){
   var n = el('focusLine');
   if (!n) return;
@@ -14821,18 +14886,32 @@ function v56FocusLine(){
     var num = (p.num > 0) ? p.num : Math.min(20, ids.length);
     if (ids.length && num > 0) r = v56Pick(ids, num);
   }catch(e){ r = null; }
-  if (!r || !r.plan.length){ n.innerHTML = ''; return; }
-  var seg = [], i, h = '今天重点：', weak = '', mw = 0;
-  for (i = 0; i < r.plan.length; i++) seg.push(r.plan[i].k + ' <b>' + r.plan[i].n + '</b> 题');
-  h += seg.join(' · ');
-  for (i = 0; i < r.plan.length; i++){
-    if (r.plan[i].acc !== null && r.plan[i].acc < 0.75 && (1 - r.plan[i].acc) > mw){
-      mw = 1 - r.plan[i].acc; weak = r.plan[i].k;
+  var seg = [], i, h = '', weak = '', mw = 0;
+  if (r && r.plan.length){
+    h = '今天重点：';
+    for (i = 0; i < r.plan.length; i++) seg.push(r.plan[i].k + ' <b>' + r.plan[i].n + '</b> 题');
+    h += seg.join(' · ');
+    for (i = 0; i < r.plan.length; i++){
+      if (r.plan[i].acc !== null && r.plan[i].acc < 0.75 && (1 - r.plan[i].acc) > mw){
+        mw = 1 - r.plan[i].acc; weak = r.plan[i].k;
+      }
     }
+    if (weak) h += '　·　' + weak + '偏弱，多练';
+  } else {
+    h = '今天重点：先把专项和口算各练一组';
   }
-  if (weak) h += '　·　' + weak + '偏弱，多练';
+  var chips = v56FocusChips(), c = '';
+  for (i = 0; i < chips.length; i++){
+    c += '<button class="fchip" type="button" data-go="' + chips[i][0] + '">' +
+         '<b>' + chips[i][1] + '</b><i>' + chips[i][2] + '</i></button>';
+  }
+  h += '<div class="fchips">' + c + '</div>';
   h += '<span class="fsrc">按能力评估 / 最近 7 天 / AI 学情自动配的，弱科先补、别的也不丢</span>';
   n.innerHTML = h;
+  var bs = n.getElementsByClassName('fchip');
+  for (i = 0; i < bs.length; i++){
+    bs[i].onclick = function(){ focusGo(this.getAttribute('data-go')); };
+  }
 }
 
 /* ---- 开始练习：换成按学情出题 ---- */
@@ -15264,6 +15343,17 @@ if (document.readyState === 'loading'){
 /* ===== v56：今日重点 / 错题本只报数 / 读表大字与慢读 ===== */
 .focusline{margin:10px 2px 0;font-size:13px;line-height:1.7;color:#7b8aa3;text-align:center}
 .focusline b{color:#2c63f5;font-weight:900;font-size:14px}
+/* v70：今日重点下面那排「练法」按钮，点一下直接进专项/口算/学写字 */
+.focusline .fchips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:9px 0 2px}
+.focusline .fchip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  padding:7px 12px;border:1px solid #e3e9f5;border-radius:13px;background:#fff;
+  box-shadow:0 2px 6px rgba(44,99,245,.07);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.focusline .fchip:active{transform:scale(.94);box-shadow:0 1px 3px rgba(44,99,245,.12)}
+.focusline .fchip b{color:#1e3a8a;font-weight:800;font-size:13px;line-height:1.25}
+.focusline .fchip i{color:#8fa0bb;font-style:normal;font-size:10.5px;line-height:1.2}
+html.night .focusline .fchip{background:#1b2434;border-color:#2b3750;box-shadow:none}
+html.night .focusline .fchip b{color:#cfddfb}
+html.night .focusline .fchip i{color:#7f91ad}
 .focusline .fsrc{display:block;font-size:11px;color:#9aa7bd;margin-top:3px;padding:0 54px}
 html.night .focusline{color:#9db0cd}
 html.night .focusline .fsrc{color:#7b8ca6}
