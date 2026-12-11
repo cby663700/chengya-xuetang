@@ -3211,15 +3211,17 @@ html.night .fbc .ft{color:#c7d5e6}
 html.night .fbc .fa{background:rgba(90,140,255,.12);color:#a9c3e6}
 html.night .fbmsg{color:#93a6bd}
 </style>
-<script>/* v82 极速模式：判定结果写在 data-perf 属性上（换肤会清空 className，属性不会被覆盖） */
+<script>/* v84 极速模式只给老旧设备：iOS 12 及以下、2 核及以下、内存 2G 及以下、或手动 ?fast=1；
+              其余设备（新 iPad/新手机/电脑）自动恢复全部特效与动画 */
 (function(){try{
-var ua=navigator.userAgent||'', de=document.documentElement;
-var isPad=/iPad/.test(ua);
-var iosOld=/CPU OS (9|10|11|12)_/.test(ua)||/CPU iPhone OS (9|10|11|12)_/.test(ua);
-var fast=0;
-try{ if(/[?&]fast=1/.test(location.search)) fast=1; if(localStorage.getItem('cyFast')==='1') fast=1; }catch(eF){}
-if(isPad||iosOld||fast){ de.setAttribute('data-perf','low'); de.className+=' cy-low'; window.__CY_SLOW=1; }
-else { de.removeAttribute('data-perf'); window.__CY_SLOW=0; }
+var ua=navigator.userAgent||'', de=document.documentElement, old=0;
+if(/CPU OS (5|6|7|8|9|10|11|12)_/.test(ua)) old=1;
+if(/CPU iPhone OS (5|6|7|8|9|10|11|12)_/.test(ua)) old=1;
+try{ if((navigator.hardwareConcurrency||8)<=2) old=1; }catch(eH){}
+try{ if(navigator.deviceMemory && navigator.deviceMemory<=2) old=1; }catch(eM){}
+try{ if(/[?&]fast=1/.test(location.search)) old=1; }catch(eF){}
+if(old){ de.setAttribute('data-perf','low'); window.__CY_SLOW=1; }
+else { de.removeAttribute('data-perf'); de.className=(de.className||'').replace(/\s*cy-low\s*/g,' '); window.__CY_SLOW=0; }
 }catch(e){}})();
 </script>
 <style id="cyLite80">/* v82：极速样式用属性选择器，换肤清空 className 也不会失效 */
@@ -4795,8 +4797,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v83';
-var APP_BUILD='202612120030';
+var APP_VER='v84';
+var APP_BUILD='202612120100';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -7014,6 +7016,18 @@ function render(){
 
   var qi = el('qimg');
   qi.innerHTML = '';
+  if (!q.img){ /* v84：题干自带 @sayN 的才有图，剩下 12 道"先…再…"题此前完全没图，这里按关键词补 */
+    try {
+      var __saySrc = window.CY_SAY_IMG ? window.CY_SAY_IMG(q.q || '') : '';
+      if (__saySrc){
+        var __sayIm = document.createElement('img');
+        __sayIm.src = __saySrc; __sayIm.alt = '';
+        if (q.glyph) __sayIm.className = 'glyph';
+        qi.appendChild(__sayIm);
+        try { imgGuard(__sayIm, __saySrc); } catch (eG) { }
+      }
+    } catch (eS) { }
+  }
   if (q.img){
     var src = qimgSrc(q.img);
     if (src){
@@ -8391,8 +8405,10 @@ function flNext(){
   h += '</div></div>';
   el('gbody').innerHTML = h;
   gSetScore('第 ' + FL.round + '/' + FL.total + ' 题 · 对 ' + FL.right);
-  var q = FL.a + (FL.op === '+' ? '加' : '减') + FL.b + '等于几';
-  sayOne(q, null);
+  var q = (window.cyNumCn ? window.cyNumCn(FL.a) : FL.a) + (FL.op === '+' ? '加' : '减') + (window.cyNumCn ? window.cyNumCn(FL.b) : FL.b) + '等于几';
+  var __flSaid = 0;
+  try { if (window.cyQuickSay) { __flSaid = window.cyQuickSay(q); } } catch (eFL) { }
+  if (!__flSaid) sayOne(q, null); /* v84：口算题走本地合成器，不再等在线 TTS */
   flStop();
   FL.tmr = setInterval(function(){
     if (FL.lock) return;
@@ -20113,6 +20129,61 @@ window.CYZX = {
   }
 
   /* ---------- 4. 每题自动朗读（手势解锁后即可用；失败由按钮兜底） ---------- */
+  /* v84：看图说话补图——12 道题此前 img 为空，页面根本没有 <img>，图自然出不来 */
+  window.CY_SAY_IMG = function (stem) {
+    try {
+      var t = String(stem || '');
+      var key = '';
+      if (t.indexOf('洗手') >= 0) key = 'say8';
+      else if (t.indexOf('穿鞋') >= 0) key = 'say9';
+      else if (t.indexOf('起床') >= 0) key = 'say10';
+      else if (t.indexOf('写作业') >= 0) key = 'say11';
+      else if (t.indexOf('厨房') >= 0) key = 'say5';
+      else if (t.indexOf('书桌') >= 0) key = 'say6';
+      else if (t.indexOf('客厅') >= 0) key = 'say7';
+      else if (t.indexOf('公园') >= 0) key = 'say1';
+      if (!key) return '';
+      try { if (typeof ZXIMG !== 'undefined' && ZXIMG[key]) return ZXIMG[key]; } catch (e0) { }
+      return (key === 'say1') ? 'ui/zx/say1.png' : ('ui/zx/' + key + '.jpg');
+    } catch (e) { return ''; }
+  };
+
+  /* v84：0-999 转中文数字，口算题不要读成"1 2 加 3" */
+  window.cyNumCn = function (n) {
+    n = parseInt(n, 10); if (!isFinite(n)) return String(n);
+    if (n === 0) return '零';
+    var d = ['零','一','二','三','四','五','六','七','八','九'];
+    function u(x){ return d[x]; }
+    function three(x){
+      var out = '', h = Math.floor(x/100), t = Math.floor((x%100)/10), g = x%10;
+      if (h) out += d[h] + '百';
+      if (t) out += d[t] + '十';
+      else if (h && g) out += '零';
+      if (g) out += d[g];
+      return out;
+    }
+    if (n < 10) return d[n];
+    if (n < 100){ var t = Math.floor(n/10), g = n%10; return (t === 1 ? '十' : d[t] + '十') + (g ? d[g] : ''); }
+    return three(n);
+  };
+
+  /* v84：本地合成器直读，速度可控、不等网络；没有可用声线时返回 0 交回原链路 */
+  window.cyQuickSay = function (txt) {
+    try {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return 0;
+      var t = String(txt || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (!t) return 0;
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'zh-CN'; u.rate = 1.15; u.pitch = 1.02;
+      var vs = window.speechSynthesis.getVoices() || [], i, v = null;
+      for (i = 0; i < vs.length; i++){ if (/zh|Chinese|中文|普通话/i.test(vs[i].lang + ' ' + vs[i].name)){ v = vs[i]; break; } }
+      if (v) u.voice = v;
+      try { window.speechSynthesis.cancel(); } catch (eC) { }
+      window.speechSynthesis.speak(u);
+      return 1;
+    } catch (e) { return 0; }
+  };
+
   /* v83：题干里的「X」必须先报字、报拼音、报声调，再问问题 */
   var CY_TONE_MAP = [
     ['\u0304', '第一声'], ['\u0101', '第一声'], ['\u0113', '第一声'], ['\u012b', '第一声'], ['\u014d', '第一声'], ['\u016b', '第一声'], ['\u01d6', '第一声'], ['\u01d5', '第一声'],
