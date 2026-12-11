@@ -3,7 +3,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-75-v75';
+var VER = 'cy-76-v76';
 var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
@@ -120,7 +120,15 @@ self.addEventListener('fetch', function (e) {
   var isMedia = /\.(mp3|m4a|wav|ogg|png|jpe?g|webp|gif|svg|ico)$/i.test(p);
 
   if (isMedia) {
-    /* 语音/图片：本地有就直接给，没有才上网并顺手存下来 */
+    /* 语音/图片：本地有就直接给，没有才上网并顺手存下来。
+       v76：媒体请求绝不回 HTML（以前网络抖动时把 student.html 当图片/语音返回，
+       结果就是「有的题没图、整体没声音」）。取不到就明确失败，交给页面自己的兜底链。 */
+    /* v76：老页面引用的是 ui/zx/sayN.png，新素材是 .jpg，这里直接换源，
+       免得旧缓存页面永远看不到新图。 */
+    var jpgAlt = null;
+    if (/\/ui\/zx\/say(5|6|7|8|9|10|11)\.png$/i.test(p)) {
+      jpgAlt = req.url.replace(/\.png$/i, '.jpg');
+    }
     e.respondWith(
       caches.open(AUD_CACHE).then(function (c) {
         return c.match(req, { ignoreVary: true, ignoreSearch: true }).then(function (hit) {
@@ -128,8 +136,20 @@ self.addEventListener('fetch', function (e) {
           return fetch(req).then(function (res) {
             if (res && res.ok && res.status === 200) {
               try { c.put(req, res.clone()); } catch (x) { }
+              return res;
+            }
+            if (jpgAlt) {
+              return fetch(jpgAlt).then(function (r2) {
+                if (r2 && r2.ok) { try { c.put(req, r2.clone()); } catch (x2) { } return r2; }
+                return Response.error();
+              })['catch'](function () { return Response.error(); });
             }
             return res;
+          })['catch'](function () {
+            if (jpgAlt) {
+              return fetch(jpgAlt)['catch'](function () { return Response.error(); });
+            }
+            return Response.error();
           });
         });
       })
