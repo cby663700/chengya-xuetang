@@ -20575,8 +20575,8 @@ window.CYZX = {
       }
       decode(x.response, rel, cb);
     };
-    x.onerror = function () { tts(LAST_TXT, cb); };
-    try { x.send(); } catch (e3) { return false; }
+    x.onerror = function () { playH(rel, cb); };
+    try { x.send(); } catch (e3) { playH(rel, cb); return true; }
     return true;
   }
   function decode(arr, rel, cb) {
@@ -20587,7 +20587,7 @@ window.CYZX = {
         AKEYS.push(url); ABUF[url] = buf;
         if (AKEYS.length > 70) { var old = AKEYS.shift(); try { delete ABUF[old]; } catch (e) { } }
         startBuf(buf, cb);
-      }, function () { tts(LAST_TXT, cb); });
+      }, function () { playH(rel, cb); });
     } catch (e) { tts(LAST_TXT, cb); }
   }
 
