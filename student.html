@@ -3211,17 +3211,26 @@ html.night .fbc .ft{color:#c7d5e6}
 html.night .fbc .fa{background:rgba(90,140,255,.12);color:#a9c3e6}
 html.night .fbmsg{color:#93a6bd}
 </style>
-<script>/* v80 老设备提速：仅对 iPad/iPhone 老机型加 cy-low 类 */
-(function(){try{var ua=navigator.userAgent||'';var old=/CPU OS (9|10|11|12)_/.test(ua)||((/iPad|iPhone|iPod/.test(ua))&&((navigator.hardwareConcurrency||4)<=2));if(old){document.documentElement.className+=' cy-low';window.__CY_SLOW=1;}else{window.__CY_SLOW=0;}}catch(e){}})();
+<script>/* v82 极速模式：判定结果写在 data-perf 属性上（换肤会清空 className，属性不会被覆盖） */
+(function(){try{
+var ua=navigator.userAgent||'', de=document.documentElement;
+var isPad=/iPad/.test(ua);
+var iosOld=/CPU OS (9|10|11|12)_/.test(ua)||/CPU iPhone OS (9|10|11|12)_/.test(ua);
+var fast=0;
+try{ if(/[?&]fast=1/.test(location.search)) fast=1; if(localStorage.getItem('cyFast')==='1') fast=1; }catch(eF){}
+if(isPad||iosOld||fast){ de.setAttribute('data-perf','low'); de.className+=' cy-low'; window.__CY_SLOW=1; }
+else { de.removeAttribute('data-perf'); window.__CY_SLOW=0; }
+}catch(e){}})();
 </script>
-<style id="cyLite80">
-.cy-low *{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
-.cy-low .card,.cy-low .dock,.cy-low .sheet,.cy-low .pop,.cy-low #cover .cv,.cy-low .btn{-webkit-box-shadow:0 2px 6px rgba(10,20,40,.10)!important;box-shadow:0 2px 6px rgba(10,20,40,.10)!important}
-.cy-low .glow,.cy-low .blob,.cy-low .aura{-webkit-filter:none!important;filter:none!important;opacity:.25!important}
+<style id="cyLite80">/* v82：极速样式用属性选择器，换肤清空 className 也不会失效 */
+html[data-perf="low"], html[data-perf="low"] *{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}
+[data-perf="low"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important;text-rendering:optimizeSpeed}
+[data-perf="low"] .glow,[data-perf="low"] .blob,[data-perf="low"] .aura,[data-perf="low"] .light,[data-perf="low"] .halo,[data-perf="low"] .particle{display:none!important}
+[data-perf="low"] #cover .sun,[data-perf="low"] #cover .sky{-webkit-transform:none!important;transform:none!important}
 </style>
-<style id="cyLite81">/* v81：老设备去掉全部投影与滤镜，滚动不再每帧重绘阴影 */
-.cy-low *{-webkit-box-shadow:none!important;box-shadow:none!important}
-.cy-low img,.cy-low .ico,.cy-low .icon{-webkit-filter:none!important;filter:none!important}
+<style id="cyLite81">/* v82：老设备一条投影都不留，滚动零重绘 */
+[data-perf="low"] *{-webkit-box-shadow:none!important;box-shadow:none!important}
+[data-perf="low"] img,[data-perf="low"] .ico,[data-perf="low"] .icon{-webkit-filter:none!important;filter:none!important}
 </style>
 </head>
 <body>
@@ -4786,8 +4795,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v81';
-var APP_BUILD='202612112330';
+var APP_VER='v82';
+var APP_BUILD='202612112355';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -11938,6 +11947,7 @@ var SKY = {ph: '', anim: '', fb: 0, iv: 0};
 
 /* 兜底：极端情况下 CSS 动画没启动（节流、重绘被吞），改用定时器把太阳抬起来 */
 function sunFallback(sun, dist){
+  if (window.__CY_SLOW) { try{ sun.style.webkitTransform = ''; sun.style.transform = ''; }catch(e0){} return; } /* v82 极速：跳过太阳升起的逐帧动画 */
   if (SKY.fb) { clearTimeout(SKY.fb); SKY.fb = 0; }
   SKY.fb = setTimeout(function(){
     var cs;
@@ -20255,7 +20265,7 @@ window.CYZX = {
     try {
       /* v81：六个巡检定时器合并为一个（低配 2.4s / 普通 1.8s） */
       var __cyN = 0;
-      var __cyFast = ((' ' + document.documentElement.className + ' ').indexOf(' cy-low ') >= 0) ? 2400 : 1800;
+      var __cyFast = (document.documentElement.getAttribute('data-perf') === 'low') ? 2400 : 1800;
       setInterval(function () {
         try { if (document.hidden) return; } catch (eD) { }
         __cyN++;
