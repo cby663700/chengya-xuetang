@@ -4810,8 +4810,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v89';
-var APP_BUILD='202612120245';
+var APP_VER='v90';
+var APP_BUILD='202612120300';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -20499,6 +20499,8 @@ window.CYZX = {
       if (!LAST_ERR) LAST_ERR = '未开始（可能被系统拦下）';
       PD = t;
     }, 500);
+    /* iOS 9 的 onend 有时永远不回调，读句序列会卡在第一句；按字数兜底放行 */
+    setTimeout(function () { done(); }, Math.max(2600, t.length * 300));
   }
   function retryPending() {
     if (!PD) return;
