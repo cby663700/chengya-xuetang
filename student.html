@@ -4797,8 +4797,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v84';
-var APP_BUILD='202612120100';
+var APP_VER='v85';
+var APP_BUILD='202612120115';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -20338,6 +20338,11 @@ window.CYZX = {
     return '';
   }
 
+  function ext(key) { return (key === 'say1' || key === 'say2' || key === 'say3' || key === 'say4') ? '.png' : '.jpg'; }
+  function localSrc(key) {
+    try { if (typeof ZXIMG !== 'undefined' && ZXIMG[key]) return ZXIMG[key]; } catch (e0) { }
+    return '';
+  }
   function swap(e, key) {
     try {
       e.__cy77 = key;
@@ -20346,11 +20351,13 @@ window.CYZX = {
       e.onload = function () { e.__cy77ok = 1; };
       e.onerror = function () {
         try {
-          if (e.src.indexOf('raw.githubusercontent') >= 0) { e.onerror = null; e.src = 'https://gcore.jsdelivr.net/gh/cby663700/chengya-xuetang@main/ui/zx/' + key + '.jpg?v=77'; }
-          else { e.onerror = null; e.src = M1 + 'ui/zx/' + key + '.jpg'; }
+          var ex = ext(key);
+          if (e.src.indexOf('raw.githubusercontent') >= 0) { e.onerror = null; e.src = 'https://gcore.jsdelivr.net/gh/cby663700/chengya-xuetang@main/ui/zx/' + key + ex + '?v=85'; }
+          else { e.onerror = null; e.src = M1 + 'ui/zx/' + key + ex; }
         } catch (x) { }
       };
-      e.src = BASE + 'ui/zx/' + key + '.jpg?v=77';
+      var lc = localSrc(key);
+      e.src = lc ? lc : ('ui/zx/' + key + ext(key) + '?v=85');
     } catch (x) { }
   }
 
@@ -20358,17 +20365,27 @@ window.CYZX = {
     var qi = document.getElementById('qimg');
     var stem = document.getElementById('stem');
     if (!qi || !stem) return;
-    var im = qi.getElementsByTagName('img');
-    if (!im.length) return;
     var t = (stem.textContent || '');
     var key = pick(t);
+    var im = qi.getElementsByTagName('img');
+    /* v85：题干关键词能定位到图，但容器里一张图都没有 —— 直接补 */
+    if (!im.length) {
+      if (!key) return;
+      var e0 = document.createElement('img');
+      e0.alt = '';
+      qi.appendChild(e0);
+      swap(e0, key);
+      return;
+    }
     if (!key) return;
     for (var i = 0; i < im.length; i++) {
       var e = im[i];
       if (e.__cy77ok) continue;
       var w = e.naturalWidth || 0;
-      /* 只在“有图但太糊太小”时换源；真的空图交给 v76 兜底链 */
-      if (w > 0 && w < 320 && e.__cy77 !== key) swap(e, key);
+      /* 加载失败（w=0 且 complete）或小图太糊，才换；能正常显示的不动 */
+      var broken = (e.complete && w === 0);
+      if (broken) swap(e, key);
+      else if (w > 0 && w < 320 && e.__cy77 !== key) swap(e, key);
     }
   }
 
