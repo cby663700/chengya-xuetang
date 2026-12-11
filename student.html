@@ -4773,8 +4773,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v76';
-var APP_BUILD='202612111930';
+var APP_VER='v77';
+var APP_BUILD='202612112300';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -19924,5 +19924,312 @@ window.CYZX = {
 
 </script>
 <!--CYV76END-->
+<!--CYV77START-->
+<script>
+// ===== v77 朗读焊死：真手势按钮 + 每题自动读 + 音频失败换源重试 =====
+(function () {
+  'use strict';
+  var BASE = 'https://cby663700.github.io/chengya-xuetang/';
+  var M1 = 'https://raw.githubusercontent.com/cby663700/chengya-xuetang/main/';
+  var M2 = 'https://gcore.jsdelivr.net/gh/cby663700/chengya-xuetang@main/';
+  var st = { unlocked: 0, cur: '', lastStart: 0, lastTxt: '' };
+
+  function el(id) { return document.getElementById(id); }
+  function abs(u) {
+    if (!u) return u;
+    u = String(u);
+    if (/^(data:|blob:|http:)/.test(u)) return u;
+    u = u.replace(/^\.\//, '').replace(/^\/+/, '');
+    return BASE + u;
+  }
+
+  /* ---------- 1. 音频对象兜底：相对路径改成绝对，出错自动换镜像 ---------- */
+  var NA = window.Audio;
+  if (NA && !NA.__cy77) {
+    var retry = function (a) {
+      try {
+        if (!a || a.__cyr) return;
+        var s = a.src || '';
+        if (s.indexOf(M1) >= 0 || s.indexOf(M2) >= 0) return;
+        var rel = '';
+        if (s.indexOf(BASE) >= 0) rel = s.substring(s.indexOf(BASE) + BASE.length);
+        if (!rel || !/\.(mp3|m4a|wav|ogg)/i.test(rel)) return;
+        a.__cyr = 1;
+        a.src = M1 + rel;
+        var p = a.play();
+        if (p && p['catch']) p['catch'](function () {
+          try { a.src = M2 + rel; var p2 = a.play(); if (p2 && p2['catch']) p2['catch'](function () { }); } catch (e) { }
+        });
+      } catch (e) { }
+    };
+    var W = function (u) {
+      var a = new NA();
+      try { if (u) a.src = abs(u); } catch (e) { }
+      var p = a.play;
+      a.play = function () {
+        st.unlocked = 1;
+        var r = null;
+        try { r = p.apply(a, arguments); } catch (e) { return r; }
+        if (r && r['catch']) r['catch'](function () { retry(a); });
+        return r;
+      };
+      try { a.addEventListener('error', function () { retry(a); }, false); } catch (e) { }
+      return a;
+    };
+    try { W.prototype = NA.prototype; W.__cy77 = 1; window.Audio = W; } catch (e) { }
+  }
+  /* 页面上任何音频元素失败，也自动换镜像再放一次 */
+  document.addEventListener('error', function (ev) {
+    var t = ev.target;
+    if (!t || !t.tagName || t.tagName !== 'AUDIO') return;
+    try {
+      if (t.__cyr) return;
+      var s = t.src || '';
+      var rel = s.indexOf(BASE) >= 0 ? s.substring(s.indexOf(BASE) + BASE.length) : '';
+      if (!rel || !/\.(mp3|m4a|wav|ogg)/i.test(rel)) return;
+      t.__cyr = 1;
+      t.src = M1 + rel;
+      var p = t.play();
+      if (p && p['catch']) p['catch'](function () { try { t.src = M2 + rel; var p2 = t.play(); if (p2 && p2['catch']) p2['catch'](function () { }); } catch (e) { } });
+    } catch (e) { }
+  }, true);
+
+  /* ---------- 2. 首触解锁：iOS 只认手势窗口里的第一次发声 ---------- */
+  function unlock() {
+    if (st.unlocked) return;
+    try {
+      var a = new NA();
+      a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+      var p = a.play();
+      if (p && p['catch']) p['catch'](function () { });
+      setTimeout(function () { try { a.pause(); } catch (e) { } }, 60);
+      st.unlocked = 1;
+    } catch (e) { }
+  }
+  ['touchstart', 'touchend', 'mousedown', 'click', 'pointerdown'].forEach(function (ev) {
+    try { document.addEventListener(ev, unlock, true); } catch (e) { }
+  });
+
+  /* ---------- 3. 拼音读法：字母按拼音音来读，不读英文字母名 ---------- */
+  var PY = {
+    'a': '啊', 'o': '喔', 'e': '鹅', 'i': '衣', 'u': '乌', 'v': '迂', 'ü': '迂',
+    'b': '玻', 'p': '坡', 'm': '摸', 'f': '佛', 'd': '得', 't': '特',
+    'n': '讷', 'l': '勒', 'g': '哥', 'k': '科', 'h': '喝', 'j': '鸡',
+    'q': '欺', 'x': '西', 'r': '日', 'z': '资', 'c': '刺', 's': '思',
+    'y': '衣', 'w': '乌', 'zh': '知', 'ch': '吃', 'sh': '诗'
+  };
+  /* 常见带调整体音节：去掉声调符号后仍按拼音音节读（如 mā→妈、bǐ→比 的近似读音） */
+  var SYL = {
+    'ba': '八', 'bo': '波', 'bi': '逼', 'bu': '不', 'pa': '趴', 'po': '坡', 'pi': '批', 'pu': '扑',
+    'ma': '妈', 'mo': '摸', 'mi': '咪', 'mu': '木', 'fa': '发', 'fo': '佛', 'fu': '夫',
+    'da': '搭', 'de': '得', 'di': '低', 'du': '都', 'ta': '他', 'te': '特', 'ti': '踢', 'tu': '秃',
+    'na': '拿', 'ne': '讷', 'ni': '妮', 'nu': '奴', 'la': '拉', 'le': '勒', 'li': '哩', 'lu': '噜',
+    'ga': '嘎', 'ge': '哥', 'gu': '姑', 'ka': '咖', 'ke': '科', 'ku': '哭',
+    'ha': '哈', 'he': '喝', 'hu': '呼', 'ji': '鸡', 'ju': '居', 'qi': '七', 'qu': '区', 'xi': '西', 'xu': '虚',
+    'ya': '呀', 'ye': '耶', 'yi': '衣', 'yu': '鱼', 'wa': '哇', 'wo': '窝', 'wu': '乌',
+    'ai': '哀', 'ei': '诶', 'ao': '凹', 'ou': '欧', 'er': '儿'
+  };
+  function stripTone(s) {
+    var m = { 'ā': 'a', 'á': 'a', 'ǎ': 'a', 'à': 'a', 'ō': 'o', 'ó': 'o', 'ǒ': 'o', 'ò': 'o', 'ē': 'e', 'é': 'e', 'ě': 'e', 'è': 'e', 'ī': 'i', 'í': 'i', 'ǐ': 'i', 'ì': 'i', 'ū': 'u', 'ú': 'u', 'ǔ': 'u', 'ù': 'u', 'ǖ': 'v', 'ǘ': 'v', 'ǚ': 'v', 'ǜ': 'v' };
+    var o = '';
+    for (var i = 0; i < s.length; i++) { o += (m[s.charAt(i)] || s.charAt(i)); }
+    return o;
+  }
+  function pyFix(t) {
+    try {
+      /* 带调拼音节（如 mā、bǐ）→ 同音节汉字，保证读成拼音音 */
+      t = t.replace(/([a-zA-Züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]{1,4})/g, function (w) {
+        var base = stripTone(w).toLowerCase();
+        if (/[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/.test(w) && SYL[base]) return SYL[base];
+        return w;
+      });
+      /* zh / ch / sh 两个字母的声母 */
+      t = t.replace(/(^|[^A-Za-z])(zh|ch|sh)(?=[^A-Za-z]|$)/gi, function (m, p1, p2) {
+        return p1 + (PY[p2.toLowerCase()] || p2);
+      });
+      /* 单个字母：按拼音音读，不读字母名 */
+      t = t.replace(/(^|[^A-Za-z])([a-zA-Zü])(?=[^A-Za-z]|$)/g, function (m, p1, p2) {
+        return p1 + (PY[p2.toLowerCase()] || p2);
+      });
+    } catch (e) { }
+    return t;
+  }
+  window.CY_PY = { fix: pyFix };
+
+  /* 系统语音通道也走拼音读法 */
+  try {
+    if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      var _sp = window.speechSynthesis.speak;
+      window.speechSynthesis.speak = function (u) {
+        try { if (u && u.text) u.text = pyFix(u.text); } catch (e) { }
+        return _sp.call(window.speechSynthesis, u);
+      };
+    }
+  } catch (e) { }
+
+  /* ---------- 4. 统一出声入口 ---------- */
+  function say(t, force) {
+    t = String(t === null || t === undefined ? '' : t).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    if (!t) return;
+    t = pyFix(t);
+    st.lastTxt = t; st.lastStart = (new Date()).getTime();
+    try {
+      if (window.CYAUD2 && window.CYAUD2.say) { window.CYAUD2.say(t); return; }
+      if (window.sayOne) { window.sayOne(t); return; }
+    } catch (e) { }
+    try {
+      if (window.speakDev) { window.speakDev(t); return; }
+      if (window.speechSynthesis) {
+        var u = new SpeechSynthesisUtterance(t);
+        u.lang = 'zh-CN'; u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e3) { }
+  }
+
+  /* ---------- 4. 每题自动朗读（手势解锁后即可用；失败由按钮兜底） ---------- */
+  function stemText() {
+    var s = el('stem');
+    if (s) {
+      var t = (s.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (t) return t;
+    }
+    return '';
+  }
+  function autoTick() {
+    if (!st.unlocked) return;
+    var t = stemText();
+    if (!t || t === st.cur) return;
+    st.cur = t;
+    setTimeout(function () {
+      if (st.cur !== t) return;
+      try { say(t, 1); } catch (e) { }
+    }, 420);
+  }
+  try { setInterval(autoTick, 700); } catch (e) { }
+  try {
+    var ob = window.MutationObserver || window.WebKitMutationObserver;
+    if (ob) { new ob(function () { autoTick(); }).observe(document.body, { childList: true, subtree: true, characterData: true }); }
+  } catch (e) { }
+
+  /* ---------- 5. 常驻“听题”按钮：一次真点击就一定出声 ---------- */
+  var btn = null;
+  function makeBtn() {
+    if (btn && btn.parentNode) return btn;
+    btn = document.createElement('button');
+    btn.id = 'cySayBtn'; btn.type = 'button';
+    btn.setAttribute('aria-label', '朗读题目');
+    btn.innerHTML = '🔊<span style="display:block;font-size:10px;line-height:1;margin-top:1px">听题</span>';
+    btn.style.cssText = 'position:fixed;right:14px;bottom:104px;z-index:9998;width:56px;height:56px;border:0;border-radius:50%;' +
+      'background:linear-gradient(160deg,#4f8cff,#2b62ff);color:#fff;font-size:20px;text-align:center;' +
+      'box-shadow:0 8px 20px rgba(43,98,255,.35);cursor:pointer;padding:0;';
+    btn.onclick = function (ev) {
+      try { if (ev && ev.stopPropagation) ev.stopPropagation(); } catch (e) { }
+      var t = stemText();
+      if (!t) t = '请先进入答题，再点我听题哦';
+      say(t, 1);
+      try {
+        var tip = el('cyaudtip');
+        if (tip) { tip.style.display = 'block'; tip.innerHTML = '🔊 正在朗读：' + t.substring(0, 26) + (t.length > 26 ? '…' : ''); tip.onclick = function () { tip.style.display = 'none'; }; }
+      } catch (e2) { }
+    };
+    document.body.appendChild(btn);
+    return btn;
+  }
+  function showBtn() {
+    try {
+      var on = !!el('stem') && !!el('opts');
+      if (on && !btn) makeBtn();
+      if (btn) btn.style.display = on ? 'block' : 'none';
+    } catch (e) { }
+  }
+  try { setInterval(showBtn, 900); showBtn(); } catch (e) { }
+})();
+
+</script>
+<script>
+// ===== v77 看图焊死：配图放大 + 低清小图自动换 480×360 高清源 =====
+(function () {
+  'use strict';
+  var BASE = 'https://cby663700.github.io/chengya-xuetang/';
+  var M1 = 'https://raw.githubusercontent.com/cby663700/chengya-xuetang/main/';
+  var CSS = '' +
+    '#qimg{display:flex;align-items:center;justify-content:center;min-height:132px;padding:6px 0}' +
+    '#qimg img{width:auto!important;height:auto!important;max-width:min(96%,380px);max-height:38vh;min-width:150px;' +
+    'border-radius:14px;box-shadow:0 8px 22px rgba(17,40,90,.14);background:#f6f8fc}' +
+    '#qimg .cyqtag{display:none}' +
+    '@media (max-height:560px){#qimg img{max-height:210px}}';
+  var MAP = [
+    ['跑步', 'say1'], ['操场', 'say1'], ['做饭', 'say5'], ['厨房', 'say5'],
+    ['画画', 'say6'], ['书桌', 'say6'], ['拖地', 'say7'], ['客厅', 'say7'],
+    ['洗手', 'say8'], ['穿鞋', 'say9'], ['出门', 'say9'], ['上学', 'say9'],
+    ['起床', 'say10'], ['刷牙', 'say10'], ['写作业', 'say11'], ['看电视', 'say11']
+  ];
+
+  function style() {
+    try {
+      if (document.getElementById('cyImg77')) return;
+      var s = document.createElement('style');
+      s.id = 'cyImg77'; s.type = 'text/css';
+      s.appendChild(document.createTextNode(CSS));
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+  }
+
+  function pick(t) {
+    for (var i = 0; i < MAP.length; i++) { if (t.indexOf(MAP[i][0]) >= 0) return MAP[i][1]; }
+    return '';
+  }
+
+  function swap(e, key) {
+    try {
+      e.__cy77 = key;
+      e.removeAttribute('srcset');
+      e.removeAttribute('sizes');
+      e.onload = function () { e.__cy77ok = 1; };
+      e.onerror = function () {
+        try {
+          if (e.src.indexOf('raw.githubusercontent') >= 0) { e.onerror = null; e.src = 'https://gcore.jsdelivr.net/gh/cby663700/chengya-xuetang@main/ui/zx/' + key + '.jpg?v=77'; }
+          else { e.onerror = null; e.src = M1 + 'ui/zx/' + key + '.jpg'; }
+        } catch (x) { }
+      };
+      e.src = BASE + 'ui/zx/' + key + '.jpg?v=77';
+    } catch (x) { }
+  }
+
+  function fix() {
+    var qi = document.getElementById('qimg');
+    var stem = document.getElementById('stem');
+    if (!qi || !stem) return;
+    var im = qi.getElementsByTagName('img');
+    if (!im.length) return;
+    var t = (stem.textContent || '');
+    var key = pick(t);
+    if (!key) return;
+    for (var i = 0; i < im.length; i++) {
+      var e = im[i];
+      if (e.__cy77ok) continue;
+      var w = e.naturalWidth || 0;
+      /* 只在“有图但太糊太小”时换源；真的空图交给 v76 兜底链 */
+      if (w > 0 && w < 320 && e.__cy77 !== key) swap(e, key);
+    }
+  }
+
+  function boot() {
+    style();
+    fix();
+    try { setInterval(fix, 700); } catch (e) { }
+    try {
+      var ob = window.MutationObserver || window.WebKitMutationObserver;
+      if (ob) { new ob(fix).observe(document.body, { childList: true, subtree: true }); }
+    } catch (e) { }
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }
+  style(); fix();
+  try { setInterval(fix, 900); } catch (e) { }
+})();
+
+</script>
+<!--CYV77END-->
 </body>
 </html>
