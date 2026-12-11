@@ -8465,11 +8465,12 @@ function flType(k){
 function flWin(){
   if (FL.lock) return;
   FL.lock = true; flStop();
-  FL.right++; sfxOk(); addPt(1);
-  var n = el('flAns'); if (n){ n.className = 'flans ok'; }
-  sayOne('对', null);
-  gSetScore('第 ' + FL.round + '/' + FL.total + ' 题 · 对 ' + FL.right);
+  /* v92：先排下一题，后面任何一个提示函数出错都不会把跳题卡死 */
   setTimeout(flNext, 380);
+  try { FL.right++; sfxOk(); addPt(1); } catch (eW1) { }
+  try { var n = el('flAns'); if (n){ n.className = 'flans ok'; } } catch (eW2) { }
+  try { sayOne('对', null); } catch (eW3) { }
+  try { gSetScore('第 ' + FL.round + '/' + FL.total + ' 题 · 对 ' + FL.right); } catch (eW4) { }
 }
 
 function flWrong(){
