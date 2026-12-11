@@ -4759,8 +4759,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v73';
-var APP_BUILD = 202612111553;
+var APP_VER = 'v74';
+var APP_BUILD = 202612111657;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -9308,6 +9308,7 @@ function bind(){
     }catch(eS){ go(); }
   }
   dockDo('dkHard', hardRefresh);
+  try{ window.cyHardRefresh = hardRefresh; }catch(eW){}
   dockDo('dkCUp', cloudSave);
   dockDo('dkCDn', cloudLoad);
   /* v41：离线包收进悬浮菜单，页面右上角那个「离线」圆球撤掉（它正好压在夜间月亮上） */
@@ -19020,5 +19021,146 @@ var qrcode = function() {
 }));
 
 </script>
+<style id="v74skin">
+/* ===== v74：全局视觉升级层（统一字体 / 圆角 / 阴影 / 按压反馈 / 入场动画 / 线性图标） ===== */
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;}
+button,.qcard,.tile,.ditem,.big{transition:transform .13s ease,box-shadow .2s ease,background-color .2s ease;-webkit-tap-highlight-color:transparent;}
+button:active,.qcard:active,.tile:active,.ditem:active{transform:scale(.965);}
+.big{border-radius:18px;box-shadow:0 12px 28px rgba(43,98,255,.26),inset 0 -2px 0 rgba(0,0,0,.07);}
+.qcard{border-radius:18px;box-shadow:0 10px 24px rgba(24,44,90,.10),inset 0 1px 0 rgba(255,255,255,.55);overflow:hidden;position:relative;}
+.qcard:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.40),rgba(255,255,255,0) 44%);pointer-events:none;}
+.tile{border-radius:16px;box-shadow:0 4px 14px rgba(24,44,90,.07);}
+.hstats .hs{border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(24,44,90,.06);}
+.hrank{border-radius:18px;box-shadow:0 10px 26px rgba(255,160,60,.18);}
+.goalcard{border-radius:16px;}
+.ditem{border-radius:12px;}
+.ditem:active{background:rgba(43,98,255,.10);}
+@keyframes v74pop{0%{opacity:0;transform:translateY(12px) scale(.985);}100%{opacity:1;transform:none;}}
+.v74in{animation:v74pop .46s cubic-bezier(.22,.9,.28,1) both;}
+.qcard .qi i svg,.tile .ti i svg{width:26px;height:26px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.tile .ti i svg{width:22px;height:22px;}
+.ditem .dkico svg{width:18px;height:18px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.hnight .hni svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+#v74bar{position:fixed;left:0;right:0;top:0;z-index:9000;display:none;background:linear-gradient(90deg,#2b62ff,#4f8bff);color:#fff;padding:9px 12px;font-size:13px;-webkit-align-items:center;align-items:center;box-shadow:0 6px 18px rgba(43,98,255,.32);}
+#v74bar.on{display:-webkit-flex;display:flex;}
+#v74bar b{font-weight:700;margin-right:6px;}
+#v74barT{-webkit-flex:1;flex:1;color:#e8f0ff;}
+#v74bar button{margin-left:8px;border:0;border-radius:12px;padding:7px 12px;font-size:13px;font-weight:700;color:#173a8a;background:#fff;}
+#v74ver{position:fixed;right:7px;bottom:5px;font-size:10px;color:rgba(90,110,140,.72);z-index:6000;pointer-events:none;letter-spacing:.4px;}
+</style>
+<div id="v74bar"><b>提示</b><span id="v74barT">检测中…</span><button id="v74barBtn" type="button">一键修复</button></div>
+<div id="v74ver"></div>
+<script>
+/* ===== v74：图标线性化 + 入场动画 + 版本自检 + 旧缓存自救 ===== */
+(function () {
+  var I = {
+    book: '<path d="M4 6.2A2.6 2.6 0 0 1 6.6 3.6H20v14.8H6.6A2.6 2.6 0 0 0 4 21Z"/><path d="M4 21A2.6 2.6 0 0 1 6.6 18.4H20"/><path d="M8.2 8h7"/>',
+    game: '<rect x="3" y="7" width="18" height="11" rx="4.6"/><path d="M7.8 10.2v4.2M5.7 12.3h4.2"/><circle cx="15.6" cy="11" r="1.05"/><circle cx="17.8" cy="13.4" r="1.05"/>',
+    pen: '<path d="M4 20.2l1.1-4.2L16.4 4.7a2.3 2.3 0 0 1 3.2 3.2L8.3 19.1Z"/><path d="M14.6 6.5l3.2 3.2"/><path d="M5.1 16l3.2 3.2"/>',
+    bolt: '<path d="M13.4 2.6L5.6 13.4h5.2l-1.6 8 8.4-11.2h-5.4Z"/>',
+    target: '<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="3.6"/><path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2"/>',
+    note: '<rect x="4.4" y="3.4" width="15.2" height="17.2" rx="2.4"/><path d="M8 8.2h8M8 12h8M8 15.8h5"/>',
+    grid: '<rect x="3.6" y="3.6" width="7.4" height="7.4" rx="1.6"/><rect x="13" y="3.6" width="7.4" height="7.4" rx="1.6"/><rect x="3.6" y="13" width="7.4" height="7.4" rx="1.6"/><rect x="13" y="13" width="7.4" height="7.4" rx="1.6"/>',
+    gift: '<rect x="3.6" y="8.6" width="16.8" height="11.8" rx="1.8"/><path d="M3.6 12.8h16.8M12 8.6v11.8"/><path d="M12 8.6c-1.2-3.4-6-3.2-6-.2 0 2.2 3.4 2.2 6 .2M12 8.6c1.2-3.4 6-3.2 6-.2 0 2.2-3.4 2.2-6 .2"/>',
+    eraser: '<path d="M9.2 19.4H5.6L3.4 17.2a1.8 1.8 0 0 1 0-2.6l9-9a1.8 1.8 0 0 1 2.6 0l4.4 4.4a1.8 1.8 0 0 1 0 2.6l-8.6 8.6Z"/><path d="M8.4 8.6l6.8 6.8"/>',
+    chart: '<path d="M4 20h16"/><rect x="6" y="12.4" width="3.2" height="6.2" rx="1"/><rect x="10.6" y="8.6" width="3.2" height="10" rx="1"/><rect x="15.2" y="4.8" width="3.2" height="13.8" rx="1"/>',
+    trophy: '<path d="M8 4.2h8v5.2a4 4 0 0 1-8 0Z"/><path d="M8 5.6H5.2a2.6 2.6 0 0 0 2.6 2.8M16 5.6h2.8a2.6 2.6 0 0 1-2.6 2.8"/><path d="M12 13.4v3.2M8.6 20h6.8"/>',
+    user: '<circle cx="12" cy="8.2" r="3.8"/><path d="M4.6 20.2c.6-4 3.4-6 7.4-6s6.8 2 7.4 6"/>',
+    gear: '<circle cx="12" cy="12" r="3.4"/><path d="M12 3.2v2.4M12 18.4v2.4M3.2 12h2.4M18.4 12h2.4M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/>',
+    cloud: '<path d="M7.4 18.4h9.6a3.8 3.8 0 0 0 .6-7.6 5.6 5.6 0 0 0-10.6-1.4A4.4 4.4 0 0 0 7.4 18.4Z"/>',
+    cloudUp: '<path d="M7.4 18.4h9.6a3.8 3.8 0 0 0 .6-7.6 5.6 5.6 0 0 0-10.6-1.4A4.4 4.4 0 0 0 7.4 18.4Z"/><path d="M12 17.4v-5.2M9.8 13.4l2.2-2.2 2.2 2.2"/>',
+    cloudDown: '<path d="M7.4 18.4h9.6a3.8 3.8 0 0 0 .6-7.6 5.6 5.6 0 0 0-10.6-1.4A4.4 4.4 0 0 0 7.4 18.4Z"/><path d="M12 12.2v5.2M9.8 15.2l2.2 2.2 2.2-2.2"/>',
+    lock: '<rect x="5" y="10.4" width="14" height="9.4" rx="2.2"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/><path d="M12 14v2.4"/>',
+    chat: '<path d="M4 11.4c0-3.8 3.6-6.8 8-6.8s8 3 8 6.8-3.6 6.8-8 6.8a9.6 9.6 0 0 1-2.6-.4L5.4 20l.9-3.4A7 7 0 0 1 4 11.4Z"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.4V9h-4.6"/>',
+    sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4l-1.6 1.6M7 17l-1.6 1.6"/>',
+    moon: '<path d="M20 14.2a8.2 8.2 0 0 1-10.2-10 8.4 8.4 0 1 0 10.2 10Z"/>',
+    play: '<path d="M9 5.6l9.4 6.4-9.4 6.4Z"/>',
+    home: '<path d="M4.4 11L12 4.2l7.6 6.8v8.4a1.4 1.4 0 0 1-1.4 1.4H5.8A1.4 1.4 0 0 1 4.4 19.8Z"/><path d="M9.6 20.6v-6.6h4.8v6.6"/>'
+  };
+  function box(key) { var p = I[key]; return p ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>' : ''; }
+  var MAP = [
+    ['learnBtn', 'book'], ['playBtn', 'game'], ['writeBtn', 'pen'], ['drillBtn', 'bolt'], ['zxBtn', 'target'],
+    ['tileHwDay', 'note'], ['tableBtn', 'grid'], ['rewBtn', 'gift'], ['tileWrong', 'eraser'],
+    ['tileReport', 'chart'], ['tileRank', 'trophy'], ['tileProfile', 'user'], ['tileParent', 'gear'],
+    ['dkCUp', 'cloudUp'], ['dkCDn', 'cloudDown'], ['dkCloud', 'cloud'], ['dkLock', 'lock'],
+    ['dkFb', 'chat'], ['dkRF', 'refresh'], ['dkHard', 'bolt']
+  ];
+  var i, o, b, svgStr;
+  for (i = 0; i < MAP.length; i++) {
+    o = document.getElementById(MAP[i][0]);
+    if (!o) continue;
+    b = o.getElementsByTagName('i');
+    if (!b.length) continue;
+    svgStr = box(MAP[i][1]);
+    if (svgStr) { try { b[0].innerHTML = svgStr; } catch (e) { } }
+  }
+  /* 昼夜按钮换线性太阳/月亮 */
+  try {
+    var hn = document.getElementById('hNight');
+    if (hn) {
+      var his = hn.getElementsByTagName('i');
+      if (his.length >= 2) { his[0].innerHTML = box('moon'); his[1].innerHTML = box('sun'); }
+    }
+  } catch (e) { }
+  /* 入场动画：错峰弹出 */
+  try {
+    var qs = document.getElementsByClassName('qcard');
+    for (i = 0; i < qs.length; i++) {
+      qs[i].className += ' v74in';
+      qs[i].style.animationDelay = (i * 55) + 'ms';
+    }
+    var ts = document.getElementsByClassName('tile');
+    for (i = 0; i < ts.length; i++) {
+      if (i > 11) break;
+      ts[i].className += ' v74in';
+      ts[i].style.animationDelay = (240 + i * 35) + 'ms';
+    }
+  } catch (e) { }
+
+  /* 版本号角标 */
+  try {
+    var v = document.getElementById('v74ver');
+    if (v) v.innerHTML = (typeof APP_VER === 'string' ? APP_VER : 'v74') + ' · ' + (typeof APP_BUILD === 'number' ? APP_BUILD : '');
+  } catch (e) { }
+
+  /* 核心脚本自检：任何一块没跑起来，直接把红条顶到最上面 */
+  var bar = document.getElementById('v74bar'), bt = document.getElementById('v74barT'), bb = document.getElementById('v74barBtn');
+  function showBar(txt, fix) {
+    if (!bar || !bt) return;
+    bt.innerHTML = txt;
+    bar.className = 'on';
+    if (bb) bb.onclick = fix;
+  }
+  function rescue() {
+    try { if (typeof window.cyHardRefresh === 'function') { window.cyHardRefresh(); return; } } catch (e) { }
+    try { location.replace(location.pathname + '?bld=' + (new Date()).getTime()); } catch (e) { }
+  }
+  setTimeout(function () {
+    var okSay = (typeof window.sayOne === 'function') || (typeof sayOne === 'function');
+    var okImg = (typeof window.imgGuard === 'function') || (typeof imgGuard === 'function');
+    if (!okSay || !okImg) {
+      showBar('朗读/图片模块没有运行（页面是旧版或脚本被拦）。点右边修复。', rescue);
+      return;
+    }
+    /* 有网就顺便核对线上版本号，落后就提示换 */
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', 'app_ver.json?t=' + (new Date()).getTime(), true);
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        try {
+          var j = JSON.parse(x.responseText);
+          if (j && j.ver && j.ver !== APP_VER) {
+            showBar('线上已经是 ' + j.ver + '，这台设备还是 ' + APP_VER + '。点右边换新版。', rescue);
+          }
+        } catch (e) { }
+      };
+      x.send();
+    } catch (e) { }
+  }, 2200);
+})();
+</script>
+
 </body>
 </html>
