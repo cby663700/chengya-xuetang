@@ -4814,8 +4814,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v97';
-var APP_BUILD='202612112000';
+var APP_VER='v98';
+var APP_BUILD='202612112130';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -8915,11 +8915,17 @@ function startDrill(){
   for (var w = 0; w < Math.min(4, DR.queue.length); w++){ warmDrill(DR.queue[w]); }
   try{
     if (window.cyPrefetch && window.cyNumCn){
-      var __w = [];
-      for (var __n = 0; __n <= 20; __n++) __w.push(cyNumCn(__n));
-      for (var __t = 30; __t <= 100; __t += 10) __w.push(cyNumCn(__t));
-      __w = __w.concat(['加','减','等于几','对','再想想']);
-      cyPrefetch(__w);
+      var __w = [], __k = 0, __fx = 0;
+      for (__k = 0; __k < 2 && __k < DR.queue.length; __k++){
+        var __q = DR.queue[__k];
+        __w.push(cyNumCn(__q.a));
+        __w.push(__q.op === '+' ? '加' : (__q.op === '-' ? '减' : (__q.op === '×' ? '乘' : '除以')));
+        __w.push(cyNumCn(__q.b));
+        __w.push('等于几');
+      }
+      for (__fx = 0; __fx < __w.length; __fx++){
+        if (__w[__fx]) { try{ cyPrefetch([__w[__fx]]); }catch(eP){} }
+      }
     }
   }catch(eW){}
   nextDrill();
@@ -20697,7 +20703,11 @@ window.CYZX = {
             }, function () { });
           } catch (e3) { }
         }
-        function bad() { left--; if (!done && left <= 0) { done = 1; clearTimeout(timer); delete PREF[u]; } }
+        var triedCdn = 0;
+        function bad() {
+          if (!done && !triedCdn) { triedCdn = 1; get(u); return; }
+          if (!done) { done = 1; clearTimeout(timer); delete PREF[u]; }
+        }
         function get(src2) {
           try {
             var x2 = new XMLHttpRequest(); x2.open('GET', src2, true); x2.responseType = 'arraybuffer';
@@ -20707,7 +20717,7 @@ window.CYZX = {
           } catch (e4) { bad(); }
         }
         timer = setTimeout(function () { if (!done) { done = 1; delete PREF[u]; } }, 6000);
-        get(r); get(u);
+        get(r);
       })(url, rel);
     }
   }
