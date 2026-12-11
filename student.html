@@ -3115,19 +3115,65 @@ html.night .dbbtns .dbno{background:#222c3f;color:#a8b7cd}
 
 /* ===== v50：使用反馈 ===== */
 .fbtip{background:#eef4ff;border:1px solid #cfe0ff;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.7;color:#2f5fa8;margin-bottom:12px}
-/* v52 云端资料库 */
-.clhero{background:linear-gradient(135deg,#5b83ff,#7aa2ff);border-radius:18px;padding:16px 18px;color:#fff;margin-bottom:12px;box-shadow:0 8px 20px rgba(91,131,255,.22)}
-.clbig{font-size:19px;font-weight:800;letter-spacing:.3px}
-.clsub{font-size:12px;line-height:1.6;opacity:.92;margin-top:6px}
+/* v68 云端数据库 */
+.clhero{background:linear-gradient(135deg,#4f7bff,#22c9ac);border-radius:20px;padding:18px;color:#fff;margin-bottom:12px;box-shadow:0 12px 28px -12px rgba(49,110,255,.55);position:relative;overflow:hidden}
+.clhero:after{content:"";position:absolute;right:-30px;top:-36px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16)}
+.clbig{font-size:20px;font-weight:900;letter-spacing:.4px;position:relative;z-index:1}
+.clsub{font-size:12.5px;line-height:1.65;opacity:.94;margin-top:7px;position:relative;z-index:1}
 .clbody{padding:2px 2px 4px}
 .clr{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px dashed #e6ebf7;font-size:14px;color:#2b3550}
 .clr:last-child{border-bottom:0}
 .clr b{font-weight:600;color:#6b7590}
 .clr span{font-weight:700}
 .cltip{font-size:12px;line-height:1.7;color:#6b7590;padding:9px 2px 2px}
-html.night .clr{color:#e8eefc;border-bottom-color:rgba(255,255,255,.10)}
-html.night .clr b{color:#93a2c4}
-html.night .cltip{color:#93a2c4}
+.clres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.clrc{background:#fff;border:1px solid #e3eaf6;border-radius:16px;padding:12px 10px;text-align:center;box-shadow:0 6px 18px -12px rgba(31,64,130,.35)}
+.clrc b{display:block;font-size:12px;font-weight:700;color:#74839c;letter-spacing:.2px}
+.clrc span{display:inline-block;font-size:21px;font-weight:900;color:#2457e6;margin-top:4px;line-height:1.05}
+.clrc em{font-style:normal;font-size:11px;color:#8391a8;margin-left:2px}
+html.night .clrc{background:#18202f;border-color:#26324a}
+html.night .clrc b,html.night .clrc em{color:#8b9ab2}
+html.night .clrc span{color:#7fb0ff}
+.clsec{display:flex;align-items:center;margin:18px 2px 9px;font-size:14.5px;font-weight:900;color:#1b2740;letter-spacing:.3px}
+.clsec em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;color:#7b89a0}
+.clsec i{display:inline-block;width:4px;height:17px;border-radius:3px;background:linear-gradient(#4f7bff,#22c9ac);margin-right:8px}
+html.night .clsec{color:#e8eefc}
+html.night .clsec em{color:#8b9ab2}
+.pkgs{margin:2px 0 6px}
+.pkg{display:flex;align-items:center;border:1.5px solid #e1e8f4;border-radius:15px;padding:11px 12px;margin:8px 0;background:#fff;cursor:pointer;transition:border-color .18s,background .18s,transform .12s;-webkit-tap-highlight-color:transparent}
+.pkg:active{transform:scale(.985)}
+.pkg input{width:19px;height:19px;margin:0 11px 0 0;accent-color:#2b62ff;flex:0 0 auto}
+.pkg span{flex:1;min-width:0}
+.pkg b{display:block;font-size:14.5px;font-weight:800;color:#1b2740;line-height:1.25}
+.pkg em{display:block;font-style:normal;font-size:11.5px;color:#7b89a0;line-height:1.55;margin-top:3px}
+.pkg i{font-style:normal;font-size:12px;font-weight:800;color:#4f7bff;flex:0 0 auto;margin-left:8px}
+.pkg.on{border-color:#9dbcff;background:#f3f7ff;box-shadow:0 6px 16px -14px rgba(43,98,255,.8)}
+.pkg.on b{color:#1f4fd8}
+html.night .pkg{background:#18202f;border-color:#283650}
+html.night .pkg b{color:#e8eefc}
+html.night .pkg em{color:#8b9ab2}
+html.night .pkg i{color:#8db8ff}
+html.night .pkg.on{background:#1c2a45;border-color:#3a5f9e}
+html.night .pkg.on b{color:#a9c8ff}
+.pkgtip{font-size:11.5px;line-height:1.7;color:#7b89a0;margin:2px 0 10px}
+.pkgtip b{color:#2b62ff}
+html.night .pkgtip{color:#8b9ab2}
+.offbar{height:9px;border-radius:99px;background:#eef2f9;overflow:hidden;margin:12px 0 7px}
+.offfill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4f7bff,#22c9ac);transition:width .25s}
+.offstat{font-size:12.5px;line-height:1.65;color:#5f7088}
+.offstat b{color:#2457e6}
+.offextra{font-size:11.5px;line-height:1.65;color:#8492a8;margin-top:4px}
+.offact{display:flex;gap:8px;margin-top:12px}
+.offact button{flex:1;height:45px;border:0;border-radius:14px;font-family:inherit;font-size:14.5px;font-weight:800}
+.offact .pri{background:linear-gradient(135deg,#2b62ff,#4b8dff);color:#fff;box-shadow:0 10px 22px -12px rgba(43,98,255,.8)}
+.offact .pri[disabled]{background:#dfe7f4;color:#8e9bb0;box-shadow:none}
+.offact .warn{background:#fff2ef;color:#c05244;font-size:13px;flex:0 0 92px}
+html.night .offbar{background:#22304a}
+html.night .offstat{color:#a9bbd0}
+html.night .offstat b{color:#8db8ff}
+html.night .offextra{color:#6d7f95}
+html.night .offact .pri[disabled]{background:#26324a;color:#7d8da4}
+html.night .offact .warn{background:#3a2326;color:#e28b86}
 .fbchips{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px 8px}
 .fbch{padding:8px 13px;margin:4px;border-radius:999px;background:#eef3fa;color:#5d6f85;font-size:13.5px;
   border:1px solid transparent;line-height:1.2}
@@ -3542,8 +3588,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
       <button class="ditem" id="dkCUp" type="button"><i class="dkico">&#9729;</i><span>备份到云端</span></button>
       <button class="ditem" id="dkCDn" type="button"><i class="dkico">&#8635;</i><span>从云端恢复</span></button>
       <div class="dgrp">工具</div>
-      <button class="ditem" id="dkCloud" type="button"><i class="dkico">&#9729;</i><span>云端资料库</span><em class="dktag" id="dkCloudTag">同步</em></button>
-      <button class="ditem" id="dkOff" type="button"><i class="dkico">&#10515;</i><span>离线包</span><em class="dktag" id="dkOffTag">检查</em></button>
+      <button class="ditem" id="dkCloud" type="button"><i class="dkico">&#9729;</i><span>云端数据库</span><em class="dktag" id="dkCloudTag">同步</em></button>
       <button class="ditem" id="dkLock" type="button"><i class="dkico">&#128274;</i><span>锁屏</span></button>
       <button class="ditem" id="dkFb" type="button"><i class="dkico">&#128172;</i><span>使用反馈</span><em class="dktag" id="dkFbTag">写</em></button>
       <button class="ditem upOff" id="dkRF" type="button" disabled><i class="dkico">&#8635;</i><span>更新</span><em class="dktag" id="dkRFTag">已最新</em></button>
@@ -3656,20 +3701,43 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
   </div></div>
 </section>
 
-<!-- ================= v52 云端资料库 ================= -->
+<!-- ================= v68 云端数据库：题库 + 音源 + 图源 + 离线包 ================= -->
 <section class="screen" id="clPage">
   <div class="bar"><div class="r">
     <button class="back" id="clBack">&#8249; 返回</button>
-    <div class="ttl">云端资料库</div>
+    <div class="ttl">云端数据库</div>
     <div style="width:74px"></div>
   </div></div>
   <div class="scroll"><div class="wrap">
-    <div class="clhero"><div class="clbig" id="clBig">题库 · 资料</div>
-      <div class="clsub">题库和学习资料整库挂在云端，网页端只带一份基础库，联网自动补齐</div></div>
+    <div class="clhero"><div class="clbig" id="clBig">题库 · 语音 · 图库</div>
+      <div class="clsub">题库、音源、图源统一挂在云端数据库；联网自动补齐，离线只存你勾选的包。</div></div>
+    <div class="clres">
+      <div class="clrc"><b>云端题库</b><span id="clQn">—</span><em>道</em></div>
+      <div class="clrc"><b>云端语音</b><span id="clAudN">—</span><em>条</em></div>
+      <div class="clrc"><b>云端图库</b><span id="clImgN">—</span><em>张</em></div>
+    </div>
+    <div class="clsec"><i></i>离线内容<em>只存勾选的包</em></div>
+    <div class="card">
+      <div class="pkgs" id="offPkgs">
+        <label class="pkg on" data-pkg="base"><input type="checkbox" id="pkgBase" checked><span><b>基础包</b><em>页面外壳 + 基础题库 + 常用数据，断网能打开</em></span><i>9.6 MB</i></label>
+        <label class="pkg on" data-pkg="aud"><input type="checkbox" id="pkgAud" checked><span><b>语音包</b><em>题干、选项、老师讲解和朗读碎片</em></span><i>225 MB</i></label>
+        <label class="pkg" data-pkg="img"><input type="checkbox" id="pkgImg"><span><b>图库包</b><em>专项训练、钟表、游戏图标和教材插图</em></span><i>28.4 MB</i></label>
+        <label class="pkg" data-pkg="full"><input type="checkbox" id="pkgFull"><span><b>全量题库</b><em>全量版、离线版和练习册页面</em></span><i>11.4 MB</i></label>
+      </div>
+      <div class="pkgtip">不勾的包就<b>不离线</b>，联网时照常在线用；勾了才会存进这台设备。基础包可取消，取消后只保留已经缓存的页面。</div>
+      <div id="offSub">选好后点下面下载。手机建议连 WiFi。</div>
+      <div class="offbar" id="offBar"><div class="offfill" id="offFill"></div></div>
+      <div class="offstat" id="offStat">正在检查…</div>
+      <div class="offextra" id="offExtra"></div>
+      <div class="offact">
+        <button id="offGo" class="pri" type="button">下载所选</button>
+        <button id="offClr" class="warn" type="button">清理</button>
+      </div>
+    </div>
     <div class="card"><div class="clbody" id="clBody"><div class="clr"><b>状态</b><span>读取中…</span></div></div></div>
-    <button class="fbsend" id="clGo" type="button">立即同步云端</button>
-    <div class="fbtip" style="margin-top:12px">网页版：本机只带基础题库和几课教材，够断网练；联网后自动把整库拉下来，拉过一次就存在这台设备上，下次没网也能用完整题库。<br>
-      APK / 华为 / iOS 版：包里自带全量题库和学习资料，联网只补后来新增的题，不重复下载。</div>
+    <button class="fbsend" id="clGo" type="button">同步云端题库</button>
+
+    <div class="fbtip" style="margin-top:12px">云端数据库只存一份源：题库、语音、图片都在这里；设备上存哪些，由上面的勾选决定。换设备重新勾一次即可。</div>
     <div style="height:16px"></div>
   </div></div>
 </section>
@@ -4562,6 +4630,23 @@ function clTime(t){
   m = d.getMinutes();
   return h + ':' + (m < 10 ? '0' : '') + m;
 }
+var CP = null;
+function clBigPaint(){
+  var a = CP && CP.aud ? CP.aud.count : '—';
+  var im = CP && CP.img ? CP.img.count : '—';
+  if (el('clQn')) el('clQn').innerHTML = CL.qn || '—';
+  if (el('clAudN')) el('clAudN').innerHTML = a;
+  if (el('clImgN')) el('clImgN').innerHTML = im;
+  if (el('clBig')) el('clBig').innerHTML = '题库 ' + (CL.qn || '—') + ' 道 · 语音 ' + a + ' 条 · 图库 ' + im + ' 张';
+}
+function clPkgPaint(){
+  if (CP){ clBigPaint(); return; }
+  try{
+    fetch('cloud_pkgs.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      CP = j; clBigPaint();
+    })['catch'](function(){ clBigPaint(); });
+  }catch(e){ clBigPaint(); }
+}
 function clPaint(){
   var tag = '同步', stTxt = '', errTxt = '';
   if (CL.st === 1) tag = '同步中';
@@ -4590,7 +4675,7 @@ function clPaint(){
       '<div class="clr"><b>状态</b><span>' + tag + '</span></div>' +
       '<div class="cltip">' + stTxt + '</div>';
   }
-  if (el('clBig')) el('clBig').innerHTML = '题库 ' + CL.qn + ' 道 · 资料 ' + CL.ln + ' 课';
+  clBigPaint();
 }
 function clHome(){
   /* 云端同步完，首页那行「题库 N 道」要跟着变，不然还停在基础库的条数 */
@@ -4649,6 +4734,8 @@ function clSync(force){
 function clOpen(){
   clCount();
   clPaint();
+  clPkgPaint();
+  try{ if (window.CY_OFFLINE && window.CY_OFFLINE.refresh) window.CY_OFFLINE.refresh(); }catch(e){ }
   show('clPage');
   scrollTop('clPage');
 }
@@ -4675,8 +4762,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v67';
-var APP_BUILD = 202612102330;
+var APP_VER = 'v68';
+var APP_BUILD = 202612111800;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -11448,7 +11535,6 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
       <button class="ditem" id="dkCDn" type="button"><i class="dkico">&#8635;</i><span>从云端恢复</span></button>
       <div class="dgrp">工具</div>
       <button class="ditem" id="dkCloud" type="button"><i class="dkico">&#9729;</i><span>云端资料库</span><em class="dktag" id="dkCloudTag">同步</em></button>
-      <button class="ditem" id="dkOff" type="button"><i class="dkico">&#10515;</i><span>离线包</span><em class="dktag" id="dkOffTag">检查</em></button>
       <button class="ditem" id="dkLock" type="button"><i class="dkico">&#128274;</i><span>锁屏</span></button>
       <button class="ditem" id="dkFb" type="button"><i class="dkico">&#128172;</i><span>使用反馈</span><em class="dktag" id="dkFbTag">写</em></button>
       <button class="ditem upOff" id="dkRF" type="button" disabled><i class="dkico">&#8635;</i><span>更新</span><em class="dktag" id="dkRFTag">已最新</em></button>
@@ -12467,6 +12553,23 @@ function clTime(t){
   m = d.getMinutes();
   return h + ':' + (m < 10 ? '0' : '') + m;
 }
+var CP = null;
+function clBigPaint(){
+  var a = CP && CP.aud ? CP.aud.count : '—';
+  var im = CP && CP.img ? CP.img.count : '—';
+  if (el('clQn')) el('clQn').innerHTML = CL.qn || '—';
+  if (el('clAudN')) el('clAudN').innerHTML = a;
+  if (el('clImgN')) el('clImgN').innerHTML = im;
+  if (el('clBig')) el('clBig').innerHTML = '题库 ' + (CL.qn || '—') + ' 道 · 语音 ' + a + ' 条 · 图库 ' + im + ' 张';
+}
+function clPkgPaint(){
+  if (CP){ clBigPaint(); return; }
+  try{
+    fetch('cloud_pkgs.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      CP = j; clBigPaint();
+    })['catch'](function(){ clBigPaint(); });
+  }catch(e){ clBigPaint(); }
+}
 function clPaint(){
   var tag = '同步', stTxt = '', errTxt = '';
   if (CL.st === 1) tag = '同步中';
@@ -12495,7 +12598,7 @@ function clPaint(){
       '<div class="clr"><b>状态</b><span>' + tag + '</span></div>' +
       '<div class="cltip">' + stTxt + '</div>';
   }
-  if (el('clBig')) el('clBig').innerHTML = '题库 ' + CL.qn + ' 道 · 资料 ' + CL.ln + ' 课';
+  clBigPaint();
 }
 function clHome(){
   /* 云端同步完，首页那行「题库 N 道」要跟着变，不然还停在基础库的条数 */
@@ -12554,6 +12657,8 @@ function clSync(force){
 function clOpen(){
   clCount();
   clPaint();
+  clPkgPaint();
+  try{ if (window.CY_OFFLINE && window.CY_OFFLINE.refresh) window.CY_OFFLINE.refresh(); }catch(e){ }
   show('clPage');
   scrollTop('clPage');
 }
@@ -12580,8 +12685,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v67';
-var APP_BUILD = 202612102330;
+var APP_VER = 'v68';
+var APP_BUILD = 202612111800;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -16909,7 +17014,6 @@ function bind(){
   dockDo('dkCUp', cloudSave);
   dockDo('dkCDn', cloudLoad);
   /* v41：离线包收进悬浮菜单，页面右上角那个「离线」圆球撤掉（它正好压在夜间月亮上） */
-  dockDo('dkOff', function(){ if (window.CY_OFFLINE && window.CY_OFFLINE.open) window.CY_OFFLINE.open(); });
   if (el('hNight')) el('hNight').onclick = function(){ themeToggle(); };
 
   /* v41：回到顶部。只认当前显示那一屏的滚动容器，滚过一屏多一点才冒出来 */
@@ -23901,29 +24005,29 @@ html.night #offAct button.gray{background:#22304d;color:#b9c9dd}
 html.night #offAct button.warn{background:#3a2326;color:#e28b86}
 html.night #offClose{color:#6d7f95}
 </style>
-<button id="offFab" type="button" title="离线包">离线</button>
-<div id="offMask"><div id="offBox">
-  <h3>离线包</h3>
-  <div id="offSub">把语音和题库存进这台设备。下载完，断网、关机、没信号都能照常答题和听语音。</div>
-  <div id="offBar"><div id="offFill"></div></div>
-  <div id="offStat">正在检查…</div>
-  <div id="offExtra"></div>
-  <div id="offAct">
-    <button id="offGo" class="pri" type="button">下载全部</button>
-    <button id="offClr" class="warn" type="button">清理</button>
-  </div>
-  <div id="offClose">关掉</div>
-</div></div>
 <script>
 (function () {
   var CACHE = 'cy-aud-v1';
-  var MAN = null, TOTAL = 0, BYTES = 0;
+  var DATA = null, CUR = [], TOTAL = 0, BYTES = 0;
   var done = 0, doneBytes = 0;
-  var idx = 0, inflight = 0, paused = 0, busy = 0;
+  var idx = 0, inflight = 0, paused = 0, busy = 0, failRun = 0;
   var MODE = 'web';   /* web | builtin | bad */
 
   function $(id) { return document.getElementById(id); }
   function mb(n) { return (Math.round(n / 104857.6) / 10) + ' MB'; }
+
+  /* 选哪些包离线：base=基础包、aud=语音包、img=图库包、full=全量题库 */
+  var P = { base: 1, aud: 1, img: 0, full: 0 };
+  try {
+    var sv = JSON.parse(localStorage.getItem('cy_pkg_sel') || '{}');
+    if (sv && typeof sv === 'object') {
+      if (typeof sv.base === 'boolean') P.base = sv.base ? 1 : 0;
+      if (typeof sv.aud === 'boolean') P.aud = sv.aud ? 1 : 0;
+      if (typeof sv.img === 'boolean') P.img = sv.img ? 1 : 0;
+      if (typeof sv.full === 'boolean') P.full = sv.full ? 1 : 0;
+    }
+  } catch (e0) { }
+  function saveP() { try { localStorage.setItem('cy_pkg_sel', JSON.stringify(P)); } catch (e) { } }
 
   /* 先判环境。判错的代价很大：APK 里误判成「不能离线」，孩子端就少一个入口 */
   try {
@@ -23932,75 +24036,19 @@ html.night #offClose{color:#6d7f95}
     var pt = location.port || '';
     var swOk = !!navigator.serviceWorker;
     var svc = '';
-    try { if (typeof SVC === 'string') svc = SVC; } catch (e0) { }
+    try { if (typeof SVC === 'string') svc = SVC; } catch (e1) { }
     if (pr === 'file:' || pt === '8099' || pt === '8090') MODE = 'builtin';
-    /* APK 换过端口也一样算：只要页面识别到内置服务地址（SVC），资源就在设备里 */
     else if ((hn === '127.0.0.1' || hn === 'localhost') && svc) MODE = 'builtin';
     else if ((pr === 'https:' || hn === 'localhost' || hn === '127.0.0.1') && swOk && window.caches) MODE = 'web';
     else MODE = 'bad';
   } catch (e) { MODE = 'bad'; }
 
-  function paint() {
-    var pct = TOTAL ? Math.floor(done / TOTAL * 100) : 0;
-    var f = $('offFill'); if (f) f.style.width = pct + '%';
-    var s = $('offStat');
-    if (s) {
-      if (MODE === 'builtin') {
-        s.innerHTML = '语音和题目本来就在这台设备里，<b>断网直接能用</b>，不用再下载。';
-      } else if (MODE === 'bad') {
-        s.innerHTML = USE_IDB
-          ? '这个页面在 iPhone 上没用 Safari 的安全通道打开。请用 <b>Safari</b> 访问 <b>cby663700.github.io/chengya-xuetang/student.html</b>，再点分享 →「添加到主屏幕」。'
-          : '这个地址下不了离线包。用 Chrome / Edge / Safari 打开 <b>cby663700.github.io/chengya-xuetang/student.html</b> 就能下。';
-      } else if (!TOTAL) {
-        s.innerHTML = '正在读清单…';
-      } else {
-        s.innerHTML = '已离线 <b>' + done + '</b> / ' + TOTAL + ' 个语音文件 · ' + mb(doneBytes) + ' / ' + mb(BYTES);
-      }
-    }
-    var fab = $('offFab');
-    if (fab) {
-      if (MODE === 'builtin') { fab.className = 'full'; fab.innerHTML = '已离线'; }
-      else if (TOTAL && done >= TOTAL) { fab.className = 'full'; fab.innerHTML = '已离线'; }
-      else if (done > 0) { fab.className = 'part'; fab.innerHTML = pct + '%'; }
-      else { fab.className = ''; fab.innerHTML = '离线'; }
-    }
-    var g = $('offGo');
-    if (g) {
-      if (MODE === 'builtin') { g.disabled = true; g.innerHTML = '本机已离线'; }
-      else if (MODE === 'bad') { g.disabled = true; g.innerHTML = '用不了'; }
-      else if (TOTAL && done >= TOTAL) { g.disabled = true; g.innerHTML = '已全部离线'; }
-      else if (busy && !paused) { g.disabled = false; g.innerHTML = '暂停'; }
-      else if (busy && paused) { g.disabled = false; g.innerHTML = '继续下载'; }
-      else { g.disabled = false; g.innerHTML = done > 0 ? '继续下载' : '下载全部'; }
-    }
-    var clr = $('offClr');
-    if (clr) clr.style.display = (MODE === 'web') ? '' : 'none';
-    /* 悬浮菜单那一项上的小徽标，合上菜单也知道离线包是什么状态 */
-    var tag = $('dkOffTag');
-    if (tag) {
-      if (MODE === 'builtin') { tag.className = 'dktag ok'; tag.innerHTML = '本机'; }
-      else if (MODE === 'bad') { tag.className = 'dktag warn'; tag.innerHTML = '换浏览器'; }
-      else if (TOTAL && done >= TOTAL) { tag.className = 'dktag ok'; tag.innerHTML = '已离线'; }
-      else if (done > 0) { tag.className = 'dktag warn'; tag.innerHTML = (pct < 1 ? '&lt;1' : pct) + '%'; }
-      else if (TOTAL) { tag.className = 'dktag'; tag.innerHTML = '未下载'; }
-      else { tag.className = 'dktag'; tag.innerHTML = '检查'; }
-    }
-    var ex = $('offExtra');
-    if (ex && MODE === 'web') {
-      var head = !TOTAL ? '正在读清单…' : ('共 ' + mb(BYTES) + (LOWQ ? '（这台设备空间有限，已自动改成只存最常用的朗读，约 8 MB）' : '。下载时可以正常用，不会卡。手机建议连 WiFi。'));
-      if (USE_IDB) head = '这台 iPhone 存进本机音频库，共 ' + mb(BYTES) + '。请先用 Safari 的「分享 → 添加到主屏幕」，再从桌面图标打开。' +
-        (LOWQ ? '本机空间有限，已自动只存最常用的朗读。' : '');
-      ex.innerHTML = head + '<br><span style="opacity:.72">自检：' + checkLine() + '</span>';
-    }
-  }
-
   var USE_IDB = false;
   try { USE_IDB = (typeof IS_IOS !== 'undefined') && !!IS_IOS; } catch (e7) { USE_IDB = false; }
 
-  /* v44：把「为什么这台机器存不下」变成看得见的三行字，别再只留一句「不行」 */
   var SELF = { sw: '', cache: '', idb: '无', quota: 0, usage: 0 };
-  var LOWQ = 0;      /* 1 = 设备空间不够，自动只存最常用的朗读碎片 */
-  var failRun = 0;   /* 连续写入失败次数，攒够就停下来别再空转 */
+  var LOWQ = 0;
+
   function selfcheck(cb) {
     try { SELF.sw = (navigator.serviceWorker && navigator.serviceWorker.controller) ? '已接住' : '下次打开生效'; } catch (e) { SELF.sw = '没有'; }
     SELF.cache = window.caches ? '有' : '无';
@@ -24018,98 +24066,168 @@ html.night #offClose{color:#6d7f95}
     return s;
   }
 
-  function countExisting() {
-    if (!MAN) { paint(); return; }
-    if (MODE !== 'web') { paint(); return; }
-    if (busy) return;   /* 下载中由 pump 自己逐条统计，这里不能回写，否则数字会翻倍 */
-    if (USE_IDB) {
-      var i = 0, d = 0, b = 0, left = 0, k;
-      function one() {
-        if (i >= MAN.files.length) { left--; if (left === 0) { if (!busy) { done = d; doneBytes = b; } paint(); } return; }
-        var f = MAN.files[i++];
-        cydbHas(f.p, function (has) {
-          if (has) { d++; b += f.s; }
-          one();
-        });
+  function pk(k) { return DATA && DATA[k] ? DATA[k] : null; }
+  function applyPkg() {
+    var keys = [], seen = {}, out = [], i, k, fs, f, b = 0;
+    for (k in P) { if (P[k]) keys.push(k); }
+    for (i = 0; i < keys.length; i++) {
+      var p = pk(keys[i]); if (!p || !p.files) continue;
+      fs = p.files;
+      for (var j = 0; j < fs.length; j++) {
+        f = fs[j];
+        if (!f || !f.p || seen[f.p]) continue;
+        seen[f.p] = 1; out.push(f); b += f.s || 0;
       }
-      left = 6;
-      for (k = 0; k < 6; k++) { one(); }
-      return;
     }
-    if (!window.caches) { paint(); return; }
-    caches.open(CACHE).then(function (c) {
-      var i = 0, d = 0, b = 0, left = 0, k;
-      function one() {
-        if (i >= MAN.files.length) { left--; if (left === 0) { if (!busy) { done = d; doneBytes = b; } paint(); } return; }
-        var f = MAN.files[i++];
-        c.match(f.p).then(function (hit) {
-          if (hit) { d++; b += f.s; }
-        }).catch(function () { }).then(one);
-      }
-      left = 16;
-      for (k = 0; k < 16; k++) { one(); }
-    });
+    CUR = out; TOTAL = out.length; BYTES = b;
+    if (!busy) { done = 0; doneBytes = 0; }
+    idx = 0;
   }
 
-  function finish() {
-    busy = 0; inflight = 0; idx = 0;
-    paint();
+  function isMp3(p) { return /\.mp3(\?|$)/i.test(String(p || '')); }
+  function cacheOne(f, cb) {
+    if (USE_IDB && isMp3(f.p)) {
+      fetch(f.p, { credentials: 'same-origin' }).then(function (r) {
+        if (!r || !r.ok) throw 0;
+        return r.blob();
+      }).then(function (bl) {
+        cydbPut(f.p, bl, function (ok) { cb(!!ok, f.s || 0); });
+      })['catch'](function () { cb(false, 0); });
+      return;
+    }
+    caches.open(CACHE).then(function (c) {
+      return c.match(f.p).then(function (hit) {
+        if (hit) { cb(true, f.s || 0); return null; }
+        return fetch(f.p, { credentials: 'same-origin' }).then(function (r) {
+          if (!r || !r.ok) throw 0;
+          return c.put(f.p, r).then(function () { cb(true, f.s || 0); });
+        });
+      });
+    })['catch'](function () { cb(false, 0); });
   }
+  function hasOne(f, cb) {
+    if (USE_IDB && isMp3(f.p)) { cydbHas(f.p, function (ok) { cb(!!ok); }); return; }
+    caches.open(CACHE).then(function (c) {
+      return c.match(f.p).then(function (hit) { cb(!!hit); });
+    })['catch'](function () { cb(false); });
+  }
+
+  function countExisting() {
+    if (!DATA || MODE !== 'web' || busy || !CUR.length) { paint(); return; }
+    var i = 0, d = 0, b = 0, left = 0, k;
+    function one() {
+      if (i >= CUR.length) {
+        left--;
+        if (left === 0 && !busy) { done = d; doneBytes = b; paint(); }
+        return;
+      }
+      var f = CUR[i++];
+      hasOne(f, function (has) { if (has) { d++; b += f.s || 0; } one(); });
+    }
+    left = 12;
+    for (k = 0; k < 12; k++) { one(); }
+  }
+
+  function paint() {
+    var pct = TOTAL ? Math.floor(done / TOTAL * 100) : 0;
+    var f = $('offFill'); if (f) f.style.width = pct + '%';
+
+    var box = { base: 'pkgBase', aud: 'pkgAud', img: 'pkgImg', full: 'pkgFull' };
+    for (var k in box) {
+      if (!box.hasOwnProperty(k)) continue;
+      var b0 = $(box[k]); if (b0) b0.checked = !!P[k];
+      var lb = b0 && b0.parentNode; if (lb) {
+        lb.className = 'pkg' + (P[k] ? ' on' : '');
+        var sz = lb.querySelector('i'); if (sz && DATA && DATA[k]) sz.innerHTML = (DATA[k].mb || 0) + ' MB';
+      }
+    }
+
+    var names = [];
+    if (P.base) names.push('基础包');
+    if (P.aud) names.push('语音包');
+    if (P.img) names.push('图库包');
+    if (P.full) names.push('全量题库');
+    var sub = $('offSub');
+    if (sub) {
+      sub.innerHTML = MODE === 'web'
+        ? ('已选 <b>' + (names.length ? names.join(' + ') + '，共 ' + mb(BYTES) : '0 个包') + '</b>。只下载勾选的，没勾的联网在线用。')
+        : '这台设备已经内置资源，下面的勾选只影响网页端。';
+    }
+
+    var s = $('offStat');
+    if (s) {
+      if (MODE === 'builtin') s.innerHTML = '语音、图片和题目本来就在这台设备里，<b>断网直接能用</b>。';
+      else if (MODE === 'bad') s.innerHTML = USE_IDB
+        ? '这个页面在 iPhone 上没用 Safari 的安全通道打开。请用 <b>Safari</b> 访问 <b>cby663700.github.io/chengya-xuetang/student.html</b>，再点分享 →「添加到主屏幕」。'
+        : '这个地址下不了离线内容。用 Chrome / Edge / Safari 打开 <b>cby663700.github.io/chengya-xuetang/student.html</b> 就能下。';
+      else if (!DATA) s.innerHTML = '正在读云端数据库清单…';
+      else if (!TOTAL) s.innerHTML = '还没勾选要离线的包。勾一个再下载。';
+      else if (busy && paused) s.innerHTML = '已暂停 · 已存 <b>' + done + '</b> / ' + TOTAL + ' 个文件';
+      else if (busy) s.innerHTML = '正在存 · 已存 <b>' + done + '</b> / ' + TOTAL + ' 个文件 · ' + mb(doneBytes) + ' / ' + mb(BYTES);
+      else if (done >= TOTAL) s.innerHTML = '所选包已全部离线 · <b>' + TOTAL + '</b> 个文件 · ' + mb(BYTES);
+      else s.innerHTML = '已离线 <b>' + done + '</b> / ' + TOTAL + ' 个文件 · ' + mb(doneBytes) + ' / ' + mb(BYTES);
+    }
+
+    var fab = $('offFab');
+    if (fab) {
+      if (MODE === 'builtin' || (TOTAL && done >= TOTAL)) { fab.className = 'full'; fab.innerHTML = '已离线'; }
+      else if (done > 0) { fab.className = 'part'; fab.innerHTML = pct + '%'; }
+      else { fab.className = ''; fab.innerHTML = '离线'; }
+    }
+
+    var g = $('offGo');
+    if (g) {
+      if (MODE === 'builtin') { g.disabled = true; g.innerHTML = '本机已内置'; }
+      else if (MODE === 'bad') { g.disabled = true; g.innerHTML = '用不了'; }
+      else if (!TOTAL) { g.disabled = true; g.innerHTML = '先勾选包'; }
+      else if (done >= TOTAL) { g.disabled = true; g.innerHTML = '已全部离线'; }
+      else if (busy && !paused) { g.disabled = false; g.innerHTML = '暂停'; }
+      else if (busy && paused) { g.disabled = false; g.innerHTML = '继续下载'; }
+      else { g.disabled = false; g.innerHTML = done > 0 ? '继续下载所选' : '下载所选'; }
+    }
+    var clr = $('offClr');
+    if (clr) clr.style.display = (MODE === 'web') ? '' : 'none';
+
+    var tag = $('dkOffTag');
+    if (tag) {
+      if (MODE === 'builtin') { tag.className = 'dktag ok'; tag.innerHTML = '本机'; }
+      else if (MODE === 'bad') { tag.className = 'dktag warn'; tag.innerHTML = '换浏览器'; }
+      else if (TOTAL && done >= TOTAL) { tag.className = 'dktag ok'; tag.innerHTML = '已离线'; }
+      else if (done > 0) { tag.className = 'dktag warn'; tag.innerHTML = (pct < 1 ? '&lt;1' : pct) + '%'; }
+      else if (TOTAL) { tag.className = 'dktag'; tag.innerHTML = '未下载'; }
+      else { tag.className = 'dktag'; tag.innerHTML = '检查'; }
+    }
+
+    var ex = $('offExtra');
+    if (ex && MODE === 'web') {
+      var head = !DATA ? '正在读清单…' : (mb(BYTES) + (LOWQ ? '（这台设备空间有限，语音自动只留最常用的碎片）' : '。下载时可以正常用，不会卡。手机建议连 WiFi。'));
+      ex.innerHTML = head + '<br><span style="opacity:.72">自检：' + checkLine() + '</span>';
+    }
+  }
+
+  function finish() { busy = 0; paused = 0; inflight = 0; idx = 0; paint(); }
 
   function pump() {
-    if (!MAN || paused) return;
-    if (idx >= MAN.files.length) {
-      if (inflight === 0) { finish(); }
-      return;
-    }
-    while (inflight < 12 && idx < MAN.files.length) {
-      var f = MAN.files[idx++];
-      inflight++;
+    if (!DATA || !TOTAL || paused || !busy) return;
+    while (inflight < 8 && idx < CUR.length) {
       (function (f) {
-        if (USE_IDB) {
-          fetch(f.p, { credentials: 'same-origin' }).then(function (r) {
-            if (!r || !r.ok) throw 0;
-            return r.blob();
-          }).then(function (bl) {
-            cydbPut(f.p, bl, function (ok) {
-              if (ok) { done++; doneBytes += f.s; failRun = 0; }
-              else {
-                failRun++;
-                if (failRun >= 12 && !paused) {
-                  paused = 1; busy = 0; inflight = 0; idx = MAN.files.length;
-                  var s1 = $('offStat');
-                  if (s1) s1.innerHTML = '写到第 <b>' + done + '</b> 个就写不进去了，本机存储可能满了。先清理，或把手机腾点空间再点继续。';
-                  paint(); return;
-                }
-              }
-              inflight--;
-              if (done % 6 === 0) paint();
-              pump();
-            });
-          })['catch'](function () {
-            inflight--;
-            pump();
-          });
-          return;
-        }
-        var c;
-        caches.open(CACHE).then(function (cc) {
-          c = cc;
-          return c.match(f.p);
-        }).then(function (hit) {
-          if (hit) { done++; doneBytes += f.s; return null; }
-          return fetch(f.p, { credentials: 'same-origin' }).then(function (r) {
-            if (r && r.ok) {
-              return c.put(f.p, r).then(function () { done++; doneBytes += f.s; });
-            }
-            return null;
-          });
-        }).catch(function () { }).then(function () {
+        inflight++;
+        cacheOne(f, function (ok, sz) {
           inflight--;
+          if (ok) { done++; doneBytes += sz; failRun = 0; }
+          else {
+            failRun++;
+            if (failRun >= 16) {
+              paused = 1; busy = 0; inflight = 0; idx = CUR.length;
+              var s1 = $('offStat');
+              if (s1) s1.innerHTML = '连续 ' + failRun + ' 个文件没存进去，本机存储可能满了。清理一点空间，或取消图库包再继续。';
+              paint(); return;
+            }
+          }
           if (done % 12 === 0) paint();
-          pump();
+          if (idx >= CUR.length && inflight === 0) finish(); else pump();
         });
-      })(f);
+      })(CUR[idx++]);
     }
     paint();
   }
@@ -24117,11 +24235,11 @@ html.night #offClose{color:#6d7f95}
   function start() {
     if (MODE === 'builtin') { paint(); return; }
     if (MODE === 'bad') { paint(); return; }
-    if (!MAN) { loadManifest(start); return; }
-    if (TOTAL && done >= TOTAL) return;
+    if (!DATA) { loadManifest(start); return; }
+    if (!TOTAL) { paint(); return; }
+    if (done >= TOTAL) return;
     if (busy) { paused = paused ? 0 : 1; paint(); if (!paused) pump(); return; }
     busy = 1; paused = 0;
-    if (!idx) { idx = 0; }
     if (window.navigator.storage && window.navigator.storage.persist) {
       try { window.navigator.storage.persist(); } catch (e) { }
     }
@@ -24131,75 +24249,73 @@ html.night #offClose{color:#6d7f95}
 
   function loadManifest(cb) {
     if (MODE !== 'web') { paint(); if (cb) cb(); return; }
-    function grab() {
+    function doneLoad(j) {
+      DATA = j || null;
+      if (LOWQ && DATA && DATA.aud && DATA.aud.files) {
+        var ff = DATA.aud.files.filter(function (f) {
+          return f.p.indexOf('aud16/clip/') === 0 || f.p.indexOf('aud/') === 0;
+        });
+        var bb = 0, i;
+        for (i = 0; i < ff.length; i++) bb += ff[i].s || 0;
+        DATA.aud.files = ff; DATA.aud.count = ff.length; DATA.aud.bytes = bb;
+        DATA.aud.mb = Math.round(bb / 104857.6) / 10;
+      }
+      applyPkg(); paint(); countExisting(); selfcheck(paint);
+      if (cb) cb();
+    }
+    fetch('cloud_pkgs.json', { cache: 'no-store' }).then(function (r) {
+      return r.json();
+    }).then(doneLoad)['catch'](function () {
+      /* 旧清单兜底：至少语音包还能用 */
       fetch('aud_manifest.json', { cache: 'no-store' }).then(function (r) {
         return r.json();
       }).then(function (j) {
-        /* 空间不够就别硬塞 147MB：只留 aud16/clip 与 aud 下最常用的那批 */
-        if (LOWQ) {
-          var ff = (j.files || []).filter(function (f) {
-            return f.p.indexOf('aud16/clip/') === 0 || f.p.indexOf('aud/') === 0;
-          });
-          var bb = 0, i;
-          for (i = 0; i < ff.length; i++) bb += ff[i].s;
-          j = { files: ff, total: ff.length, bytes: bb };
-        }
-        MAN = j; TOTAL = j.total || (j.files || []).length; BYTES = j.bytes || 0;
-        paint();
-        countExisting();
-        selfcheck(paint);
-        if (cb) cb();
-      }).catch(function () {
+        doneLoad({ base: { count: 0, bytes: 0, files: [] }, aud: { count: j.total || 0, bytes: j.bytes || 0, files: j.files || [] }, img: { count: 0, bytes: 0, files: [] }, full: { count: 0, bytes: 0, files: [] } });
+      })['catch'](function () {
         var s = $('offStat');
         if (s) s.innerHTML = '清单没读到。先联网打开一次这个页面。';
         paint();
       });
-    }
-    if (navigator.storage && navigator.storage.estimate) {
-      navigator.storage.estimate().then(function (st) {
-        SELF.quota = st.quota || 0; SELF.usage = st.usage || 0;
-        if (SELF.quota && SELF.quota < 268435456) LOWQ = 1;
-        grab();
-      })['catch'](grab);
-      return;
-    }
-    grab();
+    });
   }
 
   function clearAll() {
     if (MODE !== 'web') return;
-    if (!confirm('清掉已经下载的 ' + mb(doneBytes) + ' 离线语音？清完断网就听不了语音了，联网可以重新下载。')) return;
+    if (!confirm('清掉已经下载的 ' + mb(doneBytes) + ' 离线内容？清完断网就听不了语音、看不到图，联网可以重新下载。')) return;
     paused = 1; busy = 0; idx = 0; inflight = 0;
-    if (USE_IDB) {
-      if (typeof cydbClear !== 'function') { paused = 0; return; }
+    if (USE_IDB && typeof cydbClear === 'function') {
       cydbClear(function () { done = 0; doneBytes = 0; paused = 0; paint(); });
-      return;
     }
-    if (!window.caches) { paused = 0; return; }
-    caches.delete(CACHE).then(function () { done = 0; doneBytes = 0; paused = 0; paint(); });
+    if (window.caches) {
+      caches.delete(CACHE).then(function () { done = 0; doneBytes = 0; paused = 0; paint(); });
+    }
   }
 
   function openBox() {
-    var m = $('offMask'); if (m) m.className = 'on';
+    try { if (typeof show === 'function') show('clPage'); } catch (e) { }
     paint();
-    if (MODE === 'web' && !MAN) loadManifest(null);
   }
-  function closeBox() { var m = $('offMask'); if (m) m.className = ''; }
+  function closeBox() { }
 
   function bind() {
-    /* v44：iOS 走 IndexedDB，系统只对「已添加到主屏幕」的站点长期保留，得先把话说清楚 */
     if (USE_IDB) {
       var sb = $('offSub');
-      if (sb) sb.innerHTML = '把语音和题库存进这台设备。iPhone 上存进的是本机的音频库，' +
-        '请先点 Safari 底部「分享」→「添加到主屏幕」，以后从桌面图标打开，系统才不会把数据清掉。';
-      var ex0 = $('offExtra');
-      if (ex0) ex0.innerHTML = '下载中可以正常用，建议连 WiFi。第一次下载约 147 MB。';
+      if (sb) sb.innerHTML = 'iPhone 上语音存进本机音频库。请先点 Safari 底部「分享」→「添加到主屏幕」，以后从桌面图标打开，系统才不会把数据清掉。';
     }
-    var fab = $('offFab'); if (fab) fab.onclick = openBox;
-    var cl = $('offClose'); if (cl) cl.onclick = closeBox;
-    var mk = $('offMask'); if (mk) mk.onclick = function (e) { if (e.target === mk) closeBox(); };
     var go = $('offGo'); if (go) go.onclick = start;
     var cr = $('offClr'); if (cr) cr.onclick = clearAll;
+    var boxes = ['pkgBase', 'pkgAud', 'pkgImg', 'pkgFull'];
+    var keys = ['base', 'aud', 'img', 'full'];
+    for (var i = 0; i < boxes.length; i++) {
+      (function (k) {
+        var b = $(boxes[i]); if (!b) return;
+        b.onchange = function () {
+          if (busy) { b.checked = !!P[k]; toast('下载中，先点暂停再换包'); return; }
+          P[k] = b.checked ? 1 : 0;
+          saveP(); applyPkg(); paint(); countExisting();
+        };
+      })(keys[i]);
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -24208,24 +24324,23 @@ html.night #offClose{color:#6d7f95}
     bind();
   }
 
-  /* 注册 Service Worker：让页面外壳和语音都能离线命中。注册失败就是真的不支持，降到 bad */
   if (MODE === 'web') {
     try {
-      navigator.serviceWorker.register('sw.js', { scope: './' }).then(function () {
-        paint();
-      })['catch'](function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).then(function () { paint(); })['catch'](function () {
         MODE = 'bad'; paint();
       });
     } catch (e) { MODE = 'bad'; }
   }
 
-  /* 首次自动检查一次进度（不自动下载，省流量） */
-  setTimeout(function () { selfcheck(paint); paint(); if (MODE === 'web') loadManifest(null); }, 2200);
+  setTimeout(function () { selfcheck(paint); paint(); if (MODE === 'web') loadManifest(null); }, 1200);
+
   window.CY_OFFLINE = {
     open: openBox, start: start, clear: clearAll,
-    manifest: function () { return MAN; },
+    manifest: function () { return DATA; },
+    selected: function () { return CUR; },
     mode: function () { return MODE; },
-    refresh: function () { paint(); }
+    refresh: function () { applyPkg(); paint(); countExisting(); },
+    setPkg: function (k, v) { if (!P.hasOwnProperty(k)) return; P[k] = v ? 1 : 0; saveP(); applyPkg(); paint(); countExisting(); }
   };
 })();
 </script>
