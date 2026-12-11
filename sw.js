@@ -3,7 +3,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-73-v73';
+var VER = 'cy-74-v74';
 var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
@@ -21,16 +21,12 @@ var CORE = [
   './cloud_pkgs.json'
 ];
 
+/* v74：安装阶段只做一件事——立刻接管。
+   以前 install 里预先抓 4.7MB 大页 + 一堆 JSON，网络一慢 install 就卡住，
+   新 SW 迟迟不激活，平板就永远拿旧页面（这是「怎么清都没变化」的真正机制）。
+   页面改成第一次访问时按需缓存。 */
 self.addEventListener('install', function (e) {
-  e.waitUntil(
-    caches.open(CORE_CACHE).then(function (c) {
-      return Promise.all(CORE.map(function (u) {
-        return c.add(new Request(u, { cache: 'reload' })).catch(function () { return null; });
-      }));
-    }).then(function () {
-      return self.skipWaiting();
-    })
-  );
+  e.waitUntil(self.skipWaiting());
 });
 
 /* v41：先把朗读最常吃的碎片（aud16/clip 下 243 个，约 7.5MB）自助存好。
@@ -76,9 +72,11 @@ function precacheClips() {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (ks) {
+      /* v74：连当前版本的页面缓存也一起清掉。
+         这样接管后的第一次访问一定走网络，绝不会再拿到旧页面。 */
       return Promise.all(ks.map(function (k) {
-        if (k === CORE_CACHE || k === AUD_CACHE) return null;
-        if (k.indexOf('cy-core-') === 0) return caches.delete(k);
+        if (k === AUD_CACHE) return null;
+        if (k.indexOf('cy-core-') === 0 || k.indexOf('cy-page') === 0) return caches.delete(k);
         return null;
       }));
     }).then(function () {
