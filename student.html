@@ -4814,8 +4814,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v99';
-var APP_BUILD='202612121200';
+var APP_VER='v100';
+var APP_BUILD='202612121330';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5947,7 +5947,8 @@ function sayNorm(t){
        .replace(/[−–—－]/g, '减').replace(/＋/g, '加')
        .replace(/(^|[（(=])\s*-/g, '$1负')
        .replace(/-/g, '减').replace(/\+/g, '加')
-       .replace(/(\d+)\s*○\s*(\d+)/g, '$1和$2').replace(/○/g, '和');
+       .replace(/(\d+)\s*○\s*(\d+)/g, '$1和$2')
+       .replace(/●/g, '圆点').replace(/○/g, '圆圈').replace(/△/g, '三角').replace(/□/g, '方框').replace(/☆/g, '星星');
 }
 var SPK = {ok:0, err:'', tries:0, novoice:0, gest:0};
 /* 朗读引擎：1=系统语音 0=真人语音（所有设备默认真人，系统语音只做失败兜底） */
