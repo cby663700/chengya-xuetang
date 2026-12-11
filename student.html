@@ -4810,8 +4810,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v87';
-var APP_BUILD='202612120215';
+var APP_VER='v88';
+var APP_BUILD='202612120235';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -20467,13 +20467,25 @@ window.CYZX = {
     LAST_TXT = t;
     var started = 0, fin = 0;
     function done() { if (!fin) { fin = 1; if (cb) cb(); } }
-    function fire() {
+    var NO_VOICE = 0;
+  function fire() {
       var u = new SpeechSynthesisUtterance(t);
       u.lang = 'zh-CN'; u.volume = 1; u.rate = 1.0; u.pitch = 1.05;
-      var v = pickVoice();
+      var v = NO_VOICE ? null : pickVoice();
       if (v) { try { u.voice = v; } catch (e0) { } }
+      u.__cyNoVoice = NO_VOICE ? 1 : 0;
       u.onstart = function () { started = 1; LAST_ERR = ''; if (PD === t) PD = null; };
-      u.onerror = function (ev) { LAST_ERR = (ev && ev.error) ? ev.error : 'error'; PD = t; };
+      u.onerror = function (ev) {
+        LAST_ERR = (ev && ev.error) ? ev.error : 'error';
+        /* iOS 9 常见：指定声线不可用（voice 拿不到或已失效），换系统默认再读一次 */
+        if (!u.__cyNoVoice) {
+          NO_VOICE = 1;
+          PD = t;
+          setTimeout(function () { if (PD === t) { PD = null; say(t); } }, 0);
+          return;
+        }
+        PD = t;
+      };
       u.onend = function () { done(); };
       CUR = u;
       try { window.speechSynthesis.resume(); } catch (e1) { }
@@ -20497,7 +20509,7 @@ window.CYZX = {
   window.cyVoiceState = function () {
     var n = -1;
     try { n = (window.speechSynthesis.getVoices() || []).length; } catch (e) { }
-    return { err: LAST_ERR, txt: LAST_TXT, voices: n, pending: PD || '' };
+    return { err: LAST_ERR, txt: LAST_TXT, voices: n, pending: PD || '', ua: navigator.userAgent || '' };
   };
   /* 覆盖全部旧入口（都是全局函数，后覆盖后生效） */
   window.sayOne = function (t, cb) { say(t, cb); };
@@ -20506,6 +20518,16 @@ window.CYZX = {
   window.cyQuickSay = function (t) { say(t); return 1; };
   try { if (window.CYAUD2) window.CYAUD2.say = function (t) { say(t); }; } catch (e4) { }
   try { window.CY_SOUND = { say: say, state: window.cyVoiceState }; } catch (e5) { }
+
+  /* 第一次触摸读一句“声音已开启”：能听见=软件通路正常；听不见=设备静音/音量问题 */
+  var HELLO = 0;
+  function hello() {
+    if (HELLO) return; HELLO = 1;
+    try { if (window.localStorage.getItem('cyHello87')) return; window.localStorage.setItem('cyHello87', '1'); } catch (e) { }
+    say('声音已开启');
+  }
+  document.addEventListener('touchend', hello, true);
+  document.addEventListener('click', hello, true);
 
   /* 手指动作 = 唯一合法发声窗口：每次抬手都把没读出来的补上 */
   document.addEventListener('touchend', function () { setTimeout(retryPending, 0); }, true);
