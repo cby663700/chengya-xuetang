@@ -4812,7 +4812,7 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v91';
+var APP_VER='v92';
 var APP_BUILD='202612122230';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
@@ -8413,10 +8413,10 @@ function flNext(){
           '<div class="flt" id="flT">剩余 ' + FL.left + ' 秒</div>' +
           '<div class="tqkeys flkeys">';
   var d;
-  for (d = 1; d <= 9; d++) h += '<b onclick="flType(\'' + d + '\')">' + d + '</b>';
-  h += '<b class="del" onclick="flType(\'del\')">删</b>' +
-       '<b onclick="flType(\'0\')">0</b>' +
-       '<b class="ok" onclick="flType(\'ok\')">对</b>';
+  for (d = 1; d <= 9; d++) h += '<b data-k="' + d + '" onclick="flType(\'' + d + '\')">' + d + '</b>';
+  h += '<b class="del" data-k="del" onclick="flType(\'del\')">删</b>' +
+       '<b data-k="0" onclick="flType(\'0\')">0</b>' +
+       '<b class="ok" data-k="ok" onclick="flType(\'ok\')">对</b>';
   h += '</div></div>';
   el('gbody').innerHTML = h;
   gSetScore('第 ' + FL.round + '/' + FL.total + ' 题 · 对 ' + FL.right);
@@ -20450,60 +20450,77 @@ window.CYZX = {
 </script>
 
 <script>
-/* ===== v91 朗读引擎：本地真人 mp3 优先，系统 TTS 只兜底 =====
-   仓库 aud16/tts 里已有 5806 条神经语音（题干 100% 覆盖），
-   v87 的总闸把它们绕过了，所以“有声但不是真人”。v91 改成：
-   1) 先按 md5('b|'+文本) 找本地 mp3，有就直接播（点开即响、真人音色、零网络）；
-   2) 本地没有才用系统 TTS；
-   3) 播放器在第一次手指动作里静默解锁，之后连续播放不再被 iOS 拦；
-   4) 数字/加减/等于几 走碎片顺序播，供口算秒读。 */
+/* ===== v92 朗读引擎：Web Audio 解码真人 mp3，绕开 iOS 9 的“每次播放都要手指”限制 =====
+   v91 的问题：HTML5 Audio 在 iOS 9 上，第一句能响，后面自动跳题的句子会被系统拦掉；
+   而且 GitHub Pages 偶发 503，加载失败就掉回机械音。
+   v92 做法：
+   1) 音源走 jsDelivr CDN（gcore 节点），Pages 只做备用；
+   2) 第一次手指动作里解锁 Web Audio（放一个 1 帧静音），之后所有句子用 buffer 播放，
+      不再受“必须手指触发”限制；
+   3) mp3 解码后缓存，同一句第二次是 0 延迟；
+   4) Web Audio 不可用才退回 HTML5 Audio，再不行才用系统 TTS；
+   5) 图片加载失败自动切 CDN，专治“看图没图”。 */
 (function () {
   'use strict';
-  var PD = null, LAST_ERR = '', LAST_TXT = '', PLAY = null, BUSY = 0, Q = [], UNLOCK = 0;
+  var CDN = 'https://gcore.jsdelivr.net/gh/cby663700/chengya-xuetang@main/';
+  var PD = null, LAST_ERR = '', LAST_TXT = '', BUSY = 0, Q = [], UNLOCK = 0;
+  var AC = null, ABUF = {}, AKEYS = [], SRC = null, HPLAY = null;
   function norm(t) {
     t = String(t === null || t === undefined ? '' : t);
     t = t.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&[a-z]+;/gi, ' ');
     return t.replace(/\s+/g, ' ').replace(/^ +| +$/g, '');
   }
   function keyOf(t) { try { return md5hex('b|' + t).slice(0, 20); } catch (e) { return ''; } }
-  function localURL(t) {
-    var k = keyOf(t); if (!k) return '';
-    if (window.AUD_SET_RDY && !window.AUD_SET[k]) return '';
-    return (typeof AUDROOT === 'string' ? AUDROOT : '') + 'aud16/tts/' + k + '.mp3';
+  function relOf(t) { var k = keyOf(t); return k ? ('aud16/tts/' + k + '.mp3') : ''; }
+  function known(t) {
+    var k = keyOf(t); if (!k) return false;
+    if (window.AUD_SET_RDY && !window.AUD_SET[k]) return false;
+    return true;
   }
-  function player() {
-    if (PLAY) return PLAY;
-    PLAY = new Audio();
+  function ctx() {
+    if (AC) return AC;
     try {
-      PLAY.setAttribute('playsinline', '');
-      PLAY.setAttribute('webkit-playsinline', '');
-      PLAY.playsInline = true;
-      PLAY.preload = 'auto';
-      PLAY.volume = 1;
-    } catch (e) { }
-    return PLAY;
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (C) AC = new C();
+    } catch (e) { AC = null; }
+    return AC;
   }
-  function unlock() {
-    if (UNLOCK) return; UNLOCK = 1;
+  function unlockWA() {
+    var c = ctx(); if (!c) return;
+    try { if (c.state === 'suspended' && c.resume) c.resume(); } catch (e) { }
     try {
-      var a = player();
-      a.src = (typeof AUDROOT === 'string' ? AUDROOT : '') + 'aud16/tts/' + keyOf('一') + '.mp3';
-      var p = a.play();
-      if (p && p['catch']) p['catch'](function () { UNLOCK = 0; });
-      setTimeout(function () { try { a.pause(); } catch (e) { } }, 60);
+      var b = c.createBuffer(1, 1, c.sampleRate || 22050);
+      var s2 = c.createBufferSource();
+      s2.buffer = b; s2.connect(c.destination); s2.start(0);
+      UNLOCK = 1;
     } catch (e) { }
+  }
+  function hplayer() {
+    if (HPLAY) return HPLAY;
+    HPLAY = new Audio();
+    try {
+      HPLAY.setAttribute('playsinline', '');
+      HPLAY.setAttribute('webkit-playsinline', '');
+      HPLAY.playsInline = true;
+      HPLAY.preload = 'auto';
+      HPLAY.volume = 1;
+    } catch (e) { }
+    return HPLAY;
   }
   function nextInQ() {
     BUSY = 0;
     if (Q.length) { var it = Q.shift(); kick(it.t, it.cb); }
   }
+  function finish(cb) { if (cb) cb(); nextInQ(); }
+
+  /* ---------- 系统 TTS（最后兜底） ---------- */
   function tts(t, cb) {
     LAST_TXT = t;
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-      LAST_ERR = '设备不支持语音合成'; if (cb) cb(); nextInQ(); return;
+      LAST_ERR = '无语音合成'; finish(cb); return;
     }
     var fin = 0, started = 0;
-    function done() { if (!fin) { fin = 1; if (cb) cb(); nextInQ(); } }
+    function done() { if (fin) return; fin = 1; finish(cb); }
     try {
       var u = new SpeechSynthesisUtterance(t);
       u.lang = 'zh-CN'; u.volume = 1; u.rate = 1.0; u.pitch = 1.05;
@@ -20514,48 +20531,91 @@ window.CYZX = {
         }
         if (v) u.voice = v;
       } catch (e0) { }
-      u.onstart = function () { started = 1; LAST_ERR = ''; if (PD === t) PD = null; };
-      u.onerror = function (ev) { LAST_ERR = (ev && ev.error) ? ev.error : 'error'; PD = t; done(); };
-      u.onend = function () { done(); };
+      u.onstart = function () { started = 1; if (PD === t) PD = null; };
+      u.onerror = function (ev) { LAST_ERR = (ev && ev.error) ? ev.error : 'tts错误'; PD = t; done(); };
+      u.onend = done;
       window.speechSynthesis.speak(u);
       setTimeout(function () { if (!started) { LAST_ERR = LAST_ERR || '未开始'; PD = t; } }, 500);
       setTimeout(done, Math.max(2200, t.length * 260));
-    } catch (e2) { LAST_ERR = 'speak抛出'; PD = t; done(); }
+    } catch (e2) { LAST_ERR = 'TTS异常'; done(); }
   }
+
+  /* ---------- Web Audio 解码播放 ---------- */
+  function startBuf(buf, cb) {
+    var c = ctx(); if (!c) { tts(LAST_TXT, cb); return; }
+    try {
+      var s2 = c.createBufferSource();
+      s2.buffer = buf;
+      s2.connect(c.destination);
+      s2.onended = function () { SRC = null; finish(cb); };
+      SRC = s2;
+      s2.start(0);
+    } catch (e) { tts(LAST_TXT, cb); }
+  }
+  function playWA(rel, cb) {
+    var c = ctx(); if (!c) return false;
+    var url = CDN + rel;
+    if (ABUF[url]) { LAST_TXT = LAST_TXT; startBuf(ABUF[url], cb); return true; }
+    var x = new XMLHttpRequest();
+    function fail() { return false; }
+    x.open('GET', url, true);
+    try { x.responseType = 'arraybuffer'; } catch (e) { return false; }
+    x.onload = function () {
+      if (x.status !== 200 || !x.response) {
+        /* CDN 不通再试本地 */
+        var y = new XMLHttpRequest();
+        y.open('GET', rel, true);
+        try { y.responseType = 'arraybuffer'; } catch (e2) { tts(LAST_TXT, cb); return; }
+        y.onload = function () {
+          if (y.status !== 200 || !y.response) { tts(LAST_TXT, cb); return; }
+          decode(y.response, rel, cb);
+        };
+        y.onerror = function () { tts(LAST_TXT, cb); };
+        y.send(); return;
+      }
+      decode(x.response, rel, cb);
+    };
+    x.onerror = function () { tts(LAST_TXT, cb); };
+    try { x.send(); } catch (e3) { return false; }
+    return true;
+  }
+  function decode(arr, rel, cb) {
+    var c = ctx();
+    try {
+      c.decodeAudioData(arr, function (buf) {
+        var url = CDN + rel;
+        AKEYS.push(url); ABUF[url] = buf;
+        if (AKEYS.length > 70) { var old = AKEYS.shift(); try { delete ABUF[old]; } catch (e) { } }
+        startBuf(buf, cb);
+      }, function () { tts(LAST_TXT, cb); });
+    } catch (e) { tts(LAST_TXT, cb); }
+  }
+
+  /* ---------- HTML5 Audio 备用 ---------- */
+  function playH(rel, cb) {
+    var a = hplayer(), tok = (a.__tok || 0) + 1, closed = 0;
+    a.__tok = tok;
+    function ok() { if (closed || a.__tok !== tok) return; closed = 1; finish(cb); }
+    function fail() { if (closed || a.__tok !== tok) return; closed = 1; try { a.pause(); } catch (e) { } tts(LAST_TXT, cb); }
+    a.onended = ok; a.onerror = fail;
+    try { a.src = CDN + rel; a.load(); } catch (e) { try { a.src = rel; a.load(); } catch (e2) { fail(); return; } }
+    try { var p = a.play(); if (p && p['catch']) p['catch'](fail); } catch (e3) { fail(); return; }
+    setTimeout(function () { if (closed || a.__tok !== tok) return; try { if (a.currentTime > 0.05) return; } catch (e) { return; } fail(); }, 1200);
+  }
+
   function kick(t, cb) {
     t = norm(t);
     if (!t) { if (cb) cb(); return; }
     if (BUSY) { Q.push({ t: t, cb: cb }); return; }
-    var u = localURL(t);
-    if (!u) { tts(t, cb); return; }
-    var a = player(), tok = (a.__tok || 0) + 1, closed = 0;
-    a.__tok = tok;
+    LAST_TXT = t;
+    if (!known(t)) { tts(t, cb); return; }
+    var rel = relOf(t);
     BUSY = 1;
-    function fallback() {
-      if (closed || a.__tok !== tok) return;
-      closed = 1; LAST_ERR = '本地音频缺失';
-      try { a.pause(); } catch (e) { }
-      tts(t, cb);
-    }
-    function ok() {
-      if (closed || a.__tok !== tok) return;
-      closed = 1; BUSY = 0;
-      if (cb) cb();
-      nextInQ();
-    }
-    a.onended = ok;
-    a.onerror = fallback;
-    try { a.src = u; } catch (e3) { fallback(); return; }
-    try {
-      var p = a.play();
-      if (p && p['catch']) p['catch'](fallback);
-    } catch (e4) { fallback(); return; }
-    setTimeout(function () {
-      if (closed || a.__tok !== tok) return;
-      try { if (a.currentTime > 0.05) return; } catch (e5) { return; }
-      fallback();
-    }, 800);
+    if (!UNLOCK) unlockWA();
+    if (ctx() && playWA(rel, cb)) return;
+    playH(rel, cb);
   }
+
   function say(t, cb) { kick(t, cb); }
   function parts(arr) {
     var i, one;
@@ -20565,6 +20625,28 @@ window.CYZX = {
     }
     if (!BUSY && Q.length) { var it = Q.shift(); kick(it.t, it.cb); }
   }
+  /* 预热：数字 0-20 + 口算常用词，第一次手指后悄悄拉到本地 */
+  function prefetch(list) {
+    var i, rel, url, x;
+    for (i = 0; i < list.length; i++) {
+      if (!known(list[i])) continue;
+      rel = relOf(list[i]); url = CDN + rel;
+      if (ABUF[url]) continue;
+      try {
+        x = new XMLHttpRequest(); x.open('GET', url, true); x.responseType = 'arraybuffer';
+        (function (u) {
+          x.onload = function () {
+            if (x.status !== 200 || !x.response) return;
+            var c = ctx(); if (!c) return;
+            try { c.decodeAudioData(x.response, function (b) { ABUF[u] = b; }, function () { }); } catch (e) { }
+          };
+        })(url);
+        x.send();
+      } catch (e) { }
+    }
+  }
+  window.cyPrefetch = prefetch;
+
   window.cyVoiceSay = say;
   window.cySayParts = parts;
   window.cyNumSay = function (a, op, b) {
@@ -20573,22 +20655,42 @@ window.CYZX = {
   };
   window.cyVoiceState = function () {
     var n = -1; try { n = (window.speechSynthesis.getVoices() || []).length; } catch (e) { }
-    return { err: LAST_ERR, txt: LAST_TXT, voices: n, pending: PD || '', busy: BUSY, q: Q.length, ua: navigator.userAgent || '' };
+    return { err: LAST_ERR, txt: LAST_TXT, voices: n, pending: PD || '', busy: BUSY, q: Q.length,
+      wa: !!ctx(), unlock: UNLOCK, cache: AKEYS.length, ua: navigator.userAgent || '' };
   };
   window.sayOne = function (t, cb) { say(t, cb); };
   window.speakDev = function (t, cb) { say(t, cb); };
   window.speak = function (t) { say(t); };
   window.cyQuickSay = function (t) { say(t); return 1; };
   try { if (window.CYAUD2) window.CYAUD2.say = function (t) { say(t); }; } catch (e4) { }
-  try { window.CY_SOUND = { say: say, state: window.cyVoiceState, parts: parts }; } catch (e5) { }
+  try { window.CY_SOUND = { say: say, state: window.cyVoiceState, parts: parts, prefetch: prefetch }; } catch (e5) { }
 
-  /* 第一次手指：静默解锁播放器（不抢读题目） */
-  document.addEventListener('touchend', unlock, true);
-  document.addEventListener('click', unlock, true);
-  /* 待补读：只在手指动作里补，保证 iOS 9 一定放行 */
+  /* 第一次手指：解锁 Web Audio，不占用 HTML5 播放器 */
+  var PF = 0;
+  function firstTap() {
+    unlockWA();
+    if (PF) return; PF = 1;
+    var nums = [], i;
+    for (i = 0; i <= 20; i++) nums.push(cyNumCn(i));
+    nums.push('加', '减', '等于几', '对', '再想想');
+    prefetch(nums);
+  }
+  document.addEventListener('touchend', firstTap, true);
+  document.addEventListener('click', firstTap, true);
   function retryPending() { if (PD) { var t = PD; PD = null; say(t); } }
   document.addEventListener('touchend', retryPending, true);
   document.addEventListener('click', retryPending, true);
+
+  /* 图片加载失败 → 自动换 CDN（Pages 偶发 503 时仍能出图） */
+  document.addEventListener('error', function (e) {
+    var t = e && e.target;
+    if (!t || !t.tagName || t.tagName.toUpperCase() !== 'IMG') return;
+    if (t.getAttribute('data-cdn')) return;
+    var src = t.getAttribute('src') || '';
+    if (!src || src.indexOf('http') === 0 || src.indexOf('data:') === 0) return;
+    t.setAttribute('data-cdn', '1');
+    t.src = CDN + src.replace(/^\.\//, '');
+  }, true);
 
   try {
     if (!window.localStorage.getItem('cyRead87')) {
@@ -20602,18 +20704,42 @@ window.CYZX = {
   } catch (e8) { }
 
   try {
-    if (/[?&amp;]snd=1/.test(location.search) || /[?&]snd=1/.test(location.search)) {
+    if (/[?&]snd=1/.test(location.search)) {
       var box = document.createElement('div');
-      box.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;background:#fff;color:#123;font:13px/1.5 -apple-system,sans-serif;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:70%';
-      box.innerHTML = '语音自检：<div id="cySndTxt">点一下屏幕开始</div>';
+      box.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;background:#fff;color:#123;font:13px/1.5 -apple-system,sans-serif;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:80%';
+      box.innerHTML = '语音自检：<div id="cySndTxt">点一下屏幕</div>';
       document.body.appendChild(box);
       setInterval(function () {
         var st = window.cyVoiceState(), el2 = document.getElementById('cySndTxt');
-        if (el2) el2.innerHTML = '声线数：' + st.voices + '<br>状态：' + (st.err || '正常') +
-          '<br>待补读：' + (st.pending ? '有' : '无') + '<br>队列：' + st.q + '<br>最后一句：' + (st.txt || '').slice(0, 18);
+        if (el2) el2.innerHTML = 'WebAudio：' + (st.wa ? '有' : '无') + ' 已解锁：' + (st.unlock ? '是' : '否') +
+          '<br>缓存：' + st.cache + ' 条　队列：' + st.q + '<br>状态：' + (st.err || '正常') +
+          '<br>最后：' + (st.txt || '').slice(0, 18);
       }, 500);
     }
   } catch (e9) { }
+})();
+</script>
+
+
+<script>/* v92：口算键盘触摸即响应，不等 iOS 的 300ms click 延迟 */
+(function(){
+  function handle(e){
+    var t=e.target;
+    while(t && t!==document && !(t.getAttribute && t.getAttribute('data-k'))) t=t.parentNode;
+    if(!t || t===document) return;
+    var k=t.getAttribute('data-k');
+    if(!k) return;
+    t.__tt=Date.now();
+    try{ if(typeof flType==='function') flType(k); }catch(err){}
+    try{ e.preventDefault(); }catch(e2){}
+  }
+  document.addEventListener('touchstart', handle, true);
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    while(t && t!==document && !(t.getAttribute && t.getAttribute('data-k'))) t=t.parentNode;
+    if(!t || t===document) return;
+    if(t.__tt && Date.now()-t.__tt < 900){ try{ e.preventDefault(); e.stopPropagation(); }catch(e2){} }
+  }, true);
 })();
 </script>
 
