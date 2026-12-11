@@ -3581,8 +3581,6 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
   <div class="dockList">
     <div class="dl">
       <div class="dgrp">数据 · 换设备也不丢</div>
-      <button class="ditem" id="dkExp" type="button"><i class="dkico">&#128228;</i><span>导出备份文件</span></button>
-      <button class="ditem" id="dkImp" type="button"><i class="dkico">&#128229;</i><span>导入备份文件</span></button>
       <button class="ditem" id="dkCUp" type="button"><i class="dkico">&#9729;</i><span>备份到云端</span></button>
       <button class="ditem" id="dkCDn" type="button"><i class="dkico">&#8635;</i><span>从云端恢复</span></button>
       <div class="dgrp">工具</div>
@@ -4760,8 +4758,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v71';
-var APP_BUILD = 202612111431;
+var APP_VER = 'v72';
+var APP_BUILD = 202612111509;
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5369,7 +5367,7 @@ function cloudOk(){
   return false;
 }
 function cloudNo(){
-  toast('云端要连家里电脑：用 8090 地址打开，或先用「导出备份文件」');
+  toast('云端要连家里电脑：用 8090 地址打开、或装 App 后再备份');
 }
 function cloudSave(){
   if (!cloudOk()){ cloudNo(); return; }
@@ -9109,8 +9107,6 @@ function bind(){
       setTimeout(function(){ fn(); }, 90);
     };
   }
-  dockDo('dkExp', dataExport);
-  dockDo('dkImp', dataImport);
   dockDo('dkCUp', cloudSave);
   dockDo('dkCDn', cloudLoad);
   /* v41：离线包收进悬浮菜单，页面右上角那个「离线」圆球撤掉（它正好压在夜间月亮上） */
