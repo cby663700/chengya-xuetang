@@ -4829,8 +4829,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v103';
-var APP_BUILD='202612121322';
+var APP_VER='v105';
+var APP_BUILD='202612121531';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -9915,6 +9915,9 @@ function rkOpen(){
   }
   if (!RK.st) RK.st = rkMyGroup();
   show('rank'); scrollTop('rank');
+  /* v105：每次打开都先用本机最新成绩重算，别等 60 秒缓存 */
+  RK.items = rkMergeLocalItems(RK.items);
+  rkRefreshMe();
   rkRender();
   if (RK.items.length && Date.now() - RK.at < 60000){ return; }
   rkLoad();
@@ -9945,7 +9948,7 @@ function rkLoad(){
       RK.me = (j && j.me) ? j.me : null;
       RK.src = 'cloud';
     } else {
-      rkGet('rank_data.json', function(ok2, j2){
+      rkGet('rank_data.json?_=' + Date.now(), function(ok2, j2){
         if (ok2){
           RK.items = (j2 && j2.items) ? j2.items : [];
           RK.me = null; RK.src = 'cache';
@@ -9959,15 +9962,46 @@ function rkLoad(){
     rkDone();
   });
 }
+function rkMergeLocalItems(items){
+  /* v105：云端榜单接口没部署成功时，旧 rank_data.json 里的“芽芽”是死数据（82 题、40 分），
+     以前会直接拿这条旧记录当“我”，所以刷多少题分数和名次都不动。
+     现在把本机近 14 天真实成绩并进榜单：本机题量更大就覆盖旧条目，名次按真实分重排。 */
+  var lm = rkLocalMe(), arr = (items || []).slice(0), i, mi = -1;
+  if (!lm) return arr;
+  for (i = 0; i < arr.length; i++){
+    if (arr[i] && String(arr[i].n || '') === String(lm.n || '') &&
+        String(arr[i].city || '文山') === String(lm.city || '文山')){ mi = i; break; }
+  }
+  if (mi >= 0){
+    if (lm.qn >= (parseInt(arr[mi].qn, 10) || 0)){
+      arr[mi] = {
+        id: arr[mi].id || lm.id, n: lm.n, av: arr[mi].av || lm.av,
+        st: lm.st, city: lm.city, score: lm.score, acc: lm.acc,
+        active: lm.active, qn: lm.qn, total: lm.total, elig: lm.elig,
+        local: 1
+      };
+    } else {
+      arr[mi].local = 1;
+    }
+  } else {
+    arr.push(lm);
+  }
+  return arr;
+}
+function rkRefreshMe(){
+  if (fidIsTest(fidNow())) return;
+  RK.me = null;
+  var nm = (S.child && S.child.name) || '', i;
+  if (nm) for (i = 0; i < RK.items.length; i++){
+    if (RK.items[i] && RK.items[i].n === nm && String(RK.items[i].city || '文山') === rkCity()){ RK.me = RK.items[i]; break; }
+  }
+  if (!RK.me) RK.me = rkLocalMe();
+  if (RK.me && RK.me.local) RK.src = 'local-live';
+}
 function rkDone(){
   RK.loading = 0; RK.at = Date.now();
-  if (!RK.me && !fidIsTest(fidNow())){
-    var nm = (S.child && S.child.name) || '', i;
-    if (nm) for (i = 0; i < RK.items.length; i++){
-      if (RK.items[i] && RK.items[i].n === nm && String(RK.items[i].city || '文山') === rkCity()){ RK.me = RK.items[i]; break; }
-    }
-    if (!RK.me) RK.me = rkLocalMe();
-  }
+  RK.items = rkMergeLocalItems(RK.items);
+  rkRefreshMe();
   rkRender();
   /* v62：云端榜单回来后，首页徽章同步刷新名次 */
   if (typeof hRankDraw === 'function'){ try{ hRankDraw(); }catch(e){} }
@@ -10126,6 +10160,8 @@ function hRankBadge(id, rowId, pos, eligible){
 function hRankDraw(){
   var st = rkLocalStats();
   var isTest = fidIsTest(fidNow()) || String((S.child && S.child.name) || '') === '测试号';
+  /* v105：首页徽章每次重绘前都并入本机最新成绩，避免旧榜单把分数/名次钉死 */
+  if (!isTest){ RK.items = rkMergeLocalItems(RK.items); rkRefreshMe(); }
   var me = RK.me || (isTest ? null : rkLocalMe());
   var score = me ? me.score : st.score;
   var n = me ? me.qn : st.n;
@@ -10185,6 +10221,7 @@ function rkRender(){
       line += '<br>全国综合第 ' + (r1 || '—') + ' 名';
       if (RK.tab === 'local') line += ' · 同城第 ' + (rkRank(me.id, 'score') || '—') + ' 名';
       else line += ' · 切到“同城榜”看本地名次';
+      if (RK.src !== 'cloud') line += '<br><span style="color:#b07a2a">本机实时计分；云端名次同步恢复后会自动合并</span>';
     } else {
       line += '<br>见习中：再做 ' + Math.max(1, 20 - me.qn) + ' 题就能上榜';
     }
