@@ -1939,6 +1939,7 @@ function renderSet(){
   document.getElementById('stDrMax').value = String(dr.max || 10);
   document.getElementById('stDrNum').value = String(typeof dr.num === 'number' ? dr.num : 30);
   drTip();
+  try{ rwRefreshFromCloud(); }catch(eRW){}
 }
 document.getElementById('stSave').onclick = function(){
   var b = this;
@@ -1959,11 +1960,19 @@ document.getElementById('stSave').onclick = function(){
 
 /* ===== v25：奖励库 ===== */
 function rwDefList(){
+  /* v103：奖励库实际存在云端 set.rewards 里，DATA.rewards 只是目录缓存，不能再优先读它 */
+  var s = (RS && RS.set && RS.set.rewards) ? RS.set.rewards : null;
+  if (s && s.length) return s;
   var d = DATA ? DATA.rewards : null;
   if (d && d.length) return d;
   return [{id:'tv', n:'看电视 30 分钟', pt:30, min:30, ic:'tv'},
           {id:'gm', n:'玩游戏 20 分钟', pt:20, min:20, ic:'gm'},
           {id:'sk', n:'挑一个零食', pt:15, min:0, ic:'sk'}];
+}
+var RW_DIRTY = false;
+function rwRefreshFromCloud(){
+  if (RW_DIRTY) return;
+  rwRowsRender(); rwLogRender();
 }
 function rwEsc(s){
   return String(s === null || s === undefined ? '' : s)
@@ -2002,6 +2011,7 @@ document.getElementById('rwAdd').onclick = function(){
        '<input class="tsel rm" type="number" min="0" max="180" value="0"></div>' +
        '</div></div>';
   document.getElementById('rwRows').innerHTML = h;
+  RW_DIRTY = true;
   var ns = document.getElementById('rwRows').getElementsByClassName('rn');
   if (ns.length) ns[ns.length - 1].focus();
 };
@@ -2010,7 +2020,7 @@ document.getElementById('rwRows').onclick = function(e){
   var t = e.target || e.srcElement;
   if (t && t.className && t.className.indexOf('rwdel') >= 0){
     var row = t.parentNode ? t.parentNode.parentNode : null;
-    if (row && row.parentNode) row.parentNode.removeChild(row);
+    if (row && row.parentNode){ row.parentNode.removeChild(row); RW_DIRTY = true; }
   }
 };
 function rwLogRender(){
@@ -2042,6 +2052,7 @@ document.getElementById('rwLog').onclick = function(e){
 };
 rwRowsRender();
 rwLogRender();
+document.getElementById('rwRows').oninput = function(){ RW_DIRTY = true; };
 document.getElementById('rwSave').onclick = function(){
   var b = this, rows = document.querySelectorAll('#rwRows .rwrow'), arr = [], i;
   for (i = 0; i < rows.length; i++){
@@ -2055,8 +2066,13 @@ document.getElementById('rwSave').onclick = function(){
   }
   if (!arr.length){ document.getElementById('rwSaved').textContent = '至少留一条奖励'; return; }
   b.textContent = '保存中…';
+  RS.set = RS.set || {}; RS.set.rewards = arr;
+  if (!DATA) DATA = {};
+  DATA.rewards = arr;
+  RW_DIRTY = false;
   post({rewards: arr}, function(d){
     b.textContent = '保存奖励库';
+    if (d && d.ok){ if (d.set && d.set.rewards && d.set.rewards.length) { RS.set = d.set; DATA.rewards = d.set.rewards; } }
     document.getElementById('rwSaved').textContent =
       (d && d.ok) ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) +
                      ' · 儿童端最多 45 秒生效') : '没保存成功：云端没接上（不是 WiFi 问题），过几秒再点一次';
