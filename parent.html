@@ -1557,6 +1557,12 @@ function loadXhr(n){
         if (d && d.ok){
           if (d.empty){ snapFallback(d); return; }
           DATA = mergeCat(d);
+          try{
+            if (d.set && typeof d.set === 'object'){
+              RS.set = d.set; parentSetSave(d.set);
+              renderSet();
+            }
+          }catch(eSet){}
           CLOUD_WAIT = false;
           CLOUD_ERR = '';
           if (!LOCALHOST_SVC) cloudBanner();
@@ -1916,7 +1922,7 @@ document.getElementById('stDrSave').onclick = function(){
 
 function renderSet(){
   var s = RS.set;
-  if (!s) return;
+  if (!s) s = {};
   document.getElementById('stGoal').value = String(s.goal || 20);
   document.getElementById('stRead').value = String(s.read ? 1 : 0);
   document.getElementById('stLockOn').value = String(s.lockOn ? 1 : 0);
@@ -2128,6 +2134,19 @@ if (!CLOUD_WAIT){ hwAll(); }
 document.getElementById('hwVol').onchange = function(){ hwFillUnit(); hwRender(); };
 document.getElementById('hwUnit').onchange = hwRender;
 
+/* v101：家长端设置本地兜底 + 云端口径统一。
+   以前云端页面从不调用 loadRemote()，重开永远显示默认值，
+   看起来就像“设置好了又恢复原样”。现在：本地先读、云端再校准、保存后本地也留一份。 */
+var PSETKEY = 'cy_parent_set_v101';
+function parentSetSave(set){
+  try{ localStorage.setItem(PSETKEY, JSON.stringify(set || {})); }catch(e){}
+}
+function parentSetLoad(){
+  try{
+    var raw = localStorage.getItem(PSETKEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
 function post(obj, cb){
   if (!HAS_API || (LOCALHOST_SVC && CLOUD_WAIT)){
     alert('现在没连上后端。\n1) 用 cby663700.github.io/chengya-xuetang/parent.html 打开（走云端，电脑关着也能改）；\n2) 或者家里电脑开着，用 http://192.168.1.250:8090/parent 打开。');
@@ -2148,8 +2167,12 @@ function post(obj, cb){
     if (x.readyState === 4){
       var d = null;
       try{ d = JSON.parse(x.responseText); }catch(e){}
-      if (d && d.tasks) RS.tasks = d.tasks;
-      if (d && d.set) RS.set = d.set;
+      if (x.status === 200 && d && d.ok){
+        if (d.tasks) RS.tasks = d.tasks;
+        if (d.set){ RS.set = d.set; parentSetSave(d.set); }
+      } else {
+        d = null;
+      }
       if (cb) cb(d);
     }
   };
@@ -2162,11 +2185,13 @@ function loadRemote(){
   x.open('GET', API + '/api/remote?t=' + new Date().getTime(), true);
   x.timeout = 8000;
   x.onreadystatechange = function(){
-    if (x.readyState === 4 && x.status === 200){
+    if (x.readyState === 4){
+      if (x.status !== 200) return;
       try{
         var d = JSON.parse(x.responseText);
         if (d && d.ok){
-          RS.set = d.set; RS.tasks = d.tasks || [];
+          if (d.set && typeof d.set === 'object'){ RS.set = d.set; parentSetSave(d.set); }
+          RS.tasks = d.tasks || [];
           renderSet(); renderTaskList();
         }
       }catch(e){}
@@ -2175,12 +2200,17 @@ function loadRemote(){
   x.send();
 }
 pkFill({st:'k', sub:'all', u:'all'});
-if (LOCALHOST_SVC && !CLOUD_WAIT){
-  loadRemote();
-  setInterval(loadRemote, 25000);
-  renderTaskForm();
-  renderTaskList();
-}
+/* v101：先把本机上次保存的设置铺上，再让云端覆盖；不再看 LOCALHOST_SVC。
+   旧代码只在局域网本地服务时才 loadRemote()，GitHub Pages 上永远不拉，
+   RS.set 一直是 null，renderSet() 直接 return，所以每次重开都像恢复原样。 */
+try{
+  var _ps = parentSetLoad();
+  if (_ps && typeof _ps === 'object'){ RS.set = _ps; renderSet(); }
+}catch(e){}
+loadRemote();
+setInterval(loadRemote, 25000);
+renderTaskForm();
+renderTaskList();
 
 /* ---------- v23 智能更新：可勾选执行 ---------- */
 var ADV = [];

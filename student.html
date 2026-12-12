@@ -2255,6 +2255,13 @@ html.night .cp b{color:#dbe6f5}
  background:#f4efe2;color:#6b5a3a;font-size:13.5px;font-weight:900;cursor:pointer;
  border:2px solid transparent;letter-spacing:.5px}
 .pfgr b.on{background:#e8f7f1;border-color:#2fc3a8;color:#12796a}
+.pfbirth{display:-webkit-flex;display:flex;margin:-3px}
+.pfbirth select{-webkit-flex:1;flex:1;margin:3px;min-width:0;padding:9px 6px;border-radius:10px;
+ border:1px solid #d8cdb0;background:#fffdf6;color:#5a4c33;font-size:13px;font-family:inherit}
+.pfauto{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:7px;margin-top:8px;
+ font-size:12.5px;color:#7a6a4c;line-height:1.4}
+.pfauto input{width:18px;height:18px;margin:0}
+.pfawnote{font-size:11.5px;color:#9a8a6a;margin-top:4px}
 .pfbtn{width:100%;margin-top:8px;border:0;border-radius:15px;padding:16px 0;
  background:-webkit-linear-gradient(135deg,#2fc3a8,#22a6c8);background:linear-gradient(135deg,#2fc3a8,#22a6c8);
  color:#fff;font-size:17px;font-weight:900;letter-spacing:3px;font-family:inherit;
@@ -3488,7 +3495,15 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         <div class="pfava" id="pfAva"></div>
       </div>
       <div class="pfr">
-        <label>现在读几年级</label>
+        <label>出生年月日（用来匹配学段）</label>
+        <div class="pfbirth">
+          <select id="pfY"></select><select id="pfM"></select><select id="pfD"></select>
+        </div>
+        <label class="pfauto"><input type="checkbox" id="pfAuto" checked>按生日自动匹配、每年 9 月自动升级</label>
+        <div class="pfawnote">不勾就按下面手动选的学段，不会自动变。</div>
+      </div>
+      <div class="pfr">
+        <label>学习阶段（可多选，先点的为主）</label>
         <div class="pfgr" id="pfGr"></div>
       </div>
       <button class="pfbtn" id="pfGo" disabled>进 入 练 习 册</button>
@@ -4814,8 +4829,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v100';
-var APP_BUILD='202612121330';
+var APP_VER='v101';
+var APP_BUILD='202612121026';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -4883,6 +4898,7 @@ function loadS(){
   /* v17：老数据没有 pick，用「学段 + 题量」补一个默认范围 */
   var _src = (S.set.pick && typeof S.set.pick === 'object') ? S.set.pick : {};
   S.set.pick = { st: _src.st || ((S.set.level && S.set.level !== 'all') ? S.set.level : 'k'),
+                 sts: (_src.sts && _src.sts.length) ? _src.sts : [_src.st || ((S.set.level && S.set.level !== 'all') ? S.set.level : 'k')],
                  sub: _src.sub || 'all',
                  u: _src.u || 'all',
                  num: (typeof _src.num === 'number') ? _src.num : (S.set.round || 20) };
@@ -4905,6 +4921,10 @@ function loadS(){
   S.set.voice = 'b';
   todayKey = tk();
   if (!S.days[todayKey]) S.days[todayKey] = {n:0, c:0, sec:0, r:0, g:0};
+  /* v101：老档案的生日藏在档号后缀里；有生日就按 9 月入学口径自动校准学段。 */
+  if (!S.child.birth && S.fid){ var _bf = birthFromFid(S.fid); if (_bf) S.child.birth = _bf; }
+  if (!S.child.stages || !S.child.stages.length){ S.child.stages = [S.child.grade || 'k']; }
+  autoStageSync();
   return S;
 }
 function saveS(){
@@ -4921,7 +4941,8 @@ function saveS(){
 var SN = {last: 0, busy: 0, got: 0, pend: 0, ready: 0};
 function snapData(){
   return {v: 27, ts: new Date().getTime(), fid: fidNow(),
-          child: S.child || {}, days: S.days || {},
+          child: (function(){ var c = {}; for (var k in S.child){ if (k !== 'birth') c[k] = S.child[k]; } return c; })(),
+          days: S.days || {},
           total: S.total || 0, totalRight: S.totalRight || 0,
           pt: S.pt || 0, ptAll: S.ptAll || 0, cp: S.cp || [],
           tblD: S.tblD || {}, wrong: S.wrong || {},
@@ -7347,7 +7368,7 @@ function versOf(st, sub){
   for (i = 0; i < VERS.length; i++){ if (has[VERS[i].id]) out.push(VERS[i]); }
   return out;
 }
-var PICK = {st:'k', sub:'all', u:'all', num:20};
+var PICK = {st:'k', sts:[], sub:'all', u:'all', num:20};
 var PICKMODE = 'kid';   /* kid = 直接开做；set = 家长设定范围 */
 var UMAP2 = null;
 var SUBNAME = {cn:'语文', ma:'数学', en:'英语', po:'古诗', ot:'认图认色'};
@@ -7391,11 +7412,16 @@ function qSub(q){
   return 'cn';
 }
 function scopeIds(st, sub, u){
-  var out = [], i, q;
+  var out = [], i, q, sts, si, hit;
+  sts = (st && typeof st === 'object' && typeof st.length === 'number') ? st : [st];
   for (i = 0; i < Q.length; i++){
     q = Q[i];
     if (q.lv === 'zx') continue;         /* v21：专项题只在专项板块里出 */
-    if (st !== 'all' && qStageList(q).indexOf(st) < 0) continue;
+    if (!(sts.length === 1 && sts[0] === 'all') && sts.indexOf('all') < 0){
+      hit = 0;
+      for (si = 0; si < sts.length; si++){ if (qStageList(q).indexOf(sts[si]) >= 0){ hit = 1; break; } }
+      if (!hit) continue;
+    }
     if (sub !== 'all' && qSub(q) !== sub) continue;
     if (u && u !== 'all' && qUnit(q) !== u) continue;
     out.push(i);
@@ -7442,7 +7468,7 @@ function subsOfStage(st){
 function openPick(setMode){
   PICKMODE = setMode ? 'set' : 'kid';
   var p = pickScope();
-  PICK.st = p.st; PICK.sub = p.sub; PICK.u = p.u; PICK.num = p.num;
+  PICK.st = p.st; PICK.sts = p.sts.slice(0); PICK.sub = p.sub; PICK.u = p.u; PICK.num = p.num;
   if (el('pickTtl')) el('pickTtl').innerHTML = setMode ? '练一练 · 范围设定' : '练一练';
   if (el('pickGo')) el('pickGo').innerHTML = setMode ? '保存这个范围' : '开始练习';
   renderPick();
@@ -7453,37 +7479,43 @@ function openPick(setMode){
 function pickScope(){
   var p = (S.set && S.set.pick) || {}, st = p.st || 'k', sub = p.sub || 'all';
   var u = p.u || 'all', num = (typeof p.num === 'number') ? p.num : 20, i, ok = false;
-  if (st !== 'all'){
-    for (i = 0; i < STUDY.stages.length; i++){
-      if (STUDY.stages[i].id === st) ok = true;
-    }
-    if (!ok) st = 'k';
+  var raw = (p.sts && p.sts.length) ? p.sts : [st], sts = [];
+  for (i = 0; i < raw.length; i++){
+    var id = raw[i];
+    if (id === 'all'){ sts = ['all']; break; }
+    var found = false;
+    for (var j = 0; j < STUDY.stages.length; j++){ if (STUDY.stages[j].id === id) found = true; }
+    if (found && sts.indexOf(id) < 0) sts.push(id);
   }
-  if (!scopeIds(st, 'all').length) st = 'all';
-  if (sub !== 'all' && !scopeIds(st, sub).length) sub = 'all';
-  if (u !== 'all' && !scopeIds(st, sub, u).length) u = 'all';
-  if (!scopeIds(st, sub, u).length){ st = 'all'; sub = 'all'; u = 'all'; }
-  return {st:st, sub:sub, u:u, num:num};
+  if (!sts.length) sts = [st];
+  if (!sts.length || (sts[0] !== 'all' && !stageById(sts[0]))){ sts = ['k']; }
+  if (!scopeIds(sts, 'all').length) sts = ['all'];
+  st = sts[0] || 'all';
+  if (sub !== 'all' && !scopeIds(sts, sub).length) sub = 'all';
+  if (u !== 'all' && !scopeIds(sts, sub, u).length) u = 'all';
+  if (!scopeIds(sts, sub, u).length){ sts = ['all']; st = 'all'; sub = 'all'; u = 'all'; }
+  return {st:st, sts:sts, sub:sub, u:u, num:num};
 }
 /* v17：把 pick 同步成老字段（首页文案、学写字词库还在用 level / focus） */
 function syncFromPick(){
   var p = S.set.pick || {};
-  S.set.level = p.st || 'k';
+  S.set.level = (p.sts && p.sts.length) ? p.sts[0] : (p.st || 'k');
   S.set.focus = (p.sub === '语文' || p.sub === '数学' || p.sub === '认知') ? p.sub : 'all';
 }
 function pickSummary(){
-  var p = pickScope(), un = '', us, i;
+  var p = pickScope(), un = '', us, i, stn = [];
+  for (i = 0; i < p.sts.length; i++) stn.push(stageNameOf(p.sts[i]));
   if (p.u !== 'all'){
     us = unitsOfStage(p.st, p.sub);
     for (i = 0; i < us.length; i++){ if (us[i].id === p.u) un = us[i].n; }
   }
-  return stageNameOf(p.st) + ' · ' + subNameOf(p.sub) + (un ? ' · ' + un : ' · 全部单元') +
+  return (stn.length > 1 ? stn.join(' + ') : stn[0]) + ' · ' + subNameOf(p.sub) + (un ? ' · ' + un : ' · 全部单元') +
          ' · ' + (p.num > 0 ? ('每轮 ' + p.num + ' 题') : '全部做完');
 }
 /* v17：小孩端点「开始练习」——不再跳选择页，直接按家长设的范围开做 */
 function startPractice(){
   var p = pickScope();
-  PICK.st = p.st; PICK.sub = p.sub; PICK.u = p.u; PICK.num = p.num;
+  PICK.st = p.st; PICK.sts = p.sts.slice(0); PICK.sub = p.sub; PICK.u = p.u; PICK.num = p.num;
   PICKMODE = 'kid';
   startPick();
 }
@@ -7492,20 +7524,22 @@ function renderPick(){
   h = '';
   var stg = [{id:'all', n:'全部'}];
   for (i = 0; i < STUDY.stages.length; i++) stg.push({id: STUDY.stages[i].id, n: STUDY.stages[i].name});
+  var sel = (PICK.sts && PICK.sts.length) ? PICK.sts.slice(0) : [PICK.st];
   for (i = 0; i < stg.length; i++){
     c = scopeIds(stg[i].id, 'all').length;
-    h += '<div class="chip' + (PICK.st === stg[i].id ? ' on' : '') + '" data-st="' + stg[i].id + '">' +
+    var on = (stg[i].id === 'all') ? (sel.length === 1 && sel[0] === 'all') : (sel.indexOf(stg[i].id) >= 0);
+    h += '<div class="chip' + (on ? ' on' : '') + '" data-st="' + stg[i].id + '">' +
          stg[i].n + '<em>' + c + '</em></div>';
   }
   el('pickStage').innerHTML = h;
 
   h = '';
   subs = subsOfStage(PICK.st);
-  var allC = scopeIds(PICK.st, 'all').length;
+  var allC = scopeIds(sel, 'all').length;
   h += '<div class="chip' + (PICK.sub === 'all' ? ' on' : '') + '" data-sb="all">全部<em>' + allC + '</em></div>';
   for (i = 0; i < subs.length; i++){
     id = subs[i];
-    c = scopeIds(PICK.st, id).length;
+    c = scopeIds(sel, id).length;
     if (!c) continue;
     h += '<div class="chip' + (PICK.sub === id ? ' on' : '') + '" data-sb="' + id + '">' +
          (SUBNAME[id] || id) + '<em>' + c + '</em></div>';
@@ -7516,7 +7550,7 @@ function renderPick(){
   var uns = unitsOfStage(PICK.st, PICK.sub), ub = el('pickUnitBox');
   h = '';
   if (uns.length){
-    var tot = scopeIds(PICK.st, PICK.sub).length;
+    var tot = scopeIds(sel, PICK.sub).length;
     h += '<div class="chip' + (PICK.u === 'all' ? ' on' : '') + '" data-un="all">全部单元<em>' + tot + '</em></div>';
     for (i = 0; i < uns.length; i++){
       h += '<div class="chip' + (PICK.u === uns[i].id ? ' on' : '') + '" data-un="' + uns[i].id + '">' +
@@ -7537,7 +7571,7 @@ function renderPick(){
   h += '<div class="chip' + (PICK.num === 0 ? ' on' : '') + '" data-num="0">全部做完</div>';
   el('pickNum').innerHTML = h;
 
-  var n = scopeIds(PICK.st, PICK.sub, PICK.u).length;
+  var n = scopeIds(sel, PICK.sub, PICK.u).length;
   el('pickInfo').innerHTML = '这个范围有 <b>' + n + '</b> 道题' +
     (PICK.num > 0 && n > PICK.num ? '，这一轮随机出 <b>' + PICK.num + '</b> 道' : '');
   var uname = '';
@@ -7567,12 +7601,14 @@ function normStage(st){
   return st;
 }
 function startPick(){
-  PICK.st = normStage(PICK.st);
-  var ids = scopeIds(PICK.st, PICK.sub, PICK.u);
+  var sel = (PICK.sts && PICK.sts.length) ? PICK.sts.slice(0) : [PICK.st];
+  for (var z = 0; z < sel.length; z++){ if (sel[z] !== 'all') sel[z] = normStage(sel[z]); }
+  PICK.sts = sel; PICK.st = sel[0];
+  var ids = scopeIds(sel, PICK.sub, PICK.u);
   if (!ids.length){ alert('这个范围还没有题，换一个试试。'); return; }
   /* v17：家长设定模式——只保存范围，不开始答题 */
   if (PICKMODE === 'set'){
-    S.set.pick = {st:PICK.st, sub:PICK.sub, u:PICK.u, num:PICK.num};
+    S.set.pick = {st:PICK.st, sts:PICK.sts.slice(0), sub:PICK.sub, u:PICK.u, num:PICK.num};
     S.set.level = PICK.st;
     syncFromPick();
     if (PICK.num > 0) S.set.round = PICK.num;
@@ -9314,7 +9350,24 @@ function bind(){
   el('pickStage').onclick = function(e){
     var n = pickTarget(e, 'data-st');
     if (!n) return;
-    PICK.st = n.getAttribute('data-st'); PICK.sub = 'all'; PICK.u = 'all'; renderPick();
+    var id = n.getAttribute('data-st');
+    var sel = (PICK.sts && PICK.sts.length) ? PICK.sts.slice(0) : [PICK.st];
+    if (id === 'all'){
+      sel = ['all'];
+    } else {
+      var ai = sel.indexOf('all');
+      if (ai >= 0) sel.splice(ai, 1);
+      var at = sel.indexOf(id);
+      if (at >= 0){
+        if (sel.length > 1) sel.splice(at, 1);
+      } else {
+        sel.push(id);
+      }
+    }
+    if (!sel.length) sel = ['k'];
+    PICK.sts = sel;
+    PICK.st = sel[0];
+    PICK.sub = 'all'; PICK.u = 'all'; renderPick();
   };
   el('pickSub').onclick = function(e){
     var n = pickTarget(e, 'data-sb');
@@ -13448,9 +13501,10 @@ function fidCommit(f, nm, noName){
     if (!t){
       t = JSON.parse(JSON.stringify(DEF));
       t.fid = f;
-      t.child = {name:nm || '', ava:'', grade:'k', city:(S.child && S.child.city) || '文山'};
-      t.set.pick = {st:'k', sub:'all', u:'all', num:20};
-      t.set.level = 'k';
+      var tb = birthFromFid(f), tg = tb ? gradeFromBirth(birthParts(tb)[0], birthParts(tb)[1], birthParts(tb)[2], new Date()) : 'k';
+      t.child = {name:nm || '', ava:'', grade:tg, gradeN:stageNameOf2(tg), birth:tb, stages:[tg], stageAuto:tb ? 1 : 0, city:(S.child && S.child.city) || '文山'};
+      t.set.pick = {st:tg, sts:[tg], sub:'all', u:'all', num:20};
+      t.set.level = tg;
     }
     t.fid = f;
     if (!t.child) t.child = {};
@@ -13468,6 +13522,8 @@ function fidCommit(f, nm, noName){
     S.fid = f;
     if (!S.child) S.child = {};
     if (nm) S.child.name = nm;
+    if (!S.child.birth){ var _fidB = birthFromFid(f); if (_fidB) S.child.birth = _fidB; }
+    autoStageSync();
   }
   pkUpsert({fid:f, name:nm || (S.child && S.child.name) || '孩子', grade:(S.child && S.child.grade) || 'k', city:(S.child && S.child.city) || '文山'});
   pkSaveList();
@@ -14615,7 +14671,103 @@ var ME_GR = [['k','幼小衔接'],['g1','一年级'],
              ['g2','二年级'],['g3','三年级'],
              ['g4','四年级'],['g5','五年级'],
              ['g6','六年级']];
-var pfSel = {a:0, g:0, img:''};
+var pfSel = {a:0, g:0, gs:[], img:'', auto:1};
+/* v101：出生日期 → 学段（按 9 月 1 日入学口径，每年 9 月自动升一级） */
+function stageNameOf2(id){
+  for (var i = 0; i < ME_GR.length; i++){ if (ME_GR[i][0] === id) return ME_GR[i][1]; }
+  return '幼小衔接';
+}
+function stageIdxOf(id){
+  for (var i = 0; i < ME_GR.length; i++){ if (ME_GR[i][0] === id) return i; }
+  return 0;
+}
+function birthFromFid(f){
+  var m = /-(\d{4})(\d{2})(\d{2})$/.exec(String(f || ''));
+  if (!m) return '';
+  return m[1] + '-' + m[2] + '-' + m[3];
+}
+function birthParts(b){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(b || ''));
+  return m ? [parseInt(m[1],10), parseInt(m[2],10), parseInt(m[3],10)] : [0,0,0];
+}
+/* 9 月 1 日前满 6 岁读一年级；9 月 1 日及以后出生，下一年入学。
+   当前学年 = 今年 9 月以后算今年，否则算去年。 */
+function gradeFromBirth(y, mo, d, now){
+  now = now || new Date();
+  var sy = (now.getMonth() >= 8) ? now.getFullYear() : (now.getFullYear() - 1);
+  var entry = (mo < 9) ? (y + 6) : (y + 7);
+  var g = sy - entry + 1;
+  if (g <= 0) return 'k';
+  if (g > 6) return 'g6';
+  return 'g' + g;
+}
+/* 每次启动按生日校准学段；家长/孩子手动改过（stageAuto=0）就不动 */
+function autoStageSync(force){
+  if (typeof ME_GR === 'undefined' || !ME_GR) return 0;
+  if (!S || !S.child || !S.child.birth || S.child.stageAuto === 0) return 0;
+  var bp = birthParts(S.child.birth);
+  if (!bp[0]) return 0;
+  var g = gradeFromBirth(bp[0], bp[1], bp[2], new Date());
+  var old = S.child.grade || '';
+  var last = S.child.lastAutoGrade || '';
+  S.child.grade = g;
+  S.child.gradeN = stageNameOf2(g);
+  S.child.lastAutoGrade = g;
+  if (!S.child.stages || !S.child.stages.length) S.child.stages = [g];
+  if (S.child.stages.length === 1 || S.child.stageAuto !== 0) S.child.stages = [g];
+  if (S.set && S.set.pick){
+    var pst = S.set.pick.st || '';
+    if (!pst || pst === old || pst === last){
+      S.set.pick.st = g;
+      if (!S.set.pick.sts || S.set.pick.sts.length < 2) S.set.pick.sts = [g];
+      S.set.level = g;
+    }
+  }
+  return (old !== g) ? 1 : 0;
+}
+function pfMarkGr(){
+  var box = el('pfGr');
+  if (!box) return;
+  var bs = box.getElementsByTagName('b'), i;
+  for (i = 0; i < bs.length; i++){
+    bs[i].className = (pfSel.gs.indexOf(i) >= 0) ? 'on' : '';
+    bs[i].innerHTML = ME_GR[i][1] + ((pfSel.gs.indexOf(i) >= 0) ? ' ✓' : '');
+  }
+}
+function pfBirthFill(){
+  var y = el('pfY'); if (!y || y.options.length) return;
+  var now = new Date(), cy = now.getFullYear(), h = '', i;
+  h = '<option value="0">未填</option>';
+  for (i = 0; i <= 16; i++) h += '<option value="' + (cy - i) + '">' + (cy - i) + ' 年</option>';
+  y.innerHTML = h;
+  h = '<option value="0">未填</option>';
+  for (i = 1; i <= 12; i++) h += '<option value="' + (i < 10 ? '0' + i : i) + '">' + i + ' 月</option>';
+  if (el('pfM')) el('pfM').innerHTML = h;
+  h = '<option value="0">未填</option>';
+  for (i = 1; i <= 31; i++) h += '<option value="' + (i < 10 ? '0' + i : i) + '">' + i + ' 日</option>';
+  if (el('pfD')) el('pfD').innerHTML = h;
+}
+function pfSelVal(id, v){
+  var x = el(id);
+  if (!x) return;
+  for (var i = 0; i < x.options.length; i++){ if (x.options[i].value === String(v)){ x.selectedIndex = i; return; } }
+  x.selectedIndex = 0;
+}
+function pfBirthSet(b){
+  var p = birthParts(b);
+  pfBirthFill();
+  if (!p[0]){ pfSelVal('pfY', 0); pfSelVal('pfM', 0); pfSelVal('pfD', 0); return; }
+  pfSelVal('pfY', p[0]); pfSelVal('pfM', (p[1] < 10 ? '0' + p[1] : p[1])); pfSelVal('pfD', (p[2] < 10 ? '0' + p[2] : p[2]));
+}
+function pfBirthVal(){
+  var y = parseInt((el('pfY') || {}).value, 10) || 0;
+  var m = parseInt((el('pfM') || {}).value, 10) || 0;
+  var d = parseInt((el('pfD') || {}).value, 10) || 0;
+  if (!y || !m || !d) return '';
+  return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+}
+/* 这里 ME_GR 已经赋值，补一次自动校准（loadS 在更早的脚本位置跑过，那时 ME_GR 还没值） */
+setTimeout(function(){ try{ if (autoStageSync()) saveS(); }catch(e){} }, 0);
 
 function pfMark(id, k){
   var box = el(id);
@@ -14720,12 +14872,33 @@ function pfRender(){
       var tag = String(n.tagName || '').toLowerCase();
       if (tag !== 'b'){ n = n.parentNode; tag = String((n && n.tagName) || '').toLowerCase(); }
       if (tag !== 'b') return;
-      pfSel.g = parseInt(n.getAttribute('data-k'), 10) || 0;
-      pfMark('pfGr', pfSel.g);
+      var k = parseInt(n.getAttribute('data-k'), 10);
+      if (isNaN(k)) k = 0;
+      /* v101：可多选。再点一次取消；至少留一个。点过学段就切到手动，不再被生日覆盖。 */
+      var at = pfSel.gs.indexOf(k);
+      if (at >= 0){
+        if (pfSel.gs.length > 1) pfSel.gs.splice(at, 1);
+      } else {
+        pfSel.gs.push(k);
+      }
+      if (el('pfAuto')) el('pfAuto').checked = false;
+      pfSel.auto = 0;
+      pfSel.g = pfSel.gs[0];
+      pfMarkGr();
       blip(880, .06, .10);
     };
   }
   if (el('pfName')) el('pfName').oninput = pfCheck;
+  if (el('pfAuto')) el('pfAuto').onchange = function(){
+    pfSel.auto = this.checked ? 1 : 0;
+    if (pfSel.auto){
+      var b = pfBirthVal(), bp = birthParts(b);
+      if (bp[0]){
+        var gg = gradeFromBirth(bp[0], bp[1], bp[2], new Date());
+        pfSel.gs = [stageIdxOf(gg)]; pfSel.g = pfSel.gs[0]; pfMarkGr();
+      }
+    }
+  };
   if (el('pfGo')) el('pfGo').onclick = pfSave;
 }
 /* 打开建档层。本机已有档案就回填，方便改名字 */
@@ -14733,16 +14906,22 @@ function pfOpen(canClose){
   pfRender();
   var c = (S && S.child) || {};
   if (el('pfName')) el('pfName').value = c.name || '';
-  pfSel.a = 0; pfSel.g = 0; pfSel.img = '';
-  var i;
+  pfSel.a = 0; pfSel.g = 0; pfSel.gs = []; pfSel.img = '';
+  var i, birth = c.birth || birthFromFid(S.fid || '');
   for (i = 0; i < ME_AVA.length; i++){
     if (c.ava && ME_AVA[i] === c.ava) pfSel.a = i;
   }
-  for (i = 0; i < ME_GR.length; i++){
-    if (c.grade && ME_GR[i][0] === c.grade) pfSel.g = i;
+  var stages = (c.stages && c.stages.length) ? c.stages : (c.grade ? [c.grade] : ['k']);
+  for (i = 0; i < stages.length; i++){
+    var si = stageIdxOf(stages[i]);
+    if (pfSel.gs.indexOf(si) < 0) pfSel.gs.push(si);
   }
+  pfSel.g = pfSel.gs[0] || 0;
+  pfSel.auto = (c.stageAuto === 0) ? 0 : 1;
   pfMark('pfAva', pfSel.a);
-  pfMark('pfGr', pfSel.g);
+  pfBirthSet(birth);
+  if (el('pfAuto')) el('pfAuto').checked = !!pfSel.auto;
+  pfMarkGr();
   var up = el('pfAvaUp');
   if (up){
     if (c.avaImg){
@@ -14783,13 +14962,34 @@ function pfSave(){
     S.child.ava = ME_AVA[pfSel.a] || '';
     S.child.avaImg = '';
   }
-  S.child.grade = ME_GR[pfSel.g] ? ME_GR[pfSel.g][0] : '';
-  S.child.gradeN = ME_GR[pfSel.g] ? ME_GR[pfSel.g][1] : '';
+  var birth = pfBirthVal();
+  S.child.birth = birth || S.child.birth || birthFromFid(S.fid || '');
+  S.child.stageAuto = (el('pfAuto') && el('pfAuto').checked) ? 1 : 0;
+  pfSel.auto = S.child.stageAuto;
+  var gs = [], gi;
+  for (gi = 0; gi < pfSel.gs.length; gi++){ gs.push(ME_GR[pfSel.gs[gi]][0]); }
+  if (!gs.length) gs = [ME_GR[pfSel.g] ? ME_GR[pfSel.g][0] : 'k'];
+  S.child.stages = gs;
+  S.child.grade = gs[0];
+  S.child.gradeN = stageNameOf2(gs[0]);
+  /* 勾了自动：生日有效就按生日重算，手选的阶段让位给自动结果 */
+  if (S.child.stageAuto && S.child.birth){
+    var bp = birthParts(S.child.birth);
+    if (bp[0]){
+      S.child.grade = gradeFromBirth(bp[0], bp[1], bp[2], new Date());
+      S.child.gradeN = stageNameOf2(S.child.grade);
+      S.child.stages = [S.child.grade];
+      S.child.lastAutoGrade = S.child.grade;
+    }
+  }
   /* 第一次建档：顺手把孩子选的年级设成默认学段，
      这样首页那条「今天 20 题」直接就是他自己那册，不用再去家长端改。
      家长端改过的话不覆盖。 */
-  if (firstTime && S.set && S.set.pick && S.child.grade){
-    S.set.pick.st = S.child.grade;
+  if (S.set && S.set.pick && S.child.grade){
+    /* 手动多选也要真的作用到练习范围；主学段只有在自动/首次/未设置时才覆盖家长设的。 */
+    S.set.pick.sts = S.child.stages.slice(0);
+    if (firstTime || !S.set.pick.st || S.child.stageAuto) S.set.pick.st = S.child.grade;
+    S.set.level = S.set.pick.st;
   }
   saveS();
   pfClose();
