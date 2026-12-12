@@ -14767,7 +14767,14 @@ function pfBirthVal(){
   return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
 }
 /* 这里 ME_GR 已经赋值，补一次自动校准（loadS 在更早的脚本位置跑过，那时 ME_GR 还没值） */
-setTimeout(function(){ try{ if (autoStageSync()) saveS(); }catch(e){} }, 0);
+setTimeout(function(){
+  try{
+    if (autoStageSync()){
+      saveS();
+      if (typeof renderHome === 'function' && S && S.child && S.child.name) renderHome();
+    }
+  }catch(e){}
+}, 0);
 
 function pfMark(id, k){
   var box = el(id);
