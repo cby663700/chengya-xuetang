@@ -771,7 +771,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.netlify.app';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612102330;   /* v66：OCR 走 Pages + 预处理增强 */
+var P_BUILD = 202612121531;   /* v105：奖励库保存锁 + 轮询防回刷 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -1970,8 +1970,10 @@ function rwDefList(){
           {id:'sk', n:'挑一个零食', pt:15, min:0, ic:'sk'}];
 }
 var RW_DIRTY = false;
+var RW_SAVING = false;   /* v105：保存请求在飞的时候，20 秒轮询不能拿旧云端数据把界面刷回去 */
+var RW_TRIES = 0;
 function rwRefreshFromCloud(){
-  if (RW_DIRTY) return;
+  if (RW_DIRTY || RW_SAVING) return;
   rwRowsRender(); rwLogRender();
 }
 function rwEsc(s){
@@ -2065,18 +2067,46 @@ document.getElementById('rwSave').onclick = function(){
               min: parseInt(rows[i].querySelector('.rm').value, 10) || 0});
   }
   if (!arr.length){ document.getElementById('rwSaved').textContent = '至少留一条奖励'; return; }
+  /* v105：保存期间锁住轮询刷新，并且必须等服务端回传同一份奖励才算成功；
+     云端偶发 500 时自动重试 3 次。以前点完保存，20 秒轮询的旧数据先回来，
+     界面就被刷回旧的，看起来像“设过的数据又恢复了”。 */
+  var tries = 0;
+  RW_SAVING = true;
+  RW_DIRTY = true;
   b.textContent = '保存中…';
-  RS.set = RS.set || {}; RS.set.rewards = arr;
-  if (!DATA) DATA = {};
-  DATA.rewards = arr;
-  RW_DIRTY = false;
-  post({rewards: arr}, function(d){
-    b.textContent = '保存奖励库';
-    if (d && d.ok){ if (d.set && d.set.rewards && d.set.rewards.length) { RS.set = d.set; DATA.rewards = d.set.rewards; } }
-    document.getElementById('rwSaved').textContent =
-      (d && d.ok) ? ('已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) +
-                     ' · 儿童端最多 45 秒生效') : '没保存成功：云端没接上（不是 WiFi 问题），过几秒再点一次';
-  });
+  function send(){
+    post({rewards: arr}, function(d){
+      if (d && d.ok && d.set && Array.isArray(d.set.rewards) && d.set.rewards.length === arr.length){
+        RS.set = d.set;
+        if (!DATA) DATA = {};
+        DATA.rewards = d.set.rewards;
+        parentSetSave(d.set);
+        RW_SAVING = false;
+        RW_DIRTY = false;
+        RW_TRIES = 0;
+        b.textContent = '保存奖励库';
+        rwRowsRender(); rwLogRender();
+        document.getElementById('rwSaved').textContent =
+          '已保存 · ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) +
+          ' · 儿童端最多 45 秒生效';
+        return;
+      }
+      tries++;
+      if (tries < 3){
+        b.textContent = '重试中 ' + tries + '/2…';
+        document.getElementById('rwSaved').textContent = '云端没接上，正在自动重试…';
+        setTimeout(send, 900 * tries);
+        return;
+      }
+      RW_SAVING = false;
+      /* 失败时保留输入内容，不拿旧云端数据覆盖；用户再点一次即可 */
+      RW_DIRTY = true;
+      b.textContent = '保存奖励库';
+      document.getElementById('rwSaved').textContent =
+        '没保存成功：云端没接上（不是 WiFi 问题），改动还在，过几秒再点一次';
+    });
+  }
+  send();
 };
 
 /* ===== v27：课本作业与解析（老师视角，孩子端看不到） ===== */
