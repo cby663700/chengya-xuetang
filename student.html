@@ -9973,7 +9973,11 @@ function rkMergeLocalItems(items){
         String(arr[i].city || '文山') === String(lm.city || '文山')){ mi = i; break; }
   }
   if (mi >= 0){
-    if (lm.qn >= (parseInt(arr[mi].qn, 10) || 0)){
+    /* 用“总题量”判断这台设备是不是同一份档案的后续数据：
+       总题量更多就说明本机数据更新，近 14 天窗口以本机为准；
+       新设备总题量更少时保留旧条目，避免把历史一口气冲掉。 */
+    if ((parseInt(lm.total, 10) || 0) >= (parseInt(arr[mi].total, 10) || 0) ||
+        lm.qn >= (parseInt(arr[mi].qn, 10) || 0)){
       arr[mi] = {
         id: arr[mi].id || lm.id, n: lm.n, av: arr[mi].av || lm.av,
         st: lm.st, city: lm.city, score: lm.score, acc: lm.acc,
