@@ -2197,23 +2197,28 @@ function post(obj, cb){
   x.onerror = function(){ if (cb) cb(null); };
   x.send(JSON.stringify(o));
 }
-function loadRemote(){
+function loadRemote(n){
+  n = n || 0;
+  function retry(){
+    if (n < 2) setTimeout(function(){ loadRemote(n + 1); }, 1000);
+  }
   var x = new XMLHttpRequest();
   x.open('GET', API + '/api/remote?t=' + new Date().getTime(), true);
   x.timeout = 8000;
   x.onreadystatechange = function(){
     if (x.readyState === 4){
-      if (x.status !== 200) return;
+      if (x.status !== 200){ retry(); return; }
       try{
         var d = JSON.parse(x.responseText);
-        if (d && d.ok){
-          if (d.set && typeof d.set === 'object'){ RS.set = d.set; parentSetSave(d.set); }
-          RS.tasks = d.tasks || [];
-          renderSet(); renderTaskList();
-        }
-      }catch(e){}
+        if (!d || !d.ok){ retry(); return; }
+        if (d.set && typeof d.set === 'object'){ RS.set = d.set; parentSetSave(d.set); }
+        RS.tasks = d.tasks || [];
+        renderSet(); renderTaskList();
+      }catch(e){ retry(); }
     }
   };
+  x.ontimeout = retry;
+  x.onerror = retry;
   x.send();
 }
 pkFill({st:'k', sub:'all', u:'all'});
