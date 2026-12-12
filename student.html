@@ -4524,7 +4524,7 @@ var ZPY = {"一": "yī", "二": "èr", "三": "sān", "四": "sì", "五": "
    v26.1：CDN / file:// 打开时原来返回空 → 相对路径 404 → 退回设备 TTS（2-5 秒）。
    现在改成直接打局域网 8090，语音碎片和 /api/tts 都能通。 */
 /* v40：云端后端（构建时写入）。家里电脑关机后，网页端和 APP 直接打它。 */
-var CY_API = 'https://chengya-api.netlify.app';
+var CY_API = 'https://chengya-api.pages.dev';
 var SVC = (function(){
   var h = location.hostname, p = location.port, pr = location.protocol, m = null;
   /* v29：页面放在 CDN 上时（https://aka.doubaocdn.com/...?svc=隧道地址），
@@ -4829,8 +4829,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v105';
-var APP_BUILD='202612121531';
+var APP_VER='v106';
+var APP_BUILD='202612121620';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',

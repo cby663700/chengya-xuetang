@@ -768,10 +768,11 @@ var LOCALHOST_SVC = (function(){
 })();
 /* v40：真正的云端后端。电脑关机后页面直接打 Netlify 函数，不再是「只能看」的快照。
    CY_API 由构建脚本写入；家里的 8090 / APK 内置服务仍然同源直连，最快。 */
-var CY_API = 'https://chengya-api.netlify.app';
+/* v106：云端后端从额度耗尽的 Netlify 迁到 Cloudflare Pages + D1，国内可直连 */
+var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612121531;   /* v105：奖励库保存锁 + 轮询防回刷 */
+var P_BUILD = 202612121620;   /* v106：云端迁移 + 奖励库保存锁 + 轮询防回刷 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
