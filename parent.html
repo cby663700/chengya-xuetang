@@ -190,26 +190,62 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
 .tbtn:active{box-shadow:0 4px 12px -8px rgba(70,120,255,.9)}
 .tkrow{-webkit-transition:-webkit-transform .14s ease,background .2s;transition:transform .14s ease,background .2s}
 
-/* ================= v34 家长端：响应式 + 动效 ================= */
-@media (min-width:700px){
-  /* v108.7：电脑端不再硬拆两栏。以前两栏时左卡短、右卡长，
-     下面再被 hero 横跨，视觉上就是“错位 + 一块块空白”。
-     改成单列居中，宽屏只放大字号和留白，不改变信息顺序。 */
-  .pane.on > .wrap{display:block;max-width:960px}
-  .pane.on > .wrap > .card{margin-top:14px}
+/* ================= v109：家长端桌面两栏/自适应 ================= */
+/* 700–1023：平板单列，保持阅读顺序；1024 以上真正分两栏，不再一条长卡片堆到底 */
+@media (min-width:700px) and (max-width:1023px){
+  .pane.on > .wrap{max-width:760px}
   .top .t{font-size:20px}
-}
-@media (min-width:700px){
-  /* v34fix2：宽屏下学情四宫格一行四个，别把格子拉得太宽 */
-  .mini{grid-template-columns:repeat(4,1fr)}
-}
-@media (min-width:700px) and (orientation:landscape){
-  .pane.on > .wrap{max-width:960px}
-}
-@media (min-width:600px) and (orientation:portrait){
   .cell b{font-size:30px}
   .hero .big{font-size:52px}
   .tips{font-size:14px}
+}
+@media (min-width:1024px){
+  .top,.tabs{max-width:1180px;margin-left:auto;margin-right:auto}
+  .pane.on > .wrap{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    grid-auto-rows:auto;
+    gap:16px 18px;
+    max-width:1180px;
+    padding:18px 20px 0;
+    align-items:stretch;
+  }
+  .pane.on > .wrap > *{margin-top:0;min-width:0}
+  .pane.on > .wrap > .card{margin-top:0}
+  .pane.on > .wrap > .full{grid-column:1/-1}
+  .pane.on > .wrap > .foot,.pane.on > .wrap > .warn{grid-column:1/-1}
+
+  /* 报告页：先选孩子/绑家庭，再今日数据，再能力与趋势，最后建议 */
+  #pane-rep > .wrap > :nth-child(1),
+  #pane-rep > .wrap > :nth-child(2){grid-column:span 6}
+  #pane-rep > .wrap > :nth-child(3){grid-column:span 5}
+  #pane-rep > .wrap > :nth-child(4){grid-column:span 7}
+  #pane-rep > .wrap > :nth-child(5){grid-column:span 7}
+  #pane-rep > .wrap > :nth-child(6){grid-column:span 5}
+  #pane-rep > .wrap > :nth-child(7),
+  #pane-rep > .wrap > :nth-child(8){grid-column:span 6}
+  #pane-rep > .wrap > :nth-child(9){grid-column:1/-1}
+  #pane-rep > .wrap > .grid{margin:0;gap:10px}
+  #pane-rep > .wrap > .grid .cell{flex:1 1 calc(50% - 10px);margin:0}
+
+  /* 学情页：耗时总览整行，卡壳/难度并列，错题整行 */
+  #pane-deep > .wrap > :nth-child(1){grid-column:1/-1}
+  #pane-deep > .wrap > :nth-child(2),
+  #pane-deep > .wrap > :nth-child(3){grid-column:span 6}
+  #pane-deep > .wrap > :nth-child(4){grid-column:1/-1}
+
+  /* 作业页：拆分整行，拍照/手动并列，记录整行 */
+  #pane-work > .wrap > :nth-child(1){grid-column:1/-1}
+  #pane-work > .wrap > :nth-child(2),
+  #pane-work > .wrap > :nth-child(3){grid-column:span 6}
+  #pane-work > .wrap > :nth-child(4){grid-column:1/-1}
+
+  /* 任务页：布置表单与已布置列表并列 */
+  #pane-task > .wrap > :nth-child(1),
+  #pane-task > .wrap > :nth-child(2){grid-column:span 6}
+
+  /* 设置页 */
+  #pane-set > .wrap > *{grid-column:1/-1}
 }
 /* 动效 */
 .card,.cell{transition:box-shadow .24s ease,transform .24s ease}
