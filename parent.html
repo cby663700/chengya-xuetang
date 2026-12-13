@@ -774,7 +774,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612131400;   /* v107：家庭绑定 + 2 秒同步 + 管理端 */
+var P_BUILD = 202612131510;   /* v107fix：解绑彻底清档 + 本机档案列表只留自家人 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -809,6 +809,9 @@ function bindRemember(f){
   try{
     document.cookie = 'cy_bind_fid=' + encodeURIComponent(BIND) + ';path=/;max-age=63072000;SameSite=Lax';
   }catch(e){}
+  if (BIND){ try{ localStorage.removeItem('cy_fam_off'); }catch(eO){} }
+  /* 切换孩子时先清掉上一个孩子的设置缓存，等 loadRemote 拉自己的 */
+  try{ if (typeof RS !== 'undefined' && RS){ RS.set = null; RS.tasks = []; } }catch(eR){}
 }
 
 /* v59：一家多胎 —— 家长端保存多个档号，一键切换，分别看每个孩子的实时报告。
@@ -896,6 +899,7 @@ function kbSwitch(fid){
   kbDraw();
   try{ bindSay('正在切换「' + fid + '」…'); }catch(e){}
   try{ load(); }catch(eL){}
+  try{ loadRemote(0); }catch(eLR){}
   kbProbe(fid);
   setTimeout(function(){ try{ load(); }catch(e2){} }, 1800);
 }
@@ -928,6 +932,15 @@ function kbProbeAll(){
 }
 function kbBoot(){
   kbRead();
+  /* v107fix：本机旧列表可能是以前 /api/fid?list=1 拉下来的全站档号。
+     没有家庭号时只保留当前绑定这一个，其余全部清掉，别再显示别人家孩子。 */
+  try{
+    var famNow = localStorage.getItem('cy_bind_family') || '';
+    if (!famNow){
+      KB.list = KB.list.filter(function(x){ return x && BIND && String(x.fid) === String(BIND); });
+      kbSave();
+    }
+  }catch(eKB){}
   if (BIND) kbUpsert(BIND, '');
   kbDraw();
   setTimeout(function(){ try{ kbProbeAll(); }catch(e){} }, 1200);
@@ -1550,6 +1563,11 @@ function autoBindRemote(){
 function load(){ loadXhr(0); }
 /* v58fix2：云端 Blobs 会偶发 500（票据过期），同一个域名多打两次多半就落到正常的实例上 */
 function loadXhr(n){
+  if (!BIND){
+    CLOUD_WAIT = false;
+    try{ render({}); }catch(e0){}
+    return;
+  }
   var x = new XMLHttpRequest();
   x.open('GET', API + '/api/sync?t=' + new Date().getTime() + (BIND ? ('&fid=' + encodeURIComponent(BIND)) : ''), true);
   x.timeout = 8000;
@@ -1561,12 +1579,8 @@ function loadXhr(n){
         if (d && d.ok){
           if (d.empty){ snapFallback(d); return; }
           DATA = mergeCat(d);
-          try{
-            if (d.set && typeof d.set === 'object'){
-              RS.set = d.set; parentSetSave(d.set);
-              renderSet();
-            }
-          }catch(eSet){}
+          /* v108：快照里的 set 是孩子端本机设置，不能覆盖家长端奖励库。
+             家长端设置只认 /api/remote?fid= 这一份，避免两个档案互相串。 */
           CLOUD_WAIT = false;
           CLOUD_ERR = '';
           if (!LOCALHOST_SVC) cloudBanner();
@@ -2188,22 +2202,32 @@ document.getElementById('hwUnit').onchange = hwRender;
    以前云端页面从不调用 loadRemote()，重开永远显示默认值，
    看起来就像“设置好了又恢复原样”。现在：本地先读、云端再校准、保存后本地也留一份。 */
 var PSETKEY = 'cy_parent_set_v101';
+function psetKey(){
+  return PSETKEY + '@' + String(BIND || 'none');
+}
 function parentSetSave(set){
-  try{ localStorage.setItem(PSETKEY, JSON.stringify(set || {})); }catch(e){}
+  try{ localStorage.setItem(psetKey(), JSON.stringify(set || {})); }catch(e){}
 }
 function parentSetLoad(){
   try{
-    var raw = localStorage.getItem(PSETKEY);
+    var raw = localStorage.getItem(psetKey());
     return raw ? JSON.parse(raw) : null;
   }catch(e){ return null; }
 }
 function post(obj, cb){
+  if (!BIND){
+    alert('先绑定一个孩子档案号，再改设置。\n设置和奖励库只对绑定的那个孩子生效，不会写到别人档案里。');
+    if (cb) cb(null);
+    return;
+  }
   if (!HAS_API || (LOCALHOST_SVC && CLOUD_WAIT)){
     alert('现在没连上后端。\n1) 用 cby663700.github.io/chengya-xuetang/parent.html 打开（走云端，电脑关着也能改）；\n2) 或者家里电脑开着，用 http://192.168.1.250:8090/parent 打开。');
     if (cb) cb(null);
     return;
   }
   var o = (obj && typeof obj === 'object') ? obj : {};
+  /* v108：每一份设置都带档号，后端按 set/<档号> 存，绝不写到全局 */
+  o.fid = BIND;
   /* v58fix3：儿童端只在 set.v 变大时才应用家长改的设置，以前这边根本没带 v，所以设置/作业一直发不过去 */
   if (o.set && typeof o.set === 'object'){
     o.set.v = Math.round(new Date().getTime() / 1000);
@@ -2232,11 +2256,12 @@ function post(obj, cb){
 }
 function loadRemote(n){
   n = n || 0;
+  if (!BIND){ RS.set = null; RS.tasks = []; return; }
   function retry(){
     if (n < 2) setTimeout(function(){ loadRemote(n + 1); }, 1000);
   }
   var x = new XMLHttpRequest();
-  x.open('GET', API + '/api/remote?t=' + new Date().getTime(), true);
+  x.open('GET', API + '/api/remote?fid=' + encodeURIComponent(BIND) + '&t=' + new Date().getTime(), true);
   x.timeout = 8000;
   x.onreadystatechange = function(){
     if (x.readyState === 4){
@@ -2777,8 +2802,9 @@ function hwManualRows(){
 }
 function hwGetSet(cb){
   if (RS && RS.set && RS.set.hwSplit){ cb(RS.set); return; }
+  if (!BIND){ cb(RS.set || {}); return; }
   var x = new XMLHttpRequest();
-  x.open('GET', API + '/api/remote?t=' + new Date().getTime(), true);
+  x.open('GET', API + '/api/remote?fid=' + encodeURIComponent(BIND) + '&t=' + new Date().getTime(), true);
   x.timeout = 9000;
   x.onreadystatechange = function(){
     if (x.readyState !== 4) return;
@@ -5405,6 +5431,7 @@ function famLoad(key, quiet){
     bindDraw();
     bindSay('已接上「' + (it.name || '这个孩子') + '」 · ' + items.length + ' 个档案，只会显示这个家庭的孩子。');
     load();
+    try{ loadRemote(0); }catch(eR){}
     try{ kbProbe(BIND); }catch(eP){}
   };
   x.ontimeout = function(){ bindSay('云端超时，检查网络后再点一次', 1); };
@@ -5459,6 +5486,7 @@ function bindQ(f, n, fam){
       bindDraw();
       bindSay('已绑定「' + (d.name || '这个孩子') + '」 · 家庭 ' + FAM);
       load();
+      try{ loadRemote(0); }catch(eR){}
       try{ kbProbe(f); }catch(eP){}
     };
     x2.ontimeout = function(){ bindSay('绑定超时，检查网络后再点一次', 1); };
@@ -5496,17 +5524,35 @@ function bindDraw(){
 }
 function autoBind(){
   if (BIND || AUTOB) return;
+  try{ if (localStorage.getItem('cy_fam_off')) return; }catch(e){}
   AUTOB = 1;
   if (!FAM){ bindDraw(); return; }
   famLoad(FAM, 1);
 }
 function bindOff(){
-  if (!confirm('解除这个孩子？家庭手机号 / 微信号会保留，下次还能按家庭找回来。')) return;
+  if (!confirm('解除这个孩子？会同时清掉本机保存的孩子列表，家庭号保留，下次还能按家庭找回来。')) return;
+  var oldFid = BIND;
   BIND = '';
+  window.BIND_SHOW = 1;
   try{ localStorage.removeItem('cy_bind_fid'); }catch(e){}
-  bindSay('已解绑这个孩子');
-  bindDraw();
-  bootCloud();
+  /* v107fix：原来只删 localStorage，cookie 里的档号会在下次打开时又认回来，所以“解绑了还在”。 */
+  try{ document.cookie = 'cy_bind_fid=;path=/;max-age=0;SameSite=Lax'; }catch(eC){}
+  try{ localStorage.setItem('cy_fam_off', '1'); }catch(eO){}
+  try{ window.PFIDURL = ''; }catch(eU){}
+  try{
+    if (location.search && /[?&]fid=/.test(location.search)){
+      var u = location.href.replace(/([?&])fid=[^&]*/,'$1').replace(/[?&]$/,'');
+      history.replaceState({}, '', u);
+    }
+  }catch(eH){}
+  try{ KB.list = []; kbSave(); }catch(eK){}
+  DATA = null; CLOUD_WAIT = false;
+  try{ RS.set = null; RS.tasks = []; }catch(eS){}
+  try{ render({}); }catch(eR){}
+  try{ renderSet(); renderTaskList(); }catch(eT){}
+  try{ bindDraw(); }catch(eB){}
+  try{ kbDraw(); }catch(eD){}
+  bindSay(oldFid ? ('已解除「' + oldFid + '」的绑定') : '已解除绑定');
 }
 setTimeout(function(){ try{ bindDraw(); }catch(e){}
   if (!BIND && FAM) setTimeout(function(){ try{ autoBind(); }catch(e){} }, 900);
