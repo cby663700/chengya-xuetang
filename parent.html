@@ -192,13 +192,10 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
 
 /* ================= v34 家长端：响应式 + 动效 ================= */
 @media (min-width:700px){
-  .pane.on > .wrap{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;
-   align-items:start;max-width:1040px}
-  .pane.on > .wrap > .hero,
-  .pane.on > .wrap > .grid,
-  .pane.on > .wrap > .warn,
-  .pane.on > .wrap > .foot,
-  .pane.on > .wrap > .full{grid-column:1 / -1}
+  /* v108.7：电脑端不再硬拆两栏。以前两栏时左卡短、右卡长，
+     下面再被 hero 横跨，视觉上就是“错位 + 一块块空白”。
+     改成单列居中，宽屏只放大字号和留白，不改变信息顺序。 */
+  .pane.on > .wrap{display:block;max-width:960px}
   .pane.on > .wrap > .card{margin-top:14px}
   .top .t{font-size:20px}
 }
@@ -207,7 +204,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
   .mini{grid-template-columns:repeat(4,1fr)}
 }
 @media (min-width:700px) and (orientation:landscape){
-  .pane.on > .wrap{max-width:1180px}
+  .pane.on > .wrap{max-width:960px}
 }
 @media (min-width:600px) and (orientation:portrait){
   .cell b{font-size:30px}
@@ -626,11 +623,11 @@ body.dark .kidBar button{background:#1b2942;color:#9db5ff}
       <img id="connQr" alt="二维码">
       <div class="qi">
         <div class="lb">孩子端（扫码直接开）</div>
-        <div class="u" id="connLan">读取中…</div>
+        <div class="u" id="connLan">正在生成地址…</div>
         <span class="cpy" id="connLanCpy">复制孩子端地址</span>
-        <div class="lb" style="margin-top:12px">外网地址（可选，自己填）</div>
-        <div class="u" id="connWan">未配置</div>
-        <span class="cpy" id="connWanCpy">复制外网地址</span>
+        <div class="lb" style="margin-top:12px">公网地址（自动，不用填）</div>
+        <div class="u" id="connWan">正在读取…</div>
+        <span class="cpy" id="connWanCpy">复制公网地址</span>
       </div>
     </div>
   </div>
@@ -774,7 +771,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612132410;   /* v108.5：多页面/多端并发，后台不再抢连接 */
+var P_BUILD = 202612140100;   /* v108.5：多页面/多端并发，后台不再抢连接 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -1322,6 +1319,32 @@ function qrDataURL(txt, px, margin){
     return q.createDataURL(cell, pad);
   }catch(e){ return ''; }
 }
+/* v108.7：老版二维码库的 createDataURL 在部分浏览器只吐一张空白 GIF，
+   设置页看起来就像“二维码没有”。改用 canvas 自己画，兼容 Chromium / Edge / 微信。 */
+function qrCanvasURL(txt, px, margin){
+  try{
+    if (typeof qrcode !== 'function') return '';
+    var q = qrcode(0, 'M');
+    q.addData(String(txt));
+    q.make();
+    var n = q.getModuleCount(), pad = (margin === undefined) ? 4 : margin;
+    var cell = Math.max(3, Math.floor((px || 216) / (n + pad * 2)));
+    var size = n * cell + pad * 2 * cell;
+    var c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    var ctx = c.getContext('2d');
+    if (!ctx) return '';
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#111827';
+    for (var r = 0; r < n; r++){
+      for (var col = 0; col < n; col++){
+        if (!q.isDark(r, col)) continue;
+        ctx.fillRect((col + pad) * cell, (r + pad) * cell, cell, cell);
+      }
+    }
+    return c.toDataURL('image/png');
+  }catch(e){ return ''; }
+}
 function qrUrl(u){ return qrDataURL(u, 320, 4); }
 function qrRender(){
   var box = document.getElementById('qrbox');
@@ -1630,6 +1653,14 @@ function snapFallback(d){
       d.totalRight = sd.totalRight || 0;
       d.games = sd.games || 0;
       d.wrongCnt = (sd.wrong && Object.keys(sd.wrong).length) || 0;
+      /* v108.7：快照里本来就有学情、错题、单题耗时，旧兜底只搬了 total/days，
+         所以家长端“学情 / 做题节奏”永远空。这里原样补上。 */
+      d.study = sd.study || {};
+      d.studyBy = sd.studyBy || [];
+      d.sub = sd.sub || {};
+      d.wrong = sd.wrong || {};
+      d.qt = sd.qt || [];
+      if (sd.set) d.set = sd.set;
       d.updated = Math.round((sd.ts || 0) / 1000) || (s.updated || 0);
       d.dayCount = dn;
       DATA = mergeCat(d);
@@ -2874,35 +2905,47 @@ function v34Copy(txt, elx){
   }catch(e){ done(false); }
 }
 function renderConnect(){
-  /* v57：保留子目录（Pages 部署在 /chengya-xuetang/ 下），否则孩子端地址会丢层级打不开 */
+  /* v108.7：孩子端固定 student.html，不再指向旧的 quiz.html。
+     如果家长端已经绑了档号，二维码里直接带 ?fid=，孩子扫码就落到同一份档案。 */
   var dir = location.pathname.replace(/[^/]*$/, '').replace(/\/$/, '');
   var base = location.origin + dir;
-  var kid = base + '/quiz.html';
+  var qs = '';
+  try{ if (BIND) qs = '?fid=' + encodeURIComponent(BIND); }catch(eQ){}
+  var kid = base + '/student.html' + qs;
   if (v34El('connLan')) v34El('connLan').textContent = kid;
   if (v34El('connLanCpy')){
     v34El('connLanCpy').onclick = function(){ v34Copy(kid, this); };
   }
   var img = v34El('connQr');
   if (img){
-    /* v57：码在本机画，不再请求 qrserver（国内经常连不上，图就一直是白框） */
-    var d = qrDataURL(kid, 216, 6);
-    if (d){ img.setAttribute('data-done', '1'); img.src = d; img.style.display = 'block'; }
-    else {
+    /* 二维码在本机用 canvas 画，不依赖 qrserver，也不会因为库的 GIF 编码器出空白图 */
+    var d = qrCanvasURL(kid, 216, 6);
+    if (!d) d = qrDataURL(kid, 216, 6);
+    if (d){
+      img.setAttribute('data-done', '1');
+      img.src = d;
+      img.style.display = 'block';
+      var oldTip = v34El('connQrTip');
+      if (oldTip && oldTip.parentNode) oldTip.parentNode.removeChild(oldTip);
+    } else {
       img.style.display = 'none';
       if (!v34El('connQrTip') && img.parentNode){
         var n = document.createElement('div');
         n.id = 'connQrTip';
         n.className = 'tips';
         n.style.cssText = 'width:108px;font-size:11px;color:#8a97ad;line-height:1.5';
-        n.textContent = '这台设备画不出码，直接看右边的网址';
+        n.textContent = '正在画二维码…';
         img.parentNode.insertBefore(n, img.nextSibling);
+        /* QR 库在文件末尾才加载，首次渲染可能还没就绪，稍后重画一次 */
+        setTimeout(function(){ try{ renderConnect(); }catch(eR){} }, 120);
       }
     }
   }
-  var wan = '';
-  try{ wan = localStorage.getItem('cy_wan') || ''; }catch(e){}
+  /* 公网地址是固定的 GitHub Pages，不再要求家长填。
+     旧版本遗留的 cy_wan（可能是已失效的局域网/隧道地址）一律不再展示。 */
+  var wan = kid;
   if (v34El('connWan')){
-    v34El('connWan').textContent = wan || '还没填。在外面要用的话，把外网地址填在下面的设置里。';
+    v34El('connWan').textContent = wan;
   }
   if (v34El('connWanCpy')){
     v34El('connWanCpy').onclick = function(){ if (wan) v34Copy(wan, this); };
@@ -2910,7 +2953,10 @@ function renderConnect(){
 }
 
 if (!CLOUD_WAIT){
-  renderDeep(); renderWork(); renderConnect();
+  /* 先把 qrcode 库脚本执行完，再画设置页二维码；否则首次渲染时库里还没有 qrcode 函数 */
+  setTimeout(function(){
+    try{ renderDeep(); renderWork(); renderConnect(); }catch(e0){}
+  }, 0);
   setTimeout(function(){ try{ renderDeep(); renderWork(); renderConnect(); }catch(e){} }, 900);
 }
 

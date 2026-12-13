@@ -4830,7 +4830,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER='v107';
-var APP_BUILD='202612132520';
+var APP_BUILD='202612140100';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -4887,6 +4887,11 @@ function loadS(){
       if (!S.child.name && RC.n) S.child.name = RC.n;
     }
   }
+  /* v108.7：家长端二维码带 ?fid= 打开时，直接落到同一份档案，避免扫码后还让家长再手填一次 */
+  try{
+    var mf = String(location.search || '').match(/[?&]fid=([A-Za-z0-9_-]{4,16})/);
+    if (mf && mf[1] && /[A-Za-z]/.test(mf[1])) S.fid = mf[1];
+  }catch(eMF){}
   /* v32.1：默认密码改成 888888。老存档里还停在老默认值的，一并迁过来；
      家长自己改过的密码一个字都不动。 */
   if (S.set.pin === ('cby' + '888888')) S.set.pin = '888888';
@@ -4952,9 +4957,11 @@ function snapData(){
           child: (function(){ var c = {}; for (var k in S.child){ if (k !== 'birth') c[k] = S.child[k]; } return c; })(),
           days: S.days || {},
           total: S.total || 0, totalRight: S.totalRight || 0,
+          games: gamesTotal(),
           pt: S.pt || 0, ptAll: S.ptAll || 0, cp: S.cp || [],
           tblD: S.tblD || {}, wrong: S.wrong || {},
           sub: S.sub || {}, study: S.study || {},
+          studyBy: studyByStage(),
           /* v31.2：周测成绩和家长设的练习范围也一起存，换设备不用重配 */
           wk: S.wk || null, set: S.set || {},
           /* v34：最近 80 道题的耗时一起同步，家长端才能算节奏和卡壳 */
@@ -4962,7 +4969,11 @@ function snapData(){
 }
 /* v26.1：改成"一存就推"，只做 200ms 合并（原来 6 秒节流，答完题马上刷新会丢那一题） */
 function snapPush(force){
-  if (!S || !apiUsable()) return;
+  /* v108.7：快照必须打 Cloudflare 的 D1，不能再跟着 apiBase() 落到 APK 本机 8099。
+     以前孩子端在 APK / 局域网里打开时，apiBase() 是空串，快照只写本机，
+     家长端和管理端永远看不到。 */
+  var base = cloudBase() || apiBase();
+  if (!S || !base) return;
   /* v26.1：第一次拉取还没回来就先别推，否则会把服务端的进度推成空的 */
   if (!SN.ready && !SN.got){ SN.pend = 1; return; }
   if (SN.busy){ SN.pend = 1; return; }
@@ -4970,7 +4981,7 @@ function snapPush(force){
   SN.last = new Date().getTime();
   try{
     var x = new XMLHttpRequest();
-    x.open('POST', apiBase() + '/api/snap', true);
+    x.open('POST', base + '/api/snap', true);
     x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
     x.timeout = 6000;
     x.onreadystatechange = function(){
@@ -4983,11 +4994,12 @@ function snapPush(force){
 }
 /* 关页面/切后台时补一刀：sendBeacon 不会因为页面被关掉而中断 */
 function snapBeacon(){
-  if (!S || !apiUsable()) return;
+  var base = cloudBase() || apiBase();
+  if (!S || !base) return;
   try{
     var body = JSON.stringify(snapData());
     if (navigator.sendBeacon){
-      var ok = navigator.sendBeacon(apiBase() + '/api/snap', new Blob([body], {type:'text/plain;charset=UTF-8'}));
+      var ok = navigator.sendBeacon(base + '/api/snap', new Blob([body], {type:'text/plain;charset=UTF-8'}));
       if (ok) return;
     }
   }catch(e){}
@@ -4999,7 +5011,8 @@ function _hasKeys(o){
   return 0;
 }
 function snapPull(){
-  if (!S || !apiUsable()){ SN.ready = 1; return; }
+  var base = cloudBase() || apiBase();
+  if (!S || !base){ SN.ready = 1; return; }
   /* v58：没档号就不去拉云端那份 —— 谁上传的都有可能，拉下来就串线了。
      清过缓存的老设备也别慌：在个人中心填回档号，云端记录会原样接回来。 */
   if (!fidNow()){ SN.ready = 1; SN.got = 1; SN.pend = 0; return; }
@@ -5013,7 +5026,7 @@ function snapPull(){
     setTimeout(function(){ try{ snapPush(true); }catch(e1b){} }, 400);
     return;
   }
-  xget(apiBase() + '/api/snap?t=' + new Date().getTime() + (fidNow() ? ('&fid=' + encodeURIComponent(fidNow())) : ''), function(t){
+  xget(base + '/api/snap?t=' + new Date().getTime() + (fidNow() ? ('&fid=' + encodeURIComponent(fidNow())) : ''), function(t){
     var d = jsonOf(t);
     SN.ready = 1;
     if (SN.pend){ SN.pend = 0; setTimeout(function(){ try{ snapPush(true); }catch(e1){} }, 200); }
@@ -7743,27 +7756,29 @@ var KF = { last: 0 };
 /* v58fix4：把本机档号写进云端设置里，家长端在别的地方打开、没绑过档号也能自己找到这台儿童端 */
 function kidFidPublish(force){
   try{
-    if (!apiUsable()) return;
+    var base = cloudBase() || apiBase();
+    if (!base) return;
     var f = fidNow();
     if (!f) return;
     var now = new Date().getTime();
     if (!force && KF.last && (now - KF.last) < 300000) return;
     KF.last = now;
     var x = new XMLHttpRequest();
-    x.open('POST', apiBase() + '/api/remote', true);
+    x.open('POST', base + '/api/remote', true);
     x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
     x.timeout = 8000;
     x.send(JSON.stringify({ fid: f, set: { _kidFid: f, _kidName: (S.child && S.child.name) || '', _kidTs: Math.round(now / 1000) } }));
   }catch(e){}
 }
 function remotePull(){
-  if (!apiUsable()) return;
+  var base = cloudBase() || apiBase();
+  if (!base) return;
   var f0 = fidNow();
   if (!f0) return;
   var now = new Date().getTime();
   if (RM.last && (now - RM.last) < 20000) return;
   RM.last = now;
-  xget(apiBase() + '/api/remote?fid=' + encodeURIComponent(f0) + '&t=' + now, function(t){
+  xget(base + '/api/remote?fid=' + encodeURIComponent(f0) + '&t=' + now, function(t){
     var d = jsonOf(t);
     if (!d || !d.ok) return;
     RM.ok = 1;
@@ -10481,7 +10496,11 @@ function devId(){
 function syncPush(force){
   /* v26 修：原来判断 !apiBase()，8090 同源时 apiBase() 是空串，
      结果同步从来没跑过（家长端可能一直是空的）。改成 apiUsable()。 */
-  if (!apiUsable()) return;
+  /* v108.7：按天汇总也固定走 Cloudflare，不跟着 APK 本机 8099。 */
+  var base = cloudBase() || apiBase();
+  if (!base) return;
+  var f = fidNow();
+  if (!f) return;
   /* v108.5：同一时刻只允许一条同步在飞。
      以前每 2 秒发一条，云端一慢就堆到 5、6 条，浏览器同源连接被占满，
      家长端/管理端再请求就排队，看起来像“只能一个人用”。 */
@@ -10496,14 +10515,16 @@ function syncPush(force){
   if (!force && SY.last && (now - SY.last) < 1200) return;
   SY.busy = 1;
   SY.last = now; SY.sent = now; SY.sig = sig;
-  var payload = {fid: fidNow(), device: devId(), child: S.child.name || '', days: S.days, sub: S.sub || {},
+  var payload = {fid: f, device: devId(), child: S.child.name || '', days: S.days, sub: S.sub || {},
                  total: S.total || 0, totalRight: S.totalRight || 0,
                  wrongCnt: wrongCount(), games: gamesTotal(), ver: 22,
                  study: S.study || {}, units: unitTotal(),
-                 studyBy: studyByStage()};
+                 studyBy: studyByStage(),
+                 /* v108.7：家长端“做题节奏 / 卡壳”只读 qt，旧同步没带，永远显示空 */
+                 qt: (S.qt || []).slice(-80)};
   try{
     var x = new XMLHttpRequest();
-    x.open('POST', apiBase() + '/api/sync', true);
+    x.open('POST', base + '/api/sync', true);
     x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
     x.timeout = 8000;
     var fail = function(){
