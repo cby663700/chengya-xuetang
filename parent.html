@@ -774,7 +774,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612131100;   /* v107：家庭绑定 + 4 秒同步 + 管理端 */
+var P_BUILD = 202612131330;   /* v107：家庭绑定 + 2 秒同步 + 管理端 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -1645,7 +1645,7 @@ if (API && CLOUD_WAIT){
   load();
   setTimeout(function(){ if (CLOUD_WAIT) bootCloud(); }, 2500);
 } else if (CLOUD_WAIT){ bootCloud(); } else { render(DATA); }
-setInterval(function(){ if (HAS_API){ load(); } }, 4000);
+setInterval(function(){ if (HAS_API){ load(); } }, 2000);
 setInterval(function(){ if (!HAS_API){ bootCloud(); } }, 90000);
 /* v58fix3：没绑档号就先自己找（云端只有一个档号就自动绑上） */
 if (!BIND && window.PFIDURL){ BIND = window.PFIDURL; bindRemember(BIND); try{ bindDraw(); }catch(e){} }
