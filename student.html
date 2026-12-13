@@ -14981,8 +14981,15 @@ function autoStageSync(force){
   if (typeof ME_GR === 'undefined' || !ME_GR) return 0;
   if (!S || !S.child || !S.child.birth || S.child.stageAuto === 0) return 0;
   var bp = birthParts(S.child.birth);
-  if (!bp[0]) return 0;
-  var g = gradeFromBirth(bp[0], bp[1], bp[2], new Date());
+  /* 老档案可能没存生日，但档号里就是出生年月日（XXX-YYYYMMDD），补回来 */
+  if (!bp[0]){
+    var bf = birthFromFid(S.child.fid || S.fid || '');
+    if (bf){ S.child.birth = bf; bp = birthParts(bf); }
+  }
+  var g = 0;
+  if (bp[0]) g = gradeFromBirth(bp[0], bp[1], bp[2], new Date());
+  else if (/^g[1-6]$/.test(S.child.grade || '')) g = S.child.grade;
+  if (!g) return 0;
   var old = S.child.grade || '';
   var last = S.child.lastAutoGrade || '';
   S.child.grade = g;
