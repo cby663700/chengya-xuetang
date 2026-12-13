@@ -4830,7 +4830,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER='v107';
-var APP_BUILD='202612131500';
+var APP_BUILD='202612131510';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -7657,6 +7657,8 @@ function remotePost(obj, cb){
         if (cb) cb(d);
       }
     };
+    var f0 = fidNow();
+    if (obj && f0) obj.fid = f0;
     x.send(JSON.stringify(obj));
   }catch(e){ if (cb) cb(null); }
 }
@@ -7724,15 +7726,17 @@ function kidFidPublish(force){
     x.open('POST', apiBase() + '/api/remote', true);
     x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
     x.timeout = 8000;
-    x.send(JSON.stringify({ set: { _kidFid: f, _kidName: (S.child && S.child.name) || '', _kidTs: Math.round(now / 1000) } }));
+    x.send(JSON.stringify({ fid: f, set: { _kidFid: f, _kidName: (S.child && S.child.name) || '', _kidTs: Math.round(now / 1000) } }));
   }catch(e){}
 }
 function remotePull(){
   if (!apiUsable()) return;
+  var f0 = fidNow();
+  if (!f0) return;
   var now = new Date().getTime();
   if (RM.last && (now - RM.last) < 20000) return;
   RM.last = now;
-  xget(apiBase() + '/api/remote?t=' + now, function(t){
+  xget(apiBase() + '/api/remote?fid=' + encodeURIComponent(f0) + '&t=' + now, function(t){
     var d = jsonOf(t);
     if (!d || !d.ok) return;
     RM.ok = 1;
