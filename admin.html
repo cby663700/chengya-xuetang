@@ -230,7 +230,7 @@ tr:hover td{background:#f9fdfa}
   <div class="bar"><span class="note" style="margin-left:0">家长端奖励兑换记录</span><button class="ghost" id="rdRefresh" type="button">刷新</button></div>
   <div class="tableWrap">
     <table>
-      <thead><tr><th>时间</th><th>奖励</th><th>扣分</th><th>时长</th><th>设备</th><th>状态</th></tr></thead>
+      <thead><tr><th>时间</th><th>档案号</th><th>奖励</th><th>扣分</th><th>时长</th><th>状态</th></tr></thead>
       <tbody id="rdRows"></tbody>
     </table>
     <div class="empty" id="rdEmpty" style="display:none">还没有兑换记录</div>
@@ -1187,10 +1187,10 @@ function loadRedeem(){
     var h = '';
     list.forEach(function(x){
       h += '<tr><td>' + esc(x.when || (x.at ? new Date(x.at * 1000).toLocaleString('zh-CN', {hour12:false}) : '—')) + '</td>' +
-        '<td><b>' + esc(x.n || '奖励') + '</b>' + (x.fid ? '<div class="small">' + esc(x.fid) + '</div>' : '') + '</td>' +
+        '<td><b>' + esc(x.fid || '—') + '</b></td>' +
+        '<td>' + esc(x.n || '奖励') + '</td>' +
         '<td>' + Number(x.pt || 0) + ' 分</td>' +
         '<td>' + Number(x.min || 0) + ' 分钟</td>' +
-        '<td>' + esc(x.dev || '—') + '</td>' +
         '<td>' + (Number(x.used || 0) ? '<span class="pill">已核销</span>' : '<span class="pill warn">未核销</span>') + '</td></tr>';
     });
     $('rdRows').innerHTML = h;
