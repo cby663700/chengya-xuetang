@@ -6909,8 +6909,8 @@ function aiAbsorb(j){
   return added;
 }
 /* 网页版没有服务端时的退路：读随页面一起发布的静态题池 */
-function aiFetchStatic(){
-  if (AI.staticTried) return;
+function aiFetchStatic(force){
+  if (AI.staticTried && !force) return;
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
   AI.staticTried = 1;
   try{
@@ -6933,10 +6933,10 @@ function aiFetchBank(force){
   var now = new Date().getTime();
   if (!force && AI.last && (now - AI.last) < 60000) return;
   AI.last = now;
-  if (!aiUsable()){ aiFetchStatic(); return; }
+  if (!aiUsable()){ aiFetchStatic(force); return; }
   /* 云端题库为空时也必须合并随页面发布的静态题库，
      否则小学档案只能拿到基础池里的幼小衔接题。 */
-  aiFetchStatic();
+  aiFetchStatic(force);
   xget(aiEp() + '/api/bank', function(t){ aiAbsorb(jsonOf(t)); });
 }
 function aiStatus(force){
