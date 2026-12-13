@@ -771,12 +771,16 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612140200;   /* v108.8：多页面/多端并发，后台不再抢连接 */
+var P_BUILD = 202612140300;   /* v108.9：档号强制 XXX-YYYYMMDD，旧号自动补齐/拒绝 */
+/* v108.9：历史甜心档号补齐映射，三端统一 */
+var FID_LEGACY = { 'Ttt-2018': 'Ttt-20180101' };
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
     var m = (location.search + '&' + (location.hash || '')).match(/[?&#]fid=([A-Za-z0-9_-]{4,16})/);
-    return m ? m[1] : '';
+    var u = m ? m[1] : '';
+    try{ u = fidApiForm(u); }catch(eU){}
+    return u;
   }catch(e){ return ''; }
 })();
 var API = (function(){
@@ -792,7 +796,11 @@ var HAS_API = LOCALHOST_SVC || !!API;
 var DATA = null;
 /* v58：家长绑定的档案号。存本机，换手机重新绑一次即可 */
 var BIND = '';
+var BIND = '';
 try{ BIND = localStorage.getItem('cy_bind_fid') || ''; }catch(e){ BIND = ''; }
+/* v108.9：旧绑定号只有年份/年月时，开机补成 XXX-YYYYMMDD；补不齐的旧号直接作废 */
+try{ BIND = fidApiForm(BIND); }catch(eN){}
+if (!/^[A-Za-z]{3}-\d{8}$/.test(BIND)) BIND = '';
 /* v58fix7：本机存储被清过也能从 cookie 里认回来，不用重新绑 */
 if (!BIND){
   try{
@@ -801,7 +809,7 @@ if (!BIND){
   }catch(eC){}
 }
 function bindRemember(f){
-  BIND = f || '';
+  BIND = f ? fidApiForm(f) : '';
   try{ localStorage.setItem('cy_bind_fid', BIND); }catch(e){}
   try{
     document.cookie = 'cy_bind_fid=' + encodeURIComponent(BIND) + ';path=/;max-age=63072000;SameSite=Lax';
@@ -953,8 +961,8 @@ function kbAddToggle(){
 function kbAddGo(){
   var inp = document.getElementById('kidIn');
   var f = fidApiForm((inp && inp.value) || '');
-  if (!/^[A-Za-z0-9_-]{4,16}$/.test(f) || !/[A-Za-z]/.test(f)){
-    try{ bindSay('档案号要 4-16 位，字母、数字、- 和 _，至少一个字母', 1); }catch(e){}
+  if (!fidOk(f)){
+    try{ bindSay('档案号必须是 3 个字母 + 8 位出生年月日，例如 cya-20210605', 1); }catch(e){}
     return;
   }
   try{ bindSay('正在查「' + f + '」…'); }catch(e){}
@@ -1386,8 +1394,26 @@ var QRD = '';
 var FID_TEST = 'csh-88888888';
 var FID_DASH = '\u2014';
 function fidDisp(v){ return String(v || '').replace(/-/g, FID_DASH); }
-function fidApiForm(v){ return String(v || '').replace(/[\u2014\u2013\u2212]/g, '-').replace(/\s+/g, '').trim(); }
+function fidApiForm(v){
+  var t = String(v || '').replace(/[—–−]/g, '-').replace(/\s+/g, '').trim();
+  if (FID_LEGACY[t]) return FID_LEGACY[t];
+  if (FID_LEGACY[t.toLowerCase()]) return FID_LEGACY[t.toLowerCase()];
+  return t;
+}
 function fidIsTest(v){ return fidApiForm(v).toLowerCase() === FID_TEST; }
+function fidDateOk(t){
+  var m = /^([A-Za-z]{3})-(\d{4})(\d{2})(\d{2})$/.exec(t);
+  if (!m) return false;
+  var y = parseInt(m[2],10), mo = parseInt(m[3],10), d = parseInt(m[4],10);
+  if (y < 1990 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  var dt = new Date(y, mo - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+}
+function fidOk(v){
+  v = fidApiForm(v);
+  if (!/^[A-Za-z]{3}-\d{8}$/.test(v)) return false;
+  return fidIsTest(v) || fidDateOk(v);
+}
 function bindSay(msg, bad){
   var b = document.getElementById('bindSaved');
   if (!b) return;
@@ -1426,8 +1452,8 @@ function bindDraw(){
 function bindGo(){
   var inp = document.getElementById('bindIn');
   var f = fidApiForm((inp && inp.value) || '');
-  if (!/^[A-Za-z0-9_-]{4,16}$/.test(f) || !/[A-Za-z]/.test(f)){
-    bindSay('档案号要 4-16 位，字母、数字、- 和 _，至少一个字母', 1); return;
+  if (!fidOk(f)){
+    bindSay('档案号必须是 3 个字母 + 8 位出生年月日，例如 cya-20210605', 1); return;
   }
   bindSay('正在查这个档案…');
   bindQ(f, 0);
@@ -1572,8 +1598,9 @@ function autoBindRemote(){
     var d = null;
     try{ d = JSON.parse(x.responseText); }catch(e){}
     var s = (d && d.set) || {};
-    if (s._kidFid && /^[A-Za-z0-9_-]{4,16}$/.test(String(s._kidFid))){
-      BIND = String(s._kidFid);
+    var kf = s._kidFid ? fidApiForm(String(s._kidFid)) : '';
+    if (kf && fidOk(kf)){
+      BIND = kf;
       bindRemember(BIND);
       try{ bindSay('已自动绑定「' + (s._kidName || '这个孩子') + '」 · ' + BIND); }catch(e){}
       bindDraw();
@@ -5525,8 +5552,8 @@ function bindGo(){
     else bindSay('输入档案号就能绑定；想按家庭找孩子，再填家长手机号 / 微信号', 1);
     return;
   }
-  if (!/^[A-Za-z0-9_-]{4,16}$/.test(f) || !/[A-Za-z]/.test(f)){
-    bindSay('档案号要 4-16 位，字母、数字、- 和 _，至少一个字母', 1); return;
+  if (!fidOk(f)){
+    bindSay('档案号必须是 3 个字母 + 8 位出生年月日，例如 cya-20210605', 1); return;
   }
   if (fam) FAM = famRemember(fam);
   bindSay('正在核对档案…');

@@ -983,9 +983,11 @@ function switchTab(k){
   if (k === 'a') checkAiStatus();
 }
 function addManual(){
-  var fid = String(prompt('要补录的档案号（4-16 位，字母/数字/-/_，至少一个字母）', '') || '').replace(/\s+/g,'');
+  var raw = String(prompt('要补录的档案号（3 个字母 + 8 位出生年月日，例如 cya-20210605）', '') || '').replace(/\s+/g,'').replace(/[—–−]/g,'-');
+  if (raw === 'Ttt-2018' || raw === 'ttt-2018') raw = 'Ttt-20180101';
+  var fid = raw;
   if (!fid) return;
-  if (!/^[A-Za-z0-9_-]{4,16}$/.test(fid) || !/[A-Za-z]/.test(fid)){ alert('档号格式不对：4-16 位，至少含一个字母'); return; }
+  if (!/^[A-Za-z]{3}-\d{8}$/.test(fid)){ alert('档号格式不对：必须 3 个字母 + 8 位出生年月日，例如 cya-20210605'); return; }
   var name = String(prompt('孩子小名（家长端显示这个）', '') || '').trim();
   var fam = String(prompt('家庭手机号 / 微信号（可留空，之后在详情里改）', '') || '').trim();
   var patch = { name: name };
