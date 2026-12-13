@@ -774,7 +774,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612131330;   /* v107：家庭绑定 + 2 秒同步 + 管理端 */
+var P_BUILD = 202612131400;   /* v107：家庭绑定 + 2 秒同步 + 管理端 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -5392,6 +5392,7 @@ function famLoad(key, quiet){
     }
     var items = d.items || [];
     if (!items.length){
+      AUTOB = 0;
       bindDraw();
       bindSay('这个手机号 / 微信号下还没有孩子档案。先到儿童端「个人中心」把家长手机号 / 微信号填成同一个，再来绑定。', 1);
       return;
@@ -5510,6 +5511,7 @@ function bindOff(){
 setTimeout(function(){ try{ bindDraw(); }catch(e){}
   if (!BIND && FAM) setTimeout(function(){ try{ autoBind(); }catch(e){} }, 900);
 }, 300);
+setInterval(function(){ if (FAM && !BIND){ AUTOB = 0; try{ autoBind(); }catch(e){} } }, 10000);
 </script>
 </body>
 </html>
