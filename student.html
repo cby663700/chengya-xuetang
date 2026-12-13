@@ -6781,6 +6781,12 @@ function apiUsable(){
 function aiAbsorb(j){
   if (!j || !j.items) return 0;
   var deleted = (j.deleted && j.deleted.length) ? j.deleted : [];
+  if (deleted.length){
+    for (var d = Q.length - 1; d >= 0; d--){
+      if (deleted.indexOf(Q[d] && Q[d].q) >= 0) Q.splice(d, 1);
+    }
+    for (var d2 = 0; d2 < Q.length; d2++) Q[d2].idx = d2;
+  }
   var added = 0;
   for (var i = 0; i < j.items.length; i++){
     var it = j.items[i];

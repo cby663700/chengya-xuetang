@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>橙芽学堂 · 管理端</title>
+<link rel="icon" href="data:,">
 <style>
 :root{--bg:#f3f6f1;--card:#fff;--ink:#17332a;--sub:#678076;--line:#dfe8e2;--green:#167d57;--green2:#0f5f43;--amber:#b26a00;--red:#b42335}
 *{box-sizing:border-box}
@@ -815,7 +816,14 @@ function openLibForm(kind, edit){
       };
       $('lfMsg').textContent = '正在保存…';
       api('/api/admin/bank', { method:'POST', body: JSON.stringify({ action:'add', item:item }) })
-        .then(function(){ $('lfMsg').textContent = '已加入题库'; setTimeout(function(){ loadBank(); box.style.display='none'; }, 500); })
+        .then(function(){
+          LDATA.q = LDATA.q.filter(function(x){ return String(x.q) !== String(item.q); });
+          LDATA.q.unshift(Object.assign({}, item, {src:'cloud'}));
+          renderLib();
+          $('libNote').textContent = '已加入题库：' + item.q;
+          $('lfMsg').textContent = '已加入题库';
+          setTimeout(function(){ box.style.display='none'; }, 300);
+        })
         .catch(function(e){ $('lfMsg').className = 'msg bad'; $('lfMsg').textContent = '保存失败：' + e.message; });
     };
   } else {
@@ -930,7 +938,7 @@ function aiGo(){
   $('aiMsg').textContent = 'AI 正在出题…';
   $('aiItems').innerHTML = '';
   api('/api/admin/ai', { method:'POST', body: JSON.stringify({
-    feedback:fb, count:Number($('aiCount').value), stageName:$('aiStage').options[$('aiStage').selectedIndex].text,
+    feedback:fb, count:Number($('aiCount').value), stage:$('aiStage').value, stageName:$('aiStage').options[$('aiStage').selectedIndex].text,
     subject:$('aiSubject').value
   }) }).then(function(j){
     AIITEMS = j.items || [];
