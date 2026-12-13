@@ -202,7 +202,7 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;-webkit-text-size-adjust:100%}
 body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Helvetica,Arial,sans-serif;
- background:#eef3fb;color:#16233b;-webkit-touch-callout:none;overflow:hidden}
+ background:#eef3fb;color:#16233b;-webkit-touch-callout:none;overflow:hidden;width:100%;overflow-x:hidden}
 /* v58fix6：iOS 上 -webkit-user-select:none 会被子元素继承，输入框就变成「点不出光标、打不了字」。
    全局放行所有输入控件，只对文字内容保留不可选。 */
 input,textarea,select,.fidin,.fidse{-webkit-user-select:auto!important;user-select:auto!important;
@@ -219,7 +219,7 @@ input,textarea,select,.fidin,.fidse{-webkit-user-select:auto!important;user-sele
 .screen{position:absolute;left:0;top:0;right:0;bottom:0;z-index:1;display:none;
  -webkit-flex-direction:column;flex-direction:column;overflow:hidden}
 .screen.on{display:-webkit-flex;display:flex}
-.scroll{-webkit-box-flex:1;-webkit-flex:1;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scroll{-webkit-box-flex:1;-webkit-flex:1;flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .wrap{max-width:820px;margin:0 auto;width:100%;padding:0 24px}
 
 /* ============ 主页 ============ */
@@ -785,7 +785,7 @@ html.night .glyph{-webkit-filter:none;filter:none;background:#fff;border-radius:
 /* ============ 横屏适配 ============ */
 @media (orientation:landscape){
   #home .scroll{padding:16px 0 20px;display:-webkit-flex;display:flex;
-   -webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
+   -webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:flex-start;justify-content:flex-start}
   .wrap{max-width:1000px;padding:0 28px}
   .ava{width:54px;height:54px;line-height:54px;font-size:24px;border-radius:18px;margin-right:13px}
   .hd .hi{font-size:21px}
@@ -4859,8 +4859,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v111.0';
-var APP_BUILD='202612140330';
+var APP_VER='v112.0';
+var APP_BUILD='202612140430';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -13804,12 +13804,11 @@ function fidAsk(kind){
   fidYearFill();
   el('fidTitle').innerHTML = (kind === 'edit') ? '更换档案号' : '给这台设备建个档案';
   el('fidDesc').innerHTML = (kind === 'edit')
-    ? '换档号以后，新的做题记录进新档；旧档记录还在云端，填回旧档号就能看到。'
-    : '档案号自动生成：姓名的拼音首字母 + 出生年月日（例 cxx-20190103）。<br>' +
+    ? '换档号以后，新的做题记录进新档；旧档记录还在云端，填回旧档号就能看到。<br>档号是唯一身份 ID，不用再填家长手机号或微信号。'
+    : '档案号是孩子唯一的身份 ID：姓名首字母 + 出生年月日（例 cxx-20190103），云端按档号隔离，不会把两个孩子混在一起。<br>' +
       '真实姓名和生日只在这台设备上用来算档号，<b>不会上传云端、不对外公开</b>；主页平时只显示小名。<br>' +
-      '已有旧档号？点下面「手动填写」，只填档号就行，不用再填小名。';
+      '不用填家长手机号或微信号；已有旧档号？点下面「手动填写」，填档号就能接回原来的记录。';
   if (el('fidNameIn')) el('fidNameIn').value = (S.child && S.child.name) || '';
-  if (el('fidFamIn')) el('fidFamIn').value = (S && S.family) || '';
   if (el('fidNameBox')) el('fidNameBox').style.display = 'block';
   if (el('fidRealIn')) el('fidRealIn').value = '';
   if (el('fidRes')) el('fidRes').style.display = 'none';
@@ -13888,10 +13887,8 @@ function fidRecall(){
 function fidCommit(f, nm, noName){
   f = fidApiForm(f);
   nm = String(nm || '').replace(/\s+/g, '');
-  var famRaw = String((el('fidFamIn') && el('fidFamIn').value) || '').replace(/\s+/g, '');
-  var fam = fidFamVal() || ((S && S.family) || '');
-  if (famRaw && !fidFamVal()){ fidErr('家长手机号 / 微信号只能字母、数字、@ . _ + -，4-40 位'); return; }
-  if (!fam && FIDMODE === 'new'){ fidErr('先填家长手机号 / 微信号，家长端才能只看到自己家的孩子'); return; }
+  /* v112：不再要求家长手机号/微信号。档案号就是唯一身份 ID，家长端按档号绑定即可。 */
+  var fam = '';
   if (!fidOk(f)){ fidErr('档案号必须是 3 个字母 + 8 位出生年月日，例如 cya-20210605'); return; }
   if (!nm && !noName){ fidErr('再填一下小名，家长端靠它认人'); return; }
   var old = fidNow(), hasData = (parseInt(S.total, 10) || 0) > 0;
@@ -14007,7 +14004,10 @@ function fidSave(){
     }
     return;
   }
-  fidCommit(f, (el('fidNameIn') && el('fidNameIn').value) || '', false);
+  var nm = String((el('fidNameIn') && el('fidNameIn').value) || '').replace(/\s+/g, '') || fidTargetName(f);
+  /* v112：填回旧档号/换档号只认档号；没填小名就从本机或云端补，不拦着。
+     档案号本身就是唯一身份 ID，不再要求家长手机号/微信号。 */
+  fidCommit(f, nm, true);
 }
 function fidUse(){
   fidCommit(window.FIDNEW || '', (el('fidNameIn') && el('fidNameIn').value) || '');
@@ -16481,11 +16481,8 @@ html.night .v36h .tile .ti{border-color:rgba(255,255,255,.09);box-shadow:0 12px 
    <div class="fidlab">小名（主页、家长端都显示这个）</div>
    <input class="fidin" id="fidNameIn" type="text" maxlength="8" placeholder="小名，如 芽芽"/>
   </div>
-  <div id="fidFamBox">
-   <div class="fidlab">家长手机号 / 微信号（全家统一）</div>
-   <input class="fidin" id="fidFamIn" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off"
-          placeholder="填家长手机号或微信号，家长端只看到这个家"/>
-  </div>
+  <!-- v112：不再录入家长手机号/微信号。档案号本身就是唯一身份 ID；
+       家长端只按这个档号绑定，避免手机号/微信号相同导致串档。 -->
   <input class="fidin" id="fidIn" type="text" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off"
          style="display:none" placeholder="例 csh—88888888（前 3 位字母 · 后 8 位数字）"/>
   <div class="fiderr" id="fidErr"></div>
@@ -19828,6 +19825,13 @@ button:active,.qcard:active,.tile:active,.ditem:active{transform:scale(.965);}
 .qcard:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.40),rgba(255,255,255,0) 44%);pointer-events:none;}
 .tile{border-radius:16px;box-shadow:0 4px 14px rgba(24,44,90,.07);}
 .hstats .hs{border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(24,44,90,.06);}
+/* v112：首页三张统计卡在白天是白底，原来文字仍是白色，电脑/平板上会变成三块空白。
+   这里把白天文字改成深色，夜间再单独用深色卡片 + 浅色文字。 */
+.hstats .hs b{color:#16233b}
+.hstats .hs span{color:#7b8aa3}
+html.night .hstats .hs{background:#162131;border-color:rgba(255,255,255,.09);box-shadow:none}
+html.night .hstats .hs b{color:#eef4ff}
+html.night .hstats .hs span{color:#9db0ca}
 .hrank{border-radius:18px;box-shadow:0 10px 26px rgba(255,160,60,.18);}
 .goalcard{border-radius:16px;}
 .ditem{border-radius:12px;}

@@ -475,13 +475,11 @@ body.dark .kidBar button{background:#1b2942;color:#9db5ff}
 
   <div class="card" id="bindCard">
     <h3>绑定孩子档案</h3>
-    <div class="tips" id="bindTip">还没绑定。先填全家统一的家长手机号 / 微信号，再选孩子档案；以后换手机打开，只显示这个家庭的孩子。</div>
-    <input class="tin" id="bindFam" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off"
-           placeholder="家长手机号 / 微信号（全家统一，必填）"/>
+    <div class="tips" id="bindTip">填孩子档案号就能绑定。档案号就是唯一身份 ID，不需要家长手机号或微信号；只显示这个档号的数据，不会串到别人家。</div>
     <input class="tin" id="bindIn" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off"
-           placeholder="孩子档案号（可选：填了就直接绑这个孩子）"/>
+           placeholder="孩子档案号，例如 cya-20210605"/>
     <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="tbtn" id="bindGo" style="flex:1;margin-top:0">绑定家庭</button>
+      <button class="tbtn" id="bindGo" style="flex:1;margin-top:0">绑定档案号</button>
       <button class="gbtn" id="bindOff" style="flex:0 0 88px;margin-top:0;display:none">解绑</button>
     </div>
     <div class="saved" id="bindSaved"></div>
@@ -838,7 +836,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612140235;   /* v110.0：管理端通知按档案号到达家长端 */
+var P_BUILD = 202612140430;   /* v110.0：管理端通知按档案号到达家长端 */
 /* v108.9：历史甜心档号补齐映射，三端统一 */
 var FID_LEGACY = { 'Ttt-2018': 'Ttt-20180101' };
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
@@ -5643,11 +5641,12 @@ function pfabDo(k){
   btn.addEventListener('keydown', function(e){ if (e.keyCode === 13){ fired = true; endHold(); try{ load(); }catch(err){} } }, false);
 })();
 
-/* ===== v107：家庭绑定（手机号 / 微信号） =====
-   家长端只按家庭键拉自己家的档案，不再请求 /api/fid?list=1，避免看到别人家孩子。 */
+/* ===== v112：家长端只按档案号绑定 =====
+   档案号本身就是唯一身份 ID，不再用家长手机号/微信号做家庭键。
+   这样不管谁打开家长端，都只拉自己填的那个档号，不会看到别人家孩子。 */
 var FAMILY_KEY = 'cy_bind_family';
 var FAM = '';
-try{ FAM = localStorage.getItem(FAMILY_KEY) || ''; }catch(eFam){ FAM = ''; }
+try{ localStorage.removeItem(FAMILY_KEY); }catch(eFam){ FAM = ''; }
 function famRemember(v){
   FAM = String(v || '').trim().replace(/\s+/g, '').toLowerCase();
   try{ localStorage.setItem(FAMILY_KEY, FAM); }catch(e){}
@@ -5709,37 +5708,31 @@ function famLoad(key, quiet){
   x.send();
 }
 function bindDone(f, d, fam){
-  if (fam) FAM = famRemember(fam);
-  else { FAM = ''; try{ localStorage.removeItem('cy_bind_family'); }catch(eF){} }
+  /* v112：不再保存家庭键，只保存档案号 */
+  FAM = '';
+  try{ localStorage.removeItem('cy_bind_family'); }catch(eF){}
   try{ if (!BIND) kbReplace([{ fid: f, name: d.name || '' }]); else kbUpsert(f, d.name || ''); kbDraw(); }catch(eK){}
   BIND = f;
   bindRemember(BIND);
   window.BIND_SHOW = 0;
   bindDraw();
-  bindSay(fam ? ('已绑定「' + (d.name || '这个孩子') + '」 · 家庭 ' + FAM)
-              : ('已绑定「' + (d.name || '这个孩子') + '」 · 未绑家庭，按档号单独管理'));
+  bindSay('已绑定「' + (d.name || '这个孩子') + '」 · ' + fidDisp(BIND) + '；只显示这个档号的数据');
   load();
   try{ loadRemote(0); }catch(eR){}
   try{ kbProbe(f); }catch(eP){}
 }
 function bindGo(){
-  var fam = famInputVal();
   var inp = document.getElementById('bindIn');
   var f = fidApiForm((inp && inp.value) || '');
-  if (!f){
-    if (fam) famLoad(fam);
-    else bindSay('输入档案号就能绑定；想按家庭找孩子，再填家长手机号 / 微信号', 1);
-    return;
-  }
+  if (!f){ bindSay('先填孩子档案号，例如 cya-20210605', 1); return; }
   if (!fidOk(f)){
     bindSay('档案号必须是 3 个字母 + 8 位出生年月日，例如 cya-20210605', 1); return;
   }
-  if (fam) FAM = famRemember(fam);
   bindSay('正在核对档案…');
-  bindQ(f, 0, fam);
+  bindQ(f, 0, '');
 }
 function bindQ(f, n, fam){
-  fam = famValid(fam || '');
+  fam = '';
   var x = new XMLHttpRequest();
   x.open('GET', API + '/api/fid?fid=' + encodeURIComponent(f) + '&t=' + new Date().getTime(), true);
   x.timeout = 10000;
@@ -5779,36 +5772,31 @@ function bindQ(f, n, fam){
 function bindDraw(){
   var tip = document.getElementById('bindTip');
   var inp = document.getElementById('bindIn');
-  var famIn = document.getElementById('bindFam');
   var go = document.getElementById('bindGo');
   var off = document.getElementById('bindOff');
   if (!tip) return;
   var bc = document.getElementById('bindCard');
-  if (bc) bc.style.display = (BIND && FAM && !window.BIND_SHOW) ? 'none' : 'block';
-  if (famIn) famIn.value = FAM;
+  if (bc) bc.style.display = (BIND && !window.BIND_SHOW) ? 'none' : 'block';
   var cn1 = (DATA && DATA.child) || '';
   var nm = (typeof cn1 === 'object') ? (cn1.name || '') : String(cn1 || '');
   if (BIND){
-    tip.innerHTML = '家庭 <b>' + v34Esc(FAM || '未绑定') + '</b> · 孩子档案 <b>' + fidDisp(BIND) + '</b>' +
-      (nm ? (' · ' + v34Esc(nm)) : '') +
-      (FAM ? '<br>只显示这个手机号 / 微信号下的孩子，不会再看到别人家档案。' :
-        '<br>这个档案没填家庭号也能用：设置、任务、兑换只作用在这个档号，不会串到别的档案。');
+    tip.innerHTML = '已绑定档案 <b>' + fidDisp(BIND) + '</b>' + (nm ? (' · ' + v34Esc(nm)) : '') +
+      '<br>档案号就是唯一身份 ID，报告只来自这个档号，不会和别的儿童端混在一起。';
     if (inp) inp.value = fidDisp(BIND);
-    if (go) go.textContent = FAM ? '按这个家庭重新拉一次' : '按这个档案号重新绑定';
+    if (go) go.textContent = '按这个档号重新拉一次';
     if (off) off.style.display = 'block';
   } else {
-    tip.innerHTML = '填档案号就能直接绑定，不填家庭号也可以；填家长手机号 / 微信号，可以一次找回同一家的孩子。';
+    tip.innerHTML = '填孩子档案号就能绑定，不需要家长手机号 / 微信号；档案号是唯一身份 ID，只显示这个档号的数据。';
     if (inp && inp.value === '') inp.value = '';
-    if (go) go.textContent = '绑定档案';
+    if (go) go.textContent = '绑定档案号';
     if (off) off.style.display = 'none';
   }
 }
 function autoBind(){
+  /* v112：不再按家庭键自动拉孩子。没绑定就留在绑定卡，等家长填唯一档案号。 */
   if (BIND || AUTOB) return;
-  try{ if (localStorage.getItem('cy_fam_off')) return; }catch(e){}
   AUTOB = 1;
-  if (!FAM){ bindDraw(); return; }
-  famLoad(FAM, 1);
+  bindDraw();
 }
 function bindOff(){
   if (!confirm('解除这个孩子？会同时清掉本机保存的孩子列表，家庭号保留，下次还能按家庭找回来。')) return;
@@ -5838,7 +5826,8 @@ function bindOff(){
 setTimeout(function(){ try{ bindDraw(); }catch(e){}
   if (!BIND && FAM) setTimeout(function(){ try{ autoBind(); }catch(e){} }, 900);
 }, 300);
-setInterval(function(){ if (FAM && !BIND){ AUTOB = 0; try{ autoBind(); }catch(e){} } }, 10000);
+/* v112：不再按家庭键轮询自动绑定，避免把别人家孩子拉进来 */
+setInterval(function(){ if (!BIND){ AUTOB = 0; } }, 10000);
 </script>
 </body>
 </html>
