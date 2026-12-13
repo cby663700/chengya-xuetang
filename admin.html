@@ -180,7 +180,10 @@ var ROWS = [], CUR = null, TIMER = null, FBROWS = [];
 function $(id){ return document.getElementById(id); }
 function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function ago(ts){
-  var s = Math.floor((Date.now() - Number(ts || 0)) / 1000);
+  var n = Number(ts || 0);
+  /* 云端时间统一是秒；管理端现在显示备份时间也要能认秒，避免出现“几万天前” */
+  if (n > 0 && n < 100000000000) n = n * 1000;
+  var s = Math.floor((Date.now() - n) / 1000);
   if (!s || s < 0) return '—';
   if (s < 60) return s + ' 秒前';
   if (s < 3600) return Math.floor(s/60) + ' 分钟前';
