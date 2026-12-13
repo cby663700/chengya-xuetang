@@ -110,6 +110,7 @@ tr:hover td{background:#f9fdfa}
       <option value="name">按小名</option>
     </select>
     <button id="exportBtn" class="ghost" type="button">导出 CSV</button>
+    <button id="addBtn" class="ghost" type="button">补录档案</button>
     <span class="note" id="note">—</span>
   </div>
   <div class="tableWrap">
@@ -270,7 +271,7 @@ function openDetail(fid){
 function drawDetail(j){
   var reg = j.reg || {}, d = j.snap || {}, sv = j.sync || {};
   var child = d.child || {};
-  var set = d.set || {};
+  var set = j.set || d.set || {};
   var days = Object.assign({}, d.days || {}, sv.days || {});
   var keys = Object.keys(days).sort().slice(-14);
   var max = Math.max.apply(null, keys.map(function(k){ return Number(days[k].n||0); }).concat([1]));
@@ -377,12 +378,12 @@ function saveFb(id){
 }
 function loadRedeem(){
   if (!KEY || !USER) return;
-  api('/api/remote').then(function(j){
-    var list = j.redeem || [];
+  api('/api/admin/redeem').then(function(j){
+    var list = j.items || [];
     var h = '';
     list.forEach(function(x){
       h += '<tr><td>' + esc(x.when || (x.at ? new Date(x.at * 1000).toLocaleString('zh-CN', {hour12:false}) : '—')) + '</td>' +
-        '<td><b>' + esc(x.n || '奖励') + '</b></td>' +
+        '<td><b>' + esc(x.n || '奖励') + '</b>' + (x.fid ? '<div class="small">' + esc(x.fid) + '</div>' : '') + '</td>' +
         '<td>' + Number(x.pt || 0) + ' 分</td>' +
         '<td>' + Number(x.min || 0) + ' 分钟</td>' +
         '<td>' + esc(x.dev || '—') + '</td>' +
@@ -401,6 +402,16 @@ function switchTab(k){
   });
   if (k === 'f') loadFb(true);
   if (k === 'r') loadRedeem();
+}
+function addManual(){
+  var fid = String(prompt('要补录的档案号（4-16 位，字母/数字/-/_，至少一个字母）', '') || '').replace(/\s+/g,'');
+  if (!fid) return;
+  if (!/^[A-Za-z0-9_-]{4,16}$/.test(fid) || !/[A-Za-z]/.test(fid)){ alert('档号格式不对：4-16 位，至少含一个字母'); return; }
+  var name = String(prompt('孩子小名（家长端显示这个）', '') || '').trim();
+  var fam = String(prompt('家庭手机号 / 微信号（可留空，之后在详情里改）', '') || '').trim();
+  api('/api/admin/profile', { method:'POST', body: JSON.stringify({ fid: fid, action:'update', patch: { name: name, family: fam } }) })
+    .then(function(r){ alert('已补录 ' + fid + '，儿童端用同一个档号同步后，学习数据会自己补进来'); refresh(); openDetail(fid); })
+    .catch(function(e){ alert('补录失败：' + e.message); });
 }
 function exportCsv(){
   var h = ['档号','小名','家庭','城市','学段','累计答题','累计答对','正确率','14天题量','榜单分','设备数','最后学习'];
@@ -423,6 +434,7 @@ $('mask').onclick = function(e){ if (e.target === $('mask')) $('mask').className
 $('q').oninput = render;
 $('sortBy').onchange = render;
 $('exportBtn').onclick = exportCsv;
+$('addBtn').onclick = addManual;
 $('tabBtnP').onclick = function(){ switchTab('p'); };
 $('tabBtnF').onclick = function(){ switchTab('f'); };
 $('tabBtnR').onclick = function(){ switchTab('r'); };
