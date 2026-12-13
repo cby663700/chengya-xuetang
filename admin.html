@@ -120,7 +120,7 @@ tr:hover td{background:#f9fdfa}
   </div>
   <div class="tableWrap">
     <table>
-      <thead><tr><th>孩子</th><th>家庭绑定</th><th>累计</th><th>正确率</th><th>14 天</th><th>榜单分</th><th>设备</th><th>最后学习</th><th>操作</th></tr></thead>
+      <thead><tr><th>孩子</th><th>家庭绑定</th><th>累计</th><th>正确率</th><th>14 天</th><th>榜单分</th><th>设备</th><th>最后学习</th><th>云端备份</th><th>操作</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <div class="empty" id="empty" style="display:none">没有符合条件的档案</div>
@@ -261,6 +261,7 @@ function render(){
       '<td><b>' + Number(x.score||0) + '</b></td>' +
       '<td>' + Number(x.devices||0) + '</td>' +
       '<td>' + (x.last ? esc(x.last) : '—') + '<div class="small">' + ago(x.updated) + '</div></td>' +
+      '<td>' + (x.backupAt ? '<b>有</b><div class="small">' + ago(x.backupAt) + ' · ' + Math.max(1, Math.round(Number(x.backupSize || 0) / 1024)) + ' KB</div>' : '<span class="pill warn">无</span>') + '</td>' +
       '<td><button class="btn primary" data-detail="' + esc(x.fid) + '">详情 / 编辑</button></td>' +
     '</tr>';
   });
