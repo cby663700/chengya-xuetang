@@ -925,6 +925,9 @@ function addAiItem(i, btn){
   api('/api/admin/bank', { method:'POST', body: JSON.stringify({ action:'add', item:x }) })
     .then(function(){
       if (btn){ btn.textContent = '已加入'; }
+      LDATA.q = LDATA.q.filter(function(y){ return String(y.q) !== String(x.q); });
+      LDATA.q.unshift(Object.assign({}, x, {src:'cloud'}));
+      if (LKIND === 'q') renderLib();
       $('aiMsg').textContent = '已加入题库：' + x.q;
     })
     .catch(function(e){
