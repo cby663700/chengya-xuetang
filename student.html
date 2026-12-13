@@ -4830,7 +4830,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER='v107';
-var APP_BUILD='202612132350';
+var APP_BUILD='202612132400';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -10474,6 +10474,10 @@ function syncPush(force){
   /* v26 修：原来判断 !apiBase()，8090 同源时 apiBase() 是空串，
      结果同步从来没跑过（家长端可能一直是空的）。改成 apiUsable()。 */
   if (!apiUsable()) return;
+  /* v108.5：同一时刻只允许一条同步在飞。
+     以前每 2 秒发一条，云端一慢就堆到 5、6 条，浏览器同源连接被占满，
+     家长端/管理端再请求就排队，看起来像“只能一个人用”。 */
+  if (SY.busy && !force) return;
   /* v108.5：页面在后台时不再每 2 秒往云端打一次。
      多开一个页面 / 家长端 / 管理端时，旧页面的后台同步会抢带宽和连接，
      表现就是“开着一个页面，再开别的页面卡住”。 */
@@ -10482,6 +10486,7 @@ function syncPush(force){
   var sig = [S.total || 0, S.totalRight || 0, wrongCount(), gamesTotal(), JSON.stringify(S.days || {})].join('|');
   if (!force && SY.sig === sig && (now - (SY.sent || 0)) < 60000) return;
   if (!force && SY.last && (now - SY.last) < 1200) return;
+  SY.busy = 1;
   SY.last = now; SY.sent = now; SY.sig = sig;
   var payload = {fid: fidNow(), device: devId(), child: S.child.name || '', days: S.days, sub: S.sub || {},
                  total: S.total || 0, totalRight: S.totalRight || 0,
@@ -10507,8 +10512,9 @@ function syncPush(force){
     };
     x.ontimeout = fail;
     x.onerror = fail;
+    x.onloadend = function(){ SY.busy = 0; };
     x.send(JSON.stringify(payload));
-  }catch(e){}
+  }catch(e){ SY.busy = 0; }
 }
 /* 一有网就补传；平时每 60 秒兜底重试一次 */
 try{

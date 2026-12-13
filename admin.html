@@ -217,9 +217,12 @@ function enter(){
     loadFb(true);
   }).catch(function(e){ $('loginErr').textContent = e.message || '账号或密码不对，或网络不通'; });
 }
+var ADMIN_BUSY = 0;
 function refresh(){
-  if (!KEY) return;
-  api('/api/admin/overview').then(apply).catch(function(e){
+  if (!KEY || ADMIN_BUSY) return;
+  ADMIN_BUSY = 1;
+  api('/api/admin/overview').then(function(j){ ADMIN_BUSY = 0; apply(j); }).catch(function(e){
+    ADMIN_BUSY = 0;
     if (String(e.message).indexOf('403') >= 0 || String(e.message).indexOf('口令') >= 0) showLogin('管理口令已失效，请重新输入');
   });
 }
