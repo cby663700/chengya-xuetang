@@ -23,12 +23,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Prepare site
+        run: |
+          set -e
+          mkdir -p _site
+          cp -a index.html student.html parent.html admin.html quiz.html start.html qr.html _site/
+          cp -a manifest.json sw.js app_ver.json ai_bank.json lib_manifest.json cloud_pkgs.json rank_data.json _site/
+          cp -a aud_manifest*.json study_manifest.json parent_data*.json _site/
+          cp -a cover_*.png apple-touch-icon*.png _site/
+          cp -a icon img aud aud16 ui data public _site/
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
