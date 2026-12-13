@@ -880,7 +880,7 @@ function renderRank(){
     h += '<tr>' +
       '<td><b>' + rank + '</b></td>' +
       '<td><b>' + esc(x.n || '未命名') + '</b></td>' +
-      '<td class="small">' + esc(x.id || '') + '</td>' +
+      '<td class="small">' + esc(x.fid || x.id || '') + '</td>' +
       '<td>' + esc(labels[x.st] || x.st || '—') + '<div class="small">' + esc(x.city || '未填城市') + '</div></td>' +
       '<td><b>' + Number(x.score || 0) + '</b></td>' +
       '<td>' + Number(x.acc || 0) + '%</td>' +
