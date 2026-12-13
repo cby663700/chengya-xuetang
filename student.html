@@ -4860,7 +4860,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER='v111.0';
-var APP_BUILD='202612140310';
+var APP_BUILD='202612140330';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -10768,7 +10768,7 @@ function syncPush(force){
     var x = new XMLHttpRequest();
     x.open('POST', base + '/api/sync', true);
     x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
-    x.timeout = 8000;
+    x.timeout = 15000;
     var fail = function(){
       SY.code = -1; SY.sig = ''; S.pend = 1; saveS();
       syncNote('离线中：已存本机，联网后自动补传');
