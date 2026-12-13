@@ -774,7 +774,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612132400;   /* v108.5：多页面/多端并发，后台不再抢连接 */
+var P_BUILD = 202612132410;   /* v108.5：多页面/多端并发，后台不再抢连接 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -1602,7 +1602,7 @@ function loadXhr(n){
     }
   };
   x.ontimeout = function(){ if (n < 2) setTimeout(function(){ loadXhr(n + 1); }, 800); };
-  x.send();
+  try{ x.send(); }catch(e){ LOAD_BUSY = 0; }
 }
 
 /* v58fix：孩子端常常只来得及推「快照」（关页面走 sendBeacon），/api/sync 的按天汇总可能还没落地。
