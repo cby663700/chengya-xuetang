@@ -241,9 +241,15 @@ self.addEventListener('fetch', function (e) {
              以前每打开一次儿童端，后台就重拉 2MB；同一台设备再开家长端/管理端，
              页面请求排在后面，表现就是“开着一个页面，别的页面进不去”。
              儿童端更新走 app_ver.json 的 bld= / fresh=，这里不再无脑重拉。 */
+          /* v108.7：家长端/管理端改成网络优先。
+             以前命中缓存就直接把旧 parent.html 交给页面，只在后台偷偷更新，
+             用户会一直看到旧二维码、旧布局、旧同步逻辑。 */
           if (isKidDoc(p)) return hit;
-          e.waitUntil(netGet(22000).catch(function () { }));
-          return hit;
+          return netGet(22000).then(function (res) {
+            return res;
+          }).catch(function () {
+            return hit;
+          });
         }
         return netGet(22000)
           .catch(function () { return netGet(14000); })

@@ -4974,6 +4974,8 @@ function snapPush(force){
      家长端和管理端永远看不到。 */
   var base = cloudBase() || apiBase();
   if (!S || !base) return;
+  /* 没有档号不推快照，避免落到无档号的公共桶，造成别的档案串数据 */
+  if (!fidNow()) return;
   /* v26.1：第一次拉取还没回来就先别推，否则会把服务端的进度推成空的 */
   if (!SN.ready && !SN.got){ SN.pend = 1; return; }
   if (SN.busy){ SN.pend = 1; return; }
@@ -4996,6 +4998,7 @@ function snapPush(force){
 function snapBeacon(){
   var base = cloudBase() || apiBase();
   if (!S || !base) return;
+  if (!fidNow()) return;
   try{
     var body = JSON.stringify(snapData());
     if (navigator.sendBeacon){
