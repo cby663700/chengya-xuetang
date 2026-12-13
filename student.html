@@ -3506,7 +3506,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
     </div>
   </div>
 
-  <button id="cyNtBadgeCover" type="button" onclick="try{noticeShowCover()}catch(e){}">老师有通知</button>
+  <button id="cyNtBadgeCover" type="button" onclick="try{noticeShowCover()}catch(e){}">管理有通知</button>
 
   <!-- v30：第一次进来先建档案。名字、头像、年级只写进本机 localStorage，
        不上传、不需要注册、换台设备就是另外一份独立数据。 -->
@@ -4859,8 +4859,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v112.0';
-var APP_BUILD='202612140430';
+var APP_VER='v113.0';
+var APP_BUILD='202612140510';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -7980,20 +7980,20 @@ function noticeRender(){
   }
   if (badge){
     badge.className = active.length ? 'on' : '';
-    badge.textContent = active.length ? ('老师有通知 · ' + active.length) : '老师有通知';
+    badge.textContent = active.length ? ('管理有通知 · ' + active.length) : '管理有通知';
   }
   if (!active.length){ box.className = ''; box.innerHTML = ''; return; }
   var h = '';
   for (i = 0; i < active.length && i < 2; i++){
     var it = active[i];
     h += '<div data-ntcard="' + rkEsc(it.id) + '">' +
-      '<div class="nTop"><span class="nTag">老师通知</span><b class="nTitle">' + rkEsc(it.title || '通知') + '</b>' +
+      '<div class="nTop"><span class="nTag">管理通知</span><b class="nTitle">' + rkEsc(it.title || '通知') + '</b>' +
       '<span class="nWhen">' + rkEsc(ntWhen(it.at)) + '</span></div>' +
       '<div class="nMsg">' + rkEsc(it.body || '') + '</div>' +
-      '<div class="nTo">发给 ' + rkEsc(fidNow()) + ' · ' + (it.needReply ? '可以给老师留一句话' : '点知道了就行') + '</div>' +
-      '<input class="nIn" maxlength="120" data-ntreply placeholder="想对老师说的话（可以不写）">' +
+      '<div class="nTo">发给 ' + rkEsc(fidNow()) + ' · ' + (it.needReply ? '可以给管理留一句话' : '点知道了就行') + '</div>' +
+      '<input class="nIn" maxlength="120" data-ntreply placeholder="想对管理说的话（可以不写）">' +
       '<div class="nBtns"><button class="nKnown" data-ntact="known" data-ntid="' + rkEsc(it.id) + '">我知道了</button>' +
-      '<button class="nReply" data-ntact="reply" data-ntid="' + rkEsc(it.id) + '">回复老师</button></div>' +
+      '<button class="nReply" data-ntact="reply" data-ntid="' + rkEsc(it.id) + '">回复管理</button></div>' +
     '</div>';
   }
   if (active.length > 2) h += '<div class="nTo">还有 ' + (active.length - 2) + ' 条通知，处理完上面的会继续显示。</div>';
@@ -10176,11 +10176,12 @@ function rkLocalStats(){
   };
 }
 function rkLocalMe(){
-  if (fidIsTest(fidNow())) return null;
+  var nm = String((S.child && S.child.name) || '').trim();
+  if (fidIsTest(fidNow()) || fidHidden(fidNow()) || nm.toLowerCase() === 'cby663700') return null;
   var st = rkLocalStats();
   if (!st.n) return null;
   return {
-    id: 'me', n: (S.child && S.child.name) || '我', av: (S.child && S.child.avaImg) || (S.child && S.child.ava) || '',
+    id: 'me', n: nm || '我', av: (S.child && S.child.avaImg) || (S.child && S.child.ava) || '',
     st: (S.child && S.child.grade) || (S.set && S.set.pick && S.set.pick.st) || 'k',
     city: rkCity(), score: st.score, acc: st.acc, active: st.active, qn: st.n,
     total: S.total || 0, elig: st.n >= 20 ? 1 : 0
@@ -10284,7 +10285,8 @@ function rkMergeLocalItems(items){
   return arr;
 }
 function rkRefreshMe(){
-  if (fidIsTest(fidNow())) return;
+  var nm0 = String((S.child && S.child.name) || '').trim();
+  if (fidIsTest(fidNow()) || fidHidden(fidNow()) || nm0.toLowerCase() === 'cby663700') return;
   RK.me = null;
   var nm = (S.child && S.child.name) || '', i;
   if (nm) for (i = 0; i < RK.items.length; i++){
@@ -10295,6 +10297,7 @@ function rkRefreshMe(){
 }
 function rkDone(){
   RK.loading = 0; RK.at = Date.now();
+  RK.items = (RK.items || []).filter(function(it){ return !rkHideItem(it); });
   RK.items = rkMergeLocalItems(RK.items);
   rkRefreshMe();
   rkRender();
@@ -10308,11 +10311,16 @@ function rkRenderStages(){
   }
   el('rkStages').innerHTML = h;
 }
+function rkHideItem(it){
+  var n = String((it && it.n) || '').trim().toLowerCase();
+  var f = String((it && it.fid) || '').trim().toLowerCase();
+  return n === 'cby663700' || f === 'cby663700' || fidIsTest(f);
+}
 function rkBase(filterStage){
   var arr = [], i, it;
   for (i = 0; i < RK.items.length; i++){
     it = RK.items[i];
-    if (!it || !it.elig) continue;
+    if (!it || !it.elig || rkHideItem(it)) continue;
     if (filterStage && RK.st !== 'all' && rkGroup(it.st) !== RK.st) continue;
     if (RK.tab === 'local' && String(it.city || '文山') !== rkCity()) continue;
     arr.push(it);
@@ -10391,7 +10399,7 @@ function hRankArr(tab, stage){
   var arr = [], i, it;
   for (i = 0; i < RK.items.length; i++){
     it = RK.items[i];
-    if (!it || !it.elig) continue;
+    if (!it || !it.elig || rkHideItem(it)) continue;
     if (stage && stage !== 'all' && rkGroup(it.st) !== stage) continue;
     if (tab === 'local' && String(it.city || '文山') !== rkCity()) continue;
     arr.push(it);
@@ -10504,7 +10512,7 @@ function rkRender(){
   el('rkTabs').innerHTML = '<button class="rkTab' + (RK.tab === 'all' ? ' on' : '') + '" data-rk="all" type="button">全国榜</button>' +
     '<button class="rkTab' + (RK.tab === 'local' ? ' on' : '') + '" data-rk="local" type="button">同城榜 · ' + rkEsc(rkCity()) + '</button>';
   rkRenderStages();
-  var me = RK.me, isTest = fidIsTest(fidNow()) || String((S.child && S.child.name) || '') === '测试号';
+  var me = RK.me, isTest = fidIsTest(fidNow()) || fidHidden(fidNow()) || /^(测试号|cby663700)$/.test(String((S.child && S.child.name) || '').trim().toLowerCase());
   if (isTest){
     el('rkMyScore').innerHTML = '—<small>分</small>';
     el('rkMySub').innerHTML = '测试号只用来验收，不参与任何排名';
@@ -13525,6 +13533,10 @@ function fidApiForm(v){
   if (FID_LEGACY[t]) return FID_LEGACY[t];
   if (FID_LEGACY[t.toLowerCase()]) return FID_LEGACY[t.toLowerCase()];
   return t;
+}
+function fidHidden(v){
+  var f = fidApiForm(v).toLowerCase();
+  return f === 'cby663700';
 }
 function fidIsTest(v){ return fidApiForm(v).toLowerCase() === FID_TEST; }
 function fidDateOk(t){
