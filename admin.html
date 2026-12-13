@@ -871,10 +871,11 @@ function openLibForm(kind, edit){
     $('lfK').value = String(it.k == null ? 0 : it.k);
     $('lfLv').value = it.lv || 'k';
     $('lfSave').onclick = function(){
+      var subMap = {'语文':'cn','数学':'ma','英语':'en','常识':'ot','生活':'ot'};
       var item = {
         q: $('lfQ').value, a: [$('lfA1').value, $('lfA2').value, $('lfA3').value],
         k: Number($('lfK').value), tip: $('lfTip').value, subject: $('lfSubject').value,
-        lv: $('lfLv').value, img: $('lfImg').value, sub: (Number($('lfK').value) >= 0 ? 'cn' : 'cn')
+        lv: $('lfLv').value, img: $('lfImg').value, sub: subMap[$('lfSubject').value] || 'cn'
       };
       $('lfMsg').textContent = '正在保存…';
       api('/api/admin/bank', { method:'POST', body: JSON.stringify({ action:'add', item:item }) })
