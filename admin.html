@@ -866,17 +866,18 @@ function renderRank(){
     return String((x.n || '') + ' ' + (x.id || '') + ' ' + (x.city || '')).toLowerCase().indexOf(q) >= 0;
   });
   var h = '';
+  var labels = {k:'幼小衔接',g1:'一年级',g2:'二年级',g3:'三年级',g4:'四年级',g5:'五年级',g6:'六年级'};
   list.forEach(function(x){
     var rank = RANKROWS.indexOf(x) + 1;
     h += '<tr>' +
       '<td><b>' + rank + '</b></td>' +
       '<td><b>' + esc(x.n || '未命名') + '</b></td>' +
       '<td class="small">' + esc(x.id || '') + '</td>' +
-      '<td>' + esc(x.st || '—') + '<div class="small">' + esc(x.city || '未填城市') + '</div></td>' +
+      '<td>' + esc(labels[x.st] || x.st || '—') + '<div class="small">' + esc(x.city || '未填城市') + '</div></td>' +
       '<td><b>' + Number(x.score || 0) + '</b></td>' +
       '<td>' + Number(x.acc || 0) + '%</td>' +
       '<td>' + Number(x.qn || x.total || 0) + '</td>' +
-      '<td class="small">' + (x.active ? ago(x.active) : '—') + '</td>' +
+      '<td class="small">近 14 天活跃 ' + Number(x.active || 0) + ' 天</td>' +
     '</tr>';
   });
   $('rkRows').innerHTML = h;
