@@ -3461,7 +3461,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 })();
 </script>
 <div id="bg"></div>
-<div id="nettip"><b>这个地址连不上家里电脑</b><span id="nettipTx">朗读和记录会用不了。请回首页重新扫码，或用 192.168.31.154:8090 打开。</span><i id="nettipX">×</i></div>
+<div id="nettip"><b>这个地址暂时连不上云端接口</b><span id="nettipTx">检查网络后再试；本地已下载的语音和记录仍可用。</span><i id="nettipX">×</i></div>
 
 <!-- ================= 主页 ================= -->
 <!-- ================= v26：封面（开屏） ================= -->
@@ -4830,7 +4830,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER='v107';
-var APP_BUILD='202612131542';
+var APP_BUILD='202612132315';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5293,8 +5293,8 @@ function dockHide(){
 }
 /* ================= v36：数据搬家用（导出 / 导入 / 云备份） =================
    换设备最稳的办法是把整份存档落成一个 json 文件：不走网络、不怕清缓存。
-   云备份走家里电脑的 8090（/api/backup 原样存、原样取），
-   但页面挂在 github 那种 https 上时不发这个请求，会提示改用文件。 */
+   v108.4 起云备份固定写 Cloudflare D1（按档号分区），不再依赖家里电脑的 8090；
+   页面挂在 GitHub Pages 上也能直接备份/恢复。 */
 function avaView(){
   var c = S.child || {};
   if (c.avaImg) return '<img src="' + c.avaImg + '" alt="">';
@@ -5309,7 +5309,7 @@ function dataName(){
 }
 function dataPack(){
   return JSON.stringify({t:'chengya-backup', v:1, at:new Date().getTime(),
-                         ver:APP_VER, who:(S.child && S.child.name) || '', data:S});
+                         ver:APP_VER, who:(S.child && S.child.name) || '', fid:(S && S.fid) || '', data:S});
 }
 function dataShow(txt){
   var m = el('dataBox');
@@ -5408,16 +5408,17 @@ function dataApply(d){
     toast('这台设备存储空间不够，先清一下浏览器缓存');
     return;
   }
-  /* 顺手把家里电脑上的快照改成这份（reset=1 表示原样覆盖，不合并），
-     不然下次开机又会被旧数字盖回去 */
+  /* 顺手把云端快照改成这份（reset=1 表示原样覆盖，不合并），
+     不然下次开机又会被旧数字盖回去。这里也固定走 CY_API，不依赖家里电脑。 */
   try{
-    if (apiUsable()){
+    if (cloudBase()){
       var bd = d;
       bd.reset = 1;
+      bd.fid = bd.fid || fidNow() || '';
       var x = new XMLHttpRequest();
-      x.open('POST', apiBase() + '/api/snap', true);
+      x.open('POST', cloudBase() + '/api/snap', true);
       x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
-      x.timeout = 6000;
+      x.timeout = 12000;
       x.send(JSON.stringify(bd));
     }
   }catch(e3){}
@@ -5442,46 +5443,57 @@ function dataImportGo(f){
   rd.onerror = function(){ f.value = ''; toast('文件读不出来，换一个试试'); };
   rd.readAsText(file);
 }
-/* 云端：只有能连到家里那台 8090 才走这条路（github 的 https 页面上会被混合内容拦） */
-function cloudOk(){
+/* v108.4：云端备份 / 恢复只走 Cloudflare 的 D1，不再经过家里电脑的 8090。
+   以前 apiBase() 会被 ?svc= / 旧 APK 改成局域网地址，电脑一关就报“电脑没开”；
+   这里固定用 CY_API，电脑开不开都不影响。 */
+function cloudBase(){
   try{
-    if (apiBase()) return true;
-    var h = location.hostname, p = location.port;
-    if (h === '127.0.0.1' || h === 'localhost' || p === '8090' || p === '8099') return true;
+    if (typeof CY_API === 'string' && CY_API.indexOf('http') === 0) return CY_API.replace(/\/+$/, '');
   }catch(e){}
-  return false;
+  return '';
 }
+function cloudOk(){ return !!cloudBase(); }
 function cloudNo(){
-  toast('云端要连家里电脑：用 8090 地址打开、或装 App 后再备份');
+  toast('云端接口没配置，检查一下网络后再试');
 }
 function cloudSave(){
   if (!cloudOk()){ cloudNo(); return; }
-  toast('正在传到云中…');
+  var f = '';
+  try{ f = fidNow(); }catch(e){ f = ''; }
+  if (!f){ toast('先在首页设置档案号，再备份到云端'); return; }
+  toast('正在传到云端…');
   try{
+    var pack = jsonOf(dataPack()) || {};
+    pack.fid = f;
+    pack.who = (S.child && S.child.name) || pack.who || '';
     var x = new XMLHttpRequest();
-    x.open('POST', apiBase() + '/api/backup', true);
-    x.timeout = 20000;
+    x.open('POST', cloudBase() + '/api/backup', true);
+    x.timeout = 45000;
     x.setRequestHeader('Content-Type', 'application/json');
     x.onreadystatechange = function(){
       if (x.readyState !== 4) return;
       var j = jsonOf(x.responseText);
-      if (j && j.ok) toast('已存到云端，换设备可以拉回来');
-      else toast('没传上去，检查电脑上的服务是不是开着');
+      if (j && j.ok) toast('已存到云端（' + f + '），换设备可以拉回来');
+      else toast('没传上去，云端接口返回异常，稍后再试');
     };
-    x.send(dataPack());
-  }catch(e){ toast('没传上去，检查电脑上的服务是不是开着'); }
+    x.onerror = function(){ toast('没传上去，检查网络后再试'); };
+    x.send(JSON.stringify(pack));
+  }catch(e){ toast('没传上去，检查网络后再试'); }
   blip(820, .07, .12);
 }
 function cloudLoad(){
   if (!cloudOk()){ cloudNo(); return; }
-  toast('正在从家里电脑取…');
-  xget(apiBase() + '/api/backup', function(t){
+  var f = '';
+  try{ f = fidNow(); }catch(e){ f = ''; }
+  if (!f){ toast('先设置档案号，再拉云端备份'); return; }
+  toast('正在从云端取…');
+  xget(cloudBase() + '/api/backup?fid=' + encodeURIComponent(f), function(t){
     var j = jsonOf(t);
     var d = j ? dataUn(j) : null;
-    if (!d){ toast('云端还没有备份'); return; }
+    if (!d){ toast('这个档案号云端还没有备份'); return; }
     if (!dataSure(d, '云端')){ return; }
     dataApply(d);
-  });
+  }, 45000);
 }
 /* v19：每次切页把 .wrap 的错峰进场重放一遍，全站每一屏都有进场动画 */
 function animIn(id){
@@ -6711,12 +6723,12 @@ function netCheck(){
       if (t && t.className === 'show') t.className = '';
     } else {
       NETBAD = 1;
-      showNetTip('朗读声音要连家里电脑才有，现在连不上。回首页扫一次二维码，或直接用 <b>192.168.31.154:8090</b> 打开。');
+      showNetTip('云端接口暂时连不上（不是电脑没开）。检查网络，稍后会自动重试；本地语音包仍可正常朗读。');
     }
   };
   x.onerror = function(){
     NETBAD = 1;
-    showNetTip('朗读声音要连家里电脑才有，现在连不上。回首页扫一次二维码，或直接用 <b>192.168.31.154:8090</b> 打开。');
+    showNetTip('云端接口暂时连不上（不是电脑没开）。检查网络，稍后会自动重试；本地语音包仍可正常朗读。');
   };
   try{ x.send(); }catch(e){}
 }

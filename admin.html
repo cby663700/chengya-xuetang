@@ -332,6 +332,14 @@ function drawDetail(j){
   var taskChips = (j.tasks || []).map(function(t){ return '<span class="chip">' + esc(t.title || t.n || '任务') + '</span>'; }).join('') || '<span class="small">没有布置任务</span>';
   var redeemChips = (j.redeem || []).slice(0, 8).map(function(r){ return '<span class="chip">' + esc(r.n || '奖励') + ' · ' + Number(r.pt || 0) + ' 分</span>'; }).join('') || '<span class="small">没有兑换记录</span>';
   var devs = (sv.devices || []).map(function(x){ return '<span class="chip">' + esc(x.device) + ' · ' + ago(x.ts) + '</span>'; }).join('') || '<span class="small">没有设备上报</span>';
+  var bk = j.backup || {};
+  var bkLine = bk.updated ? ('最近一次 ' + ago(bk.updated) + ' · ' + Math.max(1, Math.round(Number(bk.size || 0) / 1024)) + ' KB · ' + esc(bk.who || '') ) : '这个档号还没有云端备份';
+  var bkHtml = '<div class="section"><h4>云端备份 <span class="small">存在 Cloudflare D1，不依赖家里电脑</span></h4>' +
+    '<div class="small" id="bkLine">' + bkLine + '</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      '<button class="btn ' + (bk.updated ? 'primary' : 'gray') + '" id="bkGet" type="button"' + (bk.updated ? '' : ' disabled') + '>下载这份云端备份</button>' +
+      '<button class="btn gray" id="bkOpen" type="button">打开备份接口</button>' +
+    '</div></div>';
   var stageOpts = ['k','g1','g2','g3','g4','g5','g6'].map(function(v){
     var t = v === 'k' ? '幼小衔接' : ('小学 ' + v.slice(1) + ' 年级');
     return '<option value="' + v + '"' + ((reg.stage || child.grade || 'k') === v ? ' selected' : '') + '>' + t + '</option>';
@@ -370,8 +378,30 @@ function drawDetail(j){
     '<div class="section"><h4>已布置任务</h4><div class="chips">' + taskChips + '</div></div>' +
     '<div class="section"><h4>这个档号的兑换记录</h4><div class="chips">' + redeemChips + '</div></div>' +
     '<div class="section"><h4>设备上报</h4><div class="chips">' + devs + '</div></div>' +
+    bkHtml +
     '<div class="section"><h4>学科覆盖</h4><div class="chips">' + (Object.keys(sv.sub || d.sub || {}).map(function(k){ return '<span class="chip">' + esc(k) + '</span>'; }).join('') || '<span class="small">暂无</span>') + '</div></div>';
   bindRwRows();
+  var bkB = $('bkGet');
+  if (bkB && bk.updated){
+    bkB.onclick = function(){
+      bkB.disabled = true;
+      api('/api/backup?fid=' + encodeURIComponent(j.fid)).then(function(r){
+        var txt = JSON.stringify(r.data || {}, null, 2);
+        var blob = new Blob([txt], {type:'application/json;charset=utf-8'});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = '橙芽云端备份-' + j.fid + '.json';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){} }, 3000);
+      }).catch(function(e){ alert('下载失败：' + e.message); }).then(function(){ bkB.disabled = false; });
+    };
+  }
+  var bkO = $('bkOpen');
+  if (bkO){
+    bkO.onclick = function(){
+      try{ window.open(API + '/api/backup?fid=' + encodeURIComponent(j.fid), '_blank'); }catch(e){}
+    };
+  }
   $('rwAdd').onclick = function(){
     var box = $('rwRows');
     if (box.querySelector('#rwEmpty')) box.innerHTML = '';

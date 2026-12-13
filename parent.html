@@ -774,7 +774,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612131542;   /* v108：档案号可直接绑定；奖励/任务/兑换按档号隔离 */
+var P_BUILD = 202612132315;   /* v108.4：云端备份改为 Cloudflare D1，不再依赖家里电脑 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -1095,7 +1095,7 @@ function cloudBanner(){
       : ('云端 · ' + (ts || '还没数据') +
       '　|　电脑关机也能改设置、布置任务、AI 出题');
   } else {
-    bar.innerHTML = '云端快照 · ' + (ts || '还没同步过') + '　|　能看，改设置要家里电脑开着';
+    bar.innerHTML = '云端快照 · ' + (ts || '还没同步过') + '　|　能看，改设置也走云端，电脑关着也能改';
   }
 }
 
@@ -1150,7 +1150,7 @@ function cloudDead(){
   n.style.cssText = 'margin:16px;padding:16px;border-radius:14px;background:#fff1f0;color:#a8071a;' +
     'font-size:13px;line-height:1.8';
   n.innerHTML = '没连上后端，也没取到快照。<br>1) 云端接口可能刚在重启，过 1 分钟刷新；<br>' +
-    '2) 家里电脑开着时，用 http://192.168.1.250:8090/parent 打开最快。';
+    '2) 优先用 GitHub 地址打开，走云端；家里电脑的 8090 只作局域网备用。';
   box.insertBefore(n, box.firstChild);
 }
 
@@ -2221,7 +2221,7 @@ function post(obj, cb){
     return;
   }
   if (!HAS_API || (LOCALHOST_SVC && CLOUD_WAIT)){
-    alert('现在没连上后端。\n1) 用 cby663700.github.io/chengya-xuetang/parent.html 打开（走云端，电脑关着也能改）；\n2) 或者家里电脑开着，用 http://192.168.1.250:8090/parent 打开。');
+    alert('现在没连上后端。\n1) 用 cby663700.github.io/chengya-xuetang/parent.html 打开（走云端，电脑关着也能改）；\n2) 也可以先刷新网络；家里电脑的 8090 只作局域网备用。');
     if (cb) cb(null);
     return;
   }
