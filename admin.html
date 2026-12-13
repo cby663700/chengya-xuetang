@@ -67,6 +67,11 @@ tr:hover td{background:#f9fdfa}
 .detailKv b{display:block;color:var(--ink);font-size:17px;margin-top:2px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .chip{background:#f1f6f2;border:1px solid #deebe3;border-radius:8px;padding:5px 8px;font-size:12px;color:#34604f}
+.rwRow{display:grid;grid-template-columns:minmax(0,1.6fr) .7fr .7fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.rwRow input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 9px;font-size:13px;outline:none;color:var(--ink);background:#fbfdfb}
+.rwRow .rwH{font-size:11px;color:var(--sub);font-weight:800;padding-left:2px}
+.rwTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+@media(max-width:520px){.rwRow{grid-template-columns:1.4fr .6fr .6fr auto;gap:5px}.rwRow input{padding:7px 6px}}
 .msg{font-size:12px;color:var(--sub);margin-top:10px;min-height:18px}
 .msg.bad{color:var(--red);font-weight:800}
 .login{position:fixed;inset:0;background:radial-gradient(1000px 600px at 20% 0%,#1c8b62,#0b4a35 70%);z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
@@ -268,6 +273,46 @@ function openDetail(fid){
     $('mask').className = 'mask on';
   }).catch(function(e){ alert('打开失败：' + e.message); });
 }
+function rwRowHtml(r){
+  r = r || {};
+  return '<div class="rwRow" data-rwrow>' +
+    '<input data-rwn maxlength="20" value="' + esc(r.n || '') + '" placeholder="奖励名称，如看电视 30 分钟">' +
+    '<input data-rwpt type="number" min="0" max="9999" value="' + Number(r.pt || 0) + '" placeholder="分数">' +
+    '<input data-rwmin type="number" min="0" max="999" value="' + Number(r.min || 0) + '" placeholder="分钟">' +
+    '<input type="hidden" data-rwrid value="' + esc(r.rid || '') + '">' +
+    '<button class="btn red" data-rwdel type="button">删除</button>' +
+  '</div>';
+}
+function rwRowsHtml(list){
+  list = Array.isArray(list) ? list.slice(0, 12) : [];
+  if (!list.length) return '<div class="small" id="rwEmpty">这个档案还没有奖励，点下面“加奖励”添加。</div>';
+  return list.map(rwRowHtml).join('');
+}
+function bindRwRows(){
+  Array.prototype.forEach.call($('rwRows').querySelectorAll('[data-rwdel]'), function(b){
+    b.onclick = function(){
+      var row = b.parentNode;
+      if (row && row.parentNode) row.parentNode.removeChild(row);
+      if (!$('rwRows').querySelector('[data-rwrow]')) $('rwRows').innerHTML = '<div class="small" id="rwEmpty">这个档案还没有奖励，点下面“加奖励”添加。</div>';
+    };
+  });
+}
+function collectRewards(){
+  var out = [];
+  Array.prototype.forEach.call($('rwRows').querySelectorAll('[data-rwrow]'), function(row){
+    var n = row.querySelector('[data-rwn]');
+    var pt = row.querySelector('[data-rwpt]');
+    var min = row.querySelector('[data-rwmin]');
+    var rid = row.querySelector('[data-rwrid]');
+    if (!n || !String(n.value || '').trim()) return;
+    var it = { n: String(n.value || '').trim().slice(0,20), pt: Math.max(0, Math.min(9999, Number(pt && pt.value) || 0)) };
+    var mm = Math.max(0, Math.min(999, Number(min && min.value) || 0));
+    if (mm) it.min = mm;
+    if (rid && rid.value) it.rid = String(rid.value).slice(0,16);
+    out.push(it);
+  });
+  return out.slice(0, 12);
+}
 function drawDetail(j){
   var reg = j.reg || {}, d = j.snap || {}, sv = j.sync || {};
   var child = d.child || {};
@@ -282,7 +327,10 @@ function drawDetail(j){
     bars += '<div class="dayBar ' + (n ? 'on' : '') + '" style="height:' + hgt + 'px" title="' + esc(k + '：' + n + ' 题') + '"><span>' + esc(k.slice(5)) + '</span></div>';
   });
   if (!keys.length) bars = '<div class="small">还没有学习记录</div>';
-  var rewards = (set.rewards || []).map(function(r){ return '<span class="chip">' + esc(r.n) + ' · ' + Number(r.pt||0) + ' 分</span>'; }).join('') || '<span class="small">未设置</span>';
+  var rewards = (set.rewards || []);
+  var rewardHtml = rwRowsHtml(rewards);
+  var taskChips = (j.tasks || []).map(function(t){ return '<span class="chip">' + esc(t.title || t.n || '任务') + '</span>'; }).join('') || '<span class="small">没有布置任务</span>';
+  var redeemChips = (j.redeem || []).slice(0, 8).map(function(r){ return '<span class="chip">' + esc(r.n || '奖励') + ' · ' + Number(r.pt || 0) + ' 分</span>'; }).join('') || '<span class="small">没有兑换记录</span>';
   var devs = (sv.devices || []).map(function(x){ return '<span class="chip">' + esc(x.device) + ' · ' + ago(x.ts) + '</span>'; }).join('') || '<span class="small">没有设备上报</span>';
   var stageOpts = ['k','g1','g2','g3','g4','g5','g6'].map(function(v){
     var t = v === 'k' ? '幼小衔接' : ('小学 ' + v.slice(1) + ' 年级');
@@ -307,9 +355,39 @@ function drawDetail(j){
       '<button class="btn gray" id="resetBtn" type="button">清零这份档案</button>' +
       '<button class="btn red" id="delBtn" type="button">删除档案</button>' +
     '</div></div>' +
-    '<div class="section"><h4>奖励库</h4><div class="chips">' + rewards + '</div></div>' +
+    '<div class="section"><h4>奖励库 <span class="small">只改这个档号，不会串到别的档案</span></h4>' +
+      '<div id="rwRows">' + rewardHtml + '</div>' +
+      '<div class="rwTools">' +
+        '<button class="btn gray" id="rwAdd" type="button">+ 加奖励</button>' +
+        '<button class="btn primary" id="rwSave" type="button">保存奖励库</button>' +
+        '<span class="msg" id="rwMsg"></span>' +
+      '</div>' +
+      '<div class="grid2" style="margin-top:12px">' +
+        '<div class="field"><label>每日目标（题）</label><input id="eGoal" type="number" min="5" max="60" value="' + Number(set.goal || 20) + '"></div>' +
+        '<div class="field"><label>当前奖励数</label><input value="' + rewards.length + ' 个（最多 12 个）" disabled></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="section"><h4>已布置任务</h4><div class="chips">' + taskChips + '</div></div>' +
+    '<div class="section"><h4>这个档号的兑换记录</h4><div class="chips">' + redeemChips + '</div></div>' +
     '<div class="section"><h4>设备上报</h4><div class="chips">' + devs + '</div></div>' +
     '<div class="section"><h4>学科覆盖</h4><div class="chips">' + (Object.keys(sv.sub || d.sub || {}).map(function(k){ return '<span class="chip">' + esc(k) + '</span>'; }).join('') || '<span class="small">暂无</span>') + '</div></div>';
+  bindRwRows();
+  $('rwAdd').onclick = function(){
+    var box = $('rwRows');
+    if (box.querySelector('#rwEmpty')) box.innerHTML = '';
+    if (box.querySelectorAll('[data-rwrow]').length >= 12){ $('rwMsg').textContent = '最多 12 个奖励'; return; }
+    box.insertAdjacentHTML('beforeend', rwRowHtml({}));
+    bindRwRows();
+  };
+  $('rwSave').onclick = function(){
+    var rewards = collectRewards();
+    var goal = Math.max(5, Math.min(60, Number($('eGoal').value) || 20));
+    $('rwMsg').className = 'msg';
+    $('rwMsg').textContent = '正在保存奖励库…';
+    api('/api/admin/profile', { method:'POST', body: JSON.stringify({ fid: j.fid, action:'set', set:{ rewards: rewards, goal: goal } }) })
+      .then(function(r){ $('rwMsg').textContent = '已保存，只作用于这个档号'; refresh(); setTimeout(function(){ openDetail(j.fid); }, 500); })
+      .catch(function(e){ $('rwMsg').className = 'msg bad'; $('rwMsg').textContent = '保存失败：' + e.message; });
+  };
   $('saveBtn').onclick = function(){
     var patch = { name: $('eName').value.trim(), city: $('eCity').value.trim(), stage: $('eStage').value, family: $('eFam').value.trim() };
     $('saveMsg').className = 'msg';
