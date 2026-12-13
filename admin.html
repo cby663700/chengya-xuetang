@@ -409,7 +409,9 @@ function addManual(){
   if (!/^[A-Za-z0-9_-]{4,16}$/.test(fid) || !/[A-Za-z]/.test(fid)){ alert('档号格式不对：4-16 位，至少含一个字母'); return; }
   var name = String(prompt('孩子小名（家长端显示这个）', '') || '').trim();
   var fam = String(prompt('家庭手机号 / 微信号（可留空，之后在详情里改）', '') || '').trim();
-  api('/api/admin/profile', { method:'POST', body: JSON.stringify({ fid: fid, action:'update', patch: { name: name, family: fam } }) })
+  var patch = { name: name };
+  if (fam) patch.family = fam;
+  api('/api/admin/profile', { method:'POST', body: JSON.stringify({ fid: fid, action:'update', patch: patch }) })
     .then(function(r){ alert('已补录 ' + fid + '，儿童端用同一个档号同步后，学习数据会自己补进来'); refresh(); openDetail(fid); })
     .catch(function(e){ alert('补录失败：' + e.message); });
 }
