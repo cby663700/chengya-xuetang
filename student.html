@@ -4829,8 +4829,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v108.9';
-var APP_BUILD='202612140300';
+var APP_VER='v109.0';
+var APP_BUILD='202612140600';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -6934,6 +6934,9 @@ function aiFetchBank(force){
   if (!force && AI.last && (now - AI.last) < 60000) return;
   AI.last = now;
   if (!aiUsable()){ aiFetchStatic(); return; }
+  /* 云端题库为空时也必须合并随页面发布的静态题库，
+     否则小学档案只能拿到基础池里的幼小衔接题。 */
+  aiFetchStatic();
   xget(aiEp() + '/api/bank', function(t){ aiAbsorb(jsonOf(t)); });
 }
 function aiStatus(force){
@@ -7535,6 +7538,16 @@ function qSub(q){
   if (q.s === '颜色' || q.s === '图形' || q.s === '图片') return 'ot';
   return 'cn';
 }
+function stageHit(list, st){
+  var m;
+  if (list.indexOf(st) >= 0) return true;
+  /* g3 与 g3a/g3b 互通；j7 与 j7a/j7b 同理 */
+  m = /^(g[1-6]|j[7-9])$/.exec(st || '');
+  if (m) return list.indexOf(m[1] + 'a') >= 0 || list.indexOf(m[1] + 'b') >= 0;
+  m = /^(g[1-6]|j[7-9])[ab]$/.exec(st || '');
+  if (m) return list.indexOf(m[1]) >= 0;
+  return false;
+}
 function scopeIds(st, sub, u){
   var out = [], i, q, sts, si, hit;
   sts = (st && typeof st === 'object' && typeof st.length === 'number') ? st : [st];
@@ -7543,7 +7556,7 @@ function scopeIds(st, sub, u){
     if (q.lv === 'zx') continue;         /* v21：专项题只在专项板块里出 */
     if (!(sts.length === 1 && sts[0] === 'all') && sts.indexOf('all') < 0){
       hit = 0;
-      for (si = 0; si < sts.length; si++){ if (qStageList(q).indexOf(sts[si]) >= 0){ hit = 1; break; } }
+      for (si = 0; si < sts.length; si++){ if (stageHit(qStageList(q), sts[si])){ hit = 1; break; } }
       if (!hit) continue;
     }
     if (sub !== 'all' && qSub(q) !== sub) continue;
@@ -7607,6 +7620,7 @@ function pickScope(){
   for (i = 0; i < raw.length; i++){
     var id = raw[i];
     if (id === 'all'){ sts = ['all']; break; }
+    id = normStage(id);
     var found = false;
     for (var j = 0; j < STUDY.stages.length; j++){ if (STUDY.stages[j].id === id) found = true; }
     if (found && sts.indexOf(id) < 0) sts.push(id);
@@ -7719,7 +7733,7 @@ function normStage(st){
   var m;
   if (stageById(st)) return st;
   m = /^g([1-9])$/.exec(st || '');
-  if (m && stageById(m[1] + 'a')) return m[1] + 'a';
+  if (m && stageById('g' + m[1] + 'a')) return 'g' + m[1] + 'a';
   m = /^j([1-9])$/.exec(st || '');
   if (m && stageById('j' + m[1] + 'a')) return 'j' + m[1] + 'a';
   return st;
@@ -14954,6 +14968,15 @@ function gradeFromBirth(y, mo, d, now){
   return 'g' + g;
 }
 /* 每次启动按生日校准学段；家长/孩子手动改过（stageAuto=0）就不动 */
+/* 生日算出的「三年级」是 g3，但题库/教材的学段 id 是 g3a、g3b；
+   不转成册 id，pickScope 会认为学段不存在，直接把范围退回 k。 */
+function stageIdsOfGrade(g){
+  var m;
+  if (!g || g === 'k') return ['k'];
+  m = /^g([1-6])$/.exec(g);
+  if (m) return ['g' + m[1] + 'a', 'g' + m[1] + 'b'];
+  return [g];
+}
 function autoStageSync(force){
   if (typeof ME_GR === 'undefined' || !ME_GR) return 0;
   if (!S || !S.child || !S.child.birth || S.child.stageAuto === 0) return 0;
@@ -14969,10 +14992,15 @@ function autoStageSync(force){
   if (S.child.stages.length === 1 || S.child.stageAuto !== 0) S.child.stages = [g];
   if (S.set && S.set.pick){
     var pst = S.set.pick.st || '';
-    if (!pst || pst === old || pst === last){
-      S.set.pick.st = g;
-      if (!S.set.pick.sts || S.set.pick.sts.length < 2) S.set.pick.sts = [g];
-      S.set.level = g;
+    /* v108.9：旧的默认范围长期停在 k，导致三年级档案也全练幼小衔接。
+       自动模式下，只要范围还是空/k/上一次自动值，就跟着生日算出的学段走；
+       家长明确选过 g2/g3… 或 all 的，不覆盖。 */
+    if (!pst || pst === 'k' || pst === old || pst === last){
+      var gs = stageIdsOfGrade(g);
+      S.set.pick.st = gs[0];
+      S.set.pick.sts = gs.slice(0);
+      S.set.pick.u = 'all';
+      S.set.level = gs[0];
     }
   }
   return (old !== g) ? 1 : 0;
@@ -15690,7 +15718,7 @@ function v56FocusLine(){
   var r = null;
   try{
     var p = pickScope();
-    var ids = scopeIds(p.st, p.sub, p.u);
+    var ids = scopeIds(p.sts && p.sts.length ? p.sts : p.st, p.sub, p.u);
     var num = (p.num > 0) ? p.num : Math.min(20, ids.length);
     if (ids.length && num > 0) r = v56Pick(ids, num);
   }catch(e){ r = null; }
@@ -15733,8 +15761,8 @@ function startPractice(){
   aiFetchBank(false);
   S.set.level = p.st;
   saveS();
-  var ids = scopeIds(p.st, p.sub, p.u);
-  if (!ids.length){ alert('这个范围还没有题，换一个试试。'); return; }
+  var ids = scopeIds(p.sts && p.sts.length ? p.sts : p.st, p.sub, p.u);
+  if (!ids.length){ alert('这个学段还没有题，先换个学段或等题库更新。'); return; }
   if (p.num > 0){
     var r = v56Pick(ids, p.num);
     if (r.list.length){ V56.last = r.plan; startRound(r.list); return; }
