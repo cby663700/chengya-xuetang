@@ -4829,11 +4829,13 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v106';
-var APP_BUILD='202612121620';
+var APP_VER='v107';
+var APP_BUILD='202612131100';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
+            /* v107：家庭绑定用的家长手机号 / 微信号；家长端只按这个键拉自己家孩子 */
+            family:'',
             set:{round:20, rounds:0, minutes:0, read:1, sfx:1, pin:'888888',
                  theme:'time', aiauto:1, audOn:1, voice:'b',
                  /* v34 孩子端：难度档位 0 自动 / 1 简单 / 2 标准 / 3 挑战（家长端下发） */
@@ -4941,6 +4943,7 @@ function saveS(){
 var SN = {last: 0, busy: 0, got: 0, pend: 0, ready: 0};
 function snapData(){
   return {v: 27, ts: new Date().getTime(), fid: fidNow(),
+          family: (S && S.family) || '',
           child: (function(){ var c = {}; for (var k in S.child){ if (k !== 'birth') c[k] = S.child[k]; } return c; })(),
           days: S.days || {},
           total: S.total || 0, totalRight: S.totalRight || 0,
@@ -10449,7 +10452,7 @@ function syncPush(force){
      结果同步从来没跑过（家长端可能一直是空的）。改成 apiUsable()。 */
   if (!apiUsable()) return;
   var now = new Date().getTime();
-  if (!force && SY.last && (now - SY.last) < 15000) return;
+  if (!force && SY.last && (now - SY.last) < 5000) return;
   SY.last = now;
   var payload = {fid: fidNow(), device: devId(), child: S.child.name || '', days: S.days, sub: S.sub || {},
                  total: S.total || 0, totalRight: S.totalRight || 0,
@@ -13216,7 +13219,8 @@ function fidRegN(cb, n){
     x.send(JSON.stringify({
       fid: fidNow(), name: (S.child && S.child.name) || '',
       city: (S.child && S.child.city) || '文山',
-      stage: (S.child && S.child.grade) || (S.set && S.set.pick && S.set.pick.st) || 'k'
+      stage: (S.child && S.child.grade) || (S.set && S.set.pick && S.set.pick.st) || 'k',
+      family: (S && S.family) || ''
     }));
   }catch(e){ if (cb) cb(false); }
 }
@@ -13225,7 +13229,9 @@ function fidRow(){
   if (!d) return;
   if (S.fid) d.innerHTML = '<b style="color:#1f8f5f">' + fidDisp(S.fid) + '</b>' +
     (fidIsTest(S.fid) ? ' <span style="background:#fff3d6;color:#a05a00;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:800">测试号</span>' : '') +
-    ' · 换设备填它就能调回记录';
+    ' · 换设备填它就能调回记录' +
+    (S.family ? '<br>家庭：<b>' + S.family + '</b>' :
+      '<br><span style="color:#c02434;font-weight:800">还没填家长手机号 / 微信号，家长端会看不到这个孩子</span>');
   else d.innerHTML = '还没设置 · 换设备就靠它认档案';
 }
 /* v58fix4：档案号自动生成 —— 姓名拼音首字母 + 出生年月日
@@ -13455,6 +13461,7 @@ function fidAsk(kind){
       '真实姓名和生日只在这台设备上用来算档号，<b>不会上传云端、不对外公开</b>；主页平时只显示小名。<br>' +
       '已有旧档号？点下面「手动填写」，只填档号就行，不用再填小名。';
   if (el('fidNameIn')) el('fidNameIn').value = (S.child && S.child.name) || '';
+  if (el('fidFamIn')) el('fidFamIn').value = (S && S.family) || '';
   if (el('fidNameBox')) el('fidNameBox').style.display = 'block';
   if (el('fidRealIn')) el('fidRealIn').value = '';
   if (el('fidRes')) el('fidRes').style.display = 'none';
@@ -13474,6 +13481,11 @@ function fidAsk(kind){
   setTimeout(function(){ try{ (kind === 'edit' ? el('fidIn') : el('fidRealIn')).focus(); }catch(e){} }, 260);
 }
 function fidHide(){ if (el('fidMask')) el('fidMask').className = 'fidmask'; }
+/* v107：家长手机号 / 微信号 —— 只允许字母、数字、@ . _ + -，4-40 位 */
+function fidFamVal(){
+  var v = String((el('fidFamIn') && el('fidFamIn').value) || '').replace(/\s+/g, '').toLowerCase();
+  return /^[a-z0-9@._+-]{4,40}$/.test(v) ? v : '';
+}
 /* 生成：cxx + '-' + 20190103 */
 function fidGen(){
   if (FIDMODE === 'edit'){ fidSave(); return; }
@@ -13525,6 +13537,10 @@ function fidRecall(){
 function fidCommit(f, nm, noName){
   f = fidApiForm(f);
   nm = String(nm || '').replace(/\s+/g, '');
+  var famRaw = String((el('fidFamIn') && el('fidFamIn').value) || '').replace(/\s+/g, '');
+  var fam = fidFamVal() || ((S && S.family) || '');
+  if (famRaw && !fidFamVal()){ fidErr('家长手机号 / 微信号只能字母、数字、@ . _ + -，4-40 位'); return; }
+  if (!fam && FIDMODE === 'new'){ fidErr('先填家长手机号 / 微信号，家长端才能只看到自己家的孩子'); return; }
   if (!fidOk(f)){ fidErr('档案号要 4-16 位，字母、数字、- 和 _，至少一个字母'); return; }
   if (!nm && !noName){ fidErr('再填一下小名，家长端靠它认人'); return; }
   var old = fidNow(), hasData = (parseInt(S.total, 10) || 0) > 0;
@@ -13556,6 +13572,7 @@ function fidCommit(f, nm, noName){
     if (!S.fid) S.fid = f;
     if (!S.child) S.child = {};
     if (nm) S.child.name = nm;
+    if (fam) S.family = fam;
     try{ SN.ready = 0; SN.got = 0; SN.pend = 0; }catch(eS){}
     try{ AI.base = practiceCount(); }catch(eA){}
     jumped = true;
@@ -13563,6 +13580,7 @@ function fidCommit(f, nm, noName){
     S.fid = f;
     if (!S.child) S.child = {};
     if (nm) S.child.name = nm;
+    if (fam) S.family = fam;
     if (!S.child.birth){ var _fidB = birthFromFid(f); if (_fidB) S.child.birth = _fidB; }
     autoStageSync();
   }
@@ -15221,7 +15239,7 @@ if (document.readyState === 'loading'){
 /* v18.1：电视/平板常年开着，切回前台或亮屏时立刻按当前时间重算一次，别停在旧主题 */
 try{ document.addEventListener('visibilitychange', function(){ if (!document.hidden){ applyTheme(); themeSchedule(); } }); }catch(e){}
 try{ window.addEventListener('focus', function(){ applyTheme(); themeSchedule(); }); }catch(e){}
-setInterval(function(){ syncPush(false); }, (window.__CY_SLOW ? 240000 : 60000));
+setInterval(function(){ syncPush(false); }, (window.__CY_SLOW ? 30000 : 5000));
 safeInit('intervals', function(){
   setInterval(applyLock, (window.__CY_SLOW ? 40000 : 20000));
   applyLock();
@@ -16087,6 +16105,11 @@ html.night .v36h .tile .ti{border-color:rgba(255,255,255,.09);box-shadow:0 12px 
   <div id="fidNameBox">
    <div class="fidlab">小名（主页、家长端都显示这个）</div>
    <input class="fidin" id="fidNameIn" type="text" maxlength="8" placeholder="小名，如 芽芽"/>
+  </div>
+  <div id="fidFamBox">
+   <div class="fidlab">家长手机号 / 微信号（全家统一）</div>
+   <input class="fidin" id="fidFamIn" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off"
+          placeholder="填家长手机号或微信号，家长端只看到这个家"/>
   </div>
   <input class="fidin" id="fidIn" type="text" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off"
          style="display:none" placeholder="例 csh—88888888（前 3 位字母 · 后 8 位数字）"/>

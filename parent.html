@@ -411,11 +411,13 @@ body.dark .kidBar button{background:#1b2942;color:#9db5ff}
 
   <div class="card" id="bindCard">
     <h3>绑定孩子档案</h3>
-    <div class="tips" id="bindTip">还没绑定。孩子端第一次会建一个档案号（比如 Yaya2026），填进来以后，报告只认这个档案。</div>
+    <div class="tips" id="bindTip">还没绑定。先填全家统一的家长手机号 / 微信号，再选孩子档案；以后换手机打开，只显示这个家庭的孩子。</div>
+    <input class="tin" id="bindFam" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off"
+           placeholder="家长手机号 / 微信号（全家统一，必填）"/>
     <input class="tin" id="bindIn" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off"
-           placeholder="例 csh—88888888（前 3 位字母 · 后 8 位数字）"/>
+           placeholder="孩子档案号（可选：填了就直接绑这个孩子）"/>
     <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="tbtn" id="bindGo" style="flex:1;margin-top:0">绑定这个档案号</button>
+      <button class="tbtn" id="bindGo" style="flex:1;margin-top:0">绑定家庭</button>
       <button class="gbtn" id="bindOff" style="flex:0 0 88px;margin-top:0;display:none">解绑</button>
     </div>
     <div class="saved" id="bindSaved"></div>
@@ -772,7 +774,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612121620;   /* v106：云端迁移 + 奖励库保存锁 + 轮询防回刷 */
+var P_BUILD = 202612131100;   /* v107：家庭绑定 + 4 秒同步 + 管理端 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -1643,7 +1645,7 @@ if (API && CLOUD_WAIT){
   load();
   setTimeout(function(){ if (CLOUD_WAIT) bootCloud(); }, 2500);
 } else if (CLOUD_WAIT){ bootCloud(); } else { render(DATA); }
-setInterval(function(){ if (HAS_API){ load(); } }, 20000);
+setInterval(function(){ if (HAS_API){ load(); } }, 4000);
 setInterval(function(){ if (!HAS_API){ bootCloud(); } }, 90000);
 /* v58fix3：没绑档号就先自己找（云端只有一个档号就自动绑上） */
 if (!BIND && window.PFIDURL){ BIND = window.PFIDURL; bindRemember(BIND); try{ bindDraw(); }catch(e){} }
@@ -5344,6 +5346,170 @@ function pfabDo(k){
   /* 键盘 / 读屏：Enter 直接算一次刷新 */
   btn.addEventListener('keydown', function(e){ if (e.keyCode === 13){ fired = true; endHold(); try{ load(); }catch(err){} } }, false);
 })();
+
+/* ===== v107：家庭绑定（手机号 / 微信号） =====
+   家长端只按家庭键拉自己家的档案，不再请求 /api/fid?list=1，避免看到别人家孩子。 */
+var FAMILY_KEY = 'cy_bind_family';
+var FAM = '';
+try{ FAM = localStorage.getItem(FAMILY_KEY) || ''; }catch(eFam){ FAM = ''; }
+function famRemember(v){
+  FAM = String(v || '').trim().replace(/\s+/g, '').toLowerCase();
+  try{ localStorage.setItem(FAMILY_KEY, FAM); }catch(e){}
+  return FAM;
+}
+function famValid(v){
+  v = String(v || '').trim().replace(/\s+/g, '').toLowerCase();
+  return /^[a-z0-9@._+-]{4,40}$/.test(v) ? v : '';
+}
+function famInputVal(){
+  var i = document.getElementById('bindFam');
+  return famValid((i && i.value) || FAM);
+}
+function kbReplace(items){
+  try{
+    KB.list = [];
+    for (var i = 0; i < (items || []).length; i++){
+      var it = items[i] || {};
+      if (it.fid) kbUpsert(it.fid, it.name || '');
+    }
+    kbSave(); kbDraw();
+  }catch(eK){}
+}
+function famLoad(key, quiet){
+  var K = famValid(key);
+  if (!K) { bindSay('先填家长手机号 / 微信号（4-40 位，不能有空格）', 1); return; }
+  FAM = famRemember(K);
+  if (!quiet) bindSay('正在按这个手机号 / 微信号找孩子档案…');
+  var x = new XMLHttpRequest();
+  x.open('GET', API + '/api/family?key=' + encodeURIComponent(K) + '&t=' + new Date().getTime(), true);
+  x.timeout = 10000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var d = null;
+    try{ d = JSON.parse(x.responseText); }catch(e){ d = null; }
+    if (!d || !d.ok){
+      bindSay('查不到云端，检查网络后再点一次', 1); return;
+    }
+    var items = d.items || [];
+    if (!items.length){
+      bindDraw();
+      bindSay('这个手机号 / 微信号下还没有孩子档案。先到儿童端「个人中心」把家长手机号 / 微信号填成同一个，再来绑定。', 1);
+      return;
+    }
+    kbReplace(items);
+    var it = items[0] || {};
+    BIND = String(it.fid || '');
+    bindRemember(BIND);
+    window.BIND_SHOW = 0;
+    bindDraw();
+    bindSay('已接上「' + (it.name || '这个孩子') + '」 · ' + items.length + ' 个档案，只会显示这个家庭的孩子。');
+    load();
+    try{ kbProbe(BIND); }catch(eP){}
+  };
+  x.ontimeout = function(){ bindSay('云端超时，检查网络后再点一次', 1); };
+  x.send();
+}
+function bindGo(){
+  var fam = famInputVal();
+  if (!fam){ bindSay('先填家长手机号 / 微信号（4-40 位，不能有空格）', 1); return; }
+  var inp = document.getElementById('bindIn');
+  var f = fidApiForm((inp && inp.value) || '');
+  if (!f){ famLoad(fam); return; }
+  if (!/^[A-Za-z0-9_-]{4,16}$/.test(f) || !/[A-Za-z]/.test(f)){
+    bindSay('档案号要 4-16 位，字母、数字、- 和 _，至少一个字母', 1); return;
+  }
+  FAM = famRemember(fam);
+  bindSay('正在核对档案和家庭…');
+  bindQ(f, 0, fam);
+}
+function bindQ(f, n, fam){
+  fam = famValid(fam || FAM || famInputVal());
+  if (!fam){ bindSay('先填家长手机号 / 微信号（4-40 位，不能有空格）', 1); return; }
+  var x = new XMLHttpRequest();
+  x.open('GET', API + '/api/fid?fid=' + encodeURIComponent(f) + '&t=' + new Date().getTime(), true);
+  x.timeout = 10000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var d = null;
+    try{ d = JSON.parse(x.responseText); }catch(e){ d = null; }
+    if (!d || !d.ok){
+      if (n < 2){ setTimeout(function(){ bindQ(f, n + 1, fam); }, 800); return; }
+      bindSay('查不到云端，检查网络后再点一次', 1); return;
+    }
+    if (!d.exists){ bindSay('没找到「' + f + '」这个档案：先在孩子端建好档，或者检查大小写', 1); return; }
+    var oldFam = famValid(d.family || '');
+    if (oldFam && oldFam !== fam){
+      bindSay('这个档案已经绑定别的手机号 / 微信号（' + oldFam + '），不能抢过来。请用原来那个号，或到管理端改绑。', 1); return;
+    }
+    var x2 = new XMLHttpRequest();
+    x2.open('POST', API + '/api/family', true);
+    x2.setRequestHeader('Content-Type', 'application/json');
+    x2.timeout = 10000;
+    x2.onreadystatechange = function(){
+      if (x2.readyState !== 4) return;
+      var r2 = null;
+      try{ r2 = JSON.parse(x2.responseText); }catch(e){ r2 = null; }
+      if (!r2 || !r2.ok){ bindSay((r2 && r2.msg) || '绑定失败，检查网络后再试', 1); return; }
+      FAM = famRemember(fam);
+      try{ if (!BIND) kbReplace([{ fid: f, name: d.name || '' }]); else kbUpsert(f, d.name || ''); kbDraw(); }catch(eK){}
+      BIND = f;
+      bindRemember(BIND);
+      window.BIND_SHOW = 0;
+      bindDraw();
+      bindSay('已绑定「' + (d.name || '这个孩子') + '」 · 家庭 ' + FAM);
+      load();
+      try{ kbProbe(f); }catch(eP){}
+    };
+    x2.ontimeout = function(){ bindSay('绑定超时，检查网络后再点一次', 1); };
+    x2.send(JSON.stringify({ key: fam, fid: f }));
+  };
+  x.ontimeout = function(){ if (n < 2) setTimeout(function(){ bindQ(f, n + 1, fam); }, 800); };
+  x.send();
+}
+function bindDraw(){
+  var tip = document.getElementById('bindTip');
+  var inp = document.getElementById('bindIn');
+  var famIn = document.getElementById('bindFam');
+  var go = document.getElementById('bindGo');
+  var off = document.getElementById('bindOff');
+  if (!tip) return;
+  var bc = document.getElementById('bindCard');
+  if (bc) bc.style.display = (BIND && FAM && !window.BIND_SHOW) ? 'none' : 'block';
+  if (famIn && !famIn.value) famIn.value = FAM;
+  var cn1 = (DATA && DATA.child) || '';
+  var nm = (typeof cn1 === 'object') ? (cn1.name || '') : String(cn1 || '');
+  if (BIND){
+    tip.innerHTML = '家庭 <b>' + v34Esc(FAM || '未绑定') + '</b> · 孩子档案 <b>' + fidDisp(BIND) + '</b>' +
+      (nm ? (' · ' + v34Esc(nm)) : '') +
+      (FAM ? '<br>只显示这个手机号 / 微信号下的孩子，不会再看到别人家档案。' :
+        '<br><span style="color:#c02434;font-weight:800">这个档案还没绑家庭，请先在儿童端个人中心填同一个手机号 / 微信号。</span>');
+    if (inp) inp.value = fidDisp(BIND);
+    if (go) go.textContent = '按这个家庭重新拉一次';
+    if (off) off.style.display = 'block';
+  } else {
+    tip.innerHTML = '先填全家统一的家长手机号 / 微信号；孩子端个人中心也填同一个，家长端就只会看到自己家的孩子。';
+    if (inp && inp.value === '') inp.value = '';
+    if (go) go.textContent = '绑定家庭';
+    if (off) off.style.display = 'none';
+  }
+}
+function autoBind(){
+  if (BIND || AUTOB) return;
+  AUTOB = 1;
+  if (!FAM){ bindDraw(); return; }
+  famLoad(FAM, 1);
+}
+function bindOff(){
+  if (!confirm('解除这个孩子？家庭手机号 / 微信号会保留，下次还能按家庭找回来。')) return;
+  BIND = '';
+  try{ localStorage.removeItem('cy_bind_fid'); }catch(e){}
+  bindSay('已解绑这个孩子');
+  bindDraw();
+  bootCloud();
+}
+setTimeout(function(){ try{ bindDraw(); }catch(e){}
+  if (!BIND && FAM) setTimeout(function(){ try{ autoBind(); }catch(e){} }, 900);
+}, 300);
 </script>
 </body>
 </html>
