@@ -4830,7 +4830,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER='v107';
-var APP_BUILD='202612132315';
+var APP_BUILD='202612132350';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -10474,6 +10474,10 @@ function syncPush(force){
   /* v26 修：原来判断 !apiBase()，8090 同源时 apiBase() 是空串，
      结果同步从来没跑过（家长端可能一直是空的）。改成 apiUsable()。 */
   if (!apiUsable()) return;
+  /* v108.5：页面在后台时不再每 2 秒往云端打一次。
+     多开一个页面 / 家长端 / 管理端时，旧页面的后台同步会抢带宽和连接，
+     表现就是“开着一个页面，再开别的页面卡住”。 */
+  if (document.hidden && !force) return;
   var now = new Date().getTime();
   var sig = [S.total || 0, S.totalRight || 0, wrongCount(), gamesTotal(), JSON.stringify(S.days || {})].join('|');
   if (!force && SY.sig === sig && (now - (SY.sent || 0)) < 60000) return;
@@ -13116,6 +13120,32 @@ function bindLock(){
     if (el('setLockOn')) el('setLockOn').value = '1';
   };
 }
+
+/* ================= v108.5：多页面并发保护 =================
+   同一个域名只有有限条连接。儿童端在后台还预取语音/更新页面时，
+   家长端/管理端/另一个儿童页再打开就会排队，看起来像“只能开一个页面”。
+   页面切后台/关闭时让 Service Worker 暂停碎片预取；回到前台再恢复。
+   这不是限制访问，只是把带宽优先让给正在看的页面。 */
+(function(){
+  function swTell(v){
+    try{
+      if (!navigator.serviceWorker) return;
+      var msg = { t: 'pause', v: v ? 1 : 0 };
+      var c = navigator.serviceWorker.controller;
+      if (c){ c.postMessage(msg); return; }
+      navigator.serviceWorker.ready.then(function(reg){
+        try{ if (reg && reg.active) reg.active.postMessage(msg); }catch(e){}
+      })['catch'](function(){});
+    }catch(e){}
+  }
+  window.cySwPause = swTell;
+  document.addEventListener('visibilitychange', function(){
+    swTell(!!document.hidden);
+  }, false);
+  window.addEventListener('pagehide', function(){ swTell(1); }, false);
+  window.addEventListener('pageshow', function(){ swTell(!!document.hidden); }, false);
+  try{ swTell(!!document.hidden); }catch(e){}
+})();
 
 /* ================= v9：入口二维码（v13：只留家长端一张码，内外通用） ================= */
 /* v57：家长端入口固定就这一个地址 —— 外网、家里 WiFi 扫的都是它。

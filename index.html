@@ -268,16 +268,19 @@ body{
   var ua = navigator.userAgent || "";
   var isAndroid = /Android/i.test(ua);
 
-  /* v34：二维码和网址都由当前地址推出来。局域网打开就指向局域网，
-     隧道打开就指向隧道，不存在"给了个外网二维码但家里扫不通"的情况 */
+  /* v108.5：二维码固定指向公网 GitHub Pages，不再跟着“当前地址”走。
+     以前从家里电脑 8090 打开这个下载页，二维码就写成 192.168.x.x:8090，
+     别的手机/平板一扫码就回到那台电脑；电脑一关，“其它页面”全打不开。
+     云端地址不依赖电脑，多设备可以同时扫、同时开。 */
   (function(){
+    var PUB = 'https://cby663700.github.io/chengya-xuetang';
     var o = location.origin || '';
-    if (!o || o === 'null' || o.indexOf('file:') === 0) return;
-    /* 站点可能挂在子目录（GitHub Pages 就在 /chengya-xuetang/ 下），
-       所以按当前页所在目录拼，不能只拿 origin */
-    var base = (o + location.pathname).replace(/\/[^\/]*$/, '');
-    if (!base) base = o;
-    var kidUrl = base + '/student.html', pageUrl = base + '/';
+    /* 只有明确在公网 Github Pages 上时才用当前目录；否则一律公网固定地址 */
+    if (/^https:\/\/cby663700\.github\.io$/i.test(o)){
+      var base = (o + location.pathname).replace(/\/[^\/]*$/, '');
+      if (base) PUB = base;
+    }
+    var kidUrl = PUB + '/student.html', pageUrl = PUB + '/';
     /* v55：二维码在本机用 qr.js 画出来。以前指向服务器 /qr.png 路由，
        静态站上根本没有这个接口，两个码一直是碎的 */
     function drawQr(img, txt){

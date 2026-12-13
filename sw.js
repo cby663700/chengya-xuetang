@@ -3,7 +3,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-107-v2315';
+var VER = 'cy-108-v2316';
 var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
@@ -13,6 +13,7 @@ var CORE = [
   './index.html',
   './student.html',
   './parent.html',
+  './admin.html',
   './app_ver.json',
   './ai_bank.json',
   './parent_data.json',
@@ -21,12 +22,34 @@ var CORE = [
   './cloud_pkgs.json'
 ];
 
+function preCacheDocs() {
+  /* v108.5：多端并发/多页面离线。
+     以前只缓存“你当前打开过的那一个页面”，家长端/管理端没打开过就永远没有缓存；
+     网络一慢或断网，另一个页面就会回落到 student.html，看起来就是“只能开一个页面”。
+     这里只预存 4 个 HTML 外壳，不碰题库/语音；串行 1 路，避免把 6 条连接占满。 */
+  var docs = ['./index.html', './student.html', './parent.html', './admin.html'];
+  return caches.open(CORE_CACHE).then(function (c) {
+    var i = 0;
+    function one() {
+      if (i >= docs.length) return Promise.resolve();
+      var u = docs[i++];
+      return c.match(u, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return null;
+        return fetch(u, { cache: 'reload' }).then(function (r) {
+          if (r && r.ok) return c.put(u, r.clone());
+          return null;
+        })['catch'](function () { return null; });
+      }).then(one);
+    }
+    return one();
+  })['catch'](function () { return null; });
+}
+
 /* v74：安装阶段只做一件事——立刻接管。
-   以前 install 里预先抓 4.7MB 大页 + 一堆 JSON，网络一慢 install 就卡住，
-   新 SW 迟迟不激活，平板就永远拿旧页面（这是「怎么清都没变化」的真正机制）。
-   页面改成第一次访问时按需缓存。 */
+   v108.5：另外串行预存 4 个页面外壳，保证家长端/管理端在别的设备上也能离线打开。
+   仍然不预抓 4.7MB 大页 + 一堆 JSON，避免 install 卡住、新 SW 迟迟不激活。 */
 self.addEventListener('install', function (e) {
-  e.waitUntil(self.skipWaiting());
+  e.waitUntil(Promise.all([self.skipWaiting(), preCacheDocs()]));
 });
 
 /* v41：先把朗读最常吃的碎片（aud16/clip 下 243 个，约 7.5MB）自助存好。
@@ -51,7 +74,7 @@ function precacheClips() {
         /* v48：页面在下载练脑视频时会让我们先停一停（t:'vid'）。
            同一台设备对着同一个域名只有 6 条连接，碎片预取哪怕只开 2 路也会分走带宽，
            实测孩子点开一条 394KB 的视频要等 60 秒。孩子要的优先。 */
-        if (PAUSE_CLIPS) return new Promise(function (r) { setTimeout(r, 700); }).then(worker);
+        if (PAUSE_CLIPS) return new Promise(function (r) { setTimeout(r, 900); }).then(worker);
         if (i >= list.length) return Promise.resolve();
         var f = list[i++];
         return c.match(f.p, { ignoreVary: true }).then(function (hit) {
@@ -63,7 +86,9 @@ function precacheClips() {
         }).then(worker);
       }
       var ps = [];
-      for (var k = 0; k < 2; k++) ps.push(worker());
+      /* v108.5：2 路在 iOS/老安卓同源 6 连接下仍会和页面抢带宽。
+         降到 1 路，并支持页面切后台时暂停；先保证页面/家长端/管理端能打开。 */
+      for (var k = 0; k < 1; k++) ps.push(worker());
       return Promise.all(ps);
     });
   })['catch'](function () { return null; });
@@ -190,18 +215,42 @@ self.addEventListener('fetch', function (e) {
     });
   }
   var isDoc = !/\.json$/.test(p) && !isData && !/parent_data\.json$/.test(p) && !/app_ver\.json$/.test(p);
+  function isKidDoc(p) {
+    return p === '' || p === '/' || p === './' || /\/index\.html$/.test(p) || /\/student\.html$/.test(p);
+  }
+  function docOffline() {
+    return new Response(
+      '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>这个页面还没缓存</title>' +
+      '<body style="font-family:-apple-system,PingFang SC,Microsoft YaHei,sans-serif;background:#eef3fb;color:#16233b;padding:28px;line-height:1.7">' +
+      '<h3 style="margin:0 0 10px">这个页面本机还没有存过</h3>' +
+      '<p>你打开的是家长端/管理端，但当前设备只缓存过儿童端。联网后重新打开一次这个页面，就会自动存到本机，以后断网也能直接进。</p>' +
+      '<p style="color:#6b7a95">不需要清缓存，也不需要只开一个页面；每个端都会独立缓存。</p>' +
+      '</body>',
+      { status: 503, headers: { 'Content-Type': 'text/html;charset=utf-8' } }
+    );
+  }
   if (isDoc && !forceNew && (req.mode === 'navigate' || /\.html$/.test(p) || p === './' || p === '/' || p === '')) {
     e.respondWith(
       caches.match(req, { ignoreSearch: true }).then(function (hit) {
         if (hit) {
+          /* 只有儿童端主页才允许后台悄悄更新 2MB 大页；
+             家长端/管理端很小，更新一下也无所谓。 */
           e.waitUntil(netGet(22000).catch(function () { }));
           return hit;
         }
         return netGet(22000)
           .catch(function () { return netGet(14000); })
           .catch(function () {
-            return caches.match('./student.html').then(function (h2) {
-              return h2 || new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+            /* v108.5：绝不再把 parent.html / admin.html 回落成 student.html。
+               以前这一回落会让人以为“另一个页面打不开/打开还是儿童端”。 */
+            if (isKidDoc(p)) {
+              return caches.match('./student.html').then(function (h2) {
+                return h2 || docOffline();
+              });
+            }
+            return caches.match(req, { ignoreSearch: true }).then(function (h2) {
+              return h2 || docOffline();
             });
           });
       })
@@ -226,5 +275,5 @@ self.addEventListener('fetch', function (e) {
 self.addEventListener('message', function (e) {
   var d = e.data || {};
   if (d.t === 'skipWaiting') { try { self.skipWaiting(); } catch (x) { } }
-  if (d.t === 'vid') { PAUSE_CLIPS = d.v ? 1 : 0; }
+  if (d.t === 'vid' || d.t === 'pause') { PAUSE_CLIPS = d.v ? 1 : 0; }
 });
