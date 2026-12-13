@@ -3,7 +3,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-108-v2316';
+var VER = 'cy-108-v2317';
 var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
@@ -26,8 +26,9 @@ function preCacheDocs() {
   /* v108.5：多端并发/多页面离线。
      以前只缓存“你当前打开过的那一个页面”，家长端/管理端没打开过就永远没有缓存；
      网络一慢或断网，另一个页面就会回落到 student.html，看起来就是“只能开一个页面”。
-     这里只预存 4 个 HTML 外壳，不碰题库/语音；串行 1 路，避免把 6 条连接占满。 */
-  var docs = ['./index.html', './student.html', './parent.html', './admin.html'];
+     这里只预存 3 个轻页面（入口/家长端/管理端），不预存 2MB 的儿童端大页；
+     儿童端第一次打开时按需缓存，避免家长端一安装就下载 2MB 把连接占满。 */
+  var docs = ['./index.html', './parent.html', './admin.html'];
   return caches.open(CORE_CACHE).then(function (c) {
     var i = 0;
     function one() {
@@ -234,8 +235,11 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(
       caches.match(req, { ignoreSearch: true }).then(function (hit) {
         if (hit) {
-          /* 只有儿童端主页才允许后台悄悄更新 2MB 大页；
-             家长端/管理端很小，更新一下也无所谓。 */
+          /* v108.5：2MB 的儿童端大页命中缓存后不再每次都在后台重下。
+             以前每打开一次儿童端，后台就重拉 2MB；同一台设备再开家长端/管理端，
+             页面请求排在后面，表现就是“开着一个页面，别的页面进不去”。
+             儿童端更新走 app_ver.json 的 bld= / fresh=，这里不再无脑重拉。 */
+          if (isKidDoc(p)) return hit;
           e.waitUntil(netGet(22000).catch(function () { }));
           return hit;
         }
