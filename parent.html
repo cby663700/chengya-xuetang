@@ -774,7 +774,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612131510;   /* v107fix：解绑彻底清档 + 本机档案列表只留自家人 */
+var P_BUILD = 202612131530;   /* v108：档案号可直接绑定；奖励/任务/兑换按档号隔离 */
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
 window.PFIDURL = (function(){
   try{
@@ -5437,22 +5437,38 @@ function famLoad(key, quiet){
   x.ontimeout = function(){ bindSay('云端超时，检查网络后再点一次', 1); };
   x.send();
 }
+function bindDone(f, d, fam){
+  if (fam) FAM = famRemember(fam);
+  else { FAM = ''; try{ localStorage.removeItem('cy_bind_family'); }catch(eF){} }
+  try{ if (!BIND) kbReplace([{ fid: f, name: d.name || '' }]); else kbUpsert(f, d.name || ''); kbDraw(); }catch(eK){}
+  BIND = f;
+  bindRemember(BIND);
+  window.BIND_SHOW = 0;
+  bindDraw();
+  bindSay(fam ? ('已绑定「' + (d.name || '这个孩子') + '」 · 家庭 ' + FAM)
+              : ('已绑定「' + (d.name || '这个孩子') + '」 · 未绑家庭，按档号单独管理'));
+  load();
+  try{ loadRemote(0); }catch(eR){}
+  try{ kbProbe(f); }catch(eP){}
+}
 function bindGo(){
   var fam = famInputVal();
-  if (!fam){ bindSay('先填家长手机号 / 微信号（4-40 位，不能有空格）', 1); return; }
   var inp = document.getElementById('bindIn');
   var f = fidApiForm((inp && inp.value) || '');
-  if (!f){ famLoad(fam); return; }
+  if (!f){
+    if (fam) famLoad(fam);
+    else bindSay('输入档案号就能绑定；想按家庭找孩子，再填家长手机号 / 微信号', 1);
+    return;
+  }
   if (!/^[A-Za-z0-9_-]{4,16}$/.test(f) || !/[A-Za-z]/.test(f)){
     bindSay('档案号要 4-16 位，字母、数字、- 和 _，至少一个字母', 1); return;
   }
-  FAM = famRemember(fam);
-  bindSay('正在核对档案和家庭…');
+  if (fam) FAM = famRemember(fam);
+  bindSay('正在核对档案…');
   bindQ(f, 0, fam);
 }
 function bindQ(f, n, fam){
   fam = famValid(fam || FAM || famInputVal());
-  if (!fam){ bindSay('先填家长手机号 / 微信号（4-40 位，不能有空格）', 1); return; }
   var x = new XMLHttpRequest();
   x.open('GET', API + '/api/fid?fid=' + encodeURIComponent(f) + '&t=' + new Date().getTime(), true);
   x.timeout = 10000;
@@ -5466,9 +5482,11 @@ function bindQ(f, n, fam){
     }
     if (!d.exists){ bindSay('没找到「' + f + '」这个档案：先在孩子端建好档，或者检查大小写', 1); return; }
     var oldFam = famValid(d.family || '');
-    if (oldFam && oldFam !== fam){
+    /* 填了家庭号才校验归属；不填家庭号就只按档号绑定，不碰别人家庭。 */
+    if (oldFam && fam && oldFam !== fam){
       bindSay('这个档案已经绑定别的手机号 / 微信号（' + oldFam + '），不能抢过来。请用原来那个号，或到管理端改绑。', 1); return;
     }
+    if (!fam){ bindDone(f, d, ''); return; }
     var x2 = new XMLHttpRequest();
     x2.open('POST', API + '/api/family', true);
     x2.setRequestHeader('Content-Type', 'application/json');
@@ -5478,16 +5496,7 @@ function bindQ(f, n, fam){
       var r2 = null;
       try{ r2 = JSON.parse(x2.responseText); }catch(e){ r2 = null; }
       if (!r2 || !r2.ok){ bindSay((r2 && r2.msg) || '绑定失败，检查网络后再试', 1); return; }
-      FAM = famRemember(fam);
-      try{ if (!BIND) kbReplace([{ fid: f, name: d.name || '' }]); else kbUpsert(f, d.name || ''); kbDraw(); }catch(eK){}
-      BIND = f;
-      bindRemember(BIND);
-      window.BIND_SHOW = 0;
-      bindDraw();
-      bindSay('已绑定「' + (d.name || '这个孩子') + '」 · 家庭 ' + FAM);
-      load();
-      try{ loadRemote(0); }catch(eR){}
-      try{ kbProbe(f); }catch(eP){}
+      bindDone(f, d, fam);
     };
     x2.ontimeout = function(){ bindSay('绑定超时，检查网络后再点一次', 1); };
     x2.send(JSON.stringify({ key: fam, fid: f }));
@@ -5511,14 +5520,14 @@ function bindDraw(){
     tip.innerHTML = '家庭 <b>' + v34Esc(FAM || '未绑定') + '</b> · 孩子档案 <b>' + fidDisp(BIND) + '</b>' +
       (nm ? (' · ' + v34Esc(nm)) : '') +
       (FAM ? '<br>只显示这个手机号 / 微信号下的孩子，不会再看到别人家档案。' :
-        '<br><span style="color:#c02434;font-weight:800">这个档案还没绑家庭，请先在儿童端个人中心填同一个手机号 / 微信号。</span>');
+        '<br>这个档案没填家庭号也能用：设置、任务、兑换只作用在这个档号，不会串到别的档案。');
     if (inp) inp.value = fidDisp(BIND);
-    if (go) go.textContent = '按这个家庭重新拉一次';
+    if (go) go.textContent = FAM ? '按这个家庭重新拉一次' : '按这个档案号重新绑定';
     if (off) off.style.display = 'block';
   } else {
-    tip.innerHTML = '先填全家统一的家长手机号 / 微信号；孩子端个人中心也填同一个，家长端就只会看到自己家的孩子。';
+    tip.innerHTML = '填档案号就能直接绑定，不填家庭号也可以；填家长手机号 / 微信号，可以一次找回同一家的孩子。';
     if (inp && inp.value === '') inp.value = '';
-    if (go) go.textContent = '绑定家庭';
+    if (go) go.textContent = '绑定档案';
     if (off) off.style.display = 'none';
   }
 }
