@@ -4829,8 +4829,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v107';
-var APP_BUILD='202612140100';
+var APP_VER='v108.8';
+var APP_BUILD='202612140200';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -4944,6 +4944,8 @@ function saveS(){
   try{ if (typeof pkMetaSoon === 'function') pkMetaSoon(); }catch(e){}
   /* v26：本机存一份，家里电脑也存一份（清缓存 / 换地址打开都能拉回来） */
   try{ snapPush(false); }catch(e){}
+  /* v108.8：自动云备份只做节流判断，真正上传由 30 分钟窗口控制，不会每题都传 */
+  try{ if (typeof autoCloudBackup === 'function') window.setTimeout(function(){ autoCloudBackup(false); }, 2000); }catch(e){}
 }
 
 /* ================= v26：状态快照（防刷新 / 清缓存丢今日数据） =================
@@ -5491,6 +5493,7 @@ function cloudSave(){
       var j = jsonOf(x.responseText);
       if (j && j.ok) toast('已存到云端（' + f + '），换设备可以拉回来');
       else toast('没传上去，云端接口返回异常，稍后再试');
+      if (j && j.ok && typeof bkLastSet === 'function') bkLastSet();
     };
     x.onerror = function(){ toast('没传上去，检查网络后再试'); };
     x.send(JSON.stringify(pack));
@@ -5511,6 +5514,77 @@ function cloudLoad(){
     dataApply(d);
   }, 45000);
 }
+/* ================= v108.8：每个档案自动云端备份 =================
+   手动“备份到云端”保留；这里再加一层自动备份：
+   - 只备份当前档案号自己的 S，绝不跨档案；
+   - 换档案号后按新档号重新计时，不会把上一个档案传过去；
+   - 每 30 分钟最多一次，答题过程中不会疯狂上传；
+   - 启动 8 秒后补一次，页面隐藏/恢复网络时再兜底一次。
+   云端按 180 天滚动保留明细，旧日期由新数据逐日覆盖。 */
+var CYBK = {last:0, fail:0, busy:0, pend:0};
+function bkKey(){ return 'cy_bk_at_' + (fidNow() || 'none'); }
+function bkLastGet(){
+  try{ return parseInt(window.localStorage.getItem(bkKey()), 10) || 0; }catch(e){ return 0; }
+}
+function bkLastSet(t){
+  try{ window.localStorage.setItem(bkKey(), String(t || new Date().getTime())); }catch(e){}
+}
+function autoCloudBackup(force){
+  if (!S || !cloudBase()) return;
+  var f = fidNow();
+  if (!f) return;
+  var now = new Date().getTime();
+  var last = bkLastGet();
+  if (!force && (now - last) < 30 * 60 * 1000) return;
+  if (!force && CYBK.fail && (now - CYBK.fail) < 5 * 60 * 1000) return;
+  if (CYBK.busy){ CYBK.pend = 1; return; }
+  CYBK.busy = 1;
+  CYBK.last = now;
+  try{
+    var pack = {
+      t:'chengya-backup', v:2, at:now, ver:APP_VER,
+      who:(S.child && S.child.name) || '', fid:f, auto:1, keepDays:180,
+      data:S
+    };
+    var x = new XMLHttpRequest();
+    x.open('POST', cloudBase() + '/api/backup', true);
+    x.timeout = 45000;
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      CYBK.busy = 0;
+      var j = jsonOf(x.responseText);
+      if (x.status === 200 && j && j.ok){
+        bkLastSet(now); CYBK.fail = 0;
+      } else {
+        CYBK.fail = now;
+      }
+      if (CYBK.pend){ CYBK.pend = 0; window.setTimeout(function(){ autoCloudBackup(true); }, 3000); }
+    };
+    x.onerror = function(){ CYBK.busy = 0; CYBK.fail = now; };
+    x.ontimeout = function(){ CYBK.busy = 0; CYBK.fail = now; };
+    x.send(JSON.stringify(pack));
+  }catch(e){ CYBK.busy = 0; CYBK.fail = now; }
+}
+try{
+  window.setTimeout(function(){ autoCloudBackup(false); }, 8000);
+  window.setInterval(function(){ autoCloudBackup(false); }, 30 * 60 * 1000);
+  window.addEventListener('online', function(){
+    if ((new Date().getTime() - Math.max(CYBK.last, bkLastGet())) >= 30 * 60 * 1000) autoCloudBackup(true);
+  });
+  window.addEventListener('pagehide', function(){
+    /* 只在小包时用 sendBeacon，2MB 的大学档不硬塞，避免把浏览器队列堵死 */
+    try{
+      if (!S || !cloudBase() || !fidNow()) return;
+      var body = JSON.stringify({t:'chengya-backup',v:2,at:new Date().getTime(),ver:APP_VER,
+        who:(S.child && S.child.name) || '',fid:fidNow(),auto:1,keepDays:180,data:S});
+      if (body.length < 58000 && navigator.sendBeacon){
+        navigator.sendBeacon(cloudBase() + '/api/backup', new Blob([body], {type:'application/json'}));
+      }
+    }catch(e){}
+  });
+}catch(e){}
+
 /* v19：每次切页把 .wrap 的错峰进场重放一遍，全站每一屏都有进场动画 */
 function animIn(id){
   var sc = el(id);
