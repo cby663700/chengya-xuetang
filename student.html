@@ -4830,7 +4830,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER='v107';
-var APP_BUILD='202612131100';
+var APP_BUILD='202612131330';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -10452,8 +10452,10 @@ function syncPush(force){
      结果同步从来没跑过（家长端可能一直是空的）。改成 apiUsable()。 */
   if (!apiUsable()) return;
   var now = new Date().getTime();
-  if (!force && SY.last && (now - SY.last) < 5000) return;
-  SY.last = now;
+  var sig = [S.total || 0, S.totalRight || 0, wrongCount(), gamesTotal(), JSON.stringify(S.days || {})].join('|');
+  if (!force && SY.sig === sig && (now - (SY.sent || 0)) < 60000) return;
+  if (!force && SY.last && (now - SY.last) < 1200) return;
+  SY.last = now; SY.sent = now; SY.sig = sig;
   var payload = {fid: fidNow(), device: devId(), child: S.child.name || '', days: S.days, sub: S.sub || {},
                  total: S.total || 0, totalRight: S.totalRight || 0,
                  wrongCnt: wrongCount(), games: gamesTotal(), ver: 22,
@@ -10465,7 +10467,7 @@ function syncPush(force){
     x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
     x.timeout = 8000;
     var fail = function(){
-      SY.code = -1; S.pend = 1; saveS();
+      SY.code = -1; SY.sig = ''; S.pend = 1; saveS();
       syncNote('离线中：已存本机，联网后自动补传');
     };
     x.onreadystatechange = function(){
@@ -15239,7 +15241,7 @@ if (document.readyState === 'loading'){
 /* v18.1：电视/平板常年开着，切回前台或亮屏时立刻按当前时间重算一次，别停在旧主题 */
 try{ document.addEventListener('visibilitychange', function(){ if (!document.hidden){ applyTheme(); themeSchedule(); } }); }catch(e){}
 try{ window.addEventListener('focus', function(){ applyTheme(); themeSchedule(); }); }catch(e){}
-setInterval(function(){ syncPush(false); }, (window.__CY_SLOW ? 30000 : 5000));
+setInterval(function(){ syncPush(false); }, (window.__CY_SLOW ? 30000 : 2000));
 safeInit('intervals', function(){
   setInterval(applyLock, (window.__CY_SLOW ? 40000 : 20000));
   applyLock();
