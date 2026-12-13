@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>芽芽练习册 · 家长端入口</title>
+<style>
+:root{--bg:#eef2fb;--card:#fff;--ink:#16233b;--sub:#7c8aa3;--line:#e6ebf5;--blue:#4d7cfe}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:0 0 26px}
+.hero{background:linear-gradient(160deg,#5b7cfa,#8a6cf5);color:#fff;padding:24px 18px 26px;
+ border-radius:0 0 24px 24px;box-shadow:0 10px 26px rgba(91,124,250,.24);text-align:center}
+.hero h1{margin:0 0 6px;font-size:20px;letter-spacing:.5px}
+.hero p{margin:0;font-size:12.5px;opacity:.92;line-height:1.7}
+.hero .pip{display:inline-block;margin:12px 0 0;padding:4px 12px;border-radius:20px;
+ background:rgba(255,255,255,.18);font-size:11.5px}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+.card{background:var(--card);border-radius:22px;padding:22px 18px 18px;margin-top:-16px;
+ box-shadow:0 14px 34px -18px rgba(22,35,59,.35);text-align:center;position:relative}
+.card h2{margin:0 0 2px;font-size:17px}
+.card .sub{font-size:12px;color:var(--sub);margin:0 0 14px}
+.qr{width:240px;height:240px;margin:0 auto;border-radius:18px;background:#f7f9ff;padding:8px;
+ box-shadow:inset 0 0 0 1px var(--line)}
+.qr img{width:100%;height:100%;display:block;border-radius:12px}
+.url{font-size:11.5px;color:#3b4a63;background:#f5f7fc;border:1px solid var(--line);
+ border-radius:10px;padding:8px 10px;word-break:break-all;line-height:1.5;margin-top:14px;
+ -webkit-user-select:all;user-select:all}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;text-align:center;font-size:13px;font-weight:700;padding:11px 0;border-radius:12px;
+ border:none;background:#eef2ff;color:#3a5bd9;text-decoration:none;display:block;font-family:inherit}
+.btn.primary{background:var(--blue);color:#fff}
+.tip{background:#fff8ec;border:1px solid #f6e2c0;color:#8a5a13;border-radius:14px;
+ padding:12px 14px;font-size:12.5px;line-height:1.8;margin-top:16px}
+.tip b{color:#6d4409}
+.tip .bk{color:#0f7a4d;font-weight:700;word-break:break-all}
+.foot{text-align:center;color:#a4b0c4;font-size:11.5px;margin-top:16px;line-height:1.8}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+ background:rgba(22,35,59,.92);color:#fff;font-size:13px;padding:9px 16px;border-radius:20px;
+ opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:380px){.qr{width:200px;height:200px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>芽芽练习册 · 家长端</h1>
+  <p>手机扫一下二维码就能进家长端<br>看学习报告、布置任务、改设置，不用记地址</p>
+  <span class="pip" id="pip">家长端入口</span>
+</div>
+
+<div class="wrap">
+  <div class="card" id="card"></div>
+  <div class="tip">
+    <b>怎么用：</b><br>
+    ① 手机（连着家里 WiFi 或用流量都行）扫上面的码，输入你自己设的家长密码，就能进家长端。<br>
+    ② 在家长端可以：看今天做了几题、哪科弱、错题；<b>给孩子布置学习任务</b>；改每日题量、锁屏时间、朗读开关。<br>
+    ③ 扫不开时，用手机浏览器直接打开下面的局域网地址：<br><span class="bk" id="bk">—</span>
+  </div>
+  <div class="foot">芽芽练习册<br>本页地址：<span id="selfurl"></span></div>
+</div>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+var L = __LINKS__;
+var one = L[0] || null;
+var card = document.getElementById('card');
+if (one){
+  card.innerHTML = '<h2>' + one.t + '</h2><p class="sub">' + one.d + '</p>' +
+    '<div class="qr"><img alt="家长端二维码" src="/qr.png?u=' + encodeURIComponent(one.u) + '&s=520"></div>' +
+    '<div class="url">' + one.u + '</div>' +
+    '<div class="btns"><a class="btn primary" href="' + one.u + '">直接打开</a>' +
+    '<button class="btn" id="cp">复制地址</button></div>';
+  document.getElementById('bk').textContent = one.bk || one.u;
+} else {
+  card.innerHTML = '<h2>还没拿到地址</h2><p class="sub">检查电脑上的 8090 服务是否开着</p>';
+}
+document.getElementById('selfurl').textContent = location.protocol + '//' + location.host + '/qr';
+document.getElementById('pip').textContent = (one && one.tag) ? ('家长端 · ' + one.tag) : '家长端入口';
+
+var cp = document.getElementById('cp');
+if (cp) cp.onclick = function(){
+  var u = one.u;
+  var ta = document.createElement('textarea');
+  ta.value = u; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 99999);
+  try { document.execCommand('copy'); toast('已复制：' + u); }
+  catch (err) { toast('长按上面地址手动复制'); }
+  document.body.removeChild(ta);
+};
+function toast(t){
+  var el = document.getElementById('toast');
+  el.textContent = t; el.className = 'toast on';
+  setTimeout(function(){ el.className = 'toast'; }, 1600);
+}
+</script>
+</body>
+</html>

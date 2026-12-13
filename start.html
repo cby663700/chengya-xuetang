@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>橙芽学堂 · 启动修复页</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#0f1524;color:#eaf0ff;font-family:-apple-system,"Helvetica Neue","PingFang SC",sans-serif}
+.wrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px 22px}
+.logo{font-size:46px;line-height:1;margin-bottom:10px}
+h1{font-size:22px;margin:0 0 6px;font-weight:700}
+p.sub{font-size:14px;color:#8fa0c0;margin:0 0 26px;line-height:1.6}
+.step{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:10px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:#4a5876;flex:0 0 auto}
+.dot.on{background:#39d98a;box-shadow:0 0 12px rgba(57,217,138,.7)}
+.dot.bad{background:#ff6b6b}
+.dot.run{background:#ffc94a;animation:pulse 1s infinite alternate}
+@keyframes pulse{from{opacity:.4}to{opacity:1}}
+.go{margin-top:18px;width:100%;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:700;color:#20160a;
+   background:linear-gradient(180deg,#ffd98a,#ffb64d);box-shadow:0 10px 24px rgba(255,170,60,.28)}
+.go:active{transform:scale(.97)}
+.again{margin-top:12px;width:100%;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:13px;font-size:15px;color:#dbe5ff;background:rgba(255,255,255,.04)}
+.tip{margin-top:16px;font-size:12px;color:#7c8bab;line-height:1.7}
+.ver{margin-top:20px;font-size:12px;color:#5f6f8e}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">🌱</div>
+  <h1>橙芽学堂 · 启动修复</h1>
+  <p class="sub">这个页面在浏览器的「旧缓存范围」之外，<br>专门用来把平板上那份旧版本彻底换掉。</p>
+
+  <div class="step"><i class="dot run" id="d1"></i><span id="t1">正在解绑旧的离线缓存…</span></div>
+  <div class="step"><i class="dot" id="d2"></i><span id="t2">正在清空旧页面与旧资源…</span></div>
+  <div class="step"><i class="dot" id="d3"></i><span id="t3">准备进入最新版</span></div>
+
+  <button class="go" id="go" type="button">进入橙芽学堂 →</button>
+  <button class="again" id="again" type="button">再清一次（没变化就点我）</button>
+  <div class="tip">清完后一定看到首页右上角写着「v74」才算换到新版。<br>如果还是旧版，请把 Safari 的「网站数据」清一次再打开这个页面。</div>
+  <div class="ver" id="ver">页面版本：start-1.0</div>
+</div>
+<script>
+(function () {
+  var TARGET = 'https://cby663700.github.io/chengya-xuetang/student.html';
+  var d1 = document.getElementById('d1'), d2 = document.getElementById('d2'), d3 = document.getElementById('d3');
+  var t1 = document.getElementById('t1'), t2 = document.getElementById('t2'), t3 = document.getElementById('t3');
+  function setDot(d, cls) { if (d) d.className = 'dot ' + cls; }
+  function done(d) { setDot(d1, 'on'); }
+  var finished = false;
+
+  function clearCaches(then) {
+    try {
+      if (!window.caches || !caches.keys) { then(); return; }
+      caches.keys().then(function (ks) {
+        var left = ks.length;
+        if (!left) { then(); return; }
+        ks.forEach(function (k) {
+          var p = caches['delete'](k);
+          if (p && p.then) p.then(function () { if (!--left) then(); }, function () { if (!--left) then(); });
+          else { if (!--left) then(); }
+        });
+      }, function () { then(); });
+    } catch (e) { then(); }
+  }
+
+  function clearSW(then) {
+    try {
+      if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistrations) { then(); return; }
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        var left = rs.length, fired = 0;
+        function one() { if (++fired >= left) then(); }
+        if (!left) { then(); return; }
+        for (var i = 0; i < rs.length; i++) {
+          try {
+            var p = rs[i].unregister();
+            if (p && p.then) p.then(one, one); else one();
+          } catch (e) { one(); }
+        }
+      }, function () { then(); });
+    } catch (e) { then(); }
+  }
+
+  function run() {
+    finished = false;
+    setDot(d1, 'run'); t1.innerHTML = '正在解绑旧的离线缓存…';
+    setDot(d2, ''); setDot(d3, '');
+    t2.innerHTML = '正在清空旧页面与旧资源…';
+    t3.innerHTML = '准备进入最新版';
+    clearSW(function () {
+      setDot(d1, 'on');
+      clearCaches(function () {
+        setDot(d2, 'on');
+        t3.innerHTML = '已清理完成，可以进入最新版';
+        setDot(d3, 'on');
+        finished = true;
+      });
+    });
+  }
+
+  function go() {
+    var u = TARGET + '?bld=' + (new Date()).getTime();
+    try { location.replace(u); } catch (e) { location.href = u; }
+  }
+
+  document.getElementById('go').onclick = go;
+  document.getElementById('again').onclick = function () { run(); };
+  run();
+  /* 3 秒后自动进入，省得孩子不会点 */
+  setTimeout(function () { if (finished) go(); }, 3000);
+  document.getElementById('ver').innerHTML = '页面版本：start-1.0 · ' + (new Date()).toISOString().slice(0, 16).replace('T', ' ');
+})();
+</script>
+</body>
+</html>
