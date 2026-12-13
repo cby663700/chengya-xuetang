@@ -3258,6 +3258,32 @@ html[data-perf="low"], html[data-perf="low"] *{-webkit-animation:none!important;
 [data-perf="low"] *{-webkit-box-shadow:none!important;box-shadow:none!important}
 [data-perf="low"] img,[data-perf="low"] .ico,[data-perf="low"] .icon{-webkit-filter:none!important;filter:none!important}
 </style>
+<style id="cyNotice110">
+#noticeBox{display:none;margin:0 0 12px;background:#fff;border:1px solid rgba(22,35,59,.07);
+ border-left:5px solid #f0a020;border-radius:16px;padding:12px 14px;box-shadow:0 8px 22px rgba(28,50,95,.08)}
+#noticeBox.on{display:block}
+#noticeBox .nTop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#noticeBox .nTag{font-size:10.5px;font-weight:800;color:#996000;background:#fff4dc;border-radius:99px;padding:2px 7px}
+#noticeBox .nTitle{font-size:15px;font-weight:900;color:#16233b;flex:1;min-width:120px}
+#noticeBox .nWhen{font-size:10.5px;color:#8a97ad}
+#noticeBox .nMsg{font-size:13.5px;line-height:1.65;color:#33445e;margin-top:6px;white-space:pre-wrap}
+#noticeBox .nTo{font-size:11px;color:#8a97ad;margin-top:4px}
+#noticeBox .nIn{width:100%;border:1px solid #dfe6f1;background:#fbfdff;border-radius:10px;padding:8px 10px;
+ font-size:13px;font-family:inherit;color:#16233b;outline:none;margin-top:8px}
+#noticeBox .nBtns{display:flex;gap:8px;margin-top:8px}
+#noticeBox .nBtns button{flex:1;border:0;border-radius:10px;padding:9px 10px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+#noticeBox .nKnown{background:#eef2f9;color:#41506a}
+#noticeBox .nReply{background:#3157ff;color:#fff}
+#noticeBox .nBtns button:disabled{opacity:.55}
+@media(max-width:380px){
+ #noticeBox .nTitle{flex:1 1 100%;order:3}
+ #noticeBox .nWhen{order:2}
+}
+#cyNtBadgeCover{display:none;position:fixed;right:14px;top:72px;z-index:9600;border:0;border-radius:99px;
+ background:#fff4dc;color:#975c00;font-family:inherit;font-size:12.5px;font-weight:900;padding:9px 13px;
+ box-shadow:0 8px 20px rgba(120,80,10,.22)}
+#cyNtBadgeCover.on{display:block}
+</style>
 </head>
 <body>
 <div id="cySplash"><div class="csico">橙</div><div class="cst">橙芽学堂</div><div class="css">正在打开…</div></div>
@@ -3480,6 +3506,8 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
     </div>
   </div>
 
+  <button id="cyNtBadgeCover" type="button" onclick="try{noticeShowCover()}catch(e){}">老师有通知</button>
+
   <!-- v30：第一次进来先建档案。名字、头像、年级只写进本机 localStorage，
        不上传、不需要注册、换台设备就是另外一份独立数据。 -->
   <div class="prof" id="prof">
@@ -3605,6 +3633,8 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
           <button class="ghost2" id="lanClose" type="button">收起</button>
         </div>
       </div>
+
+      <div class="cyKidNt" id="noticeBox"></div>
 
       <button class="big" id="startBtn">开始练习</button>
       <div class="bankline" id="bankLine">题库 0 道</div>
@@ -4829,8 +4859,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v109.0';
-var APP_BUILD='202612140600';
+var APP_VER='v110.0';
+var APP_BUILD='202612140235';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -7925,6 +7955,121 @@ function startTask(id){
 function remoteTaskDone(id){
   remotePost({done:id}, function(d){ if (d) RM.tasks = d.tasks || RM.tasks; renderTasks(); });
 }
+
+/* ---------- v110：管理员通知（按档案号隔离，儿童端处理后回管理端） ---------- */
+var NT = {items: [], busy: 0, last: 0};
+function ntWhen(ts){
+  var n = Number(ts || 0);
+  if (!n) return '';
+  if (n < 100000000000) n = n * 1000;
+  var d = new Date(n);
+  if (isNaN(d.getTime())) return '';
+  var diff = Math.floor((Date.now() - n) / 1000);
+  if (diff >= 0 && diff < 60) return '刚刚';
+  if (diff >= 0 && diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+function noticeRender(){
+  var box = el('noticeBox');
+  if (!box) return;
+  var badge = el('cyNtBadgeCover');
+  var active = [], i;
+  for (i = 0; i < NT.items.length; i++){
+    var x = NT.items[i] || {};
+    if (!x.closed && !x.ackChild) active.push(x);
+  }
+  if (badge){
+    badge.className = active.length ? 'on' : '';
+    badge.textContent = active.length ? ('老师有通知 · ' + active.length) : '老师有通知';
+  }
+  if (!active.length){ box.className = ''; box.innerHTML = ''; return; }
+  var h = '';
+  for (i = 0; i < active.length && i < 2; i++){
+    var it = active[i];
+    h += '<div data-ntcard="' + rkEsc(it.id) + '">' +
+      '<div class="nTop"><span class="nTag">老师通知</span><b class="nTitle">' + rkEsc(it.title || '通知') + '</b>' +
+      '<span class="nWhen">' + rkEsc(ntWhen(it.at)) + '</span></div>' +
+      '<div class="nMsg">' + rkEsc(it.body || '') + '</div>' +
+      '<div class="nTo">发给 ' + rkEsc(fidNow()) + ' · ' + (it.needReply ? '可以给老师留一句话' : '点知道了就行') + '</div>' +
+      '<input class="nIn" maxlength="120" data-ntreply placeholder="想对老师说的话（可以不写）">' +
+      '<div class="nBtns"><button class="nKnown" data-ntact="known" data-ntid="' + rkEsc(it.id) + '">我知道了</button>' +
+      '<button class="nReply" data-ntact="reply" data-ntid="' + rkEsc(it.id) + '">回复老师</button></div>' +
+    '</div>';
+  }
+  if (active.length > 2) h += '<div class="nTo">还有 ' + (active.length - 2) + ' 条通知，处理完上面的会继续显示。</div>';
+  box.innerHTML = h;
+  box.className = 'on';
+  var bs = box.querySelectorAll('[data-ntact]');
+  for (i = 0; i < bs.length; i++){
+    bs[i].onclick = function(){
+      var card = this.parentNode && this.parentNode.parentNode;
+      var input = card ? card.querySelector('[data-ntreply]') : null;
+      var isReply = this.getAttribute('data-ntact') === 'reply';
+      var reply = isReply ? String((input && input.value) || '').trim() : '已查看';
+      if (isReply && !reply){ alert('先写一句想说的话，或者直接点「我知道了」'); return; }
+      noticeAck(this.getAttribute('data-ntid'), reply);
+    };
+  }
+}
+function noticePull(force){
+  var base = cloudBase() || apiBase();
+  if (!base) return;
+  var f0 = fidNow();
+  if (!f0) return;
+  var t = Date.now();
+  if (!force && NT.last && (t - NT.last) < 20000) return;
+  if (NT.busy) return;
+  NT.last = t;
+  NT.busy = 1;
+  xget(base + '/api/notice?fid=' + encodeURIComponent(f0) + '&role=child&t=' + t, function(txt){
+    NT.busy = 0;
+    var d = jsonOf(txt);
+    if (!d || !d.ok) return;
+    NT.items = d.items || [];
+    noticeRender();
+  });
+}
+function noticeShowCover(){
+  try{ if (typeof show === 'function') show('home'); }catch(e){}
+  try{ if (typeof renderHome === 'function') renderHome(); }catch(e1){}
+  noticeRender();
+}
+function noticeAck(id, reply){
+  var base = cloudBase() || apiBase();
+  var f0 = fidNow();
+  if (!base || !f0 || !id) return;
+  var cards = document.querySelectorAll('[data-ntcard]'), i, j;
+  for (i = 0; i < cards.length; i++){
+    if (cards[i].getAttribute('data-ntcard') === id){
+      var bs = cards[i].querySelectorAll('button');
+      for (j = 0; j < bs.length; j++) bs[j].disabled = true;
+    }
+  }
+  try{
+    var x = new XMLHttpRequest();
+    x.open('POST', base + '/api/notice/ack', true);
+    x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+    x.timeout = 8000;
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      var d = null;
+      try{ d = jsonOf(x.responseText); }catch(e){}
+      if (!d || !d.ok){ alert('反馈没交上去：' + ((d && d.msg) || '网络问题')); noticePull(true); return; }
+      for (var k = 0; k < NT.items.length; k++){
+        if (NT.items[k].id === id){
+          NT.items[k].ackChild = 1;
+          NT.items[k].replyChild = d.item ? d.item.replyChild : reply;
+          NT.items[k].atChild = d.item ? d.item.atChild : Date.now() / 1000;
+        }
+      }
+      noticeRender();
+    };
+    x.ontimeout = function(){ noticePull(true); };
+    x.onerror = function(){ noticePull(true); };
+    x.send(JSON.stringify({ fid: f0, id: id, role: 'child', reply: reply }));
+  }catch(e){ noticePull(true); }
+}
+
 
 /* ---------- 小游戏 ---------- */
 function shuffle(a){
@@ -15465,13 +15610,15 @@ if (document.readyState === 'loading'){
   wkBind();
 }
 /* v18.1：电视/平板常年开着，切回前台或亮屏时立刻按当前时间重算一次，别停在旧主题 */
-try{ document.addEventListener('visibilitychange', function(){ if (!document.hidden){ applyTheme(); themeSchedule(); } }); }catch(e){}
-try{ window.addEventListener('focus', function(){ applyTheme(); themeSchedule(); }); }catch(e){}
+try{ document.addEventListener('visibilitychange', function(){ if (!document.hidden){ applyTheme(); themeSchedule(); try{ noticePull(true); }catch(e){} } }); }catch(e){}
+try{ window.addEventListener('focus', function(){ applyTheme(); themeSchedule(); try{ noticePull(true); }catch(e){} }); }catch(e){}
 setInterval(function(){ syncPush(false); }, (window.__CY_SLOW ? 30000 : 2000));
 safeInit('intervals', function(){
   setInterval(applyLock, (window.__CY_SLOW ? 40000 : 20000));
   applyLock();
   setTimeout(renderEntryQR, 1800);
+  setTimeout(function(){ try{ noticePull(true); }catch(e){} }, 1400);
+  setInterval(function(){ try{ noticePull(); }catch(e){} }, (window.__CY_SLOW ? 60000 : 20000));
   if (!LITE){
     setTimeout(remotePull, 900);
     setInterval(function(){ remotePull(); }, (window.__CY_SLOW ? 180000 : 45000));

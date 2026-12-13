@@ -106,6 +106,19 @@ tr:hover td{background:#f9fdfa}
 .aiRow{background:#f8fbf9;border:1px solid #e7f0ea;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px;line-height:1.7}
 .aiRow b{color:var(--green2)}
 .aiRow .opts{color:#4d6b5e;font-size:12px;margin-top:3px}
+.noticeForm{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px;box-shadow:0 6px 18px rgba(22,60,45,.06)}
+.noticeForm .bar{margin-bottom:10px;border:0;box-shadow:none;padding:0;background:transparent}
+#ntBody{width:100%;min-height:86px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;resize:vertical;outline:none;color:var(--ink);background:#fbfdfb}
+.noticeOpts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:13px;color:var(--green2)}
+.noticeOpts label{display:flex;align-items:center;gap:5px;font-weight:800;cursor:pointer}
+.noticeOpts .note{margin-left:auto}
+.ntTitle{font-weight:900;font-size:13px;color:var(--ink)}
+.ntBody{font-size:12px;color:#526b5f;line-height:1.6;margin-top:3px;max-width:330px;white-space:pre-wrap}
+.ntTime{font-size:12px;color:var(--sub)}
+.ntReply{font-size:12px;line-height:1.55;max-width:220px}
+.ntReply b{display:block;font-size:11px;color:var(--green2);margin-bottom:2px}
+.ntReply .none{color:#a0aea7}
+.ntOps{display:flex;gap:5px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -120,6 +133,7 @@ tr:hover td{background:#f9fdfa}
 <div class="wrap" id="main" style="display:none">
   <div class="tabs">
     <button class="tabBtn on" id="tabBtnP" type="button" data-tab="p">档案管理</button>
+    <button class="tabBtn" id="tabBtnN" type="button" data-tab="n">通知 <span id="ntBadge" style="display:none;background:#fff1d6;color:#9a6100;border-radius:99px;padding:1px 6px;font-size:11px"></span></button>
     <button class="tabBtn" id="tabBtnF" type="button" data-tab="f">家长反馈 <span id="fbBadge" style="display:none;background:#fdecef;color:#a52032;border-radius:99px;padding:1px 6px;font-size:11px"></span></button>
     <button class="tabBtn" id="tabBtnR" type="button" data-tab="r">兑换记录</button>
     <button class="tabBtn" id="tabBtnK" type="button" data-tab="k">排名榜</button>
@@ -152,6 +166,49 @@ tr:hover td{background:#f9fdfa}
     </table>
     <div class="empty" id="empty" style="display:none">没有符合条件的档案</div>
   </div>
+</div>
+
+<div id="tabNotice" style="display:none">
+  <div class="noticeForm">
+    <div class="bar" style="margin-bottom:10px">
+      <input id="ntFid" list="ntFids" maxlength="40" placeholder="档案号，如 cya-20210605" style="flex:1;min-width:210px">
+      <datalist id="ntFids"></datalist>
+      <select id="ntKind">
+        <option value="notice">普通通知</option>
+        <option value="task">学习任务</option>
+        <option value="praise">表扬鼓励</option>
+        <option value="warn">提醒纠正</option>
+      </select>
+      <input id="ntTitle" maxlength="40" placeholder="标题，如：今晚练习安排" style="flex:1;min-width:180px">
+      <button id="ntSend" type="button">发送通知</button>
+    </div>
+    <textarea id="ntBody" maxlength="500" placeholder="写清楚要家长或孩子做什么。发送后会同时出现在这个档案号的儿童端和家长端，处理结果会回到这里。"></textarea>
+    <div class="noticeOpts">
+      <label><input type="checkbox" id="ntNeed" checked> 需要对方回复</label>
+      <span class="small">只发给输入的这个档案号，不会串到别的孩子。</span>
+      <span class="note" id="ntMsg"></span>
+    </div>
+  </div>
+  <div class="bar">
+    <span class="note" style="margin-left:0">通知与反馈闭环</span>
+    <select id="ntFilter">
+      <option value="">全部通知</option>
+      <option value="open">待处理</option>
+      <option value="feedback">已有反馈</option>
+      <option value="done">双方已处理</option>
+      <option value="closed">已关闭</option>
+    </select>
+    <input type="search" id="ntQ" placeholder="搜档案号 / 孩子 / 标题">
+    <button class="ghost" id="ntRefresh" type="button">刷新</button>
+  </div>
+  <div class="tableWrap">
+    <table>
+      <thead><tr><th>时间</th><th>档案</th><th>通知内容</th><th>状态</th><th>儿童端反馈</th><th>家长端反馈</th><th>操作</th></tr></thead>
+      <tbody id="ntRows"></tbody>
+    </table>
+    <div class="empty" id="ntEmpty" style="display:none">还没有发过通知</div>
+  </div>
+  <div class="libNote">儿童端和家长端各算一次处理：谁点了“知道了”或提交反馈，这里就显示谁、什么时间、说了什么。两边都处理或你点“关闭”后，通知才闭环。</div>
 </div>
 
 <div id="tabFb" style="display:none">
@@ -298,7 +355,7 @@ tr:hover td{background:#f9fdfa}
 var API = 'https://chengya-api.pages.dev';
 var KEY = sessionStorage.getItem('cy_admin_key') || '';
 var USER = sessionStorage.getItem('cy_admin_user') || '';
-var ROWS = [], CUR = null, TIMER = null, FBROWS = [];
+var ROWS = [], CUR = null, TIMER = null, FBROWS = [], NITEMS = [], CUR_TAB = 'p';
 function $(id){ return document.getElementById(id); }
 function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function ago(ts){
@@ -337,6 +394,7 @@ function enter(){
     apply(j);
     if (!TIMER) TIMER = setInterval(refresh, 10000);
     loadFb(true);
+    loadNotice(true);
   }).catch(function(e){ $('loginErr').textContent = e.message || '账号或密码不对，或网络不通'; });
 }
 var ADMIN_BUSY = 0;
@@ -361,6 +419,7 @@ function apply(j){
   $('kActive').textContent = active;
   $('kToday').textContent = todayN;
   $('note').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN', {hour12:false});
+  fillNoticeFids();
   render();
 }
 function render(){
@@ -395,6 +454,113 @@ function render(){
   Array.prototype.forEach.call($('rows').querySelectorAll('[data-detail]'), function(b){
     b.onclick = function(){ openDetail(b.getAttribute('data-detail')); };
   });
+}
+function fillNoticeFids(){
+  var dl = $('ntFids');
+  if (!dl) return;
+  var q = ($('q').value || '').trim().toLowerCase();
+  var h = '';
+  ROWS.forEach(function(x){
+    if (q && [x.name, x.fid, x.family].join(' ').toLowerCase().indexOf(q) < 0) return;
+    h += '<option value="' + esc(x.fid) + '">' + esc((x.name || '未命名') + ' · ' + x.fid) + '</option>';
+  });
+  dl.innerHTML = h;
+}
+function ntStatus(x){
+  if (x.closed) return '<span class="pill">已关闭</span>';
+  if (x.ackChild && x.ackParent) return '<span class="pill">已闭环</span>';
+  if (x.ackChild || x.ackParent) return '<span class="pill warn">部分反馈</span>';
+  return '<span class="pill red">待处理</span>';
+}
+function ntReply(ack, at, txt){
+  if (!ack) return '<span class="ntReply none">待处理</span>';
+  return '<div class="ntReply"><b>' + esc(ago(at)) + '</b>' + esc(txt || '已查看') + '</div>';
+}
+function renderNotice(){
+  var arr = NITEMS.slice();
+  var f = $('ntFilter') ? $('ntFilter').value : '';
+  if (f === 'open') arr = arr.filter(function(x){ return !x.closed && !(x.ackChild && x.ackParent); });
+  if (f === 'feedback') arr = arr.filter(function(x){ return x.ackChild || x.ackParent; });
+  if (f === 'done') arr = arr.filter(function(x){ return !x.closed && x.ackChild && x.ackParent; });
+  if (f === 'closed') arr = arr.filter(function(x){ return x.closed; });
+  var q = ($('ntQ').value || '').trim().toLowerCase();
+  if (q) arr = arr.filter(function(x){
+    var who = '';
+    for (var i = 0; i < ROWS.length; i++) if (ROWS[i].fid === x.fid) { who = ROWS[i].name || ''; break; }
+    return [x.fid, who, x.title, x.body].join(' ').toLowerCase().indexOf(q) >= 0;
+  });
+  var h = '';
+  arr.forEach(function(x){
+    var who = '';
+    for (var i = 0; i < ROWS.length; i++) if (ROWS[i].fid === x.fid) { who = ROWS[i].name || ''; break; }
+    var kind = {notice:'通知', task:'任务', praise:'表扬', warn:'提醒'}[x.kind] || '通知';
+    h += '<tr data-ntrow="' + esc(x.id) + '">' +
+      '<td><span class="ntTime">' + esc(ago(x.at)) + '</span><div class="small">' + esc(new Date(Number(x.at || 0) * 1000).toLocaleString('zh-CN', {hour12:false})) + '</div></td>' +
+      '<td><div class="name">' + esc(who || '未命名') + '</div><div class="small">' + esc(x.fid) + '</div></td>' +
+      '<td><span class="pill">' + esc(kind) + '</span><div class="ntTitle" style="margin-top:4px">' + esc(x.title) + '</div><div class="ntBody">' + esc(x.body) + '</div></td>' +
+      '<td>' + ntStatus(x) + '<div class="small" style="margin-top:4px">' + (x.needReply ? '需要回复' : '不用回复') + '</div></td>' +
+      '<td>' + (x.ackChild ? '<span class="pill">儿童端已处理</span>' : '<span class="pill warn">待儿童端</span>') + ntReply(x.ackChild, x.atChild, x.replyChild) + '</td>' +
+      '<td>' + (x.ackParent ? '<span class="pill">家长端已处理</span>' : '<span class="pill warn">待家长端</span>') + ntReply(x.ackParent, x.atParent, x.replyParent) + '</td>' +
+      '<td><div class="ntOps">' +
+        '<button class="btn gray" data-ntop="close" data-ntfid="' + esc(x.fid) + '" data-ntid="' + esc(x.id) + '"' + (x.closed ? ' disabled' : '') + '>关闭</button>' +
+        '<button class="btn red" data-ntop="del" data-ntfid="' + esc(x.fid) + '" data-ntid="' + esc(x.id) + '">删除</button>' +
+      '</div></td>' +
+    '</tr>';
+  });
+  $('ntRows').innerHTML = h;
+  $('ntEmpty').style.display = arr.length ? 'none' : 'block';
+  var pend = NITEMS.filter(function(x){ return !x.closed && !(x.ackChild && x.ackParent); }).length;
+  $('ntMsg').textContent = '共 ' + NITEMS.length + ' 条通知，待处理 ' + pend + ' 条';
+  $('ntBadge').textContent = pend || '';
+  $('ntBadge').style.display = pend ? 'inline-block' : 'none';
+  Array.prototype.forEach.call($('ntRows').querySelectorAll('[data-ntop]'), function(b){
+    b.onclick = function(){ ntOp(b.getAttribute('data-ntfid'), b.getAttribute('data-ntid'), b.getAttribute('data-ntop')); };
+  });
+}
+function loadNotice(silent){
+  if (!KEY || !USER) return;
+  api('/api/admin/notice').then(function(j){
+    NITEMS = j.items || [];
+    renderNotice();
+  }).catch(function(e){
+    if (!silent) $('ntMsg').textContent = '通知加载失败：' + e.message;
+  });
+}
+function sendNotice(){
+  var fid = ($('ntFid').value || '').trim().replace(/[—–−]/g, '-').replace(/\s+/g, '');
+  var title = ($('ntTitle').value || '').trim();
+  var txt = ($('ntBody').value || '').trim();
+  if (!/^[A-Za-z]{3}-\d{8}$/.test(fid)){ alert('档案号必须完整：3 个字母 + 8 位出生年月日，例如 cya-20210605'); return; }
+  if (title.length < 2){ alert('标题至少写 2 个字'); return; }
+  if (txt.length < 2){ alert('通知内容至少写 2 个字'); return; }
+  var exact = '';
+  for (var i = 0; i < ROWS.length; i++) if (String(ROWS[i].fid).toLowerCase() === fid.toLowerCase()) { exact = ROWS[i].fid; break; }
+  if (!exact){ alert('没有这个档案：' + fid + '，请从下拉列表里选一个已有档案'); return; }
+  fid = exact;
+  var who = '';
+  for (var j = 0; j < ROWS.length; j++) if (ROWS[j].fid === fid) who = ROWS[j].name || '未命名';
+  if (!confirm('确认把通知发给「' + who + '（' + fid + '）」？只发这一个档案，不会发给别人。')) return;
+  $('ntSend').disabled = true;
+  $('ntMsg').textContent = '正在发送…';
+  api('/api/admin/notice', { method:'POST', body: JSON.stringify({
+    fid: fid, title: title, body: txt, kind: $('ntKind').value, needReply: $('ntNeed').checked ? 1 : 0
+  }) }).then(function(j){
+    $('ntSend').disabled = false;
+    $('ntTitle').value = ''; $('ntBody').value = '';
+    $('ntMsg').textContent = '已发给 ' + who + '，儿童端和家长端刷新后会看到';
+    loadNotice(true);
+  }).catch(function(e){
+    $('ntSend').disabled = false;
+    $('ntMsg').textContent = '发送失败：' + e.message;
+    alert('发送失败：' + e.message);
+  });
+}
+function ntOp(fid, id, op){
+  if (op === 'del' && !confirm('删除这条通知？删除后儿童端和家长端也不再显示。')) return;
+  if (op === 'close' && !confirm('关闭这条通知？关闭后两端都不再显示，但反馈记录会保留。')) return;
+  api('/api/admin/notice/op', { method:'POST', body: JSON.stringify({ fid: fid, id: id, op: op }) })
+    .then(function(){ loadNotice(true); })
+    .catch(function(e){ alert('操作失败：' + e.message); });
 }
 function openDetail(fid){
   api('/api/admin/profile?fid=' + encodeURIComponent(fid)).then(function(j){
@@ -1032,13 +1198,15 @@ function loadRedeem(){
   }).catch(function(e){ $('rdRows').innerHTML = '<tr><td colspan="6" class="small">加载失败：' + esc(e.message) + '</td></tr>'; });
 }
 function switchTab(k){
-  var map = {p:'Profiles', f:'Fb', r:'Redeem', k:'Rank', l:'Lib', a:'Ai'};
+  CUR_TAB = k;
+  var map = {p:'Profiles', n:'Notice', f:'Fb', r:'Redeem', k:'Rank', l:'Lib', a:'Ai'};
   Object.keys(map).forEach(function(x){
     var sec = $('tab' + map[x]);
     if (sec) sec.style.display = (x === k) ? 'block' : 'none';
     var btn = $('tabBtn' + x.toUpperCase());
     if (btn) btn.className = 'tabBtn' + (x === k ? ' on' : '');
   });
+  if (k === 'n') loadNotice(true);
   if (k === 'f') loadFb(true);
   if (k === 'r') loadRedeem();
   if (k === 'k') loadRank();
@@ -1073,21 +1241,27 @@ function exportCsv(){
 $('loginBtn').onclick = enter;
 $('keyIn').onkeydown = function(e){ if (e.keyCode === 13) enter(); };
 $('userIn').onkeydown = function(e){ if (e.keyCode === 13) enter(); };
-$('refreshBtn').onclick = function(){ refresh(); loadFb(true); };
+$('refreshBtn').onclick = function(){ refresh(); loadFb(true); if (CUR_TAB === 'n') loadNotice(true); };
 $('lockBtn').onclick = function(){ sessionStorage.removeItem('cy_admin_key'); sessionStorage.removeItem('cy_admin_user'); KEY=''; USER=''; showLogin('已锁定'); };
 $('closeBtn').onclick = function(){ $('mask').className = 'mask'; };
 $('mask').onclick = function(e){ if (e.target === $('mask')) $('mask').className = 'mask'; };
-$('q').oninput = render;
+$('q').oninput = function(){ render(); fillNoticeFids(); };
 $('sortBy').onchange = render;
 $('exportBtn').onclick = exportCsv;
 $('addBtn').onclick = addManual;
 $('tabBtnP').onclick = function(){ switchTab('p'); };
+$('tabBtnN').onclick = function(){ switchTab('n'); };
 $('tabBtnF').onclick = function(){ switchTab('f'); };
 $('tabBtnR').onclick = function(){ switchTab('r'); };
 $('tabBtnK').onclick = function(){ switchTab('k'); };
 $('tabBtnL').onclick = function(){ switchTab('l'); };
 $('tabBtnA').onclick = function(){ switchTab('a'); };
 $('fbRefresh').onclick = function(){ loadFb(false); };
+$('ntSend').onclick = sendNotice;
+$('ntRefresh').onclick = function(){ loadNotice(false); };
+$('ntFilter').onchange = renderNotice;
+$('ntQ').oninput = renderNotice;
+setInterval(function(){ if (CUR_TAB === 'n') loadNotice(true); }, 15000);
 $('rdRefresh').onclick = loadRedeem;
 $('rkRefresh').onclick = loadRank;
 $('rkQ').oninput = renderRank;

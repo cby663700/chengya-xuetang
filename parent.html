@@ -393,6 +393,32 @@ body.dark .kidChip b{color:#e6ecf7}
 body.dark .kidChip .kcAva{background:#152033}
 body.dark .kidChip i,body.dark .kidBar span,body.dark #kidTip{color:#8fa1bb}
 body.dark .kidBar button{background:#1b2942;color:#9db5ff}
+/* v110：三端通知 —— 管理端按档案号发下来，家长端显示并回传反馈 */
+.noticeShell{max-width:1180px;margin:10px auto 0;padding:0 16px;display:none}
+.noticeShell.on{display:block}
+.cyNtLead{font-size:12px;font-weight:800;color:#8a6a18;letter-spacing:.5px;margin:0 2px 7px}
+.cyNtCard{background:#fff;border:1px solid rgba(22,35,59,.06);border-left:5px solid #f0a020;
+ border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:0 8px 20px rgba(28,50,95,.07)}
+.cyNtTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cyNtTag{font-size:10.5px;font-weight:800;color:#996000;background:#fff4dc;border-radius:99px;padding:2px 7px}
+.cyNtTop b{font-size:14.5px;color:#16233b;flex:1;min-width:120px}
+.cyNtTop em{font-style:normal;font-size:11px;color:#8a97ad}
+.cyNtMsg{font-size:13.5px;line-height:1.65;color:#33445e;margin-top:6px;white-space:pre-wrap}
+.cyNtTo{font-size:11px;color:#8a97ad;margin-top:5px}
+.cyNtCard input{width:100%;border:1px solid #dfe6f1;background:#fbfdff;border-radius:10px;
+ padding:8px 10px;font-size:13px;font-family:inherit;color:#16233b;outline:none;margin-top:9px}
+.cyNtBtns{display:flex;gap:8px;margin-top:8px}
+.cyNtBtns button{border:0;border-radius:10px;padding:8px 12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.cyNtKnown{background:#eef2f9;color:#41506a}
+.cyNtSubmit{background:#3157ff;color:#fff}
+.cyNtBtns button:disabled{opacity:.55}
+@media(max-width:700px){
+ .noticeShell{padding:0 16px}
+ .cyNtCard{padding:11px 12px}
+ .cyNtTop b{flex:1 1 100%;order:3;font-size:14px}
+ .cyNtTop em{order:2}
+ .cyNtBtns button{flex:1}
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="application-name" content="橙芽学堂">
@@ -422,6 +448,11 @@ body.dark .kidBar button{background:#1b2942;color:#9db5ff}
   <div class="tab" data-p="task">任务</div>
   <div class="tab" data-p="work">作业</div>
   <div class="tab" data-p="set">设置</div>
+</div>
+
+<div class="noticeShell" id="noticeShell">
+  <div class="cyNtLead">管理员通知</div>
+  <div id="noticeList"></div>
 </div>
 
 <!-- ========== 1 学习报告 ========== -->
@@ -807,7 +838,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612140600;   /* v109.0：儿童端题库按学段匹配 */
+var P_BUILD = 202612140235;   /* v110.0：管理端通知按档案号到达家长端 */
 /* v108.9：历史甜心档号补齐映射，三端统一 */
 var FID_LEGACY = { 'Ttt-2018': 'Ttt-20180101' };
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
@@ -851,6 +882,8 @@ function bindRemember(f){
     document.cookie = 'cy_bind_fid=' + encodeURIComponent(BIND) + ';path=/;max-age=63072000;SameSite=Lax';
   }catch(e){}
   if (BIND){ try{ localStorage.removeItem('cy_fam_off'); }catch(eO){} }
+  /* 切换孩子后，通知也跟着切到这个档案，不能把上一个孩子的通知带过来 */
+  try{ setTimeout(function(){ loadNotices(); }, 250); }catch(eN){}
   /* 切换孩子时先清掉上一个孩子的设置缓存，等 loadRemote 拉自己的 */
   try{ if (typeof RS !== 'undefined' && RS){ RS.set = null; RS.tasks = []; } }catch(eR){}
 }
@@ -2351,6 +2384,114 @@ function post(obj, cb){
   x.onerror = function(){ if (cb) cb(null); };
   x.send(JSON.stringify(o));
 }
+var NT = {items: [], busy: 0};
+function ntWhen(ts){
+  var n = Number(ts || 0);
+  if (!n) return '';
+  if (n < 100000000000) n = n * 1000;
+  var d = new Date(n);
+  if (isNaN(d.getTime())) return '';
+  var now = new Date();
+  var diff = Math.floor((now.getTime() - n) / 1000);
+  if (diff >= 0 && diff < 60) return '刚刚';
+  if (diff >= 0 && diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' +
+    String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function renderNotices(){
+  var shell = document.getElementById('noticeShell');
+  var box = document.getElementById('noticeList');
+  if (!shell || !box) return;
+  var active = [];
+  for (var i = 0; i < NT.items.length; i++){
+    var x = NT.items[i] || {};
+    if (!x.closed && !x.ackParent) active.push(x);
+  }
+  if (!active.length){ shell.className = 'noticeShell'; box.innerHTML = ''; return; }
+  var h = '', n = 0;
+  for (var j = 0; j < active.length && n < 3; j++, n++){
+    var it = active[j];
+    h += '<div class="cyNtCard" data-ntcard="' + v34Esc(it.id) + '">' +
+      '<div class="cyNtTop"><span class="cyNtTag">管理员通知</span><b>' + v34Esc(it.title || '通知') + '</b>' +
+      '<em>' + v34Esc(ntWhen(it.at)) + '</em></div>' +
+      '<div class="cyNtMsg">' + v34Esc(it.body || '') + '</div>' +
+      '<div class="cyNtTo">发给档案 ' + v34Esc(BIND) + (it.needReply ? ' · 需要你回复' : ' · 点知道了即可') + '</div>' +
+      '<input maxlength="120" data-ntreply placeholder="写一句反馈（可不填，直接点知道了）">' +
+      '<div class="cyNtBtns"><button class="cyNtKnown" data-ntact="known" data-ntid="' + v34Esc(it.id) + '">知道了</button>' +
+      '<button class="cyNtSubmit" data-ntact="reply" data-ntid="' + v34Esc(it.id) + '">提交反馈</button></div>' +
+    '</div>';
+  }
+  if (active.length > 3){
+    h += '<div class="cyNtTo" style="padding:0 3px 4px">还有 ' + (active.length - 3) + ' 条通知，处理完上面的会继续显示。</div>';
+  }
+  box.innerHTML = h;
+  shell.className = 'noticeShell on';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-ntact]'), function(b){
+    b.onclick = function(){
+      var card = b.parentNode && b.parentNode.parentNode;
+      var input = card ? card.querySelector('[data-ntreply]') : null;
+      var reply = b.getAttribute('data-ntact') === 'reply'
+        ? String((input && input.value) || '').trim()
+        : '已查看';
+      if (b.getAttribute('data-ntact') === 'reply' && !reply){ alert('先写一句反馈，或者直接点「知道了」'); return; }
+      noticeAck(b.getAttribute('data-ntid'), reply);
+    };
+  });
+}
+function loadNotices(){
+  if (!BIND || !API || !document.getElementById('noticeShell')) return;
+  if (NT.busy) return;
+  NT.busy = 1;
+  var x = new XMLHttpRequest();
+  x.open('GET', API + '/api/notice?fid=' + encodeURIComponent(BIND) + '&role=parent&t=' + new Date().getTime(), true);
+  x.timeout = 8000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    NT.busy = 0;
+    if (x.status !== 200){ return; }
+    try{
+      var d = JSON.parse(x.responseText);
+      if (!d || !d.ok) return;
+      NT.items = d.items || [];
+      renderNotices();
+    }catch(e){}
+  };
+  x.ontimeout = function(){ NT.busy = 0; };
+  x.onerror = function(){ NT.busy = 0; };
+  x.send();
+}
+function noticeAck(id, reply){
+  if (!BIND || !API || !id) return;
+  var cards = document.querySelectorAll('[data-ntcard]');
+  for (var i = 0; i < cards.length; i++){
+    if (cards[i].getAttribute('data-ntcard') === id){
+      var bs = cards[i].querySelectorAll('button');
+      for (var j = 0; j < bs.length; j++) bs[j].disabled = true;
+    }
+  }
+  var x = new XMLHttpRequest();
+  x.open('POST', API + '/api/notice/ack', true);
+  x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+  x.timeout = 8000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    var d = null;
+    try{ d = JSON.parse(x.responseText); }catch(e){}
+    if (!d || !d.ok){ alert('反馈没提交成功：' + ((d && d.msg) || '网络问题')); loadNotices(); return; }
+    for (var k = 0; k < NT.items.length; k++){
+      if (NT.items[k].id === id){
+        NT.items[k].ackParent = 1;
+        NT.items[k].replyParent = d.item ? d.item.replyParent : reply;
+        NT.items[k].atParent = d.item ? d.item.atParent : Date.now() / 1000;
+      }
+    }
+    renderNotices();
+  };
+  x.ontimeout = function(){ loadNotices(); };
+  x.onerror = function(){ loadNotices(); };
+  x.send(JSON.stringify({ fid: BIND, id: id, role: 'parent', reply: reply }));
+}
+
 function loadRemote(n){
   n = n || 0;
   if (!BIND){ RS.set = null; RS.tasks = []; return; }
@@ -2386,6 +2527,8 @@ try{
 }catch(e){}
 loadRemote();
 setInterval(loadRemote, 25000);
+loadNotices();
+setInterval(loadNotices, 20000);
 renderTaskForm();
 renderTaskList();
 
