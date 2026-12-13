@@ -4859,8 +4859,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v113.0';
-var APP_BUILD='202612140510';
+var APP_VER='v113.1';
+var APP_BUILD='202612140730';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -10175,9 +10175,18 @@ function rkLocalStats(){
     score: Math.round(Math.min(1, n / 300) * 40 + acc * 30 + Math.min(1, active / 7) * 20 + breadth * 10)
   };
 }
+function rkNormName(v){
+  return String(v == null ? '' : v).replace(/[\s\u200b-\u200d\ufeff]+/g, '').toLowerCase();
+}
+function rkTestName(v){
+  var n = rkNormName(v);
+  if (!n) return true;
+  if (n.indexOf('cby663700') >= 0) return true;
+  return /^(测试号?|管理号?|管理员|admin|administrator|test|probe|demo)$/.test(n);
+}
 function rkLocalMe(){
   var nm = String((S.child && S.child.name) || '').trim();
-  if (fidIsTest(fidNow()) || fidHidden(fidNow()) || nm.toLowerCase() === 'cby663700') return null;
+  if (fidIsTest(fidNow()) || fidHidden(fidNow()) || rkTestName(nm)) return null;
   var st = rkLocalStats();
   if (!st.n) return null;
   return {
@@ -10286,7 +10295,7 @@ function rkMergeLocalItems(items){
 }
 function rkRefreshMe(){
   var nm0 = String((S.child && S.child.name) || '').trim();
-  if (fidIsTest(fidNow()) || fidHidden(fidNow()) || nm0.toLowerCase() === 'cby663700') return;
+  if (fidIsTest(fidNow()) || fidHidden(fidNow()) || rkTestName(nm0)) return;
   RK.me = null;
   var nm = (S.child && S.child.name) || '', i;
   if (nm) for (i = 0; i < RK.items.length; i++){
@@ -10312,9 +10321,12 @@ function rkRenderStages(){
   el('rkStages').innerHTML = h;
 }
 function rkHideItem(it){
-  var n = String((it && it.n) || '').trim().toLowerCase();
+  var n = rkNormName(it && it.n);
   var f = String((it && it.fid) || '').trim().toLowerCase();
-  return n === 'cby663700' || f === 'cby663700' || fidIsTest(f);
+  if (rkTestName(n)) return true;
+  if (f === 'cby663700' || f === 'csh-88888888') return true;
+  if (/cby663700|csh-88888888|88888888|test|probe|demo/i.test(f)) return true;
+  return fidHidden(f) || fidIsTest(f);
 }
 function rkBase(filterStage){
   var arr = [], i, it;
@@ -10462,7 +10474,7 @@ function hRankBadge(id, rowId, pos, eligible){
 }
 function hRankDraw(){
   var st = rkLocalStats();
-  var isTest = fidIsTest(fidNow()) || String((S.child && S.child.name) || '') === '测试号';
+  var isTest = fidIsTest(fidNow()) || fidHidden(fidNow()) || rkTestName((S.child && S.child.name) || '');
   /* v105：首页徽章每次重绘前都并入本机最新成绩，避免旧榜单把分数/名次钉死 */
   if (!isTest){ RK.items = rkMergeLocalItems(RK.items); rkRefreshMe(); }
   var me = RK.me || (isTest ? null : rkLocalMe());
@@ -10512,7 +10524,7 @@ function rkRender(){
   el('rkTabs').innerHTML = '<button class="rkTab' + (RK.tab === 'all' ? ' on' : '') + '" data-rk="all" type="button">全国榜</button>' +
     '<button class="rkTab' + (RK.tab === 'local' ? ' on' : '') + '" data-rk="local" type="button">同城榜 · ' + rkEsc(rkCity()) + '</button>';
   rkRenderStages();
-  var me = RK.me, isTest = fidIsTest(fidNow()) || fidHidden(fidNow()) || /^(测试号|cby663700)$/.test(String((S.child && S.child.name) || '').trim().toLowerCase());
+  var me = RK.me, isTest = fidIsTest(fidNow()) || fidHidden(fidNow()) || rkTestName((S.child && S.child.name) || '');
   if (isTest){
     el('rkMyScore').innerHTML = '—<small>分</small>';
     el('rkMySub').innerHTML = '测试号只用来验收，不参与任何排名';
