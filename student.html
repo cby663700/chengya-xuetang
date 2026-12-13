@@ -4830,7 +4830,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER='v107';
-var APP_BUILD='202612131540';
+var APP_BUILD='202612131541';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -4847,7 +4847,9 @@ var DEF = { child:{name:'', ava:'', grade:''},
                  /* v25：奖励库（做题攒分换「看电视」这类时间） */
                  rewards:[{id:'tv', n:'看电视 30 分钟', pt:30, min:30, ic:'tv'},
                           {id:'gm', n:'玩游戏 20 分钟', pt:20, min:20, ic:'gm'},
-                          {id:'sk', n:'挑一个零食', pt:15, min:0, ic:'sk'}]},
+                          {id:'sk', n:'挑一个零食', pt:15, min:0, ic:'sk'}],
+                 /* v108.2：管理端把奖励删空时记 1，避免重启又被默认奖励填回 */
+                 rewardsEmpty:0},
             days:{}, wrong:{}, total:0, totalRight:0,
             /* v25：可用积分 / 历史总积分 / 兑换券 / 读表打勾 */
             pt:0, ptAll:0, cp:[], tblD:{},
@@ -4917,8 +4919,11 @@ function loadS(){
   var _dnum = parseInt(_d.num, 10);
   if ([0, 20, 30, 60].indexOf(_dnum) < 0) _dnum = 30;
   S.set.drill = {op:_dop, max:_dmax, num:_dnum};
-  /* v25：奖励库兜底（家长端下发过就用下发的） */
-  if (!S.set.rewards || !S.set.rewards.length) S.set.rewards = DEF.set.rewards;
+  /* v25：奖励库兜底（家长端下发过就用下发的）
+     v108.2：管理端明确删空奖励时保留空库，不再被默认 3 个覆盖 */
+  if (!S.set.rewards || !S.set.rewards.length){
+    if (!S.set.rewardsEmpty) S.set.rewards = DEF.set.rewards;
+  }
   /* v20：全站朗读固定用「清亮活泼」这一条声线（孩子听得最清楚） */
   S.set.voice = 'b';
   todayKey = tk();
@@ -7687,6 +7692,8 @@ function applyRemoteSet(s){
   }
   /* v25：家长端改的奖励库；v108：空数组也要下发，管理端删光奖励时孩子端不能保留旧奖励 */
   if (s.rewards && typeof s.rewards.length === 'number'){
+    var _re = s.rewards.length ? 0 : 1;
+    if (S.set.rewardsEmpty !== _re){ S.set.rewardsEmpty = _re; ch = 1; }
     if (JSON.stringify(S.set.rewards || []) !== JSON.stringify(s.rewards)){
       S.set.rewards = s.rewards;
       ch = 1;
@@ -14298,6 +14305,7 @@ var RIC = {tv: '📺', gm: '🎮', sk: '🍬'};
 var rwPend = '', rwPendT = null;
 
 function rwList(){
+  if (S.set.rewardsEmpty) return [];
   if (S.set.rewards && S.set.rewards.length) return S.set.rewards;
   return DEF.set.rewards;
 }
