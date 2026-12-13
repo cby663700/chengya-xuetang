@@ -3,7 +3,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-111-v2417';
+var VER = 'cy-112-v2418';
 var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
@@ -108,6 +108,17 @@ self.addEventListener('activate', function (e) {
       }));
     }).then(function () {
       return self.clients.claim();
+    }).then(function () {
+      /* v112：老 iPad 上还可能挂着 v108.8 的儿童端旧页面，旧页面的 CY_API 仍指着 Netlify。
+         新 SW 接管后把儿童端窗口重载一次，让它拿到 v110 的新页面、改走 Pages/D1。
+         只在 SW 版本更换时触发一次，不会反复刷新。 */
+      return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+        cs.forEach(function (c) {
+          try {
+            if (c.url && c.url.indexOf('student.html') >= 0) c.navigate(c.url);
+          } catch (x) { }
+        });
+      });
     })
   );
   e.waitUntil(preCacheDocs());
