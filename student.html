@@ -4876,7 +4876,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER='v113.4';
-var APP_BUILD='202612140940';
+var APP_BUILD='202612140950';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -11137,7 +11137,7 @@ function syncPush(force){
         var wait = retry === 0 ? 6000 : 18000;
         setTimeout(function(){ syncPush(true); }, wait);
       }
-      syncNote('离线中：已存本机，联网后自动补传');
+      syncNote('没连上云端（HTTP ' + (x.status || 0) + '），已存本机，稍后自动重试');
     };
     x.onreadystatechange = function(){
       if (x.readyState !== 4) return;
@@ -11151,7 +11151,7 @@ function syncPush(force){
     x.onerror = fail;
     x.onloadend = function(){ SY.busy = 0; };
     x.send(JSON.stringify(payload));
-  }catch(e){ SY.busy = 0; }
+  }catch(e){ SY.busy = 0; S.pend = 1; saveS(); syncNote('同步请求没发出去，已存本机'); }
 }
 /* 一有网就补传；平时每 60 秒兜底重试一次 */
 try{
