@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
+<script defer src="img_q_data.js?v=1"></script>
 <script>
 /* ===== v51：最早期兜底（放在样式之前，越早越好） =====
    老设备（iPad mini 1 / iOS 9、安卓 4-6 老 WebView）缺一批新 API，
@@ -4912,8 +4913,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v114.2';
-var APP_BUILD='202612141959';
+var APP_VER='v114.3';
+var APP_BUILD='202612142005';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -7278,14 +7279,21 @@ function imgGuard(im, src){
 function qimgSrc(v){
   v = String(v || '');
   if (!v) return '';
+  var rel = v;
   if (v.indexOf('@clock:') === 0){
     var a = v.slice(7).split(':');
     var h = parseInt(a[0], 10) || 0, m = parseInt(a[1], 10) || 0;
     if (h === 0) h = 12;
-    return 'ui/clock/h' + (h < 10 ? '0' + h : h) + '_' + (m >= 30 ? '30' : '00') + '.png';
+    rel = 'ui/clock/h' + (h < 10 ? '0' + h : h) + '_' + (m >= 30 ? '30' : '00') + '.png';
+  } else if (v.charAt(0) === '@') {
+    rel = 'ui/zx/' + v.slice(1) + '.png';
   }
-  if (v.charAt(0) === '@') return 'ui/zx/' + v.slice(1) + '.png';
-  return v;
+  /* v114.3：题库图片全部内嵌成 data:，不再依赖任何图床/CDN，离线也能显示 */
+  try{
+    var d = window.CY_QIMG_DATA && window.CY_QIMG_DATA[rel];
+    if (d) return d;
+  }catch(e){}
+  return rel;
 }
 
 /* v24：朗读开关状态同步到按钮外观（关掉时变红，避免"没声音"的误会） */
