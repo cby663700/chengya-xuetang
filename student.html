@@ -3365,9 +3365,9 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
   if (!btn) return;
   var tm = 0, long = 0, tapN = 0, tapT = 0, edgeT = 0, hintT = 0, expanded = false, expAt = 0;
   /* v58fix10：默认贴边隐藏；?rbm=triple 切「连点三下」做对比 */
-  var RB = 'triple';  /* v58fix10 实测后定稿：连点 3 下（?rbm=edge 可切贴边方案对比） */
+  var RB = 'single';  /* v114.0 实测后定稿：单击即刷新；?rbm=triple/edge 仅保留对比入口 */
   try{
-    var mm = (location.search.match(/[?&]rbm=(triple|edge)/) || [])[1];
+    var mm = (location.search.match(/[?&]rbm=(single|triple|edge)/) || [])[1];
     if (mm) RB = mm;
   }catch(e){}
   window.CY_RB = RB;
@@ -3429,6 +3429,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
     setTimeout(reloadPage, 120);
   }
   function onShortTap(){
+    if (RB === 'single'){ doRefresh(); return; }
     if (RB === 'triple'){
       var t = (new Date()).getTime();
       if (tapN && t - tapT > 1700) tapN = 0;
@@ -4910,8 +4911,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v113.9';
-var APP_BUILD='202612141255';
+var APP_VER='v114.0';
+var APP_BUILD='202612141153';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
