@@ -4913,8 +4913,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v115.2';
-var APP_BUILD='202612142019';
+var APP_VER='v115.3';
+var APP_BUILD='202612142124';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -22177,9 +22177,24 @@ html.night .v36h .ttx span{color:#8fa2ba}
 .hpMini:active{background:rgba(255,255,255,.18)}
 /* 首页只保留底部一条控件；原来的右侧刷新球和菜单球在首页收起，进其它页面照旧 */
 body.hpHome #cyReBtn,body.hpHome #dockFab{display:none !important}
+/* v115.3：左右分页栏只在首页出现，其它页面（家长控制/能力评估/报告等）不再悬浮遮挡 */
+body:not(.hpHome) .hpBar{display:none !important}
+.hpBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+/* v115.3：离开首页立刻收栏，家长控制/能力评估/报告页不再被悬浮栏压住 */
+#home:not(.on) .hpBar{display:none !important}
+@media (min-width:700px){
+ .hpBar{bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:3px 5px;gap:4px;opacity:.96}
+ .hpArrow{width:26px;height:26px;line-height:22px;font-size:18px}
+ .hpTab{height:26px;padding:0 8px;font-size:10px;gap:4px}
+ .hpTab i{width:4px;height:4px}
+ .hpMini{width:26px;height:26px}
+ .hpMini svg{width:13px;height:13px}
+ .hpHint{display:none}
+ .v36h .hpage{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+}
 @media (max-width:560px){
  .v36h .hpage{padding:10px 10px 68px}
- .hpBar{bottom:10px}
+ .hpBar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
  .hpTab{font-size:10px;padding:0 8px}
  .hpArrow{width:28px;height:28px}
  .hpHint{display:none}
@@ -22356,16 +22371,10 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 
   var rf = document.getElementById('hpRefresh');
   var mn = document.getElementById('hpMenu');
-  var rtN = 0, rtT = 0;
   if (rf) rf.onclick = function(){
-    var t = (new Date()).getTime();
-    if (rtN && t - rtT > 1700) rtN = 0;
-    rtN++; rtT = t;
-    rf.style.transform = 'rotate(' + (rtN * 110) + 'deg)';
-    if (rtN >= 3){
-      rtN = 0;
-      setTimeout(function(){ location.reload(); }, 60);
-    }
+    /* v115.3：底部分页条的刷新改为单击一次，不再连点三下 */
+    try{ rf.style.transform = 'rotate(180deg)'; }catch(e){}
+    setTimeout(function(){ location.reload(); }, 80);
   };
   if (mn) mn.onclick = function(){
     var b = document.getElementById('dockFab');
@@ -22374,7 +22383,10 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 
   /* 首页时收起右侧两颗悬浮球，把刷新/菜单并进底部分页条；离开首页恢复原样 */
   function hpHomeSync(){
-    var on = /(^|\s)on(\s|$)/.test(home.className);
+    /* v115.3：只要不在首页（家长控制/能力评估/报告/专项等），底部左右切换栏完全收起 */
+    var other = null;
+    try{ other = document.querySelector('.screen.on:not(#home)'); }catch(e0){}
+    var on = /(^|\s)on(\s|$)/.test(home.className) && !other;
     if (on){ if (document.body.className.indexOf('hpHome') < 0) document.body.className += ' hpHome'; }
     else { document.body.className = document.body.className.replace(/(^|\s)hpHome(?=\s|$)/g,' '); }
   }
