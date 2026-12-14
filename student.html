@@ -4912,8 +4912,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v114.1';
-var APP_BUILD='202612141950';
+var APP_VER='v114.2';
+var APP_BUILD='202612141959';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -7229,7 +7229,20 @@ function imgGuard(im, src){
   if (!im || !src) return;
   try{ im.referrerPolicy = 'no-referrer'; }catch(eR){}
   try{ im.setAttribute('data-src', src); }catch(e){}
+  var cyTm = null;
+  function cyArm(){
+    try{ clearTimeout(cyTm); }catch(e){}
+    /* v114.2：同源图片有时会“只发请求不结束”，不会触发 error，必须超时主动换源 */
+    cyTm = setTimeout(function(){
+      try{
+        if (im.complete && im.naturalWidth) return;
+        if (typeof im.onerror === 'function') im.onerror();
+      }catch(e){}
+    }, 900);
+  }
+  im.onload = function(){ try{ clearTimeout(cyTm); }catch(e){} };
   im.onerror = function(){
+    try{ clearTimeout(cyTm); }catch(eC){}
     var s = (im.getAttribute && im.getAttribute('data-src')) || src;
     var step = 0;
     try{ step = parseInt(im.getAttribute('data-fbi') || '0', 10) || 0; }catch(eS){ step = 0; }
@@ -7238,14 +7251,17 @@ function imgGuard(im, src){
       step++;
       try{ im.setAttribute('data-fbi', String(step)); }catch(eT){}
       im.src = (step === 1 ? CY_REMOTE : (CY_RAW || 'https://raw.githubusercontent.com/cby663700/chengya-xuetang/main/')) + String(s).replace(/^\.?\//, '');
+      cyArm();
       return;
     }
     if (step === 2){
       step++;
       try{ im.setAttribute('data-fbi', '3'); }catch(eU){}
       im.src = (CY_JSDEV || 'https://gcore.jsdelivr.net/gh/cby663700/chengya-xuetang@main/') + String(s).replace(/^\.?\//, '');
+      cyArm();
       return;
     }
+    try{ im.onerror = null; }catch(eN){}
     try{
         im.style.width = '100%';
         im.style.maxWidth = '360px';
@@ -7257,6 +7273,7 @@ function imgGuard(im, src){
       }catch(e){}
       return;
   };
+  cyArm();
 }
 function qimgSrc(v){
   v = String(v || '');
