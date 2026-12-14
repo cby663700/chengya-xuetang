@@ -216,15 +216,19 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
   .pane.on > .wrap > .foot,.pane.on > .wrap > .warn{grid-column:1/-1}
 
   /* 报告页：先选孩子/绑家庭，再今日数据，再能力与趋势，最后建议 */
+  /* v113.3：报告页改成整齐的两栏 6+6；不再用 5/7 混排，
+     否则绑定卡隐藏后第一行会留下 1 格空洞，看起来参差不齐 */
   #pane-rep > .wrap > :nth-child(1),
-  #pane-rep > .wrap > :nth-child(2){grid-column:span 6}
-  #pane-rep > .wrap > :nth-child(3){grid-column:span 5}
-  #pane-rep > .wrap > :nth-child(4){grid-column:span 7}
-  #pane-rep > .wrap > :nth-child(5){grid-column:span 7}
-  #pane-rep > .wrap > :nth-child(6){grid-column:span 5}
+  #pane-rep > .wrap > :nth-child(2),
+  #pane-rep > .wrap > :nth-child(3),
+  #pane-rep > .wrap > :nth-child(4),
+  #pane-rep > .wrap > :nth-child(5){grid-column:span 6}
+  #pane-rep > .wrap > :nth-child(6),
   #pane-rep > .wrap > :nth-child(7),
-  #pane-rep > .wrap > :nth-child(8){grid-column:span 6}
-  #pane-rep > .wrap > :nth-child(9){grid-column:1/-1}
+  #pane-rep > .wrap > :nth-child(8),
+  #pane-rep > .wrap > :nth-child(9),
+  #pane-rep > .wrap > :nth-child(10),
+  #pane-rep > .wrap > :nth-child(11){grid-column:1/-1}
   #pane-rep > .wrap > .grid{margin:0;gap:10px}
   #pane-rep > .wrap > .grid .cell{flex:1 1 calc(50% - 10px);margin:0}
 
@@ -290,6 +294,36 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
 .qrc .qi .u{font-size:12px;color:#5b6b85;word-break:break-all;line-height:1.5;margin-top:3px}
 .cpy{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#2b62ff;
  border:1px solid rgba(43,98,255,.3);background:rgba(43,98,255,.07);border-radius:10px;padding:6px 12px}
+/* v113.3 学习单元全量清单：每一册都能展开，未开始的单元也列出来 */
+.studyTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;
+ font-size:12.5px;color:#6b7c96;line-height:1.6}
+.studyTop b{color:#20304a;font-size:14px}
+.studyVols{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.studyVol{border:1px solid rgba(28,50,95,.09);border-radius:14px;background:#f7f9fe;overflow:hidden}
+.studyVol>summary{list-style:none;cursor:pointer;padding:10px 12px;display:block}
+.studyVol>summary::-webkit-details-marker{display:none}
+.svHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.svHead b{font-size:13.5px;color:#1c2b45;font-weight:800}
+.svHead span{font-size:11.5px;color:#6b7c96;white-space:nowrap}
+.svBar{height:7px;border-radius:99px;background:#e4ebf8;overflow:hidden;margin-top:8px}
+.svBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5b83ff,#22d3b6)}
+.svUnits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+ padding:0 10px 10px}
+.svU{display:flex;align-items:center;gap:6px;min-width:0;padding:7px 8px;border-radius:9px;background:#fff;
+ font-size:12px;color:#34445f}
+.svU .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#c7d3e6}
+.svU.done .dot{background:#12b76a}
+.svU.doing .dot{background:#ffb020}
+.svU .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svU .st{flex:0 0 auto;font-size:10px;font-weight:800;border-radius:99px;padding:2px 6px;background:#eef2fa;color:#7b8aa3}
+.svU.done .st{background:#e7f8ef;color:#0f7a4d}
+.svU.doing .st{background:#fff3df;color:#9a6100}
+.svNote{font-size:11.5px;color:#8a97ad;line-height:1.6;margin-top:8px}
+@media (max-width:640px){.svUnits{grid-template-columns:1fr}}
+@media (min-width:900px){
+  .studyVols{display:block;column-count:2;column-gap:8px}
+  .studyVol{display:block;margin:0 0 8px;break-inside:avoid;-webkit-column-break-inside:avoid}
+}
 /* 拍照 */
 .ph{display:block;max-width:100%;border-radius:14px;margin-top:10px;
  box-shadow:0 6px 18px rgba(28,50,95,.12)}
@@ -533,7 +567,7 @@ body.dark .kidBar button{background:#1b2942;color:#9db5ff}
     还没有收到儿童端的数据。先确认两件事：① 家长端右侧「绑定档案号」里填的是儿童端那个档号；② 儿童端做过题并且联过网（打开儿童端首页就能看到「已同步」）。两边只要都能上网就会自动对上，不需要连同一个 WiFi。
   </div>
 
-  <div class="foot">数据来自儿童端的练习页 · 自动同步（云端每 20 秒刷新一次）<br>手机流量、外面 WiFi、家里网络都一样用，不需要同一个 WiFi</div>
+  <div class="foot">数据来自儿童端的练习页 · 自动同步（云端每 2 秒刷新一次）<br>手机流量、外面 WiFi、家里网络都一样用，不需要同一个 WiFi</div>
 </div>
 </div>
 
@@ -836,7 +870,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612140430;   /* v110.0：管理端通知按档案号到达家长端 */
+var P_BUILD = 202612140920;   /* v113.3：报告两栏、全量单元、连接卡、按档号绑定 */
 /* v108.9：历史甜心档号补齐映射，三端统一 */
 var FID_LEGACY = { 'Ttt-2018': 'Ttt-20180101' };
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
@@ -861,8 +895,16 @@ var HAS_API = LOCALHOST_SVC || !!API;
 var DATA = null;
 /* v58：家长绑定的档案号。存本机，换手机重新绑一次即可 */
 var BIND = '';
-var BIND = '';
 try{ BIND = localStorage.getItem('cy_bind_fid') || ''; }catch(e){ BIND = ''; }
+/* v113.3：链接里带 ?fid= 时，以链接为准。
+   以前本机已经绑过别的孩子，扫码链接会被本机旧绑定顶掉，
+   家长打开的其实是上一个孩子的档案——这就是“串档案”的直接原因。 */
+try{
+  if (window.PFIDURL && /^[A-Za-z]{3}-\d{8}$/.test(window.PFIDURL)){
+    BIND = window.PFIDURL;
+    localStorage.setItem('cy_bind_fid', BIND);
+  }
+}catch(ePU){}
 /* v108.9：旧绑定号只有年份/年月时，开机补成 XXX-YYYYMMDD；补不齐的旧号直接作废 */
 try{ BIND = fidApiForm(BIND); }catch(eN){}
 if (!/^[A-Za-z]{3}-\d{8}$/.test(BIND)) BIND = '';
@@ -1341,6 +1383,7 @@ function render(d){
   if (DATA.pub) PUB = DATA.pub;
   if (DATA.lan) LAN = DATA.lan;
   qrRender();
+  try{ renderConnect(); }catch(eConn){}
 
   document.getElementById('emptyTip').style.display =
     (tot === 0 && !DATA.updated) ? 'block' : 'none';
@@ -1355,24 +1398,73 @@ function render(d){
 }
 
 function studyHTML(){
-  var ss = (DATA && (DATA.studyBy || DATA.stages)) || [], i, h = '', all = 0, alld = 0;
-  if (ss.length){
-    for (i = 0; i < ss.length; i++){
-      var s = ss[i], t = s.t || 0, d = s.d || 0;
-      all += t; alld += d;
-      var p = t ? Math.round(d / t * 100) : 0;
-      h += '<div class="unit"><div class="un">' + s.n + '</div>' +
-           '<div class="ut' + (d >= t && t ? ' done' : '') + '">' + (t ? (d + '/' + t + ' 单元') : '未开始') + '</div>' +
-           '<div style="height:6px;background:#e8edf7;border-radius:4px;margin-top:6px;overflow:hidden">' +
-           '<div style="width:' + p + '%;height:6px;background:#4d7cfe;border-radius:4px"></div></div></div>';
-    }
-    return '<div class="tips" style="padding:2px 0 6px">共完成 ' + alld + ' / ' + all + ' 个学习单元（幼小衔接 + 小学 1-6 年级）</div>' + h +
-           '<div style="height:10px"></div>';
+  /* v113.3：报告里的“学一学”改成全量单元清单。
+     旧版只遍历 DATA.studyBy 里已经出现过的册，没开始的单元根本不显示；
+     现在按目录把幼小衔接 + 小学 1-6 年级的每一册、每一个单元都列出来，
+     已完成 / 学习中 / 未开始 三种状态一目了然。 */
+  var cat = null;
+  try{ cat = (CAT_FB && CAT_FB.units && CAT_FB.units.stages) ? CAT_FB.units.stages : null; }catch(e){}
+  if (!cat){ try{ cat = (DATA && DATA.units && DATA.units.stages) || null; }catch(e2){} }
+  if (!cat || !cat.length){
+    var st0 = (DATA && DATA.study) || {}, n0 = 0, dn0 = 0, k0;
+    for (k0 in st0){ n0++; if (st0[k0] && (st0[k0].done || st0[k0].best > 0)) dn0++; }
+    if (!n0) return '<div class="tips">还没有开始学一学，让他去儿童端上点「学一学」。</div>';
+    return '<div class="tips">已完成 ' + dn0 + ' / ' + n0 + ' 个单元</div>';
   }
-  var st = DATA.study || {}, n = 0, dn = 0, kk;
-  for (kk in st){ n++; if (st[kk] && st[kk].done) dn++; }
-  if (!n) return '<div class="tips">还没有开始学一学，让他去儿童端上点「学一学」。</div>';
-  return '<div class="tips">已完成 ' + dn + ' / ' + n + ' 个单元（旧版数据，儿童端升级后会自动变成分年级统计）</div>';
+  var study = (DATA && DATA.study) || {};
+  var byMap = {};
+  var by = (DATA && (DATA.studyBy || DATA.stages)) || [], bi;
+  for (bi = 0; bi < by.length; bi++){ if (by[bi] && by[bi].n) byMap[String(by[bi].n)] = by[bi]; }
+  var h = '', all = 0, alld = 0, shown = 0;
+  for (var si = 0; si < cat.length; si++){
+    var stage = cat[si] || {}, sid = String(stage.id || '');
+    if (!(sid === 'k' || /^g[1-6][ab]$/.test(sid))) continue;
+    var subs = stage.subs || [], ui, units = [], seen = {}, seenName = {};
+    for (ui = 0; ui < subs.length; ui++){
+      var us = subs[ui].units || [], uj;
+      for (uj = 0; uj < us.length; uj++){
+        var u = us[uj] || {}, uid = String(u.id || ''), un = String(u.n || '');
+        var key = uid + '|' + un;
+        if (!uid || seen[key] || seenName[un]) continue;
+        seen[key] = 1; seenName[un] = 1;
+        units.push(u);
+      }
+    }
+    if (!units.length) continue;
+    var done = 0, doing = 0;
+    for (ui = 0; ui < units.length; ui++){
+      var rec = study[String(units[ui].id || '')];
+      var isDone = !!(rec && (rec.done || rec.best > 0));
+      var isDoing = !!(rec && !isDone && (rec.n > 0 || rec.c > 0));
+      if (isDone) done++; else if (isDoing) doing++;
+    }
+    var sm = byMap[String(stage.name || '')] || null;
+    var smDone = sm ? (parseInt(sm.d, 10) || 0) : 0;
+    var total = units.length;
+    all += total; alld += done;
+    var p = total ? Math.round(done / total * 100) : 0;
+    var note = (done === 0 && smDone > 0) ? '<div class="svNote">云端只回了这一册的汇总进度（' + smDone + ' 个单元），具体单元明细还没上报；下面仍按目录列全。</div>' : '';
+    h += '<details class="studyVol"' + (si === 0 ? ' open' : '') + '>' +
+         '<summary><div class="svHead"><b>' + v34Esc(stage.name || '') + '</b>' +
+         '<span>' + done + ' / ' + total + ' 个单元' + (doing ? ' · 学习中 ' + doing : '') + '</span></div>' +
+         '<div class="svBar"><i style="width:' + p + '%"></i></div></summary>' +
+         '<div class="svUnits">';
+    for (ui = 0; ui < units.length; ui++){
+      var uu = units[ui], r2 = study[String(uu.id || '')];
+      var d2 = !!(r2 && (r2.done || r2.best > 0));
+      var g2 = !!(r2 && !d2 && (r2.n > 0 || r2.c > 0));
+      h += '<div class="svU ' + (d2 ? 'done' : (g2 ? 'doing' : '')) + '">' +
+           '<span class="dot"></span><span class="nm">' + v34Esc(uu.n || '') + '</span>' +
+           '<span class="st">' + (d2 ? '已完成' : (g2 ? '学习中' : '未开始')) + '</span></div>';
+    }
+    h += '</div>' + note + '</details>';
+    shown++;
+  }
+  if (!shown) return '<div class="tips">单元目录还没加载出来，刷新一下再试。</div>';
+  return '<div class="studyTop"><span>共完成 <b>' + alld + ' / ' + all + '</b> 个学习单元</span>' +
+         '<span>点每一册展开看全部单元</span></div>' +
+         '<div class="studyVols">' + h + '</div>' +
+         '<div class="svNote">“未开始”的单元也全部列在这里；儿童端完成一个单元，家长端下一次同步就会变色。</div>';
 }
 
 var PUB = (DATA && DATA.pub) || '';
@@ -1768,7 +1860,7 @@ function snapFallback(d){
       return;
     }
     bindSay(BIND ? '这个档号云端还没有记录：确认儿童端建过档，或者档号大小写对不上'
-                 : '云端还没有收到儿童端的数据：让孩子在儿童端做几道题并保持联网，20 秒内自己会上来', 1);
+                 : '云端还没有收到儿童端的数据：让孩子在儿童端做几道题并保持联网，几秒内自己会上来', 1);
     DATA = mergeCat(d);
     CLOUD_WAIT = false;
     try{ fetchCat(); }catch(e){}
@@ -3067,7 +3159,7 @@ function hwManualSend(){
       if (r && r.ok){
         if (r.set) RS.set = r.set;
         if (out) out.textContent = '已发到儿童端「今日作业」：新增 ' + rows.length + ' 条，现在共 ' + merged.length +
-          ' 条。儿童端 20 秒内自己刷新出来，不用连同一个 WiFi。';
+          ' 条。儿童端几秒内自己刷新出来，不用连同一个 WiFi。';
         var ta = v34El('hwManual');
         if (ta) ta.value = '';
         try{
@@ -3156,13 +3248,14 @@ function renderConnect(){
   }
 }
 
-if (!CLOUD_WAIT){
-  /* 先把 qrcode 库脚本执行完，再画设置页二维码；否则首次渲染时库里还没有 qrcode 函数 */
-  setTimeout(function(){
-    try{ renderDeep(); renderWork(); renderConnect(); }catch(e0){}
-  }, 0);
-  setTimeout(function(){ try{ renderDeep(); renderWork(); renderConnect(); }catch(e){} }, 900);
-}
+/* v113.3：连接卡不能再等“云端数据回来”才画。
+   以前只有 !CLOUD_WAIT 才调用 renderConnect，云端一慢或没绑档号，
+   设置页的“怎么连上孩子端”就整块空白。现在无条件先画，数据到了再重画。 */
+setTimeout(function(){
+  try{ renderDeep(); renderWork(); renderConnect(); }catch(e0){}
+}, 0);
+setTimeout(function(){ try{ renderDeep(); renderWork(); renderConnect(); }catch(e){} }, 900);
+setTimeout(function(){ try{ renderConnect(); }catch(e){} }, 2600);
 
 </script>
 <!-- v40：注册离线缓存，断网时家长端页面本身也能打开，读最后一次的数据 -->

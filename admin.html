@@ -230,7 +230,7 @@ tr:hover td{background:#f9fdfa}
   <div class="bar"><span class="note" style="margin-left:0">家长端奖励兑换记录</span><button class="ghost" id="rdRefresh" type="button">刷新</button></div>
   <div class="tableWrap">
     <table>
-      <thead><tr><th>时间</th><th>档案号</th><th>奖励</th><th>扣分</th><th>时长</th><th>状态</th></tr></thead>
+      <thead><tr><th>时间</th><th>档案号</th><th>奖励</th><th>扣分</th><th>时长</th><th>状态</th><th>操作</th></tr></thead>
       <tbody id="rdRows"></tbody>
     </table>
     <div class="empty" id="rdEmpty" style="display:none">还没有兑换记录</div>
@@ -331,6 +331,23 @@ tr:hover td{background:#f9fdfa}
   </div>
   <div class="libNote">AI 只负责起草，题目会经过管理员二次确认；如果 AI 提示没 key，需要先在 Cloudflare 环境变量里配 ZHIPU_KEY / AI_KEY。</div>
 </div>
+</div>
+
+<div class="mask" id="addMask">
+  <div class="panel" style="max-width:460px">
+    <div class="ph"><h3>补录档案 · 年月日自己定</h3><button class="x" id="addClose" type="button">×</button></div>
+    <div class="pb">
+      <label class="small">档案前缀（3 个字母）</label>
+      <input id="addPrefix" maxlength="3" placeholder="cya" autocomplete="off" style="width:100%;margin:6px 0 12px">
+      <label class="small">出生年月日（决定档号后 8 位，可自由改）</label>
+      <input id="addDate" type="date" style="width:100%;margin:6px 0 12px">
+      <label class="small">孩子小名（家长端显示这个，可留空）</label>
+      <input id="addName" maxlength="12" placeholder="芽芽" autocomplete="off" style="width:100%;margin:6px 0 4px">
+      <div class="small" id="addPreview" style="margin-top:10px">档号：—</div>
+      <div class="msg" id="addMsg"></div>
+      <button class="ghost" id="addSave" type="button" style="width:100%;margin-top:12px">确认补录</button>
+    </div>
+  </div>
 </div>
 
 <div class="mask" id="mask">
@@ -1180,21 +1197,40 @@ function aiGo(){
     $('aiMsg').textContent = 'AI 出题失败：' + e.message;
   });
 }
+function redeemUse(btn){
+  var used = Number(btn.getAttribute('data-used') || 0);
+  btn.disabled = true;
+  api('/api/admin/redeem/use', { method:'POST', body: JSON.stringify({
+    fid: btn.getAttribute('data-fid') || '',
+    at: Number(btn.getAttribute('data-at') || 0),
+    rid: btn.getAttribute('data-rid') || '',
+    used: used ? 0 : 1
+  }) }).then(function(j){
+    if (j && j.ok){ loadRedeem(); }
+    else { btn.disabled = false; alert('核销失败：' + ((j && j.msg) || '云端没返回成功')); }
+  }).catch(function(e){ btn.disabled = false; alert('核销失败：' + e.message); });
+}
 function loadRedeem(){
   if (!KEY || !USER) return;
   api('/api/admin/redeem').then(function(j){
     var list = j.items || [];
     var h = '';
     list.forEach(function(x){
+      var used = Number(x.used || 0) || (x.usedAt ? 1 : 0);
+      var usedTx = x.usedAt ? new Date(Number(x.usedAt) * 1000).toLocaleString('zh-CN', {hour12:false}) : '';
       h += '<tr><td>' + esc(x.when || (x.at ? new Date(x.at * 1000).toLocaleString('zh-CN', {hour12:false}) : '—')) + '</td>' +
         '<td><b>' + esc(x.fid || '—') + '</b></td>' +
         '<td>' + esc(x.n || '奖励') + '</td>' +
         '<td>' + Number(x.pt || 0) + ' 分</td>' +
         '<td>' + Number(x.min || 0) + ' 分钟</td>' +
-        '<td>' + (Number(x.used || 0) ? '<span class="pill">已核销</span>' : '<span class="pill warn">未核销</span>') + '</td></tr>';
+        '<td>' + (used ? ('<span class="pill">已核销</span>' + (usedTx ? '<div class="small">' + esc(usedTx) + '</div>' : '')) : '<span class="pill warn">未核销</span>') + '</td>' +
+        '<td><button class="ghost rdUse" type="button" data-fid="' + esc(x.fid || '') + '" data-at="' + esc(x.at || '') + '" data-rid="' + esc(x.rid || '') + '" data-used="' + (used ? 1 : 0) + '">' + (used ? '撤销核销' : '核销') + '</button></td></tr>';
     });
     $('rdRows').innerHTML = h;
     $('rdEmpty').style.display = list.length ? 'none' : 'block';
+    Array.prototype.forEach.call(document.querySelectorAll('.rdUse'), function(btn){
+      btn.onclick = function(){ redeemUse(btn); };
+    });
   }).catch(function(e){ $('rdRows').innerHTML = '<tr><td colspan="6" class="small">加载失败：' + esc(e.message) + '</td></tr>'; });
 }
 function switchTab(k){
@@ -1214,18 +1250,57 @@ function switchTab(k){
   if (k === 'a') checkAiStatus();
 }
 function addManual(){
-  var raw = String(prompt('要补录的档案号（3 个字母 + 8 位出生年月日，例如 cya-20210605）', '') || '').replace(/\s+/g,'').replace(/[—–−]/g,'-');
-  if (raw === 'Ttt-2018' || raw === 'ttt-2018') raw = 'Ttt-20180101';
-  var fid = raw;
-  if (!fid) return;
-  if (!/^[A-Za-z]{3}-\d{8}$/.test(fid)){ alert('档号格式不对：必须 3 个字母 + 8 位出生年月日，例如 cya-20210605'); return; }
-  var name = String(prompt('孩子小名（家长端显示这个）', '') || '').trim();
-  var fam = String(prompt('家庭手机号 / 微信号（可留空，之后在详情里改）', '') || '').trim();
-  var patch = { name: name };
-  if (fam) patch.family = fam;
-  api('/api/admin/profile', { method:'POST', body: JSON.stringify({ fid: fid, action:'update', patch: patch }) })
-    .then(function(r){ alert('已补录 ' + fid + '，儿童端用同一个档号同步后，学习数据会自己补进来'); refresh(); openDetail(fid); })
-    .catch(function(e){ alert('补录失败：' + e.message); });
+  /* v113.3：补录档案改成表单。年月日不再由系统写死，管理员自己选；
+     以前只能一次 prompt 输完整档号，出生日期不可改，补错了只能重来。 */
+  var pre = $('addPrefix'), dt = $('addDate'), nm = $('addName');
+  if (!pre || !dt) return;
+  if (!pre.value) pre.value = 'cya';
+  if (!dt.value){
+    var d0 = new Date();
+    dt.value = d0.getFullYear() + '-' + ('0' + (d0.getMonth() + 1)).slice(-2) + '-' + ('0' + d0.getDate()).slice(-2);
+  }
+  $('addMsg').textContent = '';
+  addPreview();
+  $('addMask').className = 'mask on';
+}
+function addFidNow(){
+  var p = String($('addPrefix').value || '').replace(/[^A-Za-z]/g, '').toLowerCase().slice(0, 3);
+  var v = String($('addDate').value || '');
+  var m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!p || p.length !== 3 || !m) return '';
+  var y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+  var chk = new Date(y, mo - 1, da);
+  if (chk.getFullYear() !== y || chk.getMonth() !== mo - 1 || chk.getDate() !== da) return '';
+  return p + '-' + m[1] + m[2] + m[3];
+}
+function addPreview(){
+  var f = addFidNow();
+  var e = $('addPreview');
+  if (e) e.innerHTML = '档号：<b>' + esc(f || '格式不完整') + '</b>（前缀 3 个字母 + 年月日 8 位）';
+}
+function addSave(){
+  var fid = addFidNow();
+  if (!fid){ $('addMsg').textContent = '前缀要 3 个字母，年月日要选完整、且是真实日期'; return; }
+  var name = String($('addName').value || '').trim();
+  var exists = (ROWS || []).some(function(x){ return String(x.fid || '').toLowerCase() === fid.toLowerCase(); });
+  if (exists){
+    $('addMsg').textContent = '这个档号已经存在，不用重复补录；直接打开它维护就行';
+    openDetail(fid);
+    return;
+  }
+  var btn = $('addSave'); btn.disabled = true; $('addMsg').textContent = '正在补录…';
+  api('/api/admin/profile', { method:'POST', body: JSON.stringify({ fid: fid, action:'update', patch: { name: name } }) })
+    .then(function(){
+      $('addMsg').textContent = '已补录 ' + fid;
+      $('addMask').className = 'mask';
+      btn.disabled = false;
+      refresh();
+      openDetail(fid);
+    })
+    .catch(function(e){
+      btn.disabled = false;
+      $('addMsg').textContent = '补录失败：' + e.message;
+    });
 }
 function exportCsv(){
   var h = ['档号','小名','家庭','城市','学段','累计答题','累计答对','正确率','14天题量','榜单分','设备数','最后学习'];
@@ -1249,6 +1324,11 @@ $('q').oninput = function(){ render(); fillNoticeFids(); };
 $('sortBy').onchange = render;
 $('exportBtn').onclick = exportCsv;
 $('addBtn').onclick = addManual;
+$('addClose').onclick = function(){ $('addMask').className = 'mask'; };
+$('addMask').onclick = function(e){ if (e.target === $('addMask')) $('addMask').className = 'mask'; };
+$('addPrefix').oninput = addPreview;
+$('addDate').onchange = addPreview;
+$('addSave').onclick = addSave;
 $('tabBtnP').onclick = function(){ switchTab('p'); };
 $('tabBtnN').onclick = function(){ switchTab('n'); };
 $('tabBtnF').onclick = function(){ switchTab('f'); };

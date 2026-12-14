@@ -200,7 +200,7 @@
 <title>橙芽学堂</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;-webkit-text-size-adjust:100%}
+html,body{height:100%;-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Helvetica,Arial,sans-serif;
  background:#eef3fb;color:#16233b;-webkit-touch-callout:none;overflow:hidden;width:100%;overflow-x:hidden}
 /* v58fix6：iOS 上 -webkit-user-select:none 会被子元素继承，输入框就变成「点不出光标、打不了字」。
@@ -4875,8 +4875,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v113.2';
-var APP_BUILD='202612140833';
+var APP_VER='v113.3';
+var APP_BUILD='202612140920';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5332,6 +5332,9 @@ function show(id){
   el(id).className = 'screen on';
   animIn(id);
   stopSpeak();
+  /* v113.3：从别的页面回首页时，列表可能停在上次滚动位置，
+     一进来就看不到顶部“你好，某某”。首页固定回到最上面。 */
+  if (id === 'home'){ try{ scrollTop('home'); }catch(eS){} }
   /* v36：悬浮收纳菜单只在首页出现 */
   if (id === 'home') dockShow(); else dockHide();
   /* v45：顶部更新提示只在首页露头 */
@@ -10473,11 +10476,15 @@ function rkLocalStats(){
   for (k in (S.sub || {})) if (S.sub[k] && (parseInt(S.sub[k].n, 10) || 0) > 0) subs[k] = 1;
   for (k in (S.study || {})) if ((parseInt(S.study[k], 10) || 0) > 0) subs[k] = 1;
   var acc = n ? c / n : 0;
+  var tot = Math.max(parseInt(S.total, 10) || 0, n);
   var breadth = Math.min(1, Object.keys(subs).length / 4);
+  /* v113.3：300 题封顶会让排行榜分数停住。累计题量也计入，刷得越多还能继续涨。 */
+  var score = Math.round(Math.min(1, n / 300) * 30 + Math.min(1, tot / 3000) * 10 +
+                         acc * 30 + Math.min(1, active / 7) * 20 + breadth * 10);
   return {
     n: n, c: c, active: active,
     acc: Math.round(acc * 100),
-    score: Math.round(Math.min(1, n / 300) * 40 + acc * 30 + Math.min(1, active / 7) * 20 + breadth * 10)
+    score: Math.min(100, score)
   };
 }
 function rkNormName(v){
@@ -10568,6 +10575,30 @@ function rkLoad(){
     rkDone();
   });
 }
+function rkDedupe(items){
+  var out = [], seen = {}, i, it, key, j, old;
+  for (i = 0; i < (items || []).length; i++){
+    it = items[i];
+    if (!it) continue;
+    /* v113.3：榜单去重以“小名 + 城市”为准，不能再优先按 fid。
+       云端老条目 fid 为空、本机补传条目带 fid 时，按 fid 会得到两个键，
+       同一个孩子就被排成第一名和第二名。 */
+    var nmKey = rkNormName(it.n);
+    key = nmKey ? (nmKey + '|' + String(it.city || '文山').replace(/\s+/g, '')) : '';
+    if (!key) key = String(it.fid || '').trim().toLowerCase();
+    if (!key) key = String(it.id || '');
+    if (!seen[key]){ seen[key] = out.length + 1; out.push(it); continue; }
+    j = seen[key] - 1; old = out[j];
+    /* 同一档案被云端/本机各写一条时，保留题量和分数更高的那条 */
+    if ((parseInt(it.qn, 10) || 0) > (parseInt(old.qn, 10) || 0) ||
+        ((parseInt(it.qn, 10) || 0) === (parseInt(old.qn, 10) || 0) &&
+         (parseInt(it.score, 10) || 0) >= (parseInt(old.score, 10) || 0))){
+      if (old.id && old.id !== 'me' && it.id === 'me') it.id = old.id;
+      out[j] = it;
+    }
+  }
+  return out;
+}
 function rkMergeLocalItems(items){
   /* v105：云端榜单接口没部署成功时，旧 rank_data.json 里的“芽芽”是死数据（82 题、40 分），
      以前会直接拿这条旧记录当“我”，所以刷多少题分数和名次都不动。
@@ -10575,7 +10606,7 @@ function rkMergeLocalItems(items){
   var lm = rkLocalMe(), arr = (items || []).slice(0), i, mi = -1;
   if (!lm) return arr;
   for (i = 0; i < arr.length; i++){
-    if (arr[i] && String(arr[i].n || '') === String(lm.n || '') &&
+    if (arr[i] && rkNormName(arr[i].n) === rkNormName(lm.n) &&
         String(arr[i].city || '文山') === String(lm.city || '文山')){ mi = i; break; }
   }
   if (mi >= 0){
@@ -10604,7 +10635,7 @@ function rkRefreshMe(){
   RK.me = null;
   var nm = (S.child && S.child.name) || '', i;
   if (nm) for (i = 0; i < RK.items.length; i++){
-    if (RK.items[i] && RK.items[i].n === nm && String(RK.items[i].city || '文山') === rkCity()){ RK.me = RK.items[i]; break; }
+    if (RK.items[i] && rkNormName(RK.items[i].n) === rkNormName(nm) && String(RK.items[i].city || '文山') === rkCity()){ RK.me = RK.items[i]; break; }
   }
   if (!RK.me) RK.me = rkLocalMe();
   if (RK.me && RK.me.local) RK.src = 'local-live';
@@ -10612,7 +10643,7 @@ function rkRefreshMe(){
 function rkDone(){
   RK.loading = 0; RK.at = Date.now();
   RK.items = (RK.items || []).filter(function(it){ return !rkHideItem(it); });
-  RK.items = rkMergeLocalItems(RK.items);
+  RK.items = rkDedupe(rkMergeLocalItems(RK.items));
   rkRefreshMe();
   rkRender();
   /* v62：云端榜单回来后，首页徽章同步刷新名次 */
@@ -10693,9 +10724,9 @@ function rkBoardHtml(b){
       '<div class="rkEmpty">这一组还没有人上榜，做满 20 题就能进来</div></div>';
   }
   var h = '<div class="rkBoard"><div class="rkBh"><b>' + b.n + '</b><em>' + b.s + '</em></div><div class="rkPodium">';
-  h += rkPodium(arr[1], 'second', b.t[1]);
-  h += rkPodium(arr[0], 'first', b.t[0]);
-  h += rkPodium(arr[2], 'third', b.t[2]);
+  h += rkPodium(arr[1], 'second', '第2名');
+  h += rkPodium(arr[0], 'first', '第1名');
+  h += rkPodium(arr[2], 'third', '第3名');
   h += '</div><div class="rkList">';
   var i, mePos = -1, start = 3, end = Math.min(arr.length, 10);
   for (i = 0; i < arr.length; i++) if (meId && arr[i].id === meId) mePos = i;
@@ -11065,9 +11096,9 @@ function syncPush(force){
      结果同步从来没跑过（家长端可能一直是空的）。改成 apiUsable()。 */
   /* v108.7：按天汇总也固定走 Cloudflare，不跟着 APK 本机 8099。 */
   var base = cloudBase() || apiBase();
-  if (!base) return;
+  if (!base){ syncNote('这台设备没连上云端接口（检查网络或更新页面）'); return; }
   var f = fidNow();
-  if (!f) return;
+  if (!f){ syncNote('还没设档案号：去个人中心填回档号，才能同步到家长端'); return; }
   /* v108.5：同一时刻只允许一条同步在飞。
      以前每 2 秒发一条，云端一慢就堆到 5、6 条，浏览器同源连接被占满，
      家长端/管理端再请求就排队，看起来像“只能一个人用”。 */
@@ -11116,6 +11147,11 @@ function syncPush(force){
 try{
   window.addEventListener('online', function(){ syncPush(true); });
   window.addEventListener('offline', function(){ syncNote('离线中：记录照常存本机'); });
+  /* v113.3：老 iOS / 平板切后台会把页面标成 hidden，回来后原来的定时器不发请求，
+     看起来就是“一直同步不上去”。回到前台、重新显示、获得焦点都强制补传一次。 */
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) syncPush(true); });
+  window.addEventListener('pageshow', function(){ syncPush(true); });
+  window.addEventListener('focus', function(){ syncPush(true); });
   setInterval(function(){ if (S && S.pend) syncPush(true); }, 60000);
 }catch(e){}
 
