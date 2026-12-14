@@ -4910,8 +4910,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v113.8';
-var APP_BUILD='202612141245';
+var APP_VER='v113.9';
+var APP_BUILD='202612141255';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -4979,6 +4979,8 @@ function loadS(){
       if (qf && fidOk(qf)) S.fid = qf;
     }
   }catch(eMF){}
+  /* v113.9：管理账号名 cby6637… 被误写进孩子档案，启动时纠正回芽芽 */
+  try{ if(S.fid==='cya-20210605' && S.child && /^cby6637/i.test(String(S.child.name||'').trim())) S.child.name='芽芽'; }catch(eNM){}
   /* v32.1：默认密码改成 888888。老存档里还停在老默认值的，一并迁过来；
      家长自己改过的密码一个字都不动。 */
   if (S.set.pin === ('cby' + '888888')) S.set.pin = '888888';
