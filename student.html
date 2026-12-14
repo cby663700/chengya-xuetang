@@ -4913,8 +4913,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v115.4';
-var APP_BUILD='202612142250';
+var APP_VER='v115.5';
+var APP_BUILD='202612142259';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -22300,8 +22300,8 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
  #hp2 .qcard{padding-bottom:8px !important}
  #hp2 .qHero .qi{height:190px !important}
  #hp2 .q2 .qi{height:190px !important}
- #hp2 .q3 .qi,#hp2 .q4 .qi{height:142px !important}
- #hp2 .q5 .qi{height:60px !important;min-height:60px !important;padding:8px 14px !important}
+ #hp2 .q3 .qi,#hp2 .q4 .qi{height:134px !important}
+ #hp2 .q5 .qi{height:54px !important;min-height:54px !important;padding:6px 14px !important}
  #hp2 .qHero .qTx{margin-top:2px !important}
  #hp2 .qHero .qTx b{font-size:22px !important}
  #hp2 .qHero .qTx span{font-size:12px !important}
@@ -22311,8 +22311,21 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
  #hp2 .qFoot{padding-top:4px !important}
  #hp2 .q3 .qFoot,#hp2 .q4 .qFoot{display:none !important}
  #hp2 .toolsHead{margin:10px 2px 6px !important}
- #hp2 .tile .ti{min-height:48px !important;padding:6px 8px !important}
- #hp2 .tIco{width:28px !important;height:28px !important}
+ #hp2 .tile .ti{min-height:46px !important;padding:5px 8px !important}
+ #hp2 .tIco{width:26px !important;height:26px !important}
+}
+/* v115.5：横屏底栏改为靠右显示，整体放大到 1.5 倍；同时把底部空槽加高到 64px，放大后仍不压内容 */
+@media (orientation:landscape) and (min-width:700px){
+ .hpBar{left:auto;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  -webkit-transform:none !important;transform:none !important;padding:4px 7px;gap:6px;max-width:calc(100vw - 24px)}
+ .hpArrow{width:39px;height:39px;line-height:33px;font-size:27px}
+ .hpTab{height:39px;padding:0 12px;font-size:15px;gap:6px}
+ .hpTab i{width:7px;height:7px}
+ .hpMini{width:39px;height:39px}
+ .hpMini svg{width:20px;height:20px}
+ .hpSep{height:24px;margin:0 3px}
+ .hpHint{display:none}
+ .v36h .hpage{height:calc(100% - 64px) !important}
 }
 </style>
 <script>
