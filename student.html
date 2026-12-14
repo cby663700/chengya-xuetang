@@ -4913,7 +4913,7 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v114.8';
+var APP_VER='v114.9';
 var APP_BUILD='202612142019';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
@@ -7296,7 +7296,9 @@ function qimgSrc(v){
   /* v114.3：题库图片全部内嵌成 data:，不再依赖任何图床/CDN，离线也能显示 */
   try{
     var relKey = String(rel).replace(/^\.?\//, '').split('?')[0];
+    try{ window.CY_QIMG_LAST = relKey; }catch(eL){}
     var d = window.CY_QIMG_DATA && (window.CY_QIMG_DATA[relKey] || window.CY_QIMG_DATA[rel]);
+    try{ window.CY_QIMG_HIT = d ? 1 : 0; }catch(eH){}
     if (d) return d;
   }catch(e){}
   return rel;
