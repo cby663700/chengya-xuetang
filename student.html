@@ -4913,8 +4913,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v115.3';
-var APP_BUILD='202612142124';
+var APP_VER='v115.4';
+var APP_BUILD='202612142250';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -22119,6 +22119,9 @@ html.night .v36h .q4 .qi{background:linear-gradient(145deg,#282342,#1e1a33);box-
 html.night .v36h .q5 .qi{background:linear-gradient(145deg,#16283c,#122131)}
 html.night .v36h .q2 .qTx b,.v36h .q3 .qTx b,.v36h .q4 .qTx b,.v36h .q5 .qTx b{color:#eef4ff}
 html.night .v36h .q2 .qTx span,.v36h .q3 .qTx span,.v36h .q4 .qTx span,.v36h .q5 .qTx span{color:#9fb2c9}
+/* v115.4：夜间卡面标题/副标题补 important，避免被浅色主题的深色字压成看不清 */
+html.night .v36h .q2 .qTx b,html.night .v36h .q3 .qTx b,html.night .v36h .q4 .qTx b,html.night .v36h .q5 .qTx b{color:#eef4ff !important}
+html.night .v36h .q2 .qTx span,html.night .v36h .q3 .qTx span,html.night .v36h .q4 .qTx span,html.night .v36h .q5 .qTx span{color:#9fb2c9 !important}
 html.night .v36h .tile .ti{background:#162131;border-color:rgba(255,255,255,.08);box-shadow:none}
 html.night .v36h .ttx b{color:#e8f0fc}
 html.night .v36h .ttx span{color:#8fa2ba}
@@ -22183,14 +22186,18 @@ body:not(.hpHome) .hpBar{display:none !important}
 /* v115.3：离开首页立刻收栏，家长控制/能力评估/报告页不再被悬浮栏压住 */
 #home:not(.on) .hpBar{display:none !important}
 @media (min-width:700px){
- .hpBar{bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:3px 5px;gap:4px;opacity:.96}
+ .hpBar{bottom:calc(7px + env(safe-area-inset-bottom,0px));padding:3px 5px;gap:4px;opacity:.96}
  .hpArrow{width:26px;height:26px;line-height:22px;font-size:18px}
  .hpTab{height:26px;padding:0 8px;font-size:10px;gap:4px}
  .hpTab i{width:4px;height:4px}
  .hpMini{width:26px;height:26px}
  .hpMini svg{width:13px;height:13px}
  .hpHint{display:none}
- .v36h .hpage{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ /* v115.4：给底部切换栏留出独立 46px 空槽，页面只在这条槽上方滚动，栏不再盖住任何内容 */
+ .v36h .hpage{height:calc(100% - 46px) !important;box-sizing:border-box;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important}
+ /* v115.4：修正标签被通用 span 规则拉成整条横幅，压住卡片标题 */
+ .v36h .qTag{display:inline-flex !important;width:auto !important;flex:0 0 auto !important;align-self:center}
+ .v36h .qGo,.v36h .qPill{display:inline-flex !important;width:auto !important;align-items:center}
 }
 @media (max-width:560px){
  .v36h .hpage{padding:10px 10px 68px}
@@ -22287,6 +22294,26 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 /* 大屏两页内容已压缩到一屏，锁住页内竖滑，保证左右手势一定交给外层；小屏仍允许页内竖滑 */
 @media (min-width:721px) and (min-height:740px){#home .hpage{overflow-y:hidden !important}}
 .v36h.wrap{gap:0 !important;-webkit-column-gap:0 !important;column-gap:0 !important}
+/* v115.4：横屏矮屏（浏览器工具栏占高、老 iPad 横屏）压紧第二页，整页落在底栏空槽上方 */
+@media (min-width:700px) and (max-height:720px){
+ #hp1,#hp2{padding-bottom:10px !important}
+ #hp2 .qcard{padding-bottom:8px !important}
+ #hp2 .qHero .qi{height:190px !important}
+ #hp2 .q2 .qi{height:190px !important}
+ #hp2 .q3 .qi,#hp2 .q4 .qi{height:142px !important}
+ #hp2 .q5 .qi{height:60px !important;min-height:60px !important;padding:8px 14px !important}
+ #hp2 .qHero .qTx{margin-top:2px !important}
+ #hp2 .qHero .qTx b{font-size:22px !important}
+ #hp2 .qHero .qTx span{font-size:12px !important}
+ #hp2 .qcard .qTx b{font-size:17px !important}
+ #hp2 .qcard .qTx span{font-size:10px !important}
+ #hp2 .q2 .qTx,#hp2 .q3 .qTx,#hp2 .q4 .qTx{margin-top:6px !important}
+ #hp2 .qFoot{padding-top:4px !important}
+ #hp2 .q3 .qFoot,#hp2 .q4 .qFoot{display:none !important}
+ #hp2 .toolsHead{margin:10px 2px 6px !important}
+ #hp2 .tile .ti{min-height:48px !important;padding:6px 8px !important}
+ #hp2 .tIco{width:28px !important;height:28px !important}
+}
 </style>
 <script>
 /* v113.5：首页专属双色图标，替换原来的 1.9px 细线图标 */
