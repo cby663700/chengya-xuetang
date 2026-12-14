@@ -119,7 +119,145 @@ tr:hover td{background:#f9fdfa}
 .ntReply b{display:block;font-size:11px;color:var(--green2);margin-bottom:2px}
 .ntReply .none{color:#a0aea7}
 .ntOps{display:flex;gap:5px;flex-wrap:wrap}
-</style>
+/* ===== v113.7 管理端视觉重做：深绿运营控制台 + 统一图标 + 卡片化数据区 ===== */
+:root{--cyGreen:#0e8a63;--cyDeep:#0a3e2e;--cyInk2:#16251f;--cySub2:#6a7d74;--cyLine2:#e0e9e4;--cyAmber2:#ff9b3d}
+html{color-scheme:light}
+body{background:
+  radial-gradient(900px 480px at 12% -10%,rgba(21,154,112,.18),transparent 62%),
+  radial-gradient(720px 460px at 100% 0%,rgba(255,163,77,.10),transparent 60%),
+  linear-gradient(180deg,#f4f8f5 0%,#eff5f1 100%);
+  background-attachment:fixed;color:var(--cyInk2)}
+a{color:var(--cyGreen)}
+.top{padding:14px 28px!important;background:
+  radial-gradient(700px 200px at 18% 0%,rgba(54,208,163,.18),transparent 70%),
+  linear-gradient(115deg,#071b13 0%,#0b3a2a 52%,#0b5741 100%)!important;
+ box-shadow:0 16px 38px -20px rgba(5,35,25,.75),inset 0 1px 0 rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.08)}
+.top .brand{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:11px;font-size:18px;letter-spacing:.2px}
+.top .topMark{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:-webkit-flex;display:flex;
+ -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:19px;font-weight:900;
+ background:linear-gradient(145deg,#ffbf72,#ff7f3f);color:#fff;box-shadow:0 10px 22px -10px rgba(255,126,58,.75),inset 0 1px 0 rgba(255,255,255,.5)}
+.top .brandTx{display:block;line-height:1.1}
+.top .brandTx b{display:block;font-size:18px;font-weight:900;letter-spacing:.2px}
+.top .brandTx em{display:block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:1.6px;color:rgba(206,240,226,.58);margin-top:5px}
+.top .badge{font-size:11px;background:rgba(108,246,200,.12);border:1px solid rgba(108,246,200,.28);color:#b7ffe3;padding:5px 9px;border-radius:99px;font-weight:800;letter-spacing:.4px}
+.top button{position:relative;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:12px;
+ padding:9px 14px!important;font-size:12.5px;font-weight:800;display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center;gap:5px;
+ -webkit-transition:-webkit-transform .18s ease,background .2s;transition:transform .18s ease,background .2s}
+.top button:hover{background:rgba(255,255,255,.18);-webkit-transform:translateY(-1px);transform:translateY(-1px)}
+.top button:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.top button .cyBIc{width:15px;height:15px;display:-webkit-inline-flex;display:inline-flex}
+.top button .cyBIc svg{width:100%;height:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 90px!important}
+.tabs{position:-webkit-sticky;position:sticky;top:76px;z-index:18;display:-webkit-flex;display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;
+ margin:0 0 18px!important;padding:6px!important;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+ border:1px solid rgba(20,45,33,.08);border-radius:16px;box-shadow:0 14px 34px -24px rgba(15,48,35,.45)}
+.tabs::-webkit-scrollbar{display:none;height:0}
+.tabBtn{flex:0 0 auto;display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center;gap:6px;
+ border:0!important;background:transparent!important;color:#50665c!important;border-radius:11px;padding:10px 13px!important;
+ font-size:13px!important;font-weight:800!important;white-space:nowrap;-webkit-transition:background .2s,color .2s,transform .15s;transition:background .2s,color .2s,transform .15s}
+.tabBtn .cyTabIc{width:17px;height:17px;display:-webkit-inline-flex;display:inline-flex;color:#71877c}
+.tabBtn.on{background:linear-gradient(135deg,#0b7454,#12ad81)!important;color:#fff!important;
+ box-shadow:0 10px 22px -12px rgba(11,116,84,.8)}
+.tabBtn.on .cyTabIc{color:#fff}
+.tabBtn:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.kpi{position:relative;overflow:hidden;border:1px solid rgba(20,45,33,.07)!important;border-radius:18px!important;padding:16px 16px!important;
+ box-shadow:0 14px 32px -26px rgba(12,45,32,.45)!important;-webkit-transition:-webkit-transform .2s,box-shadow .2s;transition:transform .2s,box-shadow .2s}
+.kpi:nth-child(1){background:linear-gradient(145deg,#e9faf3,#fff)}
+.kpi:nth-child(2){background:linear-gradient(145deg,#edf3ff,#fff)}
+.kpi:nth-child(3){background:linear-gradient(145deg,#fff5e6,#fff)}
+.kpi:nth-child(4){background:linear-gradient(145deg,#f3efff,#fff)}
+.kpi:hover{-webkit-transform:translateY(-2px);transform:translateY(-2px);box-shadow:0 20px 40px -26px rgba(12,45,32,.55)!important}
+.kpi b{font-size:30px!important;color:#13251d;letter-spacing:.2px}
+.kpi span{font-size:11.5px!important;font-weight:700;color:#6a7d74!important}
+.kpi .cyKpiIc{position:absolute;right:13px;top:13px;width:38px;height:38px;border-radius:12px;
+ display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;color:#0b8a63;background:rgba(11,138,99,.10)}
+.kpi .cyKpiIc svg{width:19px;height:19px}
+.kpi:nth-child(2) .cyKpiIc{color:#3d66e8;background:rgba(61,102,232,.10)}
+.kpi:nth-child(3) .cyKpiIc{color:#d77b16;background:rgba(255,155,61,.13)}
+.kpi:nth-child(4) .cyKpiIc{color:#7957df;background:rgba(121,87,223,.10)}
+.bar{background:rgba(255,255,255,.94)!important;border:1px solid rgba(20,45,33,.08)!important;border-radius:16px!important;padding:12px!important;
+ box-shadow:0 12px 30px -24px rgba(12,45,32,.4)!important;gap:9px!important;margin-bottom:16px!important}
+.bar input,.bar select{border:1px solid #dce9e1!important;background:#f7fbf8!important;border-radius:11px!important;padding:10px 12px!important;
+ font-size:13px!important;color:#1b2f26!important;-webkit-transition:border-color .2s,box-shadow .2s;transition:border-color .2s,box-shadow .2s}
+.bar input:focus,.bar select:focus{border-color:#8fc9b3!important;box-shadow:0 0 0 3px rgba(14,138,99,.10)!important;background:#fff!important}
+.bar button{border-radius:11px!important;background:linear-gradient(135deg,#0c7555,#12a97e)!important;
+ box-shadow:0 10px 20px -12px rgba(11,116,84,.8);padding:10px 15px!important;font-size:12.5px!important;font-weight:800!important}
+.bar button:hover{-webkit-transform:translateY(-1px);transform:translateY(-1px)}
+.bar button.ghost{background:#eff7f2!important;color:#0d664b!important;border:1px solid #d3e8dd!important;box-shadow:none}
+.bar .note{font-size:11px!important;color:#7b8f85!important}
+.tableWrap{border:1px solid rgba(20,45,33,.08)!important;border-radius:18px!important;background:#fff!important;
+ box-shadow:0 18px 40px -30px rgba(12,45,32,.45)!important}
+table th{background:#f5faf7!important;color:#62796d!important;font-size:11px!important;letter-spacing:.5px;padding:13px 11px!important;border-bottom:1px solid #e7f0ea!important}
+table td{padding:14px 11px!important;font-size:13px!important;border-bottom:1px solid #eef5f1!important;color:#263b31}
+tr:hover td{background:#f4fbf7!important}
+.name{font-size:14px!important;color:#12251d}
+.small{font-size:10.5px!important;color:#82958b!important}
+.pill{padding:4px 9px!important;font-size:10.5px!important;background:#e7f8f0!important;color:#0b7a58!important;border:1px solid rgba(11,122,88,.10)}
+.pill.warn{background:#fff3df!important;color:#9a6100!important;border-color:rgba(176,110,0,.12)}
+.pill.red{background:#fdecef!important;color:#a52032!important;border-color:rgba(165,32,50,.10)}
+.btn{border-radius:9px!important;padding:7px 11px!important;font-size:11.5px!important;font-weight:800}
+.btn.primary{background:linear-gradient(135deg,#0c7555,#12a97e)!important;color:#fff!important;box-shadow:0 8px 16px -10px rgba(11,116,84,.8)}
+.btn.gray{background:#eff6f2!important;color:#0d664b!important}
+.btn.red{background:#fcecef!important;color:#a52032!important}
+.noticeForm,.aiBox,.libForm{border-radius:18px!important;border:1px solid rgba(20,45,33,.08)!important;background:#fff!important;
+ box-shadow:0 16px 36px -28px rgba(12,45,32,.45)!important;padding:15px!important}
+#ntBody,.aiBox textarea,.libForm textarea{border:1px solid #dce9e1!important;background:#f7fbf8!important;border-radius:12px!important;padding:11px 13px!important}
+#ntBody:focus,.aiBox textarea:focus{border-color:#8fc9b3!important;background:#fff!important;box-shadow:0 0 0 3px rgba(14,138,99,.1)}
+.noticeOpts{color:#35594a!important}
+.libSub button{border-radius:10px!important;border-color:#dce9e1!important;padding:8px 12px!important}
+.libSub button.on{background:linear-gradient(135deg,#0b7454,#12ad81)!important;border-color:transparent!important;color:#fff!important}
+.libFilter{border-radius:14px!important;background:#f6fbf8!important;border-color:#e1eee7!important}
+.libForm{background:#f8fcfa!important}
+.aiRow{background:#f6fbf8!important;border:1px solid #e4f0e9!important;border-radius:12px!important}
+.panel{border-radius:22px!important;box-shadow:0 30px 90px rgba(6,30,21,.38)!important}
+.panel .ph{background:#fff;padding:18px 20px!important}
+.panel .ph h3{font-size:18px!important;font-weight:900}
+.x{border-radius:11px!important;background:#eef5f1!important;color:#31594a!important}
+.field input,.field select{border-radius:11px!important;border-color:#dce9e1!important;background:#fbfdfc}
+.detailKv div{background:#f6fbf8!important;border-color:#e4f0e9!important;border-radius:11px!important}
+.chip{background:#f2f9f5!important;border-color:#e0eee6!important;color:#2b5b46!important;border-radius:9px!important}
+.empty{color:#7b8f85!important}
+.login{background:
+  radial-gradient(700px 500px at 18% 0%,rgba(53,204,159,.22),transparent 65%),
+  radial-gradient(600px 420px at 100% 100%,rgba(255,150,63,.12),transparent 62%),
+  linear-gradient(135deg,#04170f,#0a3d2b 55%,#0b5741)!important}
+.loginBox{position:relative;background:linear-gradient(180deg,#ffffff,#f7fbf9)!important;border-radius:26px!important;padding:32px 28px!important;
+ border:1px solid rgba(255,255,255,.7);box-shadow:0 34px 100px -20px rgba(0,20,12,.65)!important;overflow:hidden}
+.loginBox:before{content:'';position:absolute;left:0;top:0;right:0;height:5px;background:linear-gradient(90deg,#ffb15e,#ff7b3c 40%,#16c7a8)}
+.loginLogo{width:56px;height:56px;border-radius:17px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+ margin-bottom:16px;font-size:26px;font-weight:900;color:#fff;background:linear-gradient(145deg,#ffbe70,#ff7d3d);
+ box-shadow:0 14px 30px -12px rgba(255,125,61,.7),inset 0 1px 0 rgba(255,255,255,.5)}
+.loginBox h1{font-size:23px!important;font-weight:900!important;color:#11261d!important;margin:0 0 6px!important}
+.loginBox p{color:#61776b!important}
+.loginBox input{border-color:#dce9e1!important;border-radius:13px!important;background:#f8fbf9!important;margin-bottom:9px;font-size:14px!important}
+.loginBox input:focus{border-color:#7cc5a9!important;box-shadow:0 0 0 3px rgba(14,138,99,.10);background:#fff}
+.loginBox button{width:100%;border:0;background:linear-gradient(135deg,#0b7454,#14b387)!important;border-radius:13px!important;
+ padding:14px!important;font-weight:900!important;font-size:15px!important;margin-top:10px;cursor:pointer;color:#fff!important;
+ box-shadow:0 16px 34px -16px rgba(10,116,84,.8);-webkit-transition:-webkit-transform .18s;transition:transform .18s}
+.loginBox button:hover{-webkit-transform:translateY(-1px);transform:translateY(-1px)}
+.loginBox .err{color:#b42335!important;font-size:12px!important;font-weight:800;min-height:18px;margin-top:10px}
+@-webkit-keyframes cyAdminUp{from{opacity:0;-webkit-transform:translateY(12px)}to{opacity:1;-webkit-transform:none}}
+@keyframes cyAdminUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cards,.bar,.tableWrap,.noticeForm,.aiBox{animation:cyAdminUp .42s cubic-bezier(.22,.9,.3,1) both}
+.cards{animation-delay:.04s}.bar{animation-delay:.09s}.tableWrap{animation-delay:.14s}
+.kpi .cyKpiIc{animation:cyAdminPop .42s cubic-bezier(.34,1.4,.64,1) both}
+@-webkit-keyframes cyAdminPop{from{-webkit-transform:scale(.92)}to{-webkit-transform:scale(1)}}
+@keyframes cyAdminPop{from{transform:scale(.92)}to{transform:scale(1)}}
+@media(max-width:900px){
+ .top{padding:11px 16px!important}
+ .wrap{padding:14px 12px 70px!important}
+ .tabs{top:68px;border-radius:13px;margin-bottom:14px!important}
+ .cards{grid-template-columns:1fr 1fr}
+ .kpi b{font-size:26px!important}
+ .top .brandTx em{display:none}
+}
+@media(max-width:520px){
+ .tabBtn{padding:9px 10px!important;font-size:12px!important}
+ .top .topMark{width:34px;height:34px;flex-basis:34px;font-size:17px}
+ .top .brandTx b{font-size:16px}
+ .wrap{padding:12px 10px 60px!important}
+}</style>
 </head>
 <body>
 <div class="top">
@@ -1361,5 +1499,51 @@ $('aiGo').onclick = aiGo;
 $('aiStatusBtn').onclick = checkAiStatus;
 if (KEY && USER){ $('userIn').value = USER; $('keyIn').value = KEY; enter(); }
 </script>
-</body>
+<style>
+.cyTabIc svg,.cyKpiIc svg,.cyBIc svg{width:100%;height:100%;display:block}
+</style>
+<script>
+/* v113.7：管理端统一图标层，只加装饰，不触碰登录、接口和业务逻辑。 */
+(function(){
+  var P={
+    users:'<circle cx="9" cy="8" r="3.2"/><path d="M3.2 19c.6-3.6 3-5.4 5.8-5.4s5.2 1.8 5.8 5.4"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.6 14.2c2 .5 3.2 2.2 3.6 4.8"/>',
+    bell:'<path d="M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z"/><path d="M10 20h4"/>',
+    message:'<path d="M4 4h16v12H9l-5 4z"/><path d="M8 8h8M8 12h5"/>',
+    gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-1.5-4-6-4-6-1.5S9 9 12 9c1.5-4 6-4 6-1.5S15 9 12 9z"/>',
+    trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 13v5M8 21h8"/>',
+    layers:'<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M4.5 12L12 16l7.5-4M4.5 16.5L12 21l7.5-4.5"/>',
+    spark:'<path d="M12 2.8l1.9 5.3 5.3 1.9-5.3 1.9L12 16.3l-1.9-5.3L4.8 9.9l5.3-1.9z"/><path d="M18.4 15.8l.8 2.2 2.2.8-2.2.8-.8 2.2-2.2-.8z"/>',
+    pulse:'<path d="M3 12h4l2.2-6 4 12 2.3-6H21"/>',
+    shield:'<path d="M12 3l8 3v6c0 4.8-3.2 8-8 9-4.8-1-8-4.2-8-9V6z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/>',
+    stack:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>',
+    flame:'<path d="M12 21c4 0 7-2.7 7-6.5 0-4.6-4.3-6.2-5.2-11.5-2.3 2-4 4.4-4 7.1 0 2.2 1.1 3.6 2.6 4.3-1-2.3-.6-4 .9-5.4.8 2.2 2.3 3.6 2.4 5.9C16.6 19 14.8 21 12 21z"/>',
+    book:'<path d="M4 5.5A2 2 0 0 1 6 4h14v16H6a2 2 0 0 1-2-2z"/><path d="M8 8h8M8 12h6"/>'
+  };
+  function ic(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[k]||P.book)+'</svg>';}
+  var brand=document.querySelector('.top .brand');
+  if(brand && !brand.querySelector('.topMark')){
+    var txt=(brand.textContent||'').trim();
+    brand.innerHTML='<i class="topMark">橙</i><span class="brandTx"><b>'+txt+'</b><em>运营控制台 · 档案与内容中台</em></span>';
+  }
+  var rb=document.getElementById('refreshBtn'); if(rb) rb.insertAdjacentHTML('afterbegin','<i class="cyBIc">'+ic('pulse')+'</i>');
+  var lb=document.getElementById('lockBtn'); if(lb) lb.insertAdjacentHTML('afterbegin','<i class="cyBIc">'+ic('shield')+'</i>');
+  var tm={p:'users',n:'bell',f:'message',r:'gift',k:'trophy',l:'layers',a:'spark'};
+  var tabs=document.querySelectorAll('.tabBtn');
+  for(var i=0;i<tabs.length;i++){
+    if(tabs[i].querySelector('.cyTabIc')) continue;
+    var k=tm[tabs[i].getAttribute('data-tab')]||'book';
+    tabs[i].insertAdjacentHTML('afterbegin','<i class="cyTabIc">'+ic(k)+'</i>');
+  }
+  var kk=['users','pulse','stack','flame'];
+  var kpis=document.querySelectorAll('.cards .kpi');
+  for(var j=0;j<kpis.length&&j<4;j++){
+    if(kpis[j].querySelector('.cyKpiIc')) continue;
+    kpis[j].insertAdjacentHTML('afterbegin','<i class="cyKpiIc">'+ic(kk[j])+'</i>');
+  }
+  var box=document.querySelector('.loginBox');
+  if(box && box.querySelector('h1') && !box.querySelector('.loginLogo')){
+    box.querySelector('h1').insertAdjacentHTML('beforebegin','<div class="loginLogo">橙</div>');
+  }
+})();
+</script></body>
 </html>

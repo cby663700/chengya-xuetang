@@ -3,7 +3,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-116-v2430';
+var VER = 'cy-116-v2431';
 var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
@@ -301,3 +301,4 @@ self.addEventListener('message', function (e) {
   if (d.t === 'skipWaiting') { try { self.skipWaiting(); } catch (x) { } }
   if (d.t === 'vid' || d.t === 'pause') { PAUSE_CLIPS = d.v ? 1 : 0; }
 });
+
