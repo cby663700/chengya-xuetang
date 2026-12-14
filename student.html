@@ -720,6 +720,16 @@ html.night .gunlock{background:#10312a;color:#8fe3bb}
 .row select,.row input{border:1px solid rgba(22,35,59,.14);border-radius:12px;padding:9px 12px;
  min-height:42px;font-size:16px;font-family:inherit;color:#16233b;background:#f7f9fd;max-width:180px}
 .row input{width:160px}
+.citypick{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;
+ -webkit-justify-content:flex-end;justify-content:flex-end;gap:6px;max-width:520px}
+.citypick select{max-width:132px;min-width:94px;padding:8px 6px;font-size:15px}
+.citypick #prefSel{max-width:180px;min-width:118px}
+.citypick .locbtn{white-space:nowrap;font-size:12.5px;padding:8px 10px;min-height:40px}
+@media(max-width:620px){
+ .row.cityrow{display:block!important}
+ .citypick{-webkit-justify-content:flex-start;justify-content:flex-start;margin-top:10px;max-width:none}
+ .citypick select{-webkit-flex:1 1 28%;flex:1 1 28%;max-width:none}
+}
 .sec-t{font-size:14px;font-weight:800;color:#7b8aa3;letter-spacing:1px;margin:22px 4px 10px}
 .warn{background:#fff6e5;border:1px solid #ffe0a8;color:#8a5a00;border-radius:16px;
  padding:14px 16px;font-size:14px;line-height:1.6;margin-bottom:16px}
@@ -4144,9 +4154,15 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
     <div class="card">
       <div class="row"><div><div class="k">孩子的小名</div><div class="d">显示在首页和鼓励语里</div></div>
         <input id="nameIn" type="text" maxlength="8"/></div>
-      <div class="row" style="border-top:1px dashed rgba(22,35,59,.10)"><div><div class="k">所在地区</div>
-        <div class="d">同城榜按这里分组，如“文山”</div></div>
-        <input id="cityIn" type="text" maxlength="12" placeholder="文山"/></div>
+      <div class="row cityrow" style="border-top:1px dashed rgba(22,35,59,.10)"><div><div class="k">所在地区</div>
+        <div class="d" id="cityHint">省 / 地州 / 县市，自动定位或手动选择</div></div>
+        <div class="citypick">
+          <select id="provSel" aria-label="省份"></select>
+          <select id="prefSel" aria-label="地州"></select>
+          <select id="countySel" aria-label="县市"></select>
+          <button class="iconbtn locbtn" id="cityLocate" type="button">自动定位</button>
+        </div>
+      </div>
       <div class="row" style="border-top:1px dashed rgba(22,35,59,.10)"><div><div class="k">档案号</div>
         <div class="d" id="fidShow">还没设置 · 换设备就靠它认档案</div></div>
         <button class="iconbtn" id="fidEdit" style="white-space:nowrap" onclick="try{fidAsk('edit')}catch(e){}">设置/更换</button></div>
@@ -4859,8 +4875,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v113.1';
-var APP_BUILD='202612140730';
+var APP_VER='v113.2';
+var APP_BUILD='202612140833';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -9691,7 +9707,7 @@ function bind(){
   el('tileProfile').onclick = function(){
     fidRow();
     el('nameIn').value = S.child.name || '';
-    if (el('cityIn')) el('cityIn').value = S.child.city || '';
+    geoBoot();
     renderProfileStats(); show('profile'); scrollTop('profile');
   };
   if (el('tileRank')) el('tileRank').onclick = function(){ rkOpen(); };
@@ -9963,13 +9979,10 @@ function bind(){
   };
 
   el('profBack').onclick = toHome;
-  if (el('cityIn')) el('cityIn').onchange = function(){
-    var v = (this.value || '').replace(/\s/g, '');
-    S.child.city = v || '文山';
-    this.value = S.child.city;
-    saveS(); fidReg();
-    RK.at = 0;
-  };
+  if (el('provSel')) el('provSel').onchange = geoOnProv;
+  if (el('prefSel')) el('prefSel').onchange = geoOnPref;
+  if (el('countySel')) el('countySel').onchange = geoOnCounty;
+  if (el('cityLocate')) el('cityLocate').onclick = function(){ geoLocate(false); };
   el('nameIn').onchange = function(){
     var v = (this.value || '').replace(/\s/g, '');
     if (v) S.child.name = v;
@@ -10118,6 +10131,298 @@ function renderProfileStats(){
     '<div class="row"><div class="k">连续天数</div><div class="k">' + streak() + ' 天</div></div>' +
     '<div class="row"><div class="k">错题本</div><div class="k">' + wrongCount() + ' 题</div></div>' +
     '<div class="row"><div class="k">题库总数</div><div class="k">' + Q.length + ' 道</div></div>';
+}
+
+/* ================= v113.2 省 / 地州 / 县市 + 自动定位 ================= */
+var GEO = null, GEO_READY = 0, GEO_LOADING = 0, GEO_BUSY = 0;
+var GEO_MUNI = {'北京市':1, '上海市':1, '天津市':1, '重庆市':1};
+
+function geoFallback(){
+  return {
+    '86': {
+      '110000':'北京市','120000':'天津市','130000':'河北省','140000':'山西省',
+      '150000':'内蒙古自治区','210000':'辽宁省','220000':'吉林省','230000':'黑龙江省',
+      '310000':'上海市','320000':'江苏省','330000':'浙江省','340000':'安徽省',
+      '350000':'福建省','360000':'江西省','370000':'山东省','410000':'河南省',
+      '420000':'湖北省','430000':'湖南省','440000':'广东省','450000':'广西壮族自治区',
+      '460000':'海南省','500000':'重庆市','510000':'四川省','520000':'贵州省',
+      '530000':'云南省','540000':'西藏自治区','610000':'陕西省','620000':'甘肃省',
+      '630000':'青海省','640000':'宁夏回族自治区','650000':'新疆维吾尔自治区',
+      '710000':'台湾省','810000':'香港特别行政区','820000':'澳门特别行政区'
+    },
+    '530000': {'532600':'文山壮族苗族自治州'},
+    '532600': {'532601':'文山市'}
+  };
+}
+function geoNorm(s){
+  return String(s == null ? '' : s).replace(/\s+/g,'')
+    .replace(/[省市区县州盟旗]/g,'').replace(/族/g,'');
+}
+function geoShort(s){
+  var n = String(s == null ? '' : s).replace(/\s+/g,'');
+  if (!n || n === '市辖区' || n === '省直辖县级行政区划' || n === '自治区直辖县级行政区划') return '';
+  n = n.replace(/(特别行政区|自治区|自治州|地区|盟|省|市|县|区|旗)$/,'');
+  n = n.replace(/(?:[\u4e00-\u9fa5]{1,3}族)+$/,'');
+  return n;
+}
+function geoKeys(o){ var a = [], k; for (k in o){ if (Object.prototype.hasOwnProperty.call(o,k)) a.push(k); } return a; }
+function geoFirst(o){ var a = geoKeys(o || {}); return a.length ? a[0] : ''; }
+function geoKeyFor(o, name){
+  if (!o || !name) return '';
+  var n0 = geoNorm(name), k, nn;
+  if (!n0) return '';
+  for (k in o){ if (Object.prototype.hasOwnProperty.call(o,k) && geoNorm(o[k]) === n0) return k; }
+  for (k in o){
+    if (!Object.prototype.hasOwnProperty.call(o,k)) continue;
+    nn = geoNorm(o[k]);
+    if (nn && (nn.indexOf(n0) >= 0 || n0.indexOf(nn) >= 0)) return k;
+  }
+  return '';
+}
+function geoFill(sel, obj, ph, selected){
+  if (!sel) return;
+  var h = '<option value="">' + ph + '</option>', k, hit = geoKeyFor(obj, selected);
+  for (k in obj){
+    if (!Object.prototype.hasOwnProperty.call(obj,k)) continue;
+    var n = obj[k], on = (hit === k) ? ' selected' : '';
+    h += '<option value="' + k + '"' + on + '>' + n + '</option>';
+  }
+  sel.innerHTML = h;
+  if (hit) sel.value = hit;
+}
+function geoFindPrefByName(name){
+  if (!GEO || !name) return null;
+  var provs = geoKeys(GEO['86'] || {}), pk, rk;
+  for (var i = 0; i < provs.length; i++){
+    pk = provs[i];
+    rk = geoKeyFor(GEO[pk] || {}, name);
+    if (rk) return {prov: GEO['86'][pk] || '', pref: GEO[pk][rk] || ''};
+  }
+  return null;
+}
+function geoFindCountyAny(pk, county){
+  if (!county || !GEO || !GEO[pk]) return null;
+  var rk, ck;
+  for (rk in GEO[pk]){
+    if (!Object.prototype.hasOwnProperty.call(GEO[pk],rk)) continue;
+    ck = geoKeyFor(GEO[rk] || {}, county);
+    if (ck) return {pref: GEO[pk][rk] || '', county: GEO[rk][ck] || ''};
+  }
+  return null;
+}
+function geoCityFrom(prov, pref, county){
+  var p = geoShort(pref), c = geoShort(county), pr = geoShort(prov);
+  if (pr && GEO_MUNI[prov]) return pr;
+  if (p) return p;
+  return c || pr;
+}
+function geoHint(extra){
+  var h = el('cityHint');
+  if (!h) return;
+  var parts = [], p = S.child && S.child.prov, r = S.child && S.child.pref, c = S.child && S.child.county;
+  if (p) parts.push(p); if (r) parts.push(r); if (c) parts.push(c);
+  var txt = parts.length ? parts.join(' · ') : '请选择省 / 地州 / 县市';
+  if (S.child && S.child.city) txt += ' ｜ 同城榜：' + S.child.city;
+  if (extra) txt += ' ｜ ' + extra;
+  h.textContent = txt;
+}
+function geoHydrate(){
+  if (!GEO || !S.child || S.child.prov || !S.child.city) return;
+  var hit = geoFindPrefByName(S.child.city);
+  if (!hit) return;
+  S.child.prov = hit.prov;
+  S.child.pref = hit.pref;
+  var pk = geoKeyFor(GEO['86'] || {}, hit.prov);
+  var prefKey = pk ? geoKeyFor(GEO[pk] || {}, hit.pref) : '';
+  var ck = prefKey ? geoKeyFor(GEO[prefKey] || {}, S.child.city) : '';
+  if (ck) S.child.county = GEO[prefKey][ck] || '';
+  saveS();
+}
+function geoRender(){
+  if (!GEO) return;
+  geoHydrate();
+  geoFill(el('provSel'), GEO['86'], '省份 / 直辖市', S.child && S.child.prov);
+  geoRenderPref();
+  geoHint();
+}
+function geoRenderPref(){
+  var pk = geoKeyFor(GEO['86'] || {}, S.child && S.child.prov);
+  if (!pk){
+    geoFill(el('prefSel'), {}, '地州 / 市', '');
+    geoFill(el('countySel'), {}, '县市 / 区', '');
+    return;
+  }
+  geoFill(el('prefSel'), GEO[pk] || {}, '地州 / 市', S.child && S.child.pref);
+  var rk = geoKeyFor(GEO[pk] || {}, S.child && S.child.pref);
+  geoFill(el('countySel'), (rk && GEO[rk]) ? GEO[rk] : {}, '县市 / 区', S.child && S.child.county);
+}
+function geoOnProv(){
+  if (!GEO) return;
+  var n = GEO['86'][this.value] || '';
+  S.child.prov = n;
+  S.child.pref = '';
+  S.child.county = '';
+  S.child.city = geoShort(n) || '';
+  S.child.geoDone = 1;
+  saveS(); fidReg(); RK.at = 0;
+  geoRender();
+}
+function geoOnPref(){
+  if (!GEO) return;
+  var pk = geoKeyFor(GEO['86'] || {}, S.child.prov);
+  var n = (pk && GEO[pk][this.value]) || '';
+  S.child.pref = n;
+  S.child.county = '';
+  S.child.city = geoCityFrom(S.child.prov, n, '') || geoShort(S.child.prov) || '';
+  S.child.geoDone = 1;
+  saveS(); fidReg(); RK.at = 0;
+  geoRender();
+}
+function geoOnCounty(){
+  if (!GEO) return;
+  var pk = geoKeyFor(GEO['86'] || {}, S.child.prov);
+  var rk = geoKeyFor(GEO[pk] || {}, S.child.pref);
+  var n = (rk && GEO[rk][this.value]) || '';
+  S.child.county = n;
+  S.child.city = geoCityFrom(S.child.prov, S.child.pref, n) || geoShort(S.child.pref) || geoShort(S.child.prov) || '';
+  S.child.geoDone = 1;
+  saveS(); fidReg(); RK.at = 0;
+  geoRender();
+}
+function geoApplyLocation(prov, pref, county, src){
+  if (!GEO) return false;
+  var pk = geoKeyFor(GEO['86'] || {}, prov);
+  if (!pk) return false;
+  var prefKey = geoKeyFor(GEO[pk] || {}, pref), cKey = '';
+  if (!prefKey && county){
+    var hit = geoFindCountyAny(pk, county);
+    if (hit){ prefKey = geoKeyFor(GEO[pk] || {}, hit.pref); county = hit.county; }
+  }
+  if (!prefKey && GEO_MUNI[GEO['86'][pk]]) prefKey = geoFirst(GEO[pk]);
+  cKey = geoKeyFor((prefKey && GEO[prefKey]) ? GEO[prefKey] : {}, county);
+  var pn = GEO['86'][pk] || prov;
+  var rn = (prefKey && GEO[pk][prefKey]) || pref || '';
+  var cn = (cKey && GEO[prefKey][cKey]) || county || '';
+  S.child.prov = pn;
+  S.child.pref = rn;
+  S.child.county = cn;
+  S.child.city = geoCityFrom(pn, rn, cn) || geoShort(pn) || S.child.city || '文山';
+  S.child.geoDone = 1;
+  saveS(); fidReg(); RK.at = 0;
+  geoRender();
+  geoHint('已' + (src || '自动') + '定位');
+  return true;
+}
+function geoBusy(on, txt){
+  var b = el('cityLocate');
+  if (b){ b.disabled = !!on; b.textContent = on ? '定位中…' : '自动定位'; }
+  if (on && txt) geoHint(txt);
+}
+function geoGet(url, ok, fail){
+  var x = new XMLHttpRequest(), done = 0;
+  function end(good, data){
+    if (done) return; done = 1;
+    if (good) { try{ ok(data); }catch(e){ fail && fail(); } }
+    else if (fail) fail();
+  }
+  x.open('GET', url, true);
+  x.timeout = 8000;
+  x.onload = function(){
+    if (x.status < 200 || x.status >= 300) return end(false);
+    var j = null; try{ j = JSON.parse(x.responseText || '{}'); }catch(e){}
+    end(!!j, j);
+  };
+  x.onerror = function(){ end(false); };
+  x.ontimeout = function(){ end(false); };
+  try{ x.send(); }catch(e){ end(false); }
+}
+function geoFail(txt){
+  GEO_BUSY = 0; geoBusy(false);
+  geoHint(txt || '定位失败，请手动选择省 / 地州 / 县市');
+}
+function geoIpLocate(auto, allowIp, why){
+  if (!allowIp){ geoFail((why ? why + '，' : '') + '请手动选择，或点“自动定位”用网络定位'); return; }
+  geoHint('GPS 不可用，正在用网络定位…');
+  geoGet('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=zh-Hans', function(j){
+    if (geoApplyLocation(j.principalSubdivision || '', j.city || '', j.locality || '', '网络')){
+      GEO_BUSY = 0; geoBusy(false);
+      return;
+    }
+    geoIpInfo(auto);
+  }, function(){ geoIpInfo(auto); });
+}
+function geoIpInfo(auto){
+  geoGet('https://ipinfo.io/json', function(j){
+    var loc = String(j.loc || '').split(',');
+    if (loc.length < 2){ geoIpWho(auto); return; }
+    geoReverse(parseFloat(loc[0]), parseFloat(loc[1]), auto, true, '网络', true);
+  }, function(){ geoIpWho(auto); });
+}
+function geoIpWho(auto){
+  geoGet('https://ipwho.is/', function(j){
+    if (j.success === false || !j.latitude || !j.longitude){ geoFail(); return; }
+    geoReverse(j.latitude, j.longitude, auto, true, '网络', true);
+  }, function(){ geoFail(); });
+}
+function geoReverse(lat, lng, auto, allowIp, src, fromIp){
+  if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)){ geoFail(); return; }
+  var u = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat +
+    '&longitude=' + lng + '&localityLanguage=zh-Hans';
+  geoGet(u, function(j){
+    if (geoApplyLocation(j.principalSubdivision || '', j.city || '', j.locality || '', src)){
+      GEO_BUSY = 0; geoBusy(false);
+      return;
+    }
+    if (!fromIp) geoIpLocate(auto, allowIp, '地址解析失败');
+    else geoFail();
+  }, function(){
+    if (!fromIp) geoIpLocate(auto, allowIp, '地址解析失败');
+    else geoFail();
+  });
+}
+function geoLocate(auto, allowIp){
+  if (GEO_BUSY) return;
+  if (allowIp === undefined) allowIp = true;
+  GEO_BUSY = 1;
+  geoBusy(true, '正在定位…');
+  if (navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(function(pos){
+      geoReverse(pos.coords.latitude, pos.coords.longitude, auto, allowIp, 'GPS', false);
+    }, function(err){
+      geoIpLocate(auto, allowIp, '定位未授权或信号弱');
+    }, {enableHighAccuracy:true, timeout:9000, maximumAge:60000});
+  } else {
+    geoIpLocate(auto, allowIp, '设备不支持 GPS');
+  }
+}
+function geoAutoOnce(){
+  if (!S.child || S.child.geoDone) return;
+  S.child.geoDone = 1;
+  saveS();
+  setTimeout(function(){ geoLocate(true, true); }, 450);
+}
+function geoBoot(){
+  if (GEO_READY){ geoRender(); geoAutoOnce(); return; }
+  if (GEO_LOADING) return;
+  GEO_LOADING = 1;
+  var x = new XMLHttpRequest(), done = 0;
+  function finish(j, ok){
+    if (done) return; done = 1;
+    GEO_LOADING = 0;
+    GEO = (ok && j && j['86']) ? j : geoFallback();
+    GEO_READY = 1;
+    geoRender();
+    geoAutoOnce();
+  }
+  x.open('GET', 'geo_cn.json?bld=' + (APP_BUILD || ''), true);
+  x.timeout = 7000;
+  x.onload = function(){
+    var j = null; try{ j = JSON.parse(x.responseText || '{}'); }catch(e){}
+    finish(j, x.status >= 200 && x.status < 300);
+  };
+  x.onerror = function(){ finish(null, false); };
+  x.ontimeout = function(){ finish(null, false); };
+  try{ x.send(); }catch(e){ finish(null, false); }
 }
 
 /* ================= v60 学习榜单 ================= */
