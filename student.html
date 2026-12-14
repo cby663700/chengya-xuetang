@@ -4913,7 +4913,7 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v114.6';
+var APP_VER='v114.7';
 var APP_BUILD='202612142019';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
@@ -7229,6 +7229,11 @@ var CY_REMOTE = 'https://cby663700.github.io/chengya-xuetang/';
 function imgGuard(im, src){
   if (!im || !src) return;
   try{ im.referrerPolicy = 'no-referrer'; }catch(eR){}
+  /* v114.7：内置 data: 图片不需要也绝不能走换源，否则会被拼成非法 URL */
+  if (String(src).indexOf('data:') === 0){
+    try{ im.src = src; }catch(eD){}
+    return;
+  }
   try{ im.setAttribute('data-src', src); }catch(e){}
   var cyTm = null;
   function cyArm(){
