@@ -4875,8 +4875,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v113.3';
-var APP_BUILD='202612140920';
+var APP_VER='v113.4';
+var APP_BUILD='202612140940';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -10604,7 +10604,8 @@ function rkMergeLocalItems(items){
      以前会直接拿这条旧记录当“我”，所以刷多少题分数和名次都不动。
      现在把本机近 14 天真实成绩并进榜单：本机题量更大就覆盖旧条目，名次按真实分重排。 */
   var lm = rkLocalMe(), arr = (items || []).slice(0), i, mi = -1;
-  if (!lm) return arr;
+  /* v113.4：本机如果是测试号/管理号，合并前就丢掉，避免“过滤完又被本机条目加回来”。 */
+  if (!lm || rkHideItem(lm)) return arr;
   for (i = 0; i < arr.length; i++){
     if (arr[i] && rkNormName(arr[i].n) === rkNormName(lm.n) &&
         String(arr[i].city || '文山') === String(lm.city || '文山')){ mi = i; break; }
@@ -10643,7 +10644,7 @@ function rkRefreshMe(){
 function rkDone(){
   RK.loading = 0; RK.at = Date.now();
   RK.items = (RK.items || []).filter(function(it){ return !rkHideItem(it); });
-  RK.items = rkDedupe(rkMergeLocalItems(RK.items));
+  RK.items = rkDedupe(rkMergeLocalItems(RK.items)).filter(function(it){ return !rkHideItem(it); });
   rkRefreshMe();
   rkRender();
   /* v62：云端榜单回来后，首页徽章同步刷新名次 */
@@ -11124,15 +11125,24 @@ function syncPush(force){
     var x = new XMLHttpRequest();
     x.open('POST', base + '/api/sync', true);
     x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
-    x.timeout = 15000;
+    /* v113.4：老平板第一次握手 + 3KB 上报有时超过 15 秒，原来会被当成“断网”。 */
+    x.timeout = 25000;
+    var retry = Number(SY.rt || 0);
     var fail = function(){
       SY.code = -1; SY.sig = ''; S.pend = 1; saveS();
+      SY.busy = 0;
+      /* v113.4：失败后排一次短重试，不再干等 60 秒；最多两次，之后交给 60 秒兜底。 */
+      if (retry < 2 && navigator.onLine !== false){
+        SY.rt = retry + 1;
+        var wait = retry === 0 ? 6000 : 18000;
+        setTimeout(function(){ syncPush(true); }, wait);
+      }
       syncNote('离线中：已存本机，联网后自动补传');
     };
     x.onreadystatechange = function(){
       if (x.readyState !== 4) return;
       if (x.status === 200){
-        SY.code = 1;
+        SY.code = 1; SY.rt = 0;
         S.pend = 0; S.syncTs = Math.floor(now / 1000); saveS();
         syncNote('已同步 · ' + hhmm());
       } else { fail(); }
