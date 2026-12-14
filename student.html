@@ -22165,6 +22165,15 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 #hp2 .q2 .qFoot{margin-top:14px !important}#hp2 .qHero .qTags{display:none !important}
 #hp2 .foot{display:none !important}
 #hp2{padding-bottom:0 !important}
+/* v114.0：平板 Safari 底栏 / Home 条会压住专项训练最后一行，留安全区并允许滚动 */
+#zx .scroll{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important}
+@media (max-width:1100px) and (max-height:820px){
+  .zxcard{margin-bottom:12px;padding:14px 12px 12px}
+  .zxcard .zi{width:52px;height:52px;line-height:52px;border-radius:16px;font-size:26px}
+  .zxcard .zn{font-size:18px;margin-top:4px}
+  .zxcard .zd{font-size:12px;min-height:32px;line-height:1.45;margin-top:4px}
+  .zxcard .zc{margin-top:4px}
+}
 #hp2 .tile .ti{width:100% !important;box-sizing:border-box !important;min-height:54px !important}
 @media (max-width:699px){
  #hp2 .qcard{float:none !important;width:100% !important}
