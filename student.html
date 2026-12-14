@@ -4910,8 +4910,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v113.6';
-var APP_BUILD='202612141030';
+var APP_VER='v113.7';
+var APP_BUILD='202612141215';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -22126,13 +22126,56 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 #hp2 .ttx span{font-size:10px !important;margin-top:2px !important}
 #hp2 .foot{margin-top:10px !important;font-size:10px !important}#hp2{padding-bottom:52px !important}
 #hp2 .qHero .qi{height:356px !important}
-#hp2 .q2 .qi,#hp2 .q3 .qi,#hp2 .q4 .qi{height:172px !important}
-#hp2 .q5 .qi{height:76px !important;min-height:76px !important}
+#hp2 .q2 .qi{height:200px !important}#hp2 .q3 .qi,#hp2 .q4 .qi{height:174px !important}
+#hp2 .q5 .qi{height:80px !important;min-height:80px !important}
 #hp2 .q2 .qIco,#hp2 .q3 .qIco,#hp2 .q4 .qIco{width:46px !important;height:46px !important;border-radius:14px !important}
 #hp2 .q2 .qIco svg,#hp2 .q3 .qIco svg,#hp2 .q4 .qIco svg{width:26px !important;height:26px !important}
 #hp2 .q2 .qTx,#hp2 .q3 .qTx,#hp2 .q4 .qTx{margin-top:11px !important}
 #hp2 .q2 .qFoot,#hp2 .q3 .qFoot,#hp2 .q4 .qFoot{padding-top:9px !important}#hp1{padding-bottom:70px !important}
 #hp2{padding-bottom:50px !important}
+/* ===== v113.7 老平板兜底：首页第二页不用 CSS Grid，改用 float 两行四卡 =====
+   旧 iPad Safari 对 repeat(12,minmax(0,1fr)) / span 支持不完整时，四张卡会按内容宽度挤成一排，
+   右边留一大片空白。这里用 float + 百分比宽度，任何支持 CSS2 的浏览器都能排满整行。 */
+#hp2 .quad{display:block !important;margin:0 -6px !important;overflow:visible !important}
+#hp2 .qcard{display:block !important;float:left !important;box-sizing:border-box !important;
+ width:50% !important;margin:0 !important;padding:0 6px 12px !important}
+#hp2 .qHero{float:left !important;width:50% !important}
+#hp2 .q2{float:right !important;width:50% !important}
+#hp2 .q3{float:left !important;width:50% !important}
+#hp2 .q4{float:right !important;width:50% !important}
+#hp2 .q5{clear:both !important;float:none !important;width:100% !important}
+#hp2 .quad:after{content:"";display:block;clear:both;height:0;overflow:hidden}
+#hp2 .qcard .qi{width:100% !important}
+#hp2 .qHero .qi{height:210px !important;min-height:0 !important}
+#hp2 .q2 .qi{height:210px !important;min-height:0 !important}
+#hp2 .q3 .qi,#hp2 .q4 .qi{height:168px !important;min-height:0 !important}
+#hp2 .q5 .qi{height:80px !important;min-height:80px !important}
+/* 工具区同样用 float 四列，避免旧 Safari 的 grid 解析差异 */
+#hp2 .tiles{display:block !important;margin:0 -4px !important}
+#hp2 .tile{display:block !important;float:left !important;box-sizing:border-box !important;
+ width:25% !important;margin:0 !important;padding:0 4px 8px !important}
+#hp2 .tiles:after{content:"";display:block;clear:both;height:0;overflow:hidden}
+#hp2 .qHero .qIco{width:44px !important;height:44px !important;border-radius:14px !important}
+#hp2 .qHero .qTx{margin-top:6px !important}
+#hp2 .qHero .qTx b{font-size:26px !important}
+#hp2 .qHero .qFoot{padding-top:6px !important}
+#hp2 .q2 .qFoot{margin-top:14px !important}#hp2 .qHero .qTags{display:none !important}
+#hp2 .foot{display:none !important}
+#hp2{padding-bottom:0 !important}
+#hp2 .tile .ti{width:100% !important;box-sizing:border-box !important;min-height:54px !important}
+@media (max-width:699px){
+ #hp2 .qcard{float:none !important;width:100% !important}
+ #hp2 .q2,#hp2 .q3,#hp2 .q4{float:none !important;width:100% !important}
+ #hp2 .q5{width:100% !important}
+ #hp2 .q2 .qi{height:200px !important}#hp2 .q3 .qi,#hp2 .q4 .qi{height:174px !important}
+ #hp2 .tile{width:50% !important}
+}
+@media (max-width:560px){
+ #hp2 .qHero .qi{height:250px !important}
+ #hp2 .q2 .qi{height:194px !important}#hp2 .q3 .qi,#hp2 .q4 .qi{height:168px !important}
+ #hp2 .q5 .qi{height:auto !important;min-height:76px !important}
+ #hp2 .tile{width:100% !important}
+}
 /* v113.6：刷新球下移，避开首页主按钮；底部主控件交给两页分页条 */
 #cyReBtn{bottom:90px !important;width:42px !important;height:42px !important;border-radius:14px !important}
 #cyReBtn .crIc{width:42px !important;height:42px !important}
