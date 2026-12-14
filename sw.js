@@ -3,7 +3,7 @@
    目标：网页端把「页面外壳 + 题库 + 语音/图片」全部落到设备本地，
         断网、关机、没信号时照常答题听语音。
    注意：语音缓存名固定，不跟版本号走，升级不会重下 147MB。 */
-var VER = 'cy-115-v2423';
+var VER = 'cy-115-v2424';
 var PAUSE_CLIPS = 0;
 var CORE_CACHE = 'cy-core-' + VER;
 var AUD_CACHE = 'cy-aud-v1';
@@ -29,7 +29,7 @@ function preCacheDocs() {
      网络一慢或断网，另一个页面就会回落到 student.html，看起来就是“只能开一个页面”。
      这里只预存 3 个轻页面（入口/家长端/管理端），不预存 2MB 的儿童端大页；
      儿童端第一次打开时按需缓存，避免家长端一安装就下载 2MB 把连接占满。 */
-  var docs = ['./index.html', './parent.html', './admin.html'];
+  var docs = ['./index.html', './parent.html', './admin.html', './geo_cn.json'];
   return caches.open(CORE_CACHE).then(function (c) {
     var i = 0;
     function one() {
