@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <script>
 /* ===== v51：最早期兜底（放在样式之前，越早越好） =====
    老设备（iPad mini 1 / iOS 9、安卓 4-6 老 WebView）缺一批新 API，
@@ -4911,8 +4912,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v114.0';
-var APP_BUILD='202612141153';
+var APP_VER='v114.1';
+var APP_BUILD='202612141950';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -7226,6 +7227,7 @@ function stopTimer(){ if (tick) { clearInterval(tick); tick = null; } }
 var CY_REMOTE = 'https://cby663700.github.io/chengya-xuetang/';
 function imgGuard(im, src){
   if (!im || !src) return;
+  try{ im.referrerPolicy = 'no-referrer'; }catch(eR){}
   try{ im.setAttribute('data-src', src); }catch(e){}
   im.onerror = function(){
     var s = (im.getAttribute && im.getAttribute('data-src')) || src;
@@ -7302,6 +7304,7 @@ function render(){
       var __saySrc = window.CY_SAY_IMG ? window.CY_SAY_IMG(q.q || '') : '';
       if (__saySrc){
         var __sayIm = document.createElement('img');
+        __sayIm.referrerPolicy = 'no-referrer'; /* v114.1：GitHub Pages 会拦带 Referer 的图 */
         __sayIm.src = __saySrc; __sayIm.alt = '';
         if (q.glyph) __sayIm.className = 'glyph';
         qi.appendChild(__sayIm);
@@ -7313,6 +7316,7 @@ function render(){
     var src = qimgSrc(q.img);
     if (src){
       var im = document.createElement('img');
+      im.referrerPolicy = 'no-referrer'; /* v114.1：修复题图/图库图片卡住不显示 */
       im.src = src;
       im.alt = '';
       if (q.glyph) im.className = 'glyph';
