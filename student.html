@@ -3559,6 +3559,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
   <div id="thTip"></div>
   <div class="scroll">
     <div class="wrap stag v36h">
+      <div class="hpage" id="hp1"><div class="hpIn">
       <div class="hero">
         <div class="hb">
           <div class="ava" id="avaTx">芽</div>
@@ -3651,6 +3652,8 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
       <div class="focusline" id="focusLine"></div>
       <div class="taskcard" id="taskBox" style="display:none"></div>
 
+      </div></div>>
+      <div class="hpage" id="hp2"><div class="hpIn">
       <div class="quad">
         <button class="qcard q1 qHero" id="learnBtn" type="button">
           <span class="qi">
@@ -3703,9 +3706,19 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         <div class="tile" id="tileParent"><span class="ti"><span class="tIco" data-ico="gear"></span><span class="ttx"><b>家长控制</b><span>时长、难度、语音</span></span><span class="tGo">&#8250;</span></span></div>
       </div>
       <div class="foot" id="homeFoot">数据只存在这台设备里 · 换设备就是新的一份</div>
+      </div></div>
     </div>
   </div>
-</section>
+  <div class="hpBar" id="hpBar" role="tablist" aria-label="首页两页">
+    <button class="hpArrow off" id="hpPrev" type="button" aria-label="上一页">&#8249;</button>
+    <button class="hpTab on" type="button" data-hp="0" role="tab" aria-selected="true"><i></i>学习</button>
+    <button class="hpTab" type="button" data-hp="1" role="tab" aria-selected="false"><i></i>工具</button>
+    <button class="hpArrow" id="hpNext" type="button" aria-label="下一页">&#8250;</button>
+    <span class="hpSep" aria-hidden="true"></span>
+    <button class="hpMini" id="hpRefresh" type="button" aria-label="刷新"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z" fill="currentColor"/></svg></button>
+    <button class="hpMini" id="hpMenu" type="button" aria-label="菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
+    <span class="hpHint">左右滑动切换</span>
+  </div></section>
 
 <!-- v36：悬浮收纳菜单。数据备份、锁屏、夜间这些工具收起来，首页只留内容 -->
 <div class="dockMask" id="dockMask"></div>
@@ -4897,8 +4910,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v113.5';
-var APP_BUILD='202612141620';
+var APP_VER='v113.6';
+var APP_BUILD='202612141030';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -22030,6 +22043,103 @@ html.night .v36h .q2 .qTx span,.v36h .q3 .qTx span,.v36h .q4 .qTx span,.v36h .q5
 html.night .v36h .tile .ti{background:#162131;border-color:rgba(255,255,255,.08);box-shadow:none}
 html.night .v36h .ttx b{color:#e8f0fc}
 html.night .v36h .ttx span{color:#8fa2ba}
+/* ===== v113.6：首页改成左右两页，顶部压缩，老平板不再竖向硬滚 ===== */
+#home .scroll{padding:0 !important;display:block !important;overflow-x:auto !important;overflow-y:hidden !important;
+ -webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-behavior:auto;scrollbar-width:none}
+#home .scroll::-webkit-scrollbar{display:none;width:0;height:0}
+.v36h.wrap{display:-webkit-flex !important;display:flex !important;-webkit-flex-direction:row !important;flex-direction:row !important;
+ width:200% !important;max-width:none !important;margin:0 !important;padding:0 !important;height:100%}
+.v36h .hpage{-webkit-flex:0 0 50% !important;flex:0 0 50% !important;width:50% !important;height:100%;overflow-y:auto;overflow-x:hidden;
+ padding:14px 18px 72px;scroll-snap-align:start;-webkit-overflow-scrolling:touch}
+.v36h .hpIn{width:100%;max-width:1180px;margin:0 auto}
+.v36h .hpage::-webkit-scrollbar{width:0;height:0}
+.v36h .hero{padding:16px 18px 14px !important;border-radius:24px !important}
+.v36h .ava{width:50px !important;height:50px !important;line-height:50px !important;font-size:22px !important;border-radius:16px !important;margin-right:12px !important}
+.v36h .hi{font-size:22px !important}
+.v36h .sm{margin-top:4px !important;font-size:12px !important}
+.v36h .hrank{margin-top:11px !important;padding:8px 12px 8px 8px !important;border-radius:18px !important;min-height:0 !important}
+.v36h .hrScore{-webkit-flex-basis:66px !important;flex-basis:66px !important;width:66px !important;height:66px !important;margin-right:10px !important}
+.v36h .hrSvg{width:66px !important;height:66px !important}
+.v36h .hrNum b{font-size:24px !important}
+.v36h .hrNum i{font-size:9px !important;margin-top:2px !important}
+.v36h .hrR b{font-size:23px !important}
+.v36h .hrMeta{margin-top:4px !important;font-size:9.5px !important}
+.v36h .hrNext{margin-top:2px !important;font-size:9.5px !important}
+.v36h .hstats{margin:10px -4px 0 !important}
+.v36h .hs{margin:0 4px !important;padding:7px 4px !important;border-radius:13px !important}
+.v36h .hs b{font-size:19px !important}
+.v36h .hs span{font-size:10px !important;margin-top:3px !important}
+.v36h .goalcard{margin-top:10px !important;padding:10px 12px 8px !important;border-radius:14px !important}
+.v36h .gtrack{margin-top:8px !important;height:8px !important}
+.v36h .medals{margin:8px -3px 0 !important}
+#home #cyRow2{margin-top:11px !important}
+#home #cyRow2 .litEntry,#home #cyRow2 .wkbar{padding:8px 10px !important;border-radius:14px !important}
+.v36h .big{margin-top:12px !important;padding:17px 0 !important;font-size:23px !important;letter-spacing:5px !important;border-radius:18px !important}
+.v36h .bankline{margin-top:8px !important;font-size:11px !important}
+#home .focusline{margin-top:8px !important;font-size:12px !important}
+.topFab{display:none !important}
+.hpBar{position:fixed;left:50%;bottom:14px;z-index:54;-webkit-transform:translateX(-50%);transform:translateX(-50%);
+ display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:5px;padding:5px 6px;border-radius:99px;
+ background:rgba(16,27,48,.9);box-shadow:0 12px 30px -12px rgba(5,15,35,.75),inset 0 1px 0 rgba(255,255,255,.14)}
+.hpBar button{border:0;font-family:inherit;cursor:pointer;color:#fff;background:transparent;-webkit-tap-highlight-color:transparent}
+.hpArrow{width:30px;height:30px;line-height:26px;border-radius:50%;font-size:21px;font-weight:400;text-align:center;color:rgba(255,255,255,.76) !important}
+.hpArrow:active{background:rgba(255,255,255,.16)}
+.hpArrow.off{opacity:.24}
+.hpTab{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:99px;
+ font-size:11px;font-weight:800;letter-spacing:.4px;color:rgba(255,255,255,.62) !important}
+.hpTab i{display:block;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.28)}
+.hpTab.on{background:#fff;color:#17294a !important}
+.hpTab.on i{background:#28c9a8;box-shadow:0 0 0 3px rgba(40,201,168,.18)}
+.hpHint{position:absolute;right:14px;top:-22px;font-size:10px;color:rgba(255,255,255,.52);white-space:nowrap}
+.hpSep{display:block;width:1px;height:18px;background:rgba(255,255,255,.18);margin:0 2px}
+.hpMini{width:28px;height:28px;padding:0;border-radius:50%;display:-webkit-flex;display:flex;
+ -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;color:rgba(255,255,255,.8) !important}
+.hpMini svg{width:15px;height:15px;display:block}
+.hpMini:active{background:rgba(255,255,255,.18)}
+/* 首页只保留底部一条控件；原来的右侧刷新球和菜单球在首页收起，进其它页面照旧 */
+body.hpHome #cyReBtn,body.hpHome #dockFab{display:none !important}
+@media (max-width:560px){
+ .v36h .hpage{padding:10px 10px 68px}
+ .hpBar{bottom:10px}
+ .hpTab{font-size:10px;padding:0 8px}
+ .hpArrow{width:28px;height:28px}
+ .hpHint{display:none}
+}
+html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和工具，压缩到 768 高度内，老平板不用再竖向拖 */
+#hp2 .quad{gap:12px !important}
+#hp2 .qHero .qi{height:336px !important;min-height:0 !important}
+#hp2 .q2 .qi,#hp2 .q3 .qi,#hp2 .q4 .qi{height:160px !important;min-height:0 !important}
+#hp2 .q5 .qi{min-height:80px !important;height:80px !important;padding:12px 16px !important}
+#hp2 .qcard .qTx b{font-size:20px !important}
+#hp2 .qcard .qTx span{font-size:11.5px !important}
+#hp2 .qHero .qTx b{font-size:30px !important}
+#hp2 .qHero .qIco{width:58px !important;height:58px !important}
+#hp2 .qHero .qIco svg{width:34px !important;height:34px !important}
+#hp2 .qHero .qTx{margin-top:18px !important}
+#hp2 .qTags{margin-top:8px !important}
+#hp2 .toolsHead{margin:16px 2px 8px !important}
+#hp2 .tiles{gap:8px !important}
+#hp2 .tile .ti{min-height:54px !important;padding:8px 10px !important;border-radius:14px !important}
+#hp2 .tIco{width:32px !important;height:32px !important;border-radius:10px !important}
+#hp2 .tIco svg{width:20px !important;height:20px !important}
+#hp2 .ttx b{font-size:14px !important}
+#hp2 .ttx span{font-size:10px !important;margin-top:2px !important}
+#hp2 .foot{margin-top:10px !important;font-size:10px !important}#hp2{padding-bottom:52px !important}
+#hp2 .qHero .qi{height:356px !important}
+#hp2 .q2 .qi,#hp2 .q3 .qi,#hp2 .q4 .qi{height:172px !important}
+#hp2 .q5 .qi{height:76px !important;min-height:76px !important}
+#hp2 .q2 .qIco,#hp2 .q3 .qIco,#hp2 .q4 .qIco{width:46px !important;height:46px !important;border-radius:14px !important}
+#hp2 .q2 .qIco svg,#hp2 .q3 .qIco svg,#hp2 .q4 .qIco svg{width:26px !important;height:26px !important}
+#hp2 .q2 .qTx,#hp2 .q3 .qTx,#hp2 .q4 .qTx{margin-top:11px !important}
+#hp2 .q2 .qFoot,#hp2 .q3 .qFoot,#hp2 .q4 .qFoot{padding-top:9px !important}#hp1{padding-bottom:70px !important}
+#hp2{padding-bottom:50px !important}
+/* v113.6：刷新球下移，避开首页主按钮；底部主控件交给两页分页条 */
+#cyReBtn{bottom:90px !important;width:42px !important;height:42px !important;border-radius:14px !important}
+#cyReBtn .crIc{width:42px !important;height:42px !important}
+#cyReBtn .crIc svg{width:21px !important;height:21px !important;margin:-10.5px 0 0 -10.5px !important}
+#cyReAsk{bottom:144px !important}
+/* 大屏两页内容已压缩到一屏，锁住页内竖滑，保证左右手势一定交给外层；小屏仍允许页内竖滑 */
+@media (min-width:721px) and (min-height:740px){#home .hpage{overflow-y:hidden !important}}
 </style>
 <script>
 /* v113.5：首页专属双色图标，替换原来的 1.9px 细线图标 */
@@ -22054,5 +22164,105 @@ html.night .v36h .ttx span{color:#8fa2ba}
   for(i=0;i<nodes.length;i++){k=nodes[i].getAttribute('data-ico');if(k)nodes[i].innerHTML=box(k);}
 })();
 </script>
-</body>
+<script>
+/* v113.6：首页左右两页。触屏左右滑，桌面用底部箭头/标签，键盘左右键也能切 */
+(function(){
+  var sc = document.querySelector('#home .scroll');
+  var home = document.getElementById('home');
+  if (!sc || !home) return;
+  var pages = document.querySelectorAll('#home .hpage');
+  var tabs = document.querySelectorAll('.hpTab');
+  var prev = document.getElementById('hpPrev');
+  var next = document.getElementById('hpNext');
+  var cur = 0, raf = 0;
+
+  function paint(){
+    var cw = sc.clientWidth || 1;
+    var i = Math.round(sc.scrollLeft / cw);
+    if (i < 0) i = 0;
+    if (i > pages.length - 1) i = pages.length - 1;
+    cur = i;
+    for (var k = 0; k < tabs.length; k++){
+      var on = (Number(tabs[k].getAttribute('data-hp')) === i);
+      tabs[k].className = on ? 'hpTab on' : 'hpTab';
+      tabs[k].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    if (prev) prev.className = i <= 0 ? 'hpArrow off' : 'hpArrow';
+    if (next) next.className = i >= pages.length - 1 ? 'hpArrow off' : 'hpArrow';
+  }
+
+  function go(i){
+    if (i < 0) i = 0;
+    if (i > pages.length - 1) i = pages.length - 1;
+    var left = i * sc.clientWidth;
+    try { sc.scrollTo({ left: left, behavior: 'auto' }); }
+    catch (e) { sc.scrollLeft = left; }
+    cur = i;
+    setTimeout(paint, 90);
+  }
+
+  sc.addEventListener('scroll', function(){
+    if (raf) return;
+    raf = requestAnimationFrame(function(){ raf = 0; paint(); });
+  }, { passive: true });
+
+  /* 手指抬起后强制吸附到最近一页：老平板惯性小，不靠浏览器自己吸 */
+  sc.addEventListener('touchend', function(){
+    setTimeout(function(){
+      var i = Math.round(sc.scrollLeft / (sc.clientWidth || 1));
+      if (i < 0) i = 0;
+      if (i > pages.length - 1) i = pages.length - 1;
+      go(i);
+    }, 180);
+  }, { passive: true });
+
+  for (var t = 0; t < tabs.length; t++){
+    tabs[t].onclick = (function(n){ return function(){ go(n); }; })(Number(tabs[t].getAttribute('data-hp')));
+  }
+  if (prev) prev.onclick = function(){ go(cur - 1); };
+  if (next) next.onclick = function(){ go(cur + 1); };
+
+  var rf = document.getElementById('hpRefresh');
+  var mn = document.getElementById('hpMenu');
+  var rtN = 0, rtT = 0;
+  if (rf) rf.onclick = function(){
+    var t = (new Date()).getTime();
+    if (rtN && t - rtT > 1700) rtN = 0;
+    rtN++; rtT = t;
+    rf.style.transform = 'rotate(' + (rtN * 110) + 'deg)';
+    if (rtN >= 3){
+      rtN = 0;
+      setTimeout(function(){ location.reload(); }, 60);
+    }
+  };
+  if (mn) mn.onclick = function(){
+    var b = document.getElementById('dockFab');
+    if (b) b.click();
+  };
+
+  /* 首页时收起右侧两颗悬浮球，把刷新/菜单并进底部分页条；离开首页恢复原样 */
+  function hpHomeSync(){
+    var on = /(^|\s)on(\s|$)/.test(home.className);
+    if (on){ if (document.body.className.indexOf('hpHome') < 0) document.body.className += ' hpHome'; }
+    else { document.body.className = document.body.className.replace(/(^|\s)hpHome(?=\s|$)/g,' '); }
+  }
+  hpHomeSync();
+  setInterval(hpHomeSync, 500);
+
+  document.addEventListener('keydown', function(e){
+    if (!home.className || home.className.indexOf('on') < 0) return;
+    if (e.key === 'ArrowLeft'){ go(cur - 1); }
+    else if (e.key === 'ArrowRight'){ go(cur + 1); }
+  });
+
+  var rz = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){ sc.scrollLeft = cur * sc.clientWidth; paint(); }, 120);
+  });
+
+  setTimeout(function(){ sc.scrollLeft = 0; paint(); }, 180);
+  window.hpGo = go;
+})();
+</script></body>
 </html>
