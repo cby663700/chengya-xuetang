@@ -4913,7 +4913,7 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v115.5';
+var APP_VER='v115.6';
 var APP_BUILD='202612142259';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
@@ -6161,8 +6161,20 @@ function vsStopAll(){
    现在：在触摸发生后 800 毫秒内（__GESTT 记的时间）立刻同步 speak；
    超出窗口才退到 220ms 重试；看门狗 620ms 没开声就换「不指定声线」再试一次。 */
 /* v66：朗读前统一把数学符号换成中文，避免把“-”读成“至”、把“< >”读成英文符号 */
+/* v115.6：算式整段转中文，供 ○ 两边的算式朗读用 */
+function exprZh(s){
+  s = String(s === null || s === undefined ? '' : s).replace(/\s+/g, '');
+  s = s.replace(/[×✕]/g, '乘').replace(/÷/g, '除以')
+       .replace(/＋/g, '加').replace(/[−–—－]/g, '减')
+       .replace(/\+/g, '加').replace(/-/g, '减').replace(/=/g, '等于');
+  return s;
+}
 function sayNorm(t){
   t = String(t === null || t === undefined ? '' : t);
+  /* v115.6：大于小于题的 ○ 两边可能是算式，必须整段读出来，不能只读最后一个数 */
+  t = t.replace(/([0-9][0-9\s+\-−–—－＋×✕÷=]*?)\s*[○◯◎]\s*([0-9][0-9\s+\-−–—－＋×✕÷=]*)/g, function(_, a, b){
+    return exprZh(a) + ' 和 ' + exprZh(b);
+  });
   t = t.replace(/≤/g, '小于等于').replace(/≥/g, '大于等于')
        .replace(/＜/g, '小于').replace(/＞/g, '大于')
        .replace(/</g, '小于').replace(/>/g, '大于')
@@ -6175,6 +6187,7 @@ function sayNorm(t){
        .replace(/-/g, '减').replace(/\+/g, '加')
        .replace(/(\d+)\s*○\s*(\d+)/g, '$1和$2')
        .replace(/●/g, '圆点').replace(/○/g, '圆圈').replace(/△/g, '三角').replace(/□/g, '方框').replace(/☆/g, '星星');
+  return t;
 }
 var SPK = {ok:0, err:'', tries:0, novoice:0, gest:0};
 /* 朗读引擎：1=系统语音 0=真人语音（所有设备默认真人，系统语音只做失败兜底） */
@@ -6767,9 +6780,17 @@ function readQ(q, disp, hasImg){
   try {
     var __ot = '';
     for (var __i = 0; __i < (q.o || []).length; __i++) __ot += String(q.o[__i].t || '');
-    if (/[<>=＝]/.test(__ot) && /○/.test(q.q || '')){
-      var __cm = /(\d+)\s*○\s*(\d+)/.exec(q.q || '');
-      if (__cm) __cmpTxt = __cm[1] + '和' + __cm[2] + '，大于、小于还是等于？';
+    if (/[<>=＝]/.test(__ot) && /[○◯◎]/.test(q.q || '')){
+      /* v115.6：○ 两边可能是算式（如 9 - 1 ○ 5），要整段读，不能只抓最后一个数 */
+      var __qs = String(q.q || '').split(/[○◯◎]/);
+      var __ex = /[0-9][0-9\s+\-−–—－＋×✕÷=]*/;
+      if (__qs.length >= 2){
+        var __l = (__qs[0].match(__ex) || [''])[0] || '';
+        var __r = (__qs[1].match(__ex) || [''])[0] || '';
+        if (__l && __r){
+          __cmpTxt = '左边' + exprZh(__l) + '，右边' + exprZh(__r) + '，填大于、等于还是小于？';
+        }
+      }
     }
   } catch (eC) { }
   try { if (!__cmpTxt && window.cyLitSay) __head = window.cyLitSay((q.q || '') + ' ' + (q.tip || ''), __base); } catch (eL) { }
@@ -9222,6 +9243,12 @@ function drillCfg(){
   var op = DOPNAME[d.op] ? d.op : 'add';
   var mx = [10, 20, 50, 100].indexOf(parseInt(d.max, 10)) >= 0 ? parseInt(d.max, 10) : 10;
   var nm = [0, 20, 30, 60].indexOf(parseInt(d.num, 10)) >= 0 ? parseInt(d.num, 10) : 30;
+  /* v115.6：幼小衔接严格锁 10 以内加减法，乘除与 20/50/100 一律不生效 */
+  if (String((S && S.child && S.child.grade) || '') === 'k'){
+    mx = 10;
+    if (op === 'md') op = 'add';
+    if (op === 'all') op = 'mix';
+  }
   return {op:op, max:mx, num:nm};
 }
 function drillSummary(){
@@ -9253,14 +9280,17 @@ function openDrill(setMode){
 }
 function renderDrillPick(){
   var i, h;
+  var __kst = String((S && S.child && S.child.grade) || '') === 'k';
   var ops = [['add','加法'],['sub','减法'],['mix','加减混合'],
              ['md','表内乘除'],['all','什么都来']];
+  if (__kst) ops = [['add','加法'],['sub','减法'],['mix','加减混合']];
   h = '';
   for (i = 0; i < ops.length; i++){
     h += '<div class="chip' + (DP.op === ops[i][0] ? ' on' : '') + '" data-op="' + ops[i][0] + '">' + ops[i][1] + '</div>';
   }
   el('drOp').innerHTML = h;
   var mxs = [['10','10 以内'],['20','20 以内'],['50','50 以内'],['100','100 以内']];
+  if (__kst) mxs = [['10','10 以内']];
   h = '';
   for (i = 0; i < mxs.length; i++){
     h += '<div class="chip' + (String(DP.max) === mxs[i][0] ? ' on' : '') + '" data-max="' + mxs[i][0] + '">' + mxs[i][1] + '</div>';
@@ -9280,8 +9310,14 @@ function renderDrillPick(){
 function drPickClick(e){
   var t = e.target || e.srcElement;
   if (!t || !t.getAttribute) return;
-  if (t.getAttribute('data-op')){ DP.op = t.getAttribute('data-op'); renderDrillPick(); }
-  else if (t.getAttribute('data-max')){ if (DP.op === 'md') return; DP.max = parseInt(t.getAttribute('data-max'), 10) || 10; renderDrillPick(); }
+  /* v115.6：幼小衔接只留 10 以内加减，点乘除/更大范围不生效 */
+  var __kst = String((S && S.child && S.child.grade) || '') === 'k';
+  if (t.getAttribute('data-op')){
+    DP.op = t.getAttribute('data-op');
+    if (__kst && (DP.op === 'md' || DP.op === 'all')) DP.op = (DP.op === 'md' ? 'add' : 'mix');
+    renderDrillPick();
+  }
+  else if (t.getAttribute('data-max')){ if (DP.op === 'md') return; DP.max = parseInt(t.getAttribute('data-max'), 10) || 10; if (__kst) DP.max = 10; renderDrillPick(); }
   else if (t.getAttribute('data-num')){ DP.num = parseInt(t.getAttribute('data-num'), 10) || 0; renderDrillPick(); }
 }
 function drQ(){
