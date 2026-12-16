@@ -13,16 +13,27 @@ jobs:
           fetch-depth: 1
       - name: pull files from pages mirror
         run: |
-          set -e
+          set -eu
+          BASE="https://chengya-pub.pages.dev"
           for f in student.html parent.html admin.html sw.js app_ver.json geo_cn.json rank_data.json img_q_data.js; do
-            curl -sS --retry 5 --retry-delay 3 -o "$f" "https://chengya-pub.pages.dev/$f"
+            ok=0
+            for url in "$BASE/$f" "https://998eeb47.chengya-pub.pages.dev/$f"; do
+              if curl -fsSL --retry 10 --retry-all-errors --retry-delay 3 --max-time 300 -o "$f" "$url"; then
+                sz=$(wc -c < "$f")
+                echo "$f <- $url : $sz bytes"
+                if [ "$sz" -gt 1000 ]; then ok=1; break; fi
+              else
+                echo "curl failed: $url"
+              fi
+            done
+            if [ "$ok" -ne 1 ]; then echo "FAILED to fetch $f"; exit 1; fi
           done
-          ls -l student.html parent.html app_ver.json
-          head -c 200 app_ver.json
+          ls -l student.html parent.html admin.html app_ver.json
+          head -c 120 app_ver.json
       - name: commit and push
         run: |
+          set -eu
           git config user.name "cby663700"
           git config user.email "cby663700@users.noreply.github.com"
           git add -A
-          git commit -m "v115.7 闯关练习 + 核销计时闹钟" || echo "no change"
-          git push origin gh-pages
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "v115.7 闯关练习 + 核销计时闹钟"; git push origin gh-pages; fi
