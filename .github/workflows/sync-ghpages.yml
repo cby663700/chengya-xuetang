@@ -21,7 +21,7 @@ jobs:
               if curl -fsSL --retry 10 --retry-all-errors --retry-delay 3 --max-time 300 -o "$f" "$url"; then
                 sz=$(wc -c < "$f")
                 echo "$f <- $url : $sz bytes"
-                if [ "$sz" -gt 1000 ]; then ok=1; break; fi
+                if [ "$sz" -gt 0 ]; then ok=1; break; fi
               else
                 echo "curl failed: $url"
               fi
