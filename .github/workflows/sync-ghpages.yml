@@ -1,0 +1,28 @@
+name: sync-gh-pages
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 1
+      - name: pull files from pages mirror
+        run: |
+          set -e
+          for f in student.html parent.html admin.html sw.js app_ver.json geo_cn.json rank_data.json img_q_data.js; do
+            curl -sS --retry 5 --retry-delay 3 -o "$f" "https://chengya-pub.pages.dev/$f"
+          done
+          ls -l student.html parent.html app_ver.json
+          head -c 200 app_ver.json
+      - name: commit and push
+        run: |
+          git config user.name "cby663700"
+          git config user.email "cby663700@users.noreply.github.com"
+          git add -A
+          git commit -m "v115.7 闯关练习 + 核销计时闹钟" || echo "no change"
+          git push origin gh-pages
