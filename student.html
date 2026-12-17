@@ -3650,6 +3650,17 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 
       <div class="cyKidNt" id="noticeBox"></div>
 
+      <!-- v115.9：闯关练习提到第一页，打开就能看到 -->
+      <div class="quad" id="funQuad">
+        <button class="qcard q5 q6" id="funBtn" type="button">
+          <span class="qi">
+            <span class="qIco"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 42V7" stroke-width="2.8"/><path d="M14 9.4h23l-4.6 7.6 4.6 7.6H14Z" fill="currentColor" opacity=".18" stroke="none"/><path d="M14 9.4h23l-4.6 7.6 4.6 7.6H14Z"/></svg></span>
+            <span class="qTx"><b>闯关练习</b><span>做题赛车 / 赛马 / 拼零件 / 灭火</span></span>
+            <span class="qFoot"><span class="qPill">有倒计时</span><span class="qGo">去闯关 <em>&#8594;</em></span></span>
+          </span>
+        </button>
+      </div>
+
       <button class="big" id="startBtn">开始练习</button>
       <div class="bankline" id="bankLine">题库 0 道</div>
       <div class="focusline" id="focusLine"></div>
@@ -3693,13 +3704,6 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
             <span class="qIco" data-ico="target"></span>
             <span class="qTx"><b>专项训练</b><span>拼音 / 识字 / 看图 / 读题</span></span>
             <span class="qFoot"><span class="qPill">4 个专项</span><span class="qGo">选一项 <em>&#8594;</em></span></span>
-          </span>
-        </button>
-        <button class="qcard q5 q6" id="funBtn" type="button">
-          <span class="qi">
-            <span class="qIco" data-ico="flag"></span>
-            <span class="qTx"><b>闯关练习</b><span>做题赛车 / 赛马 / 拼零件 / 灭火</span></span>
-            <span class="qFoot"><span class="qPill">有倒计时</span><span class="qGo">去闯关 <em>&#8594;</em></span></span>
           </span>
         </button>
       </div>
@@ -4961,7 +4965,7 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v115.8';
+var APP_VER='v115.9';
 var APP_BUILD='202612142259';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
@@ -20407,6 +20411,19 @@ html.night .hstats .hs span{color:#9db0ca}
 #hp2 .q6 .qIco{color:#b4590f !important}
 #hp2 .q6 .qPill{background:#ffe3c4 !important;color:#a4490f !important}
 #hp2 .q6 .qGo{color:#a4490f !important}
+/* v115.9：第一页的闯关卡（原来在第二页，配色和满宽规则一起搬过来） */
+#funQuad{margin:10px 0 2px}
+#funQuad .q6{width:100% !important;grid-column:1/-1 !important;display:block !important;float:none !important}
+#funQuad .q6 .qi{background:-webkit-linear-gradient(140deg,#fff2e2,#ffe2c6);background:linear-gradient(140deg,#fff2e2,#ffe2c6) !important;min-height:76px}
+#funQuad .q6 .qIco{color:#b4590f !important}
+#funQuad .q6 .qPill{background:#ffe3c4 !important;color:#a4490f !important}
+#funQuad .q6 .qGo{color:#a4490f !important}
+html.night #funQuad .q6 .qi{background:-webkit-linear-gradient(145deg,#3a2a16,#2a1e10) !important;background:linear-gradient(145deg,#3a2a16,#2a1e10) !important}
+html.night #funQuad .q6 .qIco{color:#ffc882 !important}
+html.night #funQuad .q6 .qPill{background:rgba(255,200,130,.16) !important;color:#ffcf95 !important}
+html.night #funQuad .q6 .qGo{color:#ffcf95 !important}
+html.night #funQuad .q6 .qTx b{color:#f5e9d8 !important}
+html.night #funQuad .q6 .qTx span{color:#c9b295 !important}
 .funHead{padding:4px 4px 12px}
 .funHead b{display:block;font-size:20px;color:#16233b}
 .funHead span{display:block;margin-top:6px;font-size:13px;color:#7b8aa3;line-height:1.55}
