@@ -3309,6 +3309,55 @@ html.night .fbmsg{color:#93a6bd}
 #fun .bBody:before{content:"";position:absolute;right:7px;top:4px;width:13px;height:6px;border-radius:3px;background:rgba(8,16,26,.72)}
 #fun .bBody:after{content:"";position:absolute;right:12px;top:-7px;width:2px;height:8px;border-radius:1px;background:#54637a}
 #fun .rcBot:before{content:"";position:absolute;right:9px;top:2px;z-index:3;width:9px;height:3px;border-radius:2px;background:#8ff0ff;opacity:.85}
+
+/* ===== v117.9：老 iPad(iOS9 无 CSS Grid) 全面改 flex 布局 ===== */
+/* 首页：闯关 + 专注力 一行两个 */
+.quad{display:-webkit-flex;display:flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:14px}
+.quad>.qcard{-webkit-flex:1 1 calc(50% - 7px);flex:1 1 calc(50% - 7px);min-width:270px}
+.quad>.foEntry{-webkit-flex:1 1 calc(50% - 7px);flex:1 1 calc(50% - 7px);min-width:270px;margin:0;
+ -webkit-align-self:stretch;align-self:stretch}
+.quad>.foEntry .feTx b{font-size:16.5px}
+/* 工具九宫格 */
+.v36h .tiles{display:-webkit-flex;display:flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:10px}
+.v36h .tile{-webkit-flex:1 1 calc(50% - 5px);flex:1 1 calc(50% - 5px);min-width:180px}
+/* 玩法卡片：两列 */
+.funGrid{display:-webkit-flex;display:flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:12px}
+.funGrid>.fm{-webkit-flex:1 1 calc(50% - 6px);flex:1 1 calc(50% - 6px);min-width:260px}
+/* 答题选项：2×2 */
+.fOpts{display:-webkit-flex;display:flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:10px}
+.fOpts button{-webkit-flex:1 1 calc(50% - 5px);flex:1 1 calc(50% - 5px);min-width:110px}
+/* 零件格 5 列 */
+.fParts{display:-webkit-flex;display:flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px}
+.fPart{-webkit-flex:1 1 calc(20% - 7px);flex:1 1 calc(20% - 7px);min-width:46px}
+/* 火点 3 列 */
+.fFires{display:-webkit-flex;display:flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;gap:10px;max-width:300px;margin:0 auto}
+.fFire{-webkit-flex:0 0 calc(33.33% - 8px);flex:0 0 calc(33.33% - 8px)}
+/* 识字小游戏选项 2 列 */
+#litGame .gopts{display:-webkit-flex;display:flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:12px}
+#litGame .gopts button{-webkit-flex:1 1 calc(50% - 6px);flex:1 1 calc(50% - 6px)}
+/* 悬浮刷新：靠右 + 放大 1.5 倍 */
+#cyReBtn{right:16px;bottom:150px;width:69px;height:69px;border-radius:22px}
+#cyReBtn .crIc,#cyReBtn svg{width:32px;height:32px}
+/* ===== 赛马：夜间赛马场，去掉荧光绿土味 ===== */
+.fStage.fxmhorse{background:-webkit-linear-gradient(180deg,#0b1524,#0e1c2e 60%,#0a1320);background:linear-gradient(180deg,#0b1524,#0e1c2e 60%,#0a1320);
+ border-radius:16px;padding:10px 12px 12px}
+.hTop{color:rgba(180,206,235,.62)}
+.hTop b{color:#e8f1ff;letter-spacing:1px;font-size:12.5px}
+.hTop span{color:rgba(170,198,230,.5)}
+.fLane{gap:9px;padding:0;margin-bottom:8px}
+.fLane>b{width:52px;flex:0 0 52px;height:22px;line-height:22px;font-size:11px;font-weight:800;
+ color:#cfe0f4;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px}
+.fLane.me>b{background:-webkit-linear-gradient(145deg,#ffd267,#f0a52b);background:linear-gradient(145deg,#ffd267,#f0a52b);color:#3a2400;border-color:rgba(255,220,140,.9)}
+.fRun{height:66px;border-radius:12px;overflow:hidden;
+ background:-webkit-linear-gradient(180deg,#20452a,#183a22 55%,#122d1a);background:linear-gradient(180deg,#20452a,#183a22 55%,#122d1a);
+ box-shadow:inset 0 0 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(150,220,150,.10)}
+.fLane.me .fRun{box-shadow:inset 0 0 0 2px rgba(255,206,110,.85),inset 0 0 26px rgba(0,0,0,.5),0 0 18px -4px rgba(255,190,80,.45)}
+.hTurf{background:repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 26px,rgba(255,255,255,0) 26px 52px)}
+.fRun:after{content:"";position:absolute;left:0;right:0;top:0;height:14px;
+ background:-webkit-linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0));background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0))}
+.hFin{width:9px;opacity:.85}
+.fLane em{color:rgba(196,220,245,.66);width:34px;flex:0 0 34px;font-size:11px}
+.fLane.me em{color:#ffd98a}
 </style>
 <script>/* v84 极速模式只给老旧设备：iOS 12 及以下、2 核及以下、内存 2G 及以下、或手动 ?fast=1；
               其余设备（新 iPad/新手机/电脑）自动恢复全部特效与动画 */
@@ -3735,14 +3784,15 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
             <span class="qFoot"><span class="qPill">有倒计时</span><span class="qGo">去闯关 <em>&#8594;</em></span></span>
           </span>
         </button>
-      </div>
-
-
-      <button class="foEntry" id="focusBtn" type="button">
+        <button class="foEntry" id="focusBtn" type="button">
         <span class="feIco"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1"/></svg></span>
         <span class="feTx"><b>专注力</b><span>数字正序 · 正话反说 · 听音记忆 · 短句问答 · 动作游戏</span></span>
         <span class="feGo">难度 1-10 &#8594;</span>
       </button>
+      </div>
+
+
+      
 
       <button class="big" id="startBtn">开始练习</button>
       <div class="bankline" id="bankLine">题库 0 道</div>
@@ -5110,8 +5160,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v117.8';
-var APP_BUILD='202612181717';
+var APP_VER='v117.9';
+var APP_BUILD='202612181920';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -23634,6 +23684,82 @@ html.night .foEntry .feGo{color:#9fb6ff}
 .funRecCard span{display:block;font-size:11px;color:rgba(190,210,240,.66)}
 .funRecCard b{display:block;font-size:19px;font-weight:800;color:#eaf2ff;margin-top:3px}
 .funRecCard i{font-style:normal;font-size:11px;color:rgba(190,210,240,.6)}
+
+/* ===== v117.9b：首页「闯关 + 专注力」真正并排（强覆盖 v36 的 grid） ===== */
+@media (min-width:640px){
+.v36h .quad{display:-webkit-flex !important;display:flex !important;-webkit-flex-wrap:wrap;flex-wrap:wrap;
+ gap:14px;margin:20px 0 0}
+.v36h .quad>.qcard{width:auto !important;-webkit-flex:1 1 calc(50% - 7px) !important;flex:1 1 calc(50% - 7px) !important;
+ min-width:0;margin:0;padding:0;border:0;background:transparent;display:block}
+.v36h .quad>.foEntry{width:auto !important;-webkit-flex:1 1 calc(50% - 7px) !important;flex:1 1 calc(50% - 7px) !important;
+ min-width:0;margin:0 !important;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+ -webkit-align-self:stretch;align-self:stretch;height:auto;box-sizing:border-box;padding:14px 16px}
+}
+.v36h .quad>.qcard>.qi{height:100%;min-height:104px;box-sizing:border-box}
+.foEntry .feTx{min-width:0}
+.foEntry .feTx span{white-space:normal;display:block;line-height:1.36;font-size:12px}
+.foEntry .feIco{width:40px;height:40px;border-radius:13px}
+.foEntry .feTx b{font-size:16px}
+
+/* ================= v117.9 老 iPad 适配 + 赛马重绘 ================= */
+/* 1) 全面弃用 CSS Grid（iOS 9 不支持），改 flex */
+.funGrid{display:-webkit-flex !important;display:flex !important;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:12px}
+.funGrid>.fm{-webkit-flex:1 1 calc(50% - 6px) !important;flex:1 1 calc(50% - 6px) !important;min-width:0}
+.fOpts{display:-webkit-flex !important;display:flex !important;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:10px}
+.fOpts button{-webkit-flex:1 1 calc(50% - 5px) !important;flex:1 1 calc(50% - 5px) !important;min-width:0}
+.fParts{display:-webkit-flex !important;display:flex !important;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px}
+.fPart{-webkit-flex:1 1 calc(20% - 7px) !important;flex:1 1 calc(20% - 7px) !important;min-width:0}
+.fFires{display:-webkit-flex !important;display:flex !important;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;gap:10px;max-width:300px;margin:0 auto}
+.fFire{-webkit-flex:0 0 calc(33.33% - 8px) !important;flex:0 0 calc(33.33% - 8px) !important}
+#litGame .gopts{display:-webkit-flex !important;display:flex !important;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:12px}
+#litGame .gopts button{-webkit-flex:1 1 calc(50% - 6px) !important;flex:1 1 calc(50% - 6px) !important}
+/* 2) 赛马：夜间赛道 */
+.fStage.fxmhorse{background:-webkit-linear-gradient(180deg,#0b1524,#0e1c2e 60%,#0a1320) !important;
+ background:linear-gradient(180deg,#0b1524,#0e1c2e 60%,#0a1320) !important;border-radius:16px;padding:10px 12px 12px !important}
+.hTop b{color:#e8f1ff !important;letter-spacing:1px;font-size:12.5px !important}
+.hTop span{color:rgba(170,198,230,.52) !important}
+.fLane{gap:9px !important}
+.fLane>b{width:52px;flex:0 0 52px;height:22px;line-height:22px;font-size:11px;font-weight:800;
+ color:#cfe0f4;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px}
+.fLane.me>b{background:-webkit-linear-gradient(145deg,#ffd267,#f0a52b);background:linear-gradient(145deg,#ffd267,#f0a52b);
+ color:#3a2400;border-color:rgba(255,220,140,.9)}
+.fRun{height:76px !important;border-radius:12px;
+ background:-webkit-linear-gradient(180deg,#20452a,#183a22 55%,#122d1a) !important;
+ background:linear-gradient(180deg,#20452a,#183a22 55%,#122d1a) !important;
+ box-shadow:inset 0 0 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(150,220,150,.10) !important}
+.fLane.me .fRun{box-shadow:inset 0 0 0 2px rgba(255,206,110,.85),inset 0 0 26px rgba(0,0,0,.5),0 0 18px -4px rgba(255,190,80,.45) !important}
+.hTurf{background:repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 26px,rgba(255,255,255,0) 26px 52px) !important}
+.hFin{width:9px !important;opacity:.85}
+.fLane em{color:rgba(196,220,245,.66) !important;font-size:11px}
+.fLane.me em{color:#ffd98a !important}
+/* 马：腿改描边、蹄加暗 */
+.hHrs svg .hdLeg{fill:none !important;stroke:#a35c31;stroke-linecap:round;stroke-linejoin:round}
+.hHrs svg .hdTail{fill:none !important;stroke:#7c4424;stroke-linecap:round}
+.hHrs svg .hdHoof{fill:#23262d}
+.hHrs.c2 svg .hdLeg{stroke:#dbe4f0}
+.hHrs.c2 svg .hdTail{stroke:#b9c6d8}
+.hHrs.c3 svg .hdLeg{stroke:#4a505c}
+.hHrs.c3 svg .hdTail{stroke:#333944}
+/* 3) 悬浮刷新：靠右 + 放大 1.5 倍 */
+#cyReBtn{right:16px !important;bottom:150px !important;width:69px !important;height:69px !important;
+ border-radius:22px !important}
+#cyReBtn svg{width:32px !important;height:32px !important}
+
+/* 赛马/赛车左栏：赛道铺满高度，不再上下留大片空白 */
+#funPlay .fLeft{-webkit-justify-content:flex-start !important;justify-content:flex-start !important}
+#funPlay .fStage{-webkit-flex:1 1 auto !important;flex:1 1 auto !important;display:-webkit-flex;display:flex;
+ -webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
+#funPlay .fBig{margin:0 0 6px}
+#fun .hHrs{width:134px !important;height:89px !important;margin-left:-67px !important}
+#fun .hHrs .svgH{width:134px !important;height:89px !important}
+.fRun{height:100px !important}
+#fun .fLane{margin-bottom:12px !important}
+
+/* 攒零件：10 格进度改成等宽分段条 */
+.fvDots{display:-webkit-flex !important;display:flex !important;gap:6px !important;-webkit-justify-content:center;justify-content:center;width:100%;margin:10px 0 2px}
+.fvDots i{width:auto !important;-webkit-flex:1 1 0;flex:1 1 0;height:7px !important;border-radius:4px}
+/* 专注力：五个游戏卡整齐三列 */
+#focusgym .foCard{-webkit-flex:0 0 calc(33.333% - 8px) !important;flex:0 0 calc(33.333% - 8px) !important;min-width:0}
 </style>
 <script>
 /* v113.5：首页专属双色图标，替换原来的 1.9px 细线图标 */
@@ -24267,19 +24393,21 @@ html.night .foEntry .feGo{color:#9fb6ff}
   function fxHorseSvg(){
     if (_HS) return _HS;
     _HS = '<svg class="svgH" viewBox="0 0 150 100" preserveAspectRatio="none"><g class="hGal">' +
-      '<path class="hdTail" d="M46,44 C34,38 22,42 10,52 C18,50 28,50 34,53 C28,58 20,60 12,60 C26,66 42,60 48,50 Z"/>' +
-      '<path class="hdBody" d="M42,52 C37,37 48,27 66,26 C85,25 95,32 99,42 C103,51 96,58 85,60 C69,62 49,60 44,55 Z"/>' +
-      '<path class="hdMane" d="M84,45 C87,31 94,21 105,12 L111,18 C102,26 95,35 93,47 Z"/>' +
-      '<path class="hdNeck" d="M84,45 L96,20 L109,11 L119,17 L109,30 L100,48 Z"/>' +
-      '<path class="hdEar" d="M110,10 L112,1 L120,8 Z"/>' +
-      '<path class="hdHead" d="M106,15 C110,6 121,3 128,8 C134,12 133,19 127,21 L118,22 L110,20 Z"/>' +
-      '<path class="hdMuz" d="M124,15 C130,15 135,18 134,22 C131,24 125,22 122,19 Z"/>' +
-      '<circle class="hdEye" cx="121" cy="14" r="1.9"/>' +
-      '<path class="hdHof" d="M104,14 C108,9 113,7 117,7 C112,11 109,15 107,20 Z"/>' +
-      '<g class="lg"><path class="hdLeg" d="M59,57 L54,68 L49,80 L48,87 L53,87 L56,79 L63,68 L66,57 Z"/></g>' +
-      '<g class="lg lg2"><path class="hdLeg" d="M67,57 L61,68 L55,80 L54,88 L60,88 L63,79 L70,68 L73,57 Z"/></g>' +
-      '<g class="lg lg2"><path class="hdLeg" d="M85,53 L89,64 L91,76 L89,86 L94,86 L97,76 L95,64 L92,52 Z"/></g>' +
-      '<g class="lg"><path class="hdLeg" d="M91,52 L97,63 L100,76 L99,87 L104,87 L107,77 L104,64 L98,51 Z"/></g>' +
+      '<path class="hdTail" stroke-width="4.6" d="M52,38 C42,32 31,31 24,35"/>' +
+      '<path class="hdTail" stroke-width="4" d="M52,41 C43,39 34,44 29,51"/>' +
+      '<path class="hdTail" stroke-width="3.2" d="M51,44 C47,50 46,57 42,64"/>' +
+      '<path class="hdBody" d="M86,34 C94,28 102,21 110,15 C113,12 117,11 120,13 C124,15 127,18 129,21 C131,24 131,27 128,28.6 C125,30 121,29 118,27.4 C115,26 113,27 111,29 C108,35 105,44 103,50 C101,55 97,58 92,59 C84,61 72,61 63,59 C54,57 47,52 45,45 C44,40 46,35 51,33 C59,30 70,31 80,33 C83,33 85,34 86,34 Z"/>' +
+      '<path class="hdMane" d="M85,32 C93,24 102,18 109,13 C111,11 114,11 116,13 C109,18 101,25 94,31 C91,33 87,34 85,32 Z"/>' +
+      '<path class="hdEar" d="M113,13 L112,4 L118,11 Z"/>' +
+      '<path class="hdEar" d="M117,12 L120,3 L124,10 Z"/>' +
+      '<ellipse class="hdEye" cx="121" cy="19" rx="1.7" ry="1.9"/>' +
+      '<ellipse cx="127.5" cy="26.5" rx="1.5" ry="1.1" fill="rgba(0,0,0,.35)"/>' +
+      '<path d="M52,50 C60,57 74,60 88,58 C96,56 101,53 104,49 C102,55 96,60 86,61 C72,62 58,59 52,54 Z" fill="rgba(0,0,0,.14)"/>' +
+      '<path d="M60,33.5 C70,31 80,32 85,34.4 C78,33.4 68,33.6 61,35.2 Z" fill="rgba(255,255,255,.20)"/>' +
+      '<g class="lg" style="transform-origin:55px 53px"><path class="hdLeg" stroke-width="4.2" d="M55,53 C51,59 50,65 52,71 C54,77 55,84 53,90"/><path class="hdHoof" d="M50.6,90 h4.4 v3.2 h-4.4 z"/></g>' +
+      '<g class="lg lg2" style="transform-origin:62px 54px"><path class="hdLeg" stroke-width="3.6" d="M62,54 C58,60 56,66 58,72 C60,78 61,85 59,91"/><path class="hdHoof" d="M56.6,91 h4.4 v3.2 h-4.4 z"/></g>' +
+      '<g class="lg" style="transform-origin:101px 52px"><path class="hdLeg" stroke-width="4.2" d="M101,52 C102,58 101,64 103,70 C105,76 106,84 104,90"/><path class="hdHoof" d="M101.6,90 h4.4 v3.2 h-4.4 z"/></g>' +
+      '<g class="lg lg2" style="transform-origin:95px 52px"><path class="hdLeg" stroke-width="3.6" d="M95,52 C94,58 93,64 95,70 C96,76 97,83 95,89"/><path class="hdHoof" d="M92.6,89 h4.4 v3.2 h-4.4 z"/></g>' +
             '</g></svg>';
     return _HS;
   }
