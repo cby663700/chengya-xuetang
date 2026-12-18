@@ -4996,7 +4996,7 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v117.5';
+var APP_VER='v117.6';
 var APP_BUILD='202612142259';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
@@ -23218,6 +23218,56 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 @keyframes steamUp{0%{opacity:.5;transform:translateY(0) scale(.7)}100%{opacity:0;transform:translateY(-18px) scale(1.5)}}
 @media (max-width:899px){.fsWrap{height:300px}.fsBuild .fFire{font-size:26px}}
 
+
+/* ---- v117.6 攒零件：真车一块块长出来 ---- */
+.fvStage{position:relative;width:340px;margin:2px auto 0;height:172px;border-radius:16px;overflow:hidden;
+ background:linear-gradient(180deg,#081524,#0b1e30 58%,#0c1a28 100%);
+ border:1px solid rgba(120,170,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.fvStage:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;
+ background-image:repeating-linear-gradient(0deg,rgba(120,170,255,.07) 0 1px,rgba(120,170,255,0) 1px 17px),
+ repeating-linear-gradient(90deg,rgba(120,170,255,.07) 0 1px,rgba(120,170,255,0) 1px 17px);
+ opacity:.6}
+.fvGround{position:absolute;left:0;right:0;bottom:0;height:16px;
+ background:linear-gradient(180deg,rgba(120,170,255,.10),rgba(6,12,20,.9));
+ border-top:1px solid rgba(120,170,255,.20)}
+.fvLayer{position:absolute;left:0;top:0;right:0;bottom:0}
+.fvGhost{opacity:.13}
+.fvGhost .fvS{background:#9fb6cf!important;background-image:none!important;box-shadow:none!important}
+.fvP{position:absolute;opacity:0;-webkit-transform:scale(.55);transform:scale(.55);z-index:2}
+.fvP.gh{opacity:1;-webkit-transform:none;transform:none}
+.fvP.on{opacity:1;-webkit-transform:scale(1);transform:scale(1);
+ -webkit-animation:fvPop .44s cubic-bezier(.2,1.45,.42,1) both;animation:fvPop .44s cubic-bezier(.2,1.45,.42,1) both}
+@-webkit-keyframes fvPop{0%{opacity:0;-webkit-transform:scale(.4) rotate(-6deg)}60%{opacity:1;-webkit-transform:scale(1.08) rotate(1deg)}100%{opacity:1;-webkit-transform:scale(1) rotate(0)}}
+@keyframes fvPop{0%{opacity:0;transform:scale(.4) rotate(-6deg)}60%{opacity:1;transform:scale(1.08) rotate(1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.fvS{display:block;width:100%;height:100%;box-shadow:0 6px 12px -8px rgba(0,0,0,.9)}
+.fvP.flame .fvS{-webkit-animation:flamePulse .26s ease-in-out infinite alternate;animation:flamePulse .26s ease-in-out infinite alternate;
+ box-shadow:0 0 18px rgba(255,150,60,.75)}
+@-webkit-keyframes flamePulse{from{-webkit-transform:scaleY(.82) scaleX(.94)}to{-webkit-transform:scaleY(1.14) scaleX(1.04)}}
+@keyframes flamePulse{from{transform:scaleY(.82) scaleX(.94)}to{transform:scaleY(1.14) scaleX(1.04)}}
+.fvDots{display:-webkit-flex;display:flex;gap:5px;-webkit-justify-content:center;justify-content:center;margin:9px 0 2px}
+.fvDots i{width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.13);-webkit-transition:background .25s;transition:background .25s}
+.fvDots i.on{background:linear-gradient(90deg,#5c8dff,#8fb5ff);box-shadow:0 0 8px rgba(90,140,255,.7)}
+.fvTip{text-align:center;font-size:15px;color:#eaf2ff;margin-top:7px;line-height:1.4}
+.fvTip span{display:block;font-size:11.5px;color:rgba(206,222,244,.55);margin-top:2px}
+.fvStage.done .fvLive[data-k] .fvP{-webkit-animation:none;animation:none}
+.fvStage.done .fvLive{-webkit-animation:fvShake .4s ease-out;animation:fvShake .4s ease-out}
+@-webkit-keyframes fvShake{0%{-webkit-transform:translate(0)}25%{-webkit-transform:translate(-3px,1px)}50%{-webkit-transform:translate(3px,-1px)}75%{-webkit-transform:translate(-2px,0)}100%{-webkit-transform:none}}
+@keyframes fvShake{0%{transform:translate(0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}100%{transform:none}}
+.fvStage.done .fvGhost{opacity:.04;-webkit-transition:opacity .6s;transition:opacity .6s}
+.fvStage.done[data-k="car"] .fvLive{-webkit-animation:fvCarGo 2.1s cubic-bezier(.4,0,.6,1) .5s both;animation:fvCarGo 2.1s cubic-bezier(.4,0,.6,1) .5s both}
+@-webkit-keyframes fvCarGo{0%{-webkit-transform:translate(0)}25%{-webkit-transform:translate(-11px,1px)}60%{-webkit-transform:translate(42px,-3px)}100%{-webkit-transform:translate(70px,0)}}
+@keyframes fvCarGo{0%{transform:translate(0)}25%{transform:translate(-11px,1px)}60%{transform:translate(42px,-3px)}100%{transform:translate(70px,0)}}
+.fvStage.done[data-k="plane"] .fvLive{-webkit-animation:fvPlaneGo 2.3s cubic-bezier(.4,0,.5,1) .5s both;animation:fvPlaneGo 2.3s cubic-bezier(.4,0,.5,1) .5s both}
+@-webkit-keyframes fvPlaneGo{0%{-webkit-transform:none}26%{-webkit-transform:translate(6px,3px) rotate(1deg)}100%{-webkit-transform:translate(52px,-92px) rotate(-13deg)}}
+@keyframes fvPlaneGo{0%{transform:none}26%{transform:translate(6px,3px) rotate(1deg)}100%{transform:translate(52px,-92px) rotate(-13deg)}}
+.fvStage.done[data-k="rocket"] .fvLive{-webkit-animation:fvRocketGo 2.4s cubic-bezier(.5,0,.6,1) .6s both;animation:fvRocketGo 2.4s cubic-bezier(.5,0,.6,1) .6s both}
+@-webkit-keyframes fvRocketGo{0%{-webkit-transform:translate(0)}14%{-webkit-transform:translate(-2px,3px)}100%{-webkit-transform:translate(0,-200px)}}
+@keyframes fvRocketGo{0%{transform:translate(0)}14%{transform:translate(-2px,3px)}100%{transform:translate(0,-200px)}}
+.fvStage.done .fvGround{-webkit-animation:fvRush .32s linear infinite;animation:fvRush .32s linear infinite}
+@-webkit-keyframes fvRush{from{-webkit-transform:translateX(0)}to{-webkit-transform:translateX(-17px)}}
+@keyframes fvRush{from{transform:translateX(0)}to{transform:translateX(-17px)}}
+@media (max-width:899px){.fvStage{width:356px;height:192px}}
+
 </style>
 <script>
 /* v113.5：首页专属双色图标，替换原来的 1.9px 细线图标 */
@@ -23661,11 +23711,12 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
           '<div class="fBG"><button type="button" data-b="car"' + (FX.target === 'car' ? ' class="on"' : '') + '>' + SV.car + '车</button>' +
           '<button type="button" data-b="plane"' + (FX.target === 'plane' ? ' class="on"' : '') + '>' + SV.plane + '飞机</button>' +
           '<button type="button" data-b="rocket"' + (FX.target === 'rocket' ? ' class="on"' : '') + '>' + SV.rocket + '火箭</button></div></div>' +
-          '<div class="fParts" id="fParts">';
-      for (i = 0; i < 10; i++){
-        h += '<div class="fPart' + (i < FX.parts ? ' on' : '') + '">' + (i < FX.parts ? PICON[i] : '·') + '</div>';
-      }
-      h += '</div><div class="fBuildShow" id="fBShow"></div>';
+          '<div class="fvStage" id="fvStage" data-k="' + FX.target + '">' +
+          '<div class="fvGround"></div>' +
+          '<div class="fvLayer fvGhost">' + fvHtml(FX.target, 1) + '</div>' +
+          '<div class="fvLayer fvLive" id="fvLive" data-k="' + FX.target + '">' + fvHtml(FX.target, 0) + '</div>' +
+          '</div><div class="fvDots" id="fvDots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+          '<div class="fvTip" id="fvTip"></div>';
     } else {
       h = '<div class="fFireTop"><b id="fFLb"></b><span>答对一题，水枪喷一处</span></div>' +
           '<div class="fsWrap" id="fsWrap"><div class="fsCity"></div><div class="fsBuild"><div class="fFires" id="fFires">';
@@ -23696,6 +23747,11 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     if (m === 'build' || m === 'fire') fxBotLine();
     fxStageProg();
   }
+  function fxFireLeft(){
+    var i, n = 0;
+    for (i = 0; i < FX.fires.length; i++) if (FX.fires[i] > 0) n++;
+    return n;
+  }
   function fxJet(idx){
     var wrap = fxEl('fsWrap');
     if (!wrap) return;
@@ -23723,6 +23779,54 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     setTimeout(function(){ if (jet) jet.className = 'fsJet'; if (sp) sp.className = 'fsSplash'; }, 640);
     setTimeout(function(){ if (tr) tr.className = 'fsTruck'; }, 430);
   }
+
+  var FVP = {
+    car: [
+      {l:40,t:96,w:220,h:36,r:'8px',bg:'linear-gradient(180deg,#f0563c,#c62a1b)'},
+      {l:82,t:64,w:116,h:38,r:'12px 12px 4px 4px',bg:'linear-gradient(180deg,#e7452c,#b81f14)'},
+      {l:86,t:68,w:36,h:30,r:'3px',bg:'linear-gradient(160deg,#d7efff,#8fc4e6)',x:'skewX(-12deg)'},
+      {l:148,t:68,w:34,h:30,r:'3px',bg:'linear-gradient(160deg,#cfe9fb,#7fb4d8)',x:'skewX(10deg)'},
+      {l:78,t:120,w:38,h:38,r:'50%',bg:'radial-gradient(circle,#5c6674 0 34%,#1b212a 35% 100%)',c:'w1'},
+      {l:186,t:120,w:38,h:38,r:'50%',bg:'radial-gradient(circle,#5c6674 0 34%,#1b212a 35% 100%)',c:'w2'},
+      {l:250,t:106,w:12,h:9,r:'5px',bg:'radial-gradient(circle,#fff6d0,#ffd45e)'},
+      {l:43,t:106,w:11,h:9,r:'4px',bg:'linear-gradient(180deg,#ff8f7a,#e0402a)'},
+      {l:34,t:82,w:36,h:8,r:'4px',bg:'linear-gradient(180deg,#3a4a63,#26324a)',x:'rotate(-12deg)'},
+      {l:86,t:58,w:104,h:7,r:'4px',bg:'linear-gradient(90deg,rgba(255,255,255,.9),rgba(255,255,255,.45))'}
+    ],
+    plane: [
+      {l:40,t:84,w:200,h:26,r:'13px',bg:'linear-gradient(180deg,#f0f5fc,#c3cfdf)'},
+      {l:226,t:86,w:46,h:22,r:'2px 22px 22px 2px',bg:'linear-gradient(180deg,#eef4fb,#b8c5d6)'},
+      {l:112,t:108,w:100,h:16,r:'4px',bg:'linear-gradient(180deg,#c6d3e2,#9dadc2)',x:'skewX(-28deg)'},
+      {l:40,t:92,w:58,h:12,r:'3px',bg:'linear-gradient(180deg,#c6d3e2,#9dadc2)',x:'skewX(24deg)'},
+      {l:46,t:50,w:18,h:34,r:'6px 6px 0 0',bg:'linear-gradient(180deg,#e8f0fa,#b6c3d4)',x:'skewX(-16deg)'},
+      {l:196,t:70,w:42,h:20,r:'12px 12px 4px 4px',bg:'linear-gradient(160deg,#bfe6ff,#79b8dd)'},
+      {l:148,t:112,w:34,h:15,r:'7px',bg:'linear-gradient(180deg,#a3b0c2,#6d7a8c)'},
+      {l:166,t:88,w:18,h:9,r:'5px',bg:'linear-gradient(180deg,#a9d6ee,#6fa6c7)'},
+      {l:176,t:110,w:8,h:24,r:'3px',bg:'linear-gradient(90deg,#8b97a8,#5b6675)'},
+      {l:76,t:88,w:44,h:6,r:'3px',bg:'linear-gradient(90deg,#ff8a5c,#ff6a4d)'}
+    ],
+    rocket: [
+      {l:122,t:40,w:56,h:92,r:'10px',bg:'linear-gradient(180deg,#f4f8ff,#cbd6e4)'},
+      {l:122,t:8,w:56,h:38,r:'28px 28px 4px 4px',bg:'linear-gradient(180deg,#ff7a55,#e0391f)'},
+      {l:96,t:100,w:26,h:42,r:'4px 4px 4px 12px',bg:'linear-gradient(180deg,#e04a30,#a81b10)',x:'skewY(-20deg)'},
+      {l:178,t:100,w:26,h:42,r:'4px 4px 12px 4px',bg:'linear-gradient(180deg,#e04a30,#a81b10)',x:'skewY(20deg)'},
+      {l:140,t:54,w:20,h:20,r:'50%',bg:'radial-gradient(circle,#bfe9ff 0 40%,#5fa8cc 41% 100%)'},
+      {l:122,t:82,w:56,h:7,r:'2px',bg:'linear-gradient(90deg,#9fb0c4,#dfe8f4)'},
+      {l:122,t:104,w:56,h:7,r:'2px',bg:'linear-gradient(90deg,#9fb0c4,#dfe8f4)'},
+      {l:128,t:130,w:44,h:14,r:'0 0 7px 7px',bg:'linear-gradient(180deg,#8b96a6,#4d5560)'},
+      {l:106,t:108,w:14,h:34,r:'7px',bg:'linear-gradient(180deg,#c2cbd8,#8b96a6)'},
+      {l:134,t:143,w:32,h:26,r:'50% 50% 40% 40%',bg:'radial-gradient(circle at 50% 30%,#fff3c4,#ffb03a 45%,#ff5f2e 78%,rgba(255,60,20,0))',c:'flame'}
+    ]
+  };
+  function fvHtml(kind, ghost){
+    var P = FVP[kind] || FVP.car, i, o, h = '';
+    for (i = 0; i < P.length; i++){
+      o = P[i];
+      h += '<i class="fvP' + (ghost ? ' gh' : '') + (o.c ? ' ' + o.c : '') + '" data-p="' + i + '" style="left:' + o.l + 'px;top:' + o.t + 'px;width:' + o.w + 'px;height:' + o.h + 'px">' +
+           '<b class="fvS" style="border-radius:' + o.r + ';background:' + o.bg + ';' + (o.x ? 'transform:' + o.x + ';-webkit-transform:' + o.x + ';' : '') + '"></b></i>';
+    }
+    return h;
+  }
   function fxStageProg(){
     var m = FX.mode;
     if (m === 'car'){ fxRaceProg(); return; }
@@ -23741,18 +23845,29 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     }
     if (m === 'build'){
       var tx = fxEl('fBTx'); if (tx) tx.innerHTML = (BT[FX.target] || BT.car).n + ' · ' + FX.parts + ' / 10 个零件';
-      var ps = fxEl('fParts');
-      if (ps){
-        var cells = ps.getElementsByClassName('fPart');
-        for (i = 0; i < cells.length; i++){
-          if (i < FX.parts){ if (cells[i].className.indexOf('on') < 0){ cells[i].className = 'fPart on'; cells[i].innerHTML = PICON[i]; } }
-          else { cells[i].className = 'fPart'; cells[i].innerHTML = '·'; }
+      var live = fxEl('fvLive');
+      if (live){
+        var ps = live.getElementsByClassName('fvP');
+        for (i = 0; i < ps.length; i++){
+          if (i < FX.parts){ if (ps[i].className.indexOf('on') < 0) ps[i].className = 'fvP on' + (ps[i].className.indexOf('flame') >= 0 ? ' flame' : ''); }
+          else if (ps[i].className.indexOf('on') >= 0) ps[i].className = 'fvP' + (ps[i].className.indexOf('flame') >= 0 ? ' flame' : '');
         }
       }
-      var sh = fxEl('fBShow');
-      if (sh){
-        if (FX.parts >= 10) sh.innerHTML = '拼好啦！<span>10 个零件全齐，真厉害</span>';
-        else sh.innerHTML = '还差 ' + (10 - FX.parts) + ' 个零件<span>答对一题装一个</span>';
+      var stage = fxEl('fvStage');
+      if (stage) stage.className = 'fvStage' + (FX.parts >= 10 ? ' done' : '');
+      var dd = fxEl('fvDots');
+      if (dd){
+        var dts = dd.getElementsByTagName('i');
+        for (i = 0; i < dts.length; i++) dts[i].className = (i < FX.parts ? 'on' : '');
+      }
+      var tp = fxEl('fvTip');
+      if (tp){
+        if (FX.parts >= 10){
+          tp.innerHTML = (FX.target === 'rocket' ? '点火！火箭升空！' : (FX.target === 'plane' ? '拼好啦！起飞！' : '拼好啦！开走！')) +
+                         '<span>10 个零件全齐，真厉害</span>';
+        } else {
+          tp.innerHTML = '已装 ' + FX.parts + ' / 10 个零件<span>答对一题装一个</span>';
+        }
       }
       return;
     }
@@ -23895,7 +24010,17 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
       FX.locked = 0;
       FX.qi++;
       if (FX.done) return;
-      if (FX.qi >= FX.n || FX.tEnd - fxS() <= 0){ fxFinish(); return; }
+      if (FX.qi >= FX.n || FX.tEnd - fxS() <= 0){
+        if (FX.mode === 'build' && FX.parts >= 10){
+          setTimeout(function(){ fxFinish(); }, 2450);
+          return;
+        }
+        if (FX.mode === 'fire' && fxFireLeft() <= 0){
+          setTimeout(function(){ fxFinish(); }, 1500);
+          return;
+        }
+        fxFinish(); return;
+      }
       FX.q = fxGenQ(); fxPaintQ(); fxSpeakQ();
     }, 640);
   }
@@ -23966,7 +24091,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     if (st) st.onclick = function(e){
       var t = e.target || e.srcElement;
       var bg = t && t.getAttribute ? t.getAttribute('data-b') : '';
-      if (bg && BT[bg]){ FX.target = bg; FX.parts = 0; fxStage(); }
+      if (bg && BT[bg]){ FX.target = bg; if (FX.parts >= 10) FX.parts = 0; fxStage(); }
     };
     var op = fxEl('fOpts');
     if (op) op.onclick = function(e){
