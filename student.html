@@ -4996,7 +4996,7 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v117.2';
+var APP_VER='v117.4';
 var APP_BUILD='202612142259';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
@@ -20865,7 +20865,7 @@ html.night .v36h .hrNext.warn,.v36h .hrNext.warn{background:transparent !importa
   repeating-linear-gradient(90deg,#08131f 0 11px,rgba(8,19,31,0) 11px 33px),
   repeating-linear-gradient(90deg,rgba(120,190,255,.10) 0 2px,rgba(0,0,0,0) 2px 25px);
  background-size:auto 100%,auto 78%,auto 52%;background-position:0 100%,0 100%,0 92%;background-repeat:repeat-x}
-.rcRoad{position:absolute;left:0;right:0;bottom:0;height:54%;background:linear-gradient(180deg,#1b2b44,#101d2f 48%,#0a121e);z-index:2}
+.rcRoad{position:absolute;left:0;right:0;bottom:0;height:66%;background:linear-gradient(180deg,#1b2b44,#101d2f 48%,#0a121e);z-index:2}
 .rcRoad:after{content:"";position:absolute;left:0;right:0;top:24%;height:2px;
  background-image:repeating-linear-gradient(90deg,rgba(255,226,150,.22) 0 16px,rgba(255,226,150,0) 16px 34px);
  -webkit-animation:lineM 1.5s linear infinite;animation:lineM 1.5s linear infinite;z-index:0}
@@ -20877,7 +20877,7 @@ html.night .v36h .hrNext.warn,.v36h .hrNext.warn{background:transparent !importa
 .rcKerbb{position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.45));z-index:3}
 @-webkit-keyframes kerbM{from{background-position-x:0}to{background-position-x:-19.8px}}
 @keyframes kerbM{from{background-position-x:0}to{background-position-x:-19.8px}}
-.rcLine{position:absolute;left:0;right:0;bottom:18px;height:3px;
+.rcLine{position:absolute;left:0;right:0;bottom:8px;height:3px;
  background-image:repeating-linear-gradient(90deg,rgba(255,226,150,.8) 0 20px,rgba(255,226,150,0) 20px 44px);
  -webkit-animation:lineM .85s linear infinite;animation:lineM .85s linear infinite}
 @-webkit-keyframes lineM{from{background-position-x:0}to{background-position-x:-44px}}
@@ -20891,10 +20891,14 @@ html.night .v36h .hrNext.warn,.v36h .hrNext.warn{background:transparent !importa
 .rcPoles b:nth-child(4){-webkit-animation-delay:-1.5s;animation-delay:-1.5s}
 @-webkit-keyframes poleM{from{-webkit-transform:translateX(0);opacity:0}10%{opacity:1}90%{opacity:.7}to{-webkit-transform:translateX(-460px);opacity:0}}
 @keyframes poleM{from{transform:translateX(0);opacity:0}10%{opacity:1}90%{opacity:.7}to{transform:translateX(-460px);opacity:0}}
+.rcLane2{position:absolute;left:0;right:0;bottom:92px;height:2px;z-index:1;
+ background-image:repeating-linear-gradient(90deg,rgba(190,215,255,.20) 0 10px,rgba(190,215,255,0) 10px 22px);
+ -webkit-animation:lineM 1.1s linear infinite;animation:lineM 1.1s linear infinite}
+.rcScene.boost .rcLane2{-webkit-animation-duration:.3s;animation-duration:.3s}
 .rcFin{position:absolute;right:8px;top:0;bottom:0;width:12px;z-index:2;
  background-image:linear-gradient(45deg,#fff 25%,#0b111a 25%,#0b111a 50%,#fff 50%,#fff 75%,#0b111a 75%);
  background-size:9px 9px;opacity:.85}
-.rcCar{position:absolute;bottom:38px;left:13%;width:128px;height:62px;margin-left:-64px;z-index:4;
+.rcCar{position:absolute;bottom:26px;left:13%;width:128px;height:62px;margin-left:-64px;z-index:4;
  -webkit-transition:left .62s cubic-bezier(.2,.85,.2,1);transition:left .62s cubic-bezier(.2,.85,.2,1);
  -webkit-animation:rcBob 1.1s ease-in-out infinite;animation:rcBob 1.1s ease-in-out infinite}
 @-webkit-keyframes rcBob{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(-2px)}}
@@ -20966,6 +20970,30 @@ html.night .v36h .hrNext.warn,.v36h .hrNext.warn{background:transparent !importa
 .rcGhost span{font-size:11.5px;color:rgba(214,228,248,.72);border-radius:999px;padding:3px 9px;
  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1)}
 .rcGhost span.alone{border:none;background:none;color:rgba(206,222,244,.42);padding-left:0}
+.rcFoes{position:absolute;left:0;right:0;top:0;bottom:0;z-index:3;pointer-events:none}
+.rcBot{position:absolute;width:74px;height:34px;margin-left:-37px;opacity:.95;
+ -webkit-transform:scale(.82);transform:scale(.82);-webkit-transform-origin:left bottom;transform-origin:left bottom;
+ -webkit-transition:left .45s linear;transition:left .45s linear}
+.bBody{position:absolute;left:0;bottom:6px;width:74px;height:20px;border-radius:9px 15px 5px 5px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 10px -6px rgba(0,0,0,.9)}
+.bW{position:absolute;bottom:0;width:14px;height:14px;border-radius:50%;background:#080d14;
+ border:2px solid #48566a;box-sizing:border-box}
+.bW.wl{left:12px}.bW.wr{left:46px}
+.bNm{position:absolute;left:-8px;right:-8px;bottom:auto;top:-14px;text-align:center;font-size:9.5px;font-weight:700;
+ color:rgba(222,236,255,.8);text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.rcRk{font-size:11.5px;font-weight:800;color:#9fd0ff;border-radius:999px;padding:3px 9px;
+ background:rgba(90,150,255,.14);border:1px solid rgba(120,170,255,.32);white-space:nowrap}
+.rcCall{position:absolute;left:0;right:0;top:16px;text-align:center;z-index:8;pointer-events:none}
+.rcCall b{display:inline-block;font-size:15px;font-weight:900;color:#fff;
+ padding:4px 12px;border-radius:999px;background:rgba(20,40,70,.72);border:1px solid rgba(150,200,255,.35);
+ box-shadow:0 8px 20px -10px rgba(0,0,0,.9);opacity:0}
+.rcCall.on b{-webkit-animation:callUp 1.3s ease-out;animation:callUp 1.3s ease-out}
+@-webkit-keyframes callUp{0%{-webkit-transform:translateY(6px) scale(.9);opacity:0}18%{-webkit-transform:translateY(0) scale(1.04);opacity:1}70%{opacity:1}100%{-webkit-transform:translateY(-8px);opacity:0}}
+@keyframes callUp{0%{transform:translateY(6px) scale(.9);opacity:0}18%{transform:translateY(0) scale(1.04);opacity:1}70%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
+.fBotLine{margin-top:9px;padding:7px 10px;border-radius:11px;background:rgba(255,255,255,.05);
+ border:1px solid rgba(255,255,255,.1);font-size:11.5px;color:rgba(214,228,248,.72);text-align:center}
+.fBotLine i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 8px;vertical-align:0}
+.fBotLine i:first-child{margin-left:0}
 @media (max-height:640px){.rcScene{height:186px}}
 @media (max-width:900px) and (min-height:900px){.rcScene{height:268px}}
 @media (max-width:520px){.rcScene{height:196px}}
@@ -20979,6 +21007,7 @@ html.night .v36h .hrNext.warn,.v36h .hrNext.warn{background:transparent !importa
 .fDone b{display:block;margin-top:10px;font-size:23px;color:#f6faff}
 .fDone .fStat{display:-webkit-flex;display:flex;gap:10px;-webkit-justify-content:center;justify-content:center;margin:16px 0 8px}
 .fDone .fStat div{-webkit-flex:1;flex:1;border-radius:14px;padding:11px 4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.fVsSub{font-size:11.5px;color:rgba(206,222,244,.55)}
 .fDone .fStat div span{display:block;font-size:11px;color:rgba(206,222,244,.55)}
 .fDone .fStat div b{font-size:20px;color:#a9c8ff;margin-top:3px}
 .fDone .fBtns{display:-webkit-flex;display:flex;gap:10px;margin-top:16px}
@@ -23313,6 +23342,11 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
       if (!m || m.fid === my.fid) continue;
       a.push({k:('r' + i), me:0, n:(m.n || '小朋友'), prog:(parseInt(m.prog, 10) || 0)});
     }
+    if (a.length === 1 && FX.bots && FX.bots.length){
+      for (i = 0; i < FX.bots.length && a.length < 4; i++){
+        a.push({k:FX.bots[i].k, me:0, n:FX.bots[i].n, prog:Math.round(FX.bots[i].p), bot:1});
+      }
+    }
     return a;
   }
   function fxLanekey(k, fid){ return 'lri_' + k + '_' + String(fid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12); }
@@ -23384,19 +23418,65 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     var box = fxEl('fRivals'); if (!box) return;
     var n = (FX.ps || []).length;
     if (n > 1) box.innerHTML = '同场 ' + n + ' 人（含你）· 名次按进度排，一起冲';
-    else box.innerHTML = '现在同场只有你一个，先把速度练起来';
+    else box.innerHTML = '同场没别人，先跟机器人跑，跑赢再等真人来挑战';
+  }
+
+  var BOTN = [['小虎','#ff7a59','#c94a2c'],['小鹿','#4fd1a5','#2a9e78'],['小豹','#9b8cff','#5c4fd6']];
+  function fxBotsMake(){
+    FX.bots = []; FX._p = null;
+    var i;
+    for (i = 0; i < 2; i++){
+      FX.bots.push({ k:'b' + i, n:BOTN[i][0], c:BOTN[i][1], c2:BOTN[i][2],
+        p:2 + i * 4, sp:1.15 + i * 0.18, fin:0, lane:(i ? 130 : 100), _pp:null });
+    }
+  }
+  function fxBotsTick(){
+    if (!FX.bots || !FX.bots.length || FX.done) return;
+    var my = fxProg(), i, b;
+    for (i = 0; i < FX.bots.length; i++){
+      b = FX.bots[i];
+      if (b.fin) continue;
+      var adj = (my - b.p) > 14 ? 1.25 : ((b.p - my) > 14 ? 0.8 : 1);
+      b.p += b.sp * adj * 0.42;
+      if (b.p >= 100){ b.p = 100; b.fin = 1; }
+    }
+    if (FX.mode === 'car') fxRaceProg();
+    else if (FX.mode === 'horse') fxStageProg();
+    else fxBotLine();
+  }
+  function fxBotLine(){
+    var m = FX.mode, st = fxEl('fStage');
+    if (!st || (m !== 'build' && m !== 'fire')) return;
+    var el = fxEl('fBotLine');
+    if (!el){ el = document.createElement('div'); el.id = 'fBotLine'; el.className = 'fBotLine'; st.appendChild(el); }
+    var t = '', i, b;
+    for (i = 0; i < (FX.bots || []).length; i++){
+      b = FX.bots[i];
+      t += '<i style="background:' + b.c + '"></i>' + fxEsc(b.n) + ' ' +
+           (m === 'build' ? Math.floor(b.p / 10) + '/10 个' : Math.floor(b.p * 6 / 100) + '/6 处');
+    }
+    el.innerHTML = '对手：' + t;
+  }
+  function fxCall(t){
+    var c = fxEl('rcCall'); if (!c) return;
+    c.innerHTML = '<b>' + t + '</b>';
+    c.className = 'rcCall'; void c.offsetWidth; c.className = 'rcCall on';
   }
 
   function fxRaceHtml(){
     return '<div class="rc">' +
       '<div class="rcHud"><div class="rcSpd"><b id="rcKmh">0</b><i>KM/H</i></div>' +
-      '<div class="rcTrack"><div class="rcBar"><b id="rcFill"></b></div><span class="rcPct" id="rcPct">0%</span></div></div>' +
+      '<div class="rcTrack"><div class="rcBar"><b id="rcFill"></b></div><span class="rcPct" id="rcPct">0%</span>' +
+      '<span class="rcRk" id="rcRank">第 1 名</span></div></div>' +
       '<div class="rcScene" id="rcScene">' +
         '<div class="rcSky"><i class="rcStars"></i><i class="rcMoon"></i><i class="rcCity"></i></div>' +
         '<div class="rcRoad">' +
           '<i class="rcKerb t"></i><i class="rcKerb b"></i><i class="rcKerbb"></i><i class="rcLine"></i>' +
           '<i class="rcPoles"><b></b><b></b><b></b><b></b></i>' +
           '<div class="rcFin"></div>' +
+          '<i class="rcLane2"></i>' +
+          '<div class="rcFoes" id="rcFoes"></div>' +
+          '<div class="rcCall" id="rcCall"></div>' +
           '<div class="rcCar" id="rcCar" style="left:13%">' +
             '<i class="rcLamp"></i><i class="rcShadow"></i>' +
             '<i class="rcWheel w1"><b></b></i><i class="rcWheel w2"><b></b></i>' +
@@ -23427,6 +23507,30 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
       }
       gh.innerHTML = t || '<span class="alone">同场只有你，把油门踩到底</span>';
     }
+    var bs = FX.bots || [], bi, bb, fh = '', foes = fxEl('rcFoes');
+    if (foes){
+      bb = null;
+      for (bi = 0; bi < bs.length; bi++) if (!bb || bs[bi].p > bb.p) bb = bs[bi];
+      if (bb){
+        fh = '<div class="rcBot" style="left:' + (13 + bb.p * 0.62).toFixed(2) + '%;bottom:100px">' +
+             '<span class="bBody" style="background:linear-gradient(180deg,' + bb.c + ',' + bb.c2 + ')"></span>' +
+             '<i class="bW wl"></i><i class="bW wr"></i><b class="bNm">' + fxEsc(bb.n) + '</b></div>';
+      }
+      foes.innerHTML = fh;
+    }
+    var rk = 1;
+    for (bi = 0; bi < bs.length; bi++) if (bs[bi].p > p) rk++;
+    var rke = fxEl('rcRank'); if (rke) rke.innerHTML = '第 ' + rk + ' 名';
+    if (FX._p != null){
+      for (bi = 0; bi < bs.length; bi++){
+        bb = bs[bi];
+        var pp = (bb._pp == null ? bb.p : bb._pp);
+        if (pp > FX._p && bb.p <= p) fxCall('超过 ' + bb.n + '！');
+        else if (pp < FX._p && bb.p > p) fxCall(bb.n + ' 超过你了');
+        bb._pp = bb.p;
+      }
+    }
+    FX._p = p;
   }
   function fxSpeed(kind){
     if (FX.mode !== 'car') return;
@@ -23501,6 +23605,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
         : (m === 'car') ? '答对一题，油门一脚，往前冲 10%' : '答对一题，往前冲 10%';
     }
     if (m === 'car' || m === 'horse') FX.stageKey = 'l' + FX.laneCount;
+    if (m === 'build' || m === 'fire') fxBotLine();
     fxStageProg();
   }
   function fxStageProg(){
@@ -23585,6 +23690,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     FX.qi = 0; FX.right = 0; FX.streak = 0; FX.best = 0; FX.done = 0; FX.locked = 0;
     FX.parts = 0; FX.target = 'car'; FX.ps = []; FX.laneCount = 0; FX.room = '';
     FX.fires = (mode === 'fire' ? [1,1,1,1,1,1] : []);
+    fxBotsMake();
     FX.q = fxGenQ();
     FX.tEnd = fxS() + (mode === 'fire' ? 60 : 90);
     fxEl('funPick').style.display = 'none';
@@ -23602,6 +23708,8 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     }, true);
     if (FX.pollT) clearInterval(FX.pollT);
     FX.pollT = setInterval(fxPoll, 3200);
+    if (FX.botT) clearInterval(FX.botT);
+    FX.botT = setInterval(function(){ try{ fxBotsTick(); }catch(e){} }, 420);
     fxSpeakQ();
   }
   function fxClock(){
@@ -23681,6 +23789,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     FX.done = 1;
     if (FX.tmr){ clearInterval(FX.tmr); FX.tmr = null; }
     if (FX.pollT){ clearInterval(FX.pollT); FX.pollT = null; }
+    if (FX.botT){ clearInterval(FX.botT); FX.botT = null; }
     fxPush(1);
     var a = fxAll(), rank = 1, tot = a.length, i, my = fxMy(), mp = fxProg();
     for (i = 0; i < (FX.ps || []).length; i++){
@@ -23688,10 +23797,20 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
       if (!mm || mm.fid === my.fid) continue;
       if ((parseInt(mm.prog, 10) || 0) > mp) rank++;
     }
+    var bts = FX.bots || [], bwin = 0, bl = '';
+    for (i = 0; i < bts.length; i++){
+      if (bts[i].p > mp) { rank++; bwin++; }
+    }
+    if (bts.length){
+      bl = bwin ? ('机器人里 ' + bwin + ' 个比你快，下次追回来')
+                : ('机器人全被你甩在后面');
+    }
     var paint = function(){
     var emo = FX.right >= 9 ? '🏆' : (FX.right >= 7 ? '🥇' : (FX.right >= 5 ? '🎉' : '💪'));
     var line = FX.right >= 9 ? '又快又准，赛道之王！' : (FX.right >= 7 ? '很稳，再快一点就满分' : (FX.right >= 5 ? '进步了，错的那几道再看一眼' : '别急，先把会的做熟'));
-    var vsLine = tot > 1 ? ('同场 ' + tot + ' 人，你排第 ' + rank + ' 名') : '这一局只有你自己，下次叫上小伙伴一起比';
+    var vsLine = tot > 1 ? ('同场 ' + tot + ' 人，你排第 ' + rank + ' 名')
+                : ('这一局对手是 ' + (bts.length ? '机器人' : '你自己') + '，你排第 ' + rank + ' 名');
+    if (bl) vsLine += '<br><span class="fVsSub">' + bl + '</span>';
     fxEl('funPlay').style.display = 'none';
     fxEl('funDone').style.display = 'block';
     fxEl('fDoneBox').innerHTML =
@@ -23717,6 +23836,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     if (bk) bk.onclick = function(){
       if (FX.tmr){ clearInterval(FX.tmr); FX.tmr = null; }
       if (FX.pollT){ clearInterval(FX.pollT); FX.pollT = null; }
+      if (FX.botT){ clearInterval(FX.botT); FX.botT = null; }
       FX.done = 1;
       try{ show('home'); renderHome(); }catch(e){ try{ toHome(); }catch(e2){} }
     };
