@@ -4996,7 +4996,7 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v117.0';
+var APP_VER='v117.2';
 var APP_BUILD='202612142259';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
@@ -20827,6 +20827,148 @@ html.night .v36h .hrNext.warn,.v36h .hrNext.warn{background:transparent !importa
 @-webkit-keyframes badShake{0%,100%{-webkit-transform:translateX(0)}25%{-webkit-transform:translateX(-5px)}75%{-webkit-transform:translateX(5px)}}
 @keyframes badShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .fMsg{margin-top:14px;font-size:12.5px;color:rgba(206,222,244,.5);text-align:center;min-height:18px}
+/* ===== v117.1 赛车场景：夜空赛道 + 车身/轮胎/尾焰/速度线 ===== */
+.fStage.fxmcar{padding:9px 9px 7px;background:linear-gradient(165deg,rgba(255,150,80,.10),rgba(8,14,24,.28))}
+.rc{border-radius:16px;background:linear-gradient(180deg,#0b1524,#080f1a);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.rcHud{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:12px;padding:9px 12px 7px}
+.rcSpd{display:-webkit-flex;display:flex;-webkit-align-items:baseline;align-items:baseline;gap:4px;min-width:80px}
+.rcSpd b{font-size:27px;font-weight:900;line-height:1;color:#ffd6a4;letter-spacing:-1px;
+ text-shadow:0 0 16px rgba(255,170,90,.45);font-variant-numeric:tabular-nums}
+.rcSpd i{font-style:normal;font-size:9.5px;letter-spacing:1px;color:rgba(255,214,170,.55)}
+.rcTrack{-webkit-flex:1 1 auto;flex:1 1 auto;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:9px}
+.rcBar{position:relative;-webkit-flex:1 1 auto;flex:1 1 auto;height:7px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden}
+.rcBar b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;
+ background:linear-gradient(90deg,#ff8a3d,#ffd166);box-shadow:0 0 14px rgba(255,160,80,.7);
+ -webkit-transition:width .62s cubic-bezier(.2,.85,.2,1);transition:width .62s cubic-bezier(.2,.85,.2,1)}
+.rcPct{min-width:44px;text-align:right;font-size:13px;font-weight:800;color:#ffe1b6;font-variant-numeric:tabular-nums}
+.rcScene{position:relative;height:238px;overflow:hidden;border-radius:13px;background:#07101d}
+.rcScene.boost{-webkit-animation:rcShk .4s;animation:rcShk .4s}
+@-webkit-keyframes rcShk{0%,100%{-webkit-transform:translateX(0)}18%{-webkit-transform:translateX(-4px)}36%{-webkit-transform:translateX(4px)}58%{-webkit-transform:translateX(-2px)}78%{-webkit-transform:translateX(2px)}}
+@keyframes rcShk{0%,100%{transform:translateX(0)}18%{transform:translateX(-4px)}36%{transform:translateX(4px)}58%{transform:translateX(-2px)}78%{transform:translateX(2px)}}
+.rcSky{position:absolute;left:0;right:0;top:0;height:100%;background:linear-gradient(180deg,#050d18 0%,#0a1a2d 42%,#123350 66%,#1a4062 78%)}
+.rcStars{position:absolute;left:0;top:0;right:0;height:62%;
+ background-image:radial-gradient(1px 1px at 12% 22%,rgba(255,255,255,.85),rgba(255,255,255,0)),
+  radial-gradient(1px 1px at 31% 11%,rgba(255,255,255,.6),rgba(255,255,255,0)),
+  radial-gradient(1px 1px at 47% 28%,rgba(255,255,255,.75),rgba(255,255,255,0)),
+  radial-gradient(1px 1px at 63% 16%,rgba(255,255,255,.5),rgba(255,255,255,0)),
+  radial-gradient(1px 1px at 81% 33%,rgba(255,255,255,.7),rgba(255,255,255,0)),
+  radial-gradient(1px 1px at 22% 43%,rgba(255,255,255,.45),rgba(255,255,255,0)),
+  radial-gradient(1px 1px at 72% 7%,rgba(255,255,255,.55),rgba(255,255,255,0));
+ -webkit-animation:twk 3.6s ease-in-out infinite;animation:twk 3.6s ease-in-out infinite}
+@-webkit-keyframes twk{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes twk{0%,100%{opacity:.45}50%{opacity:1}}
+.rcMoon{position:absolute;right:26px;top:16px;width:34px;height:34px;border-radius:50%;
+ background:radial-gradient(circle at 36% 34%,#fffdf2,#ffe1a8 58%,#f2b571);
+ box-shadow:0 0 30px 7px rgba(255,214,150,.26)}
+.rcCity{position:absolute;left:0;right:0;bottom:0;height:62%;opacity:.55;
+ background-image:repeating-linear-gradient(90deg,#060f1c 0 17px,rgba(6,15,28,0) 17px 25px),
+  repeating-linear-gradient(90deg,#08131f 0 11px,rgba(8,19,31,0) 11px 33px),
+  repeating-linear-gradient(90deg,rgba(120,190,255,.10) 0 2px,rgba(0,0,0,0) 2px 25px);
+ background-size:auto 100%,auto 78%,auto 52%;background-position:0 100%,0 100%,0 92%;background-repeat:repeat-x}
+.rcRoad{position:absolute;left:0;right:0;bottom:0;height:54%;background:linear-gradient(180deg,#1b2b44,#101d2f 48%,#0a121e);z-index:2}
+.rcRoad:after{content:"";position:absolute;left:0;right:0;top:24%;height:2px;
+ background-image:repeating-linear-gradient(90deg,rgba(255,226,150,.22) 0 16px,rgba(255,226,150,0) 16px 34px);
+ -webkit-animation:lineM 1.5s linear infinite;animation:lineM 1.5s linear infinite;z-index:0}
+.rcRoad:before{content:"";position:absolute;left:0;right:0;top:-10px;height:22px;background:linear-gradient(180deg,rgba(120,190,255,.10),rgba(120,190,255,0))}
+.rcKerb{position:absolute;left:0;right:0;height:6px;
+ background-image:repeating-linear-gradient(45deg,#ff6b5c 0 7px,#f2f6fb 7px 14px);
+ -webkit-animation:kerbM .55s linear infinite;animation:kerbM .55s linear infinite}
+.rcKerb.t{top:0}.rcKerb.b{bottom:0;height:3px;opacity:.5}
+.rcKerbb{position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.45));z-index:3}
+@-webkit-keyframes kerbM{from{background-position-x:0}to{background-position-x:-19.8px}}
+@keyframes kerbM{from{background-position-x:0}to{background-position-x:-19.8px}}
+.rcLine{position:absolute;left:0;right:0;bottom:18px;height:3px;
+ background-image:repeating-linear-gradient(90deg,rgba(255,226,150,.8) 0 20px,rgba(255,226,150,0) 20px 44px);
+ -webkit-animation:lineM .85s linear infinite;animation:lineM .85s linear infinite}
+@-webkit-keyframes lineM{from{background-position-x:0}to{background-position-x:-44px}}
+@keyframes lineM{from{background-position-x:0}to{background-position-x:-44px}}
+.rcPoles{position:absolute;left:0;right:0;top:4px;height:0}
+.rcPoles b{position:absolute;top:0;left:100%;width:3px;height:24px;
+ background:linear-gradient(180deg,rgba(160,200,245,.6),rgba(160,200,245,.05));
+ -webkit-animation:poleM 2s linear infinite;animation:poleM 2s linear infinite}
+.rcPoles b:nth-child(2){-webkit-animation-delay:-.5s;animation-delay:-.5s}
+.rcPoles b:nth-child(3){-webkit-animation-delay:-1s;animation-delay:-1s}
+.rcPoles b:nth-child(4){-webkit-animation-delay:-1.5s;animation-delay:-1.5s}
+@-webkit-keyframes poleM{from{-webkit-transform:translateX(0);opacity:0}10%{opacity:1}90%{opacity:.7}to{-webkit-transform:translateX(-460px);opacity:0}}
+@keyframes poleM{from{transform:translateX(0);opacity:0}10%{opacity:1}90%{opacity:.7}to{transform:translateX(-460px);opacity:0}}
+.rcFin{position:absolute;right:8px;top:0;bottom:0;width:12px;z-index:2;
+ background-image:linear-gradient(45deg,#fff 25%,#0b111a 25%,#0b111a 50%,#fff 50%,#fff 75%,#0b111a 75%);
+ background-size:9px 9px;opacity:.85}
+.rcCar{position:absolute;bottom:38px;left:13%;width:128px;height:62px;margin-left:-64px;z-index:4;
+ -webkit-transition:left .62s cubic-bezier(.2,.85,.2,1);transition:left .62s cubic-bezier(.2,.85,.2,1);
+ -webkit-animation:rcBob 1.1s ease-in-out infinite;animation:rcBob 1.1s ease-in-out infinite}
+@-webkit-keyframes rcBob{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(-2px)}}
+@keyframes rcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.rcCar.boost{-webkit-animation:rcLunge .55s ease-out;animation:rcLunge .55s ease-out}
+@-webkit-keyframes rcLunge{0%{-webkit-transform:none}30%{-webkit-transform:translateX(7px) scaleX(1.03)}100%{-webkit-transform:none}}
+@keyframes rcLunge{0%{transform:none}30%{transform:translateX(7px) scaleX(1.03)}100%{transform:none}}
+.rcCar.bump{-webkit-animation:rcBmp .45s;animation:rcBmp .45s}
+@-webkit-keyframes rcBmp{0%,100%{-webkit-transform:none}20%{-webkit-transform:translate(-6px,3px) rotate(-4deg)}55%{-webkit-transform:translate(3px,-2px) rotate(3deg)}}
+@keyframes rcBmp{0%,100%{transform:none}20%{transform:translate(-6px,3px) rotate(-4deg)}55%{transform:translate(3px,-2px) rotate(3deg)}}
+.rcShadow{position:absolute;left:10px;bottom:-3px;width:110px;height:12px;border-radius:50%;background:rgba(0,0,0,.66);z-index:0}
+.rcBody{display:block;position:absolute;left:2px;bottom:13px;width:124px;height:31px;z-index:2;border-radius:14px 26px 8px 8px;
+ background:linear-gradient(180deg,#ff9a5f 0%,#ef4f2f 48%,#c1361d 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -8px 14px -10px rgba(0,0,0,.75),0 8px 16px -8px rgba(0,0,0,.9)}
+.rcBody:before{content:"";position:absolute;right:5px;bottom:6px;width:11px;height:7px;border-radius:3px;
+ background:#ffeec2;box-shadow:0 0 14px rgba(255,232,170,.95)}
+.rcBody:after{content:"";position:absolute;left:8px;right:8px;bottom:-5px;height:7px;border-radius:0 0 9px 9px;background:rgba(0,0,0,.4)}
+.rcRoof{position:absolute;left:32px;bottom:43px;width:58px;height:17px;border-radius:14px 20px 1px 1px;
+ background:linear-gradient(180deg,#ffb27a,#e04a2a);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.rcWin{position:absolute;left:38px;bottom:45px;width:44px;height:12px;border-radius:9px 14px 1px 1px;z-index:3;
+ background:linear-gradient(150deg,#a9dcff 0%,#5b9ed6 55%,#2c5f95 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.rcWin:after{content:"";position:absolute;left:20px;top:-1px;bottom:-1px;width:2px;background:rgba(20,34,52,.55)}
+.rcStripe{position:absolute;left:10px;right:18px;bottom:9px;height:4px;border-radius:3px;background:rgba(255,255,255,.5)}
+.rcTail{position:absolute;left:4px;bottom:20px;width:7px;height:10px;border-radius:2px;background:#ff5a4a;box-shadow:0 0 12px rgba(255,90,74,.9)}
+.rcLamp{position:absolute;right:-12px;bottom:18px;width:46px;height:22px;border-radius:50%;z-index:1;
+ background:linear-gradient(90deg,rgba(255,240,200,.5),rgba(255,240,200,0));-webkit-transform:rotate(-6deg);transform:rotate(-6deg)}
+.rcWheel{position:absolute;bottom:0;width:27px;height:27px;border-radius:50%;background:#070b11;
+ border:3px solid #4a5769;z-index:5;box-sizing:border-box;box-shadow:0 0 0 2px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08)}
+.rcWheel:after{content:"";position:absolute;left:4px;top:4px;right:4px;bottom:4px;border-radius:50%;
+ background:radial-gradient(circle,#6b7b91 0%,#3b475a 60%,#1d2531 100%)}
+.rcWheel.w1{left:20px}.rcWheel.w2{left:82px}
+.rcWheel b{position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;border-radius:2px;
+ background:rgba(210,228,255,.55);-webkit-animation:rcSpin .55s linear infinite;animation:rcSpin .55s linear infinite}
+.rcWheel b:before{content:"";position:absolute;left:6px;top:-6px;width:2px;height:14px;border-radius:2px;background:rgba(210,228,255,.55)}
+.rcCar.boost .rcWheel b{-webkit-animation-duration:.13s;animation-duration:.13s}
+@-webkit-keyframes rcSpin{to{-webkit-transform:rotate(360deg)}}
+@keyframes rcSpin{to{transform:rotate(360deg)}}
+.rcPuff{position:absolute;left:-2px;bottom:26px;width:9px;height:9px;border-radius:50%;
+ background:rgba(180,205,235,.25);-webkit-animation:puffM 1.5s linear infinite;animation:puffM 1.5s linear infinite}
+.rcPuff.p2{-webkit-animation-delay:-.5s;animation-delay:-.5s}
+.rcPuff.p3{-webkit-animation-delay:-1s;animation-delay:-1s}
+@-webkit-keyframes puffM{0%{-webkit-transform:translate(0,0) scale(.6);opacity:.5}100%{-webkit-transform:translate(-26px,-12px) scale(1.7);opacity:0}}
+@keyframes puffM{0%{transform:translate(0,0) scale(.6);opacity:.5}100%{transform:translate(-26px,-12px) scale(1.7);opacity:0}}
+.rcCar.boost .rcPuff{-webkit-animation-duration:.5s;animation-duration:.5s}
+.rcStreak{position:absolute;left:-52px;width:48px;height:2px;border-radius:2px;opacity:0;
+ background:linear-gradient(90deg,rgba(150,210,255,0),rgba(190,230,255,.95))}
+.rcStreak.s1{bottom:52px}.rcStreak.s2{bottom:36px}.rcStreak.s3{bottom:22px}
+.rcCar.boost .rcStreak{-webkit-animation:strkM .42s linear infinite;animation:strkM .42s linear infinite}
+.rcCar:after{content:"";position:absolute;left:-9px;bottom:23px;width:17px;height:13px;border-radius:50%;opacity:0;
+ background:radial-gradient(circle at 70% 50%,rgba(255,226,160,.95),rgba(255,132,54,.55) 52%,rgba(255,90,40,0) 74%)}
+.rcCar.boost:after{-webkit-animation:flameM .34s linear infinite;animation:flameM .34s linear infinite}
+@-webkit-keyframes flameM{0%,100%{-webkit-transform:scaleX(.85);opacity:.8}50%{-webkit-transform:scaleX(1.4);opacity:1}}
+@keyframes flameM{0%,100%{transform:scaleX(.85);opacity:.8}50%{transform:scaleX(1.4);opacity:1}}
+.rcScene.boost .rcLine{-webkit-animation-duration:.22s;animation-duration:.22s}
+.rcScene.boost .rcKerb{-webkit-animation-duration:.16s;animation-duration:.16s}
+.rcScene.boost .rcPoles b{-webkit-animation-duration:.55s;animation-duration:.55s}
+.rcScene.boost .rcRoad{background:linear-gradient(180deg,#22354f,#152337 46%,#0c1626)}
+.rcScene.boost .rcFin{-webkit-animation:flick2 .3s infinite;animation:flick2 .3s infinite}
+@-webkit-keyframes flick2{0%,100%{opacity:.9}50%{opacity:.45}}
+@keyframes flick2{0%,100%{opacity:.9}50%{opacity:.45}}
+@-webkit-keyframes strkM{0%{-webkit-transform:translateX(0);opacity:0}25%{opacity:1}100%{-webkit-transform:translateX(-70px);opacity:0}}
+@keyframes strkM{0%{transform:translateX(0);opacity:0}25%{opacity:1}100%{transform:translateX(-70px);opacity:0}}
+.rcPlus{position:absolute;left:50%;bottom:66%;margin-left:-24px;width:48px;text-align:center;z-index:6;
+ font-size:17px;font-weight:900;color:#ffe08a;opacity:0;text-shadow:0 6px 16px rgba(0,0,0,.7)}
+.rcPlus.on{-webkit-animation:plusUp 1s ease-out;animation:plusUp 1s ease-out}
+@-webkit-keyframes plusUp{0%{-webkit-transform:translateY(6px) scale(.7);opacity:0}25%{-webkit-transform:translateY(0) scale(1.15);opacity:1}100%{-webkit-transform:translateY(-26px) scale(1);opacity:0}}
+@keyframes plusUp{0%{transform:translateY(6px) scale(.7);opacity:0}25%{transform:translateY(0) scale(1.15);opacity:1}100%{transform:translateY(-26px) scale(1);opacity:0}}
+.rcGhost{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px;padding:8px 4px 2px;min-height:12px}
+.rcGhost span{font-size:11.5px;color:rgba(214,228,248,.72);border-radius:999px;padding:3px 9px;
+ background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1)}
+.rcGhost span.alone{border:none;background:none;color:rgba(206,222,244,.42);padding-left:0}
+@media (max-height:640px){.rcScene{height:186px}}
+@media (max-width:900px) and (min-height:900px){.rcScene{height:268px}}
+@media (max-width:520px){.rcScene{height:196px}}
 
 /* 结算 */
 .fDone{margin-top:8px;border-radius:22px;border:1px solid rgba(255,255,255,.12);
@@ -23245,11 +23387,85 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     else box.innerHTML = '现在同场只有你一个，先把速度练起来';
   }
 
+  function fxRaceHtml(){
+    return '<div class="rc">' +
+      '<div class="rcHud"><div class="rcSpd"><b id="rcKmh">0</b><i>KM/H</i></div>' +
+      '<div class="rcTrack"><div class="rcBar"><b id="rcFill"></b></div><span class="rcPct" id="rcPct">0%</span></div></div>' +
+      '<div class="rcScene" id="rcScene">' +
+        '<div class="rcSky"><i class="rcStars"></i><i class="rcMoon"></i><i class="rcCity"></i></div>' +
+        '<div class="rcRoad">' +
+          '<i class="rcKerb t"></i><i class="rcKerb b"></i><i class="rcKerbb"></i><i class="rcLine"></i>' +
+          '<i class="rcPoles"><b></b><b></b><b></b><b></b></i>' +
+          '<div class="rcFin"></div>' +
+          '<div class="rcCar" id="rcCar" style="left:13%">' +
+            '<i class="rcLamp"></i><i class="rcShadow"></i>' +
+            '<i class="rcWheel w1"><b></b></i><i class="rcWheel w2"><b></b></i>' +
+            '<span class="rcBody"><i class="rcRoof"></i><i class="rcWin"></i><i class="rcStripe"></i><i class="rcTail"></i></span>' +
+            '<i class="rcPuff p1"></i><i class="rcPuff p2"></i><i class="rcPuff p3"></i>' +
+            '<i class="rcStreak s1"></i><i class="rcStreak s2"></i><i class="rcStreak s3"></i>' +
+          '</div>' +
+          '<div class="rcPlus" id="rcPlus">+10%</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rcGhost" id="rcGhost"></div>' +
+    '</div>';
+  }
+  function fxRaceProg(){
+    var car = fxEl('rcCar'); if (!car) return;
+    var p = fxProg(); if (p < 0) p = 0; if (p > 100) p = 100;
+    car.style.left = (13 + p * 0.62).toFixed(2) + '%';
+    var pc = fxEl('rcPct'); if (pc) pc.innerHTML = p + '%';
+    var fl = fxEl('rcFill'); if (fl) fl.style.width = p + '%';
+    var km = fxEl('rcKmh');
+    if (km) km.innerHTML = String(Math.min(199, 16 + Math.round(p * 1.6)));
+    var gh = fxEl('rcGhost');
+    if (gh){
+      var a = fxAll(), t = '', i;
+      for (i = 0; i < a.length; i++){
+        if (a[i].me) continue;
+        t += '<span>' + fxEsc(a[i].n) + ' ' + a[i].prog + '%</span>';
+      }
+      gh.innerHTML = t || '<span class="alone">同场只有你，把油门踩到底</span>';
+    }
+  }
+  function fxSpeed(kind){
+    if (FX.mode !== 'car') return;
+    var sc = fxEl('rcScene'), car = fxEl('rcCar'), pl = fxEl('rcPlus');
+    if (!sc || !car) return;
+    if (kind === 'ok'){
+      sc.className = 'rcScene boost';
+      car.className = 'rcCar boost';
+      if (pl){ pl.className = 'rcPlus on'; pl.innerHTML = '+10%'; }
+      setTimeout(function(){
+        if (sc) sc.className = 'rcScene';
+        if (car) car.className = 'rcCar';
+        if (pl) pl.className = 'rcPlus';
+      }, 980);
+    } else {
+      sc.className = 'rcScene bump';
+      car.className = 'rcCar bump';
+      setTimeout(function(){
+        if (sc) sc.className = 'rcScene';
+        if (car) car.className = 'rcCar';
+      }, 520);
+    }
+  }
+  function fxGo(){
+    var car = fxEl('rcCar'); if (!car) return;
+    car.style.left = '77%';
+    car.className = 'rcCar boost';
+    var sc = fxEl('rcScene'); if (sc) sc.className = 'rcScene boost';
+    var pl = fxEl('rcPlus'); if (pl){ pl.className = 'rcPlus on'; pl.innerHTML = '\u51b2\u7ebf！'; }
+  }
+
   function fxStage(){
     var st = fxEl('fStage'), m = FX.mode, h = '', a, i;
     var mc = (m === 'car' ? 'fxmcar' : (m === 'horse' ? 'fxmhorse' : (m === 'build' ? 'fxmbuild' : 'fxmfire')));
     st.className = 'fStage ' + mc;
-    if (m === 'car' || m === 'horse'){
+    if (m === 'car'){
+      h = fxRaceHtml();
+      FX.laneCount = 1;
+    } else if (m === 'horse'){
       a = fxAll();
       var emo = (m === 'car' ? SV.car : SV.horse);
       for (i = 0; i < a.length; i++){
@@ -23281,14 +23497,16 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     var hint = fxEl('fStageHint');
     if (hint){
       hint.innerHTML = (m === 'build') ? '答对一题，装一个零件，10 个拼成一辆'
-        : (m === 'fire') ? '答对一题，灭一处火' : '答对一题，往前冲 10%';
+        : (m === 'fire') ? '答对一题，灭一处火'
+        : (m === 'car') ? '答对一题，油门一脚，往前冲 10%' : '答对一题，往前冲 10%';
     }
     if (m === 'car' || m === 'horse') FX.stageKey = 'l' + FX.laneCount;
     fxStageProg();
   }
   function fxStageProg(){
     var m = FX.mode;
-    if (m === 'car' || m === 'horse'){
+    if (m === 'car'){ fxRaceProg(); return; }
+    if (m === 'horse'){
       var a = fxAll(), i, el, em;
       for (i = 0; i < a.length; i++){
         el = fxEl(fxLanekey(a[i].k, a[i].me ? 'me' : ''));
@@ -23407,7 +23625,8 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
         if (d.room) FX.room = d.room;
         FX.ps = d.ps || [];
         var want = Math.min(4, 1 + Math.max(0, FX.ps.length - 1));
-        if (FX.mode === 'car' || FX.mode === 'horse'){
+        if (FX.mode === 'car'){ fxStageProg(); }
+        else if (FX.mode === 'horse'){
           if (want !== FX.laneCount) fxStage(); else fxStageProg();
         }
         fxRivals();
@@ -23432,6 +23651,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
         for (i = 0; i < FX.fires.length; i++){ if (FX.fires[i] > 0){ FX.fires[i] = 0; break; } }
       }
       fxStageProg();
+      if (FX.mode === 'car') fxSpeed('ok');
     } else {
       FX.streak = 0; FX.tEnd -= 3;
       btn.className = 'bad';
@@ -23442,6 +23662,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
         for (i = 0; i < FX.fires.length; i++){ if (FX.fires[i] > 0){ FX.fires[i] = Math.min(3, FX.fires[i] + 1); break; } }
       }
       fxStageProg();
+      if (FX.mode === 'car') fxSpeed('bad');
     }
     fxMeta(); fxClock();
     var bpx = fxEl('fBigPct');
@@ -23467,6 +23688,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
       if (!mm || mm.fid === my.fid) continue;
       if ((parseInt(mm.prog, 10) || 0) > mp) rank++;
     }
+    var paint = function(){
     var emo = FX.right >= 9 ? '🏆' : (FX.right >= 7 ? '🥇' : (FX.right >= 5 ? '🎉' : '💪'));
     var line = FX.right >= 9 ? '又快又准，赛道之王！' : (FX.right >= 7 ? '很稳，再快一点就满分' : (FX.right >= 5 ? '进步了，错的那几道再看一眼' : '别急，先把会的做熟'));
     var vsLine = tot > 1 ? ('同场 ' + tot + ' 人，你排第 ' + rank + ' 名') : '这一局只有你自己，下次叫上小伙伴一起比';
@@ -23483,6 +23705,9 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
       '<button type="button" class="home" data-fx="home">回首页</button></div>';
     try{ speak('答对 ' + FX.right + ' 题，' + (FX.right >= 7 ? '真棒' : '继续练')); }catch(e){}
     try{ scrollTop('fun'); }catch(e){}
+    };
+    if (FX.mode === 'car' && fxEl('rcCar')){ fxGo(); setTimeout(paint, 1050); }
+    else { paint(); }
   }
 
   /* ---------- 事件 ---------- */
