@@ -4324,6 +4324,8 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         <div class="foLv" id="foLv"></div>
       </div>
       <div class="foGrid" id="foGrid"></div>
+
+      <div class="foFoot"><em>建议</em>先做「数字正序」热身，再上「短句问答」；一次 5 分钟就够，练完记得休息眼睛。</div>
     </div>
 
     <div id="foPlay" style="display:none">
@@ -5164,8 +5166,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v118.1';
-var APP_BUILD='202612182205';
+var APP_VER = 'v119.0';
+var APP_BUILD = '202612182059';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5624,6 +5626,9 @@ function show(id){
   for (var i = 0; i < ss.length; i++){ ss[i].className = 'screen'; }
   el(id).className = 'screen on';
   animIn(id);
+  try{ var _rb2 = document.getElementById('cyReBtn'); if (_rb2){
+    _rb2.className = (id === 'fun' ? 'onfun' : (id === 'focusgym' ? 'onfocus' : ''));
+  } }catch(eRB){}
   stopSpeak();
   /* v113.3：从别的页面回首页时，列表可能停在上次滚动位置，
      一进来就看不到顶部“你好，某某”。首页固定回到最上面。 */
@@ -23793,6 +23798,382 @@ html.night .foEntry .feGo{color:#9fb6ff}
 .fQ.fQs{font-size:24px!important;letter-spacing:.6px!important;line-height:1.45}
 @media (max-width:899px){.fQ.fQm{font-size:26px!important}.fQ.fQs{font-size:22px!important}}
 .fqSub{font-size:13px!important;font-weight:700!important;padding:2px 8px!important;border-radius:8px!important;vertical-align:middle!important;transform:translateY(-.30em)}
+
+/* ================= v119：闯关 / 专注力 视觉精修（深空玻璃 + 微光 + 弹性按压） ================= */
+/* --- 页壳：顶部冷光 + 底部压暗 --- */
+#fun,#focusgym{position:relative}
+#fun:before,#focusgym:before{content:"";position:absolute;left:0;right:0;top:0;height:240px;pointer-events:none;z-index:0;
+ background:radial-gradient(120% 100% at 50% -40%,rgba(88,140,255,.24),rgba(88,140,255,0) 72%)}
+#fun .scroll,#focusgym .scroll{position:relative;z-index:1}
+#fun .ttl,#focusgym .ttl{letter-spacing:1.2px;text-shadow:0 6px 18px rgba(40,90,200,.45)}
+#fun .back,#focusgym .back{-webkit-transition:background .2s,border-color .2s,-webkit-transform .12s;
+ transition:background .2s,border-color .2s,transform .12s}
+#fun .back:active,#focusgym .back:active{-webkit-transform:scale(.94);transform:scale(.94)}
+
+/* --- 顶部 Hero --- */
+.funHero{position:relative}
+.fhTag{background:-webkit-linear-gradient(150deg,rgba(255,180,95,.22),rgba(255,140,60,.08));
+ background:linear-gradient(150deg,rgba(255,180,95,.22),rgba(255,140,60,.08));
+ box-shadow:inset 0 1px 0 rgba(255,210,160,.28)}
+.fhNext{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 30px -26px rgba(40,90,220,.9)}
+.fhNext b{font-variant-numeric:tabular-nums}
+
+/* --- 学段：胶囊分段控件 --- */
+.funStg{margin:16px 0 14px;padding:5px;border-radius:16px;background:rgba(255,255,255,.04);
+ border:1px solid rgba(255,255,255,.075);box-shadow:inset 0 1px 0 rgba(255,255,255,.055)}
+.funStg .fsT{padding-left:7px;font-size:10.5px;letter-spacing:2.5px;color:rgba(190,212,240,.46)}
+.fsRow{padding-bottom:0}
+.fsChip{border-color:transparent;background:transparent;color:rgba(206,222,244,.62);padding:8px 13px;border-radius:12px;
+ -webkit-transition:color .18s,background .18s,box-shadow .18s,-webkit-transform .14s;
+ transition:color .18s,background .18s,box-shadow .18s,transform .14s}
+.fsChip:hover{color:#e6f1ff;background:rgba(255,255,255,.06)}
+.fsChip.on{background:-webkit-linear-gradient(160deg,#6d9bff,#2f5cf0);background:linear-gradient(160deg,#6d9bff,#2f5cf0);
+ border-color:rgba(160,195,255,.55);color:#fff;
+ box-shadow:0 10px 22px -14px rgba(60,110,255,.95),inset 0 1px 0 rgba(255,255,255,.42)}
+.fsChip:active{-webkit-transform:scale(.95);transform:scale(.95)}
+
+/* --- 玩法卡 --- */
+.fm{border-radius:20px;min-height:92px;
+ -webkit-transition:-webkit-transform .24s cubic-bezier(.22,.7,.3,1),box-shadow .24s,border-color .24s;
+ transition:transform .24s cubic-bezier(.22,.7,.3,1),box-shadow .24s,border-color .24s;
+ box-shadow:0 24px 44px -34px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.13)}
+.fm:after{content:"";position:absolute;right:-46px;top:-62px;width:170px;height:170px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,rgba(255,255,255,.20),rgba(255,255,255,0) 62%);opacity:0;
+ -webkit-transition:opacity .3s;transition:opacity .3s}
+.fm:hover{-webkit-transform:translateY(-3px);transform:translateY(-3px);
+ box-shadow:0 30px 54px -34px rgba(0,0,0,.98),inset 0 1px 0 rgba(255,255,255,.18)}
+.fm:hover:after{opacity:1}
+.fm:active{-webkit-transform:scale(.982);transform:scale(.982)}
+.fm em{border-radius:18px;position:relative;overflow:hidden}
+.fm em:after{content:"";position:absolute;left:7px;right:7px;top:4px;height:46%;border-radius:12px;pointer-events:none;
+ background:-webkit-linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0));
+ background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0))}
+.fmGo{width:28px;height:28px;-webkit-flex:0 0 28px;flex:0 0 28px;border-radius:50%;display:-webkit-flex;display:flex;
+ -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:17px;line-height:1;
+ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+ -webkit-transition:-webkit-transform .24s,background .24s;transition:transform .24s,background .24s}
+.fm:hover .fmGo{background:rgba(255,255,255,.17);-webkit-transform:translateX(3px);transform:translateX(3px)}
+
+/* --- 三步说明 --- */
+#fun .funHow{display:-webkit-flex;display:flex;display:flex;margin-top:14px}
+#fun .funHow>div{-webkit-flex:1 1 0%;flex:1 1 0%;min-width:0;margin:0 5px;padding:13px 14px 14px;border-radius:16px;
+ background:-webkit-linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+ background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+ border:1px solid rgba(255,255,255,.075);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#fun .funHow>div:first-child{margin-left:0}
+#fun .funHow>div:last-child{margin-right:0}
+#fun .funHow em{width:24px;height:24px;border-radius:8px;display:-webkit-flex;display:flex;-webkit-align-items:center;
+ align-items:center;-webkit-justify-content:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800;
+ color:#fff;background:-webkit-linear-gradient(160deg,#5f8bff,#2f5cf0);background:linear-gradient(160deg,#5f8bff,#2f5cf0);
+ box-shadow:0 8px 16px -10px rgba(60,110,255,.95),inset 0 1px 0 rgba(255,255,255,.35)}
+#fun .funHow b{display:block;margin:8px 0 3px;font-size:13.5px;color:#eef5ff;letter-spacing:.3px}
+#fun .funHow span{font-size:11.5px;line-height:1.55;color:rgba(206,222,244,.55)}
+
+/* --- 记录卡 --- */
+#fun .funRecCard{position:relative;padding:13px 14px 12px 17px;border-radius:16px;overflow:hidden;
+ background:-webkit-linear-gradient(165deg,rgba(255,255,255,.062),rgba(255,255,255,.014));
+ background:linear-gradient(165deg,rgba(255,255,255,.062),rgba(255,255,255,.014));
+ border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#fun .funRecCard:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;
+ background:-webkit-linear-gradient(180deg,#6d9bff,#2f5cf0);background:linear-gradient(180deg,#6d9bff,#2f5cf0)}
+#fun .funRecCard:nth-child(2):before{background:-webkit-linear-gradient(180deg,#ffc879,#ff9a3c);background:linear-gradient(180deg,#ffc879,#ff9a3c)}
+#fun .funRecCard:nth-child(3):before{background:-webkit-linear-gradient(180deg,#5fe0b0,#22b184);background:linear-gradient(180deg,#5fe0b0,#22b184)}
+#fun .funRecCard:nth-child(4):before{background:-webkit-linear-gradient(180deg,#ab95ff,#7a5cf0);background:linear-gradient(180deg,#ab95ff,#7a5cf0)}
+#fun .funRecCard span{font-size:11.5px;letter-spacing:.6px;color:rgba(206,222,244,.56)}
+#fun .funRecCard b{display:block;margin:5px 0 5px;font-size:21px;font-weight:800;color:#f4f9ff;letter-spacing:.5px}
+#fun .funRecCard i{font-style:normal;font-size:11px;color:rgba(206,222,244,.42)}
+
+/* --- 答题卡与选项 --- */
+#fun .fCard{border-radius:22px;
+ background:-webkit-linear-gradient(168deg,rgba(255,255,255,.078),rgba(255,255,255,.016));
+ background:linear-gradient(168deg,rgba(255,255,255,.078),rgba(255,255,255,.016));
+ border:1px solid rgba(255,255,255,.10);
+ box-shadow:0 34px 64px -46px rgba(0,0,0,.98),inset 0 1px 0 rgba(255,255,255,.12)}
+#fun .fQWrap{position:relative}
+#fun .fOpts button{border-radius:16px;border:1px solid rgba(255,255,255,.13);color:#f0f6ff;
+ background:-webkit-linear-gradient(168deg,rgba(255,255,255,.11),rgba(255,255,255,.028));
+ background:linear-gradient(168deg,rgba(255,255,255,.11),rgba(255,255,255,.028));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 18px 32px -28px rgba(0,0,0,.95);
+ -webkit-transition:-webkit-transform .12s,background .2s,border-color .2s,box-shadow .2s;
+ transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
+#fun .fOpts button:hover{border-color:rgba(130,175,255,.5);
+ background:-webkit-linear-gradient(168deg,rgba(112,152,255,.24),rgba(80,120,255,.07));
+ background:linear-gradient(168deg,rgba(112,152,255,.24),rgba(80,120,255,.07))}
+#fun .fOpts button:active{-webkit-transform:scale(.96);transform:scale(.96)}
+#fun .fOpts button.ok{border-color:rgba(70,220,150,.72);color:#dcffe9;
+ background:-webkit-linear-gradient(168deg,rgba(52,199,123,.36),rgba(52,199,123,.12));
+ background:linear-gradient(168deg,rgba(52,199,123,.36),rgba(52,199,123,.12));
+ box-shadow:0 0 0 3px rgba(52,199,123,.15),0 20px 36px -24px rgba(52,199,123,.85);
+ -webkit-animation:okPop .48s ease-out;animation:okPop .48s ease-out}
+#fun .fOpts button.bad{border-color:rgba(255,96,96,.68);color:#ffdcdc;
+ background:-webkit-linear-gradient(168deg,rgba(255,80,80,.32),rgba(255,80,80,.1));
+ background:linear-gradient(168deg,rgba(255,80,80,.32),rgba(255,80,80,.1));
+ -webkit-animation:badShake .4s ease;animation:badShake .4s ease}
+@-webkit-keyframes okPop{0%{-webkit-transform:scale(1)}38%{-webkit-transform:scale(1.045)}100%{-webkit-transform:scale(1)}}
+@keyframes okPop{0%{transform:scale(1)}38%{transform:scale(1.045)}100%{transform:scale(1)}}
+@-webkit-keyframes badShake{0%,100%{-webkit-transform:translateX(0)}18%{-webkit-transform:translateX(-5px)}38%{-webkit-transform:translateX(4px)}58%{-webkit-transform:translateX(-3px)}78%{-webkit-transform:translateX(2px)}}
+@keyframes badShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-5px)}38%{transform:translateX(4px)}58%{transform:translateX(-3px)}78%{transform:translateX(2px)}}
+
+/* --- 进度条 --- */
+#fun .fBar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;
+ box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+#fun .fBar i{position:relative;border-radius:999px;
+ background:-webkit-linear-gradient(90deg,#3f7bff,#7fc0ff);background:linear-gradient(90deg,#3f7bff,#7fc0ff);
+ box-shadow:0 0 12px rgba(90,150,255,.85);
+ -webkit-transition:width .38s cubic-bezier(.3,.9,.3,1);transition:width .38s cubic-bezier(.3,.9,.3,1)}
+#fun .fBar i:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;
+ background:-webkit-linear-gradient(100deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 80%);
+ background:linear-gradient(100deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 80%);
+ -webkit-animation:barSweep 2.4s linear infinite;animation:barSweep 2.4s linear infinite}
+@-webkit-keyframes barSweep{from{-webkit-transform:translateX(-100%)}to{-webkit-transform:translateX(100%)}}
+@keyframes barSweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#fun .fMsg{font-size:12.5px;color:rgba(206,222,244,.62)}
+
+/* --- 专注力 --- */
+#focusgym .foHero{border-radius:22px;position:relative;overflow:hidden;
+ background:radial-gradient(120% 120% at 0% 0%,rgba(70,120,255,.34),rgba(12,22,40,.94) 64%);
+ border:1px solid rgba(120,170,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#focusgym .foHero:after{content:"";position:absolute;right:-70px;top:-80px;width:230px;height:230px;border-radius:50%;
+ pointer-events:none;background:radial-gradient(circle,rgba(130,175,255,.30),rgba(130,175,255,0) 66%)}
+#focusgym .foHero b{position:relative}
+.foLv{gap:6px;position:relative}
+.foLv button{width:38px;height:34px;border-radius:10px;background:rgba(255,255,255,.05);
+ border:1px solid rgba(255,255,255,.1);color:rgba(206,222,244,.66);
+ -webkit-transition:background .18s,border-color .18s,color .18s,-webkit-transform .12s;
+ transition:background .18s,border-color .18s,color .18s,transform .12s}
+.foLv button:hover{border-color:rgba(140,180,255,.45);color:#e2ecff;background:rgba(120,160,255,.14)}
+.foLv button:active{-webkit-transform:scale(.94);transform:scale(.94)}
+.foLv button.on{background:-webkit-linear-gradient(160deg,#6d9bff,#2f5cf0);background:linear-gradient(160deg,#6d9bff,#2f5cf0);
+ border-color:rgba(160,195,255,.6);color:#fff;
+ box-shadow:0 10px 20px -14px rgba(60,120,255,.95),inset 0 1px 0 rgba(255,255,255,.42)}
+#focusgym #foPick .foCard{border-radius:18px;
+ background:-webkit-linear-gradient(165deg,rgba(255,255,255,.062),rgba(255,255,255,.014));
+ background:linear-gradient(165deg,rgba(255,255,255,.062),rgba(255,255,255,.014));
+ border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 20px 38px -32px rgba(0,0,0,.95);
+ -webkit-transition:-webkit-transform .22s,border-color .22s,box-shadow .22s;
+ transition:transform .22s,border-color .22s,box-shadow .22s}
+#focusgym #foPick .foCard:hover{-webkit-transform:translateY(-3px);transform:translateY(-3px);
+ border-color:rgba(140,180,255,.42);box-shadow:0 28px 46px -30px rgba(30,70,180,.85),inset 0 1px 0 rgba(255,255,255,.14)}
+#focusgym #foPick .foCard:active{-webkit-transform:scale(.985);transform:scale(.985)}
+#focusgym .fcI{border-radius:13px;position:relative;
+ background:-webkit-linear-gradient(160deg,rgba(110,150,255,.24),rgba(110,150,255,.06));
+ background:linear-gradient(160deg,rgba(110,150,255,.24),rgba(110,150,255,.06));
+ box-shadow:inset 0 0 0 1px rgba(140,180,255,.22)}
+#focusgym .fcT b{letter-spacing:.3px}
+#focusgym .fcBest{color:rgba(160,190,235,.6)}
+#focusgym .foCard:hover .fcI{-webkit-transform:rotate(-3deg);transform:rotate(-3deg)}
+#focusgym .fcI{-webkit-transition:-webkit-transform .24s;transition:transform .24s}
+#focusgym .foTop b{letter-spacing:.4px}
+#focusgym .foMsg{color:rgba(206,222,244,.66)}
+
+/* --- 收尾：首页两卡按压 --- */
+@media (hover:hover){
+ #fun .funGrid .fm:hover .fmT b{color:#fff}
+}
+
+/* ================= v119b：对比度 / 垂直节奏 / 分段控件 ================= */
+/* 答题卡内容垂直居中 */
+#fun .fCard{display:-webkit-flex;display:flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#fun .fQWrap{-webkit-flex:1 1 auto;flex:1 1 auto;display:-webkit-flex;display:flex;display:flex;
+ -webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
+
+/* 正确 / 错误：深底亮字，拉开对比 */
+#fun .fOpts button.ok{border-color:rgba(86,235,168,.85)!important;color:#eafff4!important;
+ background:-webkit-linear-gradient(168deg,rgba(24,132,86,.58),rgba(14,88,60,.5))!important;
+ background:linear-gradient(168deg,rgba(24,132,86,.58),rgba(14,88,60,.5))!important;
+ text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#fun .fOpts button.bad{border-color:rgba(255,120,120,.85)!important;color:#ffecec!important;
+ background:-webkit-linear-gradient(168deg,rgba(148,40,40,.58),rgba(104,24,24,.5))!important;
+ background:linear-gradient(168deg,rgba(148,40,40,.58),rgba(104,24,24,.5))!important;
+ text-shadow:0 1px 3px rgba(0,0,0,.5)}
+
+/* 玩法卡图标：提亮 + 同色光晕 */
+.fm[data-m="car"] em{background:-webkit-linear-gradient(150deg,rgba(255,172,104,.62),rgba(224,96,38,.26))!important;
+ background:linear-gradient(150deg,rgba(255,172,104,.62),rgba(224,96,38,.26))!important;
+ box-shadow:0 14px 24px -16px rgba(255,140,70,.95),inset 0 0 0 1px rgba(255,190,140,.42)!important}
+.fm[data-m="horse"] em{background:-webkit-linear-gradient(150deg,rgba(86,224,160,.55),rgba(28,150,104,.24))!important;
+ background:linear-gradient(150deg,rgba(86,224,160,.55),rgba(28,150,104,.24))!important;
+ box-shadow:0 14px 24px -16px rgba(60,210,140,.9),inset 0 0 0 1px rgba(140,245,195,.4)!important}
+.fm[data-m="build"] em{background:-webkit-linear-gradient(150deg,rgba(130,162,255,.6),rgba(64,96,224,.26))!important;
+ background:linear-gradient(150deg,rgba(130,162,255,.6),rgba(64,96,224,.26))!important;
+ box-shadow:0 14px 24px -16px rgba(90,130,255,.95),inset 0 0 0 1px rgba(170,195,255,.42)!important}
+.fm[data-m="fire"] em{background:-webkit-linear-gradient(150deg,rgba(255,126,110,.6),rgba(206,58,44,.26))!important;
+ background:linear-gradient(150deg,rgba(255,126,110,.6),rgba(206,58,44,.26))!important;
+ box-shadow:0 14px 24px -16px rgba(255,110,90,.95),inset 0 0 0 1px rgba(255,170,160,.42)!important}
+
+/* 记录卡数字配色 + 入场 */
+#fun .funRecCard:nth-child(1) b{color:#dceaff}
+#fun .funRecCard:nth-child(2) b{color:#ffdfae}
+#fun .funRecCard:nth-child(3) b{color:#c9ffe8}
+#fun .funRecCard:nth-child(4) b{color:#e6deff}
+#fun .funRecCard{-webkit-animation:recIn .48s cubic-bezier(.22,.7,.3,1) both;animation:recIn .48s cubic-bezier(.22,.7,.3,1) both}
+#fun .funRecCard:nth-child(2){-webkit-animation-delay:.06s;animation-delay:.06s}
+#fun .funRecCard:nth-child(3){-webkit-animation-delay:.12s;animation-delay:.12s}
+#fun .funRecCard:nth-child(4){-webkit-animation-delay:.18s;animation-delay:.18s}
+@-webkit-keyframes recIn{from{-webkit-transform:translateY(8px);opacity:0}to{-webkit-transform:none;opacity:1}}
+@keyframes recIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+#fun .funHow>div{-webkit-animation:recIn .44s cubic-bezier(.22,.7,.3,1) both;animation:recIn .44s cubic-bezier(.22,.7,.3,1) both}
+#fun .funHow>div:nth-child(2){-webkit-animation-delay:.06s;animation-delay:.06s}
+#fun .funHow>div:nth-child(3){-webkit-animation-delay:.12s;animation-delay:.12s}
+
+/* 专注力难度：分段刻度条 */
+.foLv{max-width:560px;padding:5px;border-radius:14px;background:rgba(255,255,255,.045);
+ border:1px solid rgba(255,255,255,.08);display:-webkit-flex;display:flex;display:flex;gap:3px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.foLv button{-webkit-flex:1 1 0%;flex:1 1 0%;width:auto;min-width:0;height:32px;border-radius:9px;
+ border:0;background:transparent;color:rgba(206,222,244,.64);font-size:13px;
+ -webkit-transition:background .18s,color .18s,-webkit-transform .12s;transition:background .18s,color .18s,transform .12s}
+.foLv button:hover{background:rgba(120,160,255,.16);color:#e4eeff;border-color:transparent}
+.foLv button:active{-webkit-transform:scale(.94);transform:scale(.94)}
+.foLv button.on{color:#fff;background:-webkit-linear-gradient(160deg,#6d9bff,#2f5cf0);
+ background:linear-gradient(160deg,#6d9bff,#2f5cf0);
+ box-shadow:0 10px 20px -14px rgba(60,120,255,.95),inset 0 1px 0 rgba(255,255,255,.42)}
+
+/* 专注力游戏卡：更像可点的入口 */
+#focusgym #foPick .foCard{min-height:112px;padding:16px 46px 16px 18px;position:relative}
+#focusgym #foPick .foCard:after{content:"\203A";position:absolute;right:16px;top:50%;font-size:22px;line-height:1;
+ color:rgba(206,222,244,.26);-webkit-transform:translateY(-50%);transform:translateY(-50%);
+ -webkit-transition:color .2s,-webkit-transform .2s;transition:color .2s,transform .2s}
+#focusgym #foPick .foCard:hover:after{color:#9fc4ff;-webkit-transform:translate(2px,-50%);transform:translate(2px,-50%)}
+#focusgym .fcI{width:52px;height:52px;-webkit-flex:0 0 52px;flex:0 0 52px;border-radius:15px}
+#focusgym .fcT b{display:block;font-size:16.5px;color:#f2f7ff}
+#focusgym .fcT span{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:rgba(206,222,244,.56)}
+#focusgym .fcBest{margin-top:7px!important;font-size:11px;color:rgba(160,190,235,.6)}
+
+/* 底部建议条 */
+.foFoot{margin-top:14px;padding:12px 15px;border-radius:14px;font-size:12px;line-height:1.65;
+ color:rgba(206,222,244,.6);background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.foFoot em{display:inline-block;margin-right:8px;padding:2px 7px;border-radius:7px;font-style:normal;font-size:11px;
+ color:#9fc0ff;background:rgba(90,130,255,.16);border:1px solid rgba(120,160,255,.3)}
+
+@media (max-width:560px){
+ .foLv{max-width:none}
+ #focusgym #foPick .foCard{min-height:96px}
+}
+
+/* ================= v119c：图标对比度 / 悬浮钮避让 / 专注力垂直居中 ================= */
+/* 玩法卡图标：底色压暗一档，线条提亮，让图标成为视觉焦点 */
+.fm[data-m="car"] em{background:-webkit-linear-gradient(150deg,rgba(255,172,104,.42),rgba(196,74,26,.30))!important;
+ background:linear-gradient(150deg,rgba(255,172,104,.42),rgba(196,74,26,.30))!important;color:#ffdcc2!important}
+.fm[data-m="horse"] em{background:-webkit-linear-gradient(150deg,rgba(70,210,150,.40),rgba(18,120,82,.30))!important;
+ background:linear-gradient(150deg,rgba(70,210,150,.40),rgba(18,120,82,.30))!important;color:#c8ffe6!important}
+.fm[data-m="build"] em{background:-webkit-linear-gradient(150deg,rgba(120,152,255,.42),rgba(48,76,196,.30))!important;
+ background:linear-gradient(150deg,rgba(120,152,255,.42),rgba(48,76,196,.30))!important;color:#dde6ff!important}
+.fm[data-m="fire"] em{background:-webkit-linear-gradient(150deg,rgba(255,116,100,.42),rgba(178,44,32,.30))!important;
+ background:linear-gradient(150deg,rgba(255,116,100,.42),rgba(178,44,32,.30))!important;color:#ffd8d2!important}
+.fm em:after{height:40%!important;
+ background:-webkit-linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0))!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0))!important}
+
+/* 悬浮刷新钮：闯关页挪到标题栏右侧，专注力页缩到右下角 */
+#cyReBtn.onfun{top:14px!important;bottom:auto!important;right:16px!important;width:42px!important;height:42px!important;
+ border-radius:13px!important;opacity:.92}
+#cyReBtn.onfun svg{width:20px!important;height:20px!important}
+#cyReBtn.onfocus{bottom:12px!important;right:12px!important;width:46px!important;height:46px!important;
+ border-radius:14px!important;opacity:.9}
+#cyReBtn.onfocus svg{width:21px!important;height:21px!important}
+
+/* 专注力选玩页：整块内容垂直居中，去掉下半页空荡感 */
+#focusgym #foPick{display:-webkit-flex;display:flex;display:flex;-webkit-flex-direction:column;flex-direction:column;
+ -webkit-justify-content:center;justify-content:center;min-height:calc(100vh - 150px)}
+@media (max-height:680px){#focusgym #foPick{min-height:0}}
+
+/* ================= v119d：答题页节奏 / 提示胶囊 / 顶栏对齐 ================= */
+/* 左右两栏顶端对齐 */
+#funPlay .fStage{margin-top:0!important}
+#funPlay .fCard{margin-top:0!important}
+
+/* 进度条更清晰 */
+#fun .fBar{height:8px!important;margin:11px 0 16px!important;background:rgba(255,255,255,.11)!important;
+ box-shadow:inset 0 1px 3px rgba(0,0,0,.5)!important}
+
+/* 提示胶囊 */
+#fun .fMsg{display:block;-webkit-align-self:center;align-self:center;width:auto;max-width:100%;
+ margin:18px auto 2px!important;padding:7px 15px!important;border-radius:999px;font-size:12.5px!important;
+ line-height:1.45;min-height:0!important;text-align:center;
+ color:rgba(206,222,244,.68)!important;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+ -webkit-transition:background .22s,color .22s,border-color .22s;transition:background .22s,color .22s,border-color .22s}
+#fun .fMsg.ok{color:#d8ffec!important;background:rgba(26,148,94,.28);border-color:rgba(76,224,158,.46);
+ box-shadow:0 12px 24px -18px rgba(40,200,130,.95);
+ -webkit-animation:msgPop .34s cubic-bezier(.2,.8,.3,1) both;animation:msgPop .34s cubic-bezier(.2,.8,.3,1) both}
+#fun .fMsg.bad{color:#ffded8!important;background:rgba(168,48,36,.28);border-color:rgba(255,124,110,.46);
+ -webkit-animation:badShake .34s ease both;animation:badShake .34s ease both}
+@-webkit-keyframes msgPop{0%{-webkit-transform:scale(.9);opacity:.2}60%{-webkit-transform:scale(1.03)}100%{-webkit-transform:scale(1);opacity:1}}
+@keyframes msgPop{0%{transform:scale(.9);opacity:.2}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+
+/* 玩法卡图标再大一号 */
+.fm .fi{width:30px!important;height:30px!important}
+
+/* ================= v119e：竖屏适配 / 高屏居中 ================= */
+/* 高屏（平板竖屏）：整页内容垂直居中，上下留白均衡 */
+@media (min-height:900px){
+  #funPick, #funPlay{display:-webkit-flex;display:flex;display:flex;
+   -webkit-flex-direction:column;flex-direction:column;
+   -webkit-justify-content:center;justify-content:center;
+   min-height:calc(100vh - 150px)}
+  #funPlay .fStage,#funPlay .fCard{-webkit-flex:0 0 auto;flex:0 0 auto}
+}
+
+/* 专注力卡片：窄屏降为两列，避免说明文字被挤断 */
+@media (max-width:880px){
+  #focusgym #foGrid{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+  #focusgym #foGrid .foCard{-webkit-flex:1 1 calc(50% - 8px)!important;flex:1 1 calc(50% - 8px)!important;
+   width:auto!important;max-width:none!important}
+  #focusgym .fcT span{font-size:11.5px}
+}
+@media (max-width:600px){
+  #focusgym #foGrid .foCard{-webkit-flex:1 1 100%!important;flex:1 1 100%!important;min-height:88px}
+}
+
+/* ================= v119f：结算页 ================= */
+#funDone> .fDone{margin:5vh auto 0;padding:26px 22px 22px;border-radius:24px;
+ border:1px solid rgba(255,255,255,.10);
+ background:-webkit-linear-gradient(168deg,rgba(255,255,255,.085),rgba(255,255,255,.018));
+ background:linear-gradient(168deg,rgba(255,255,255,.085),rgba(255,255,255,.018));
+ box-shadow:0 34px 64px -46px rgba(0,0,0,.98),inset 0 1px 0 rgba(255,255,255,.12)}
+
+/* 奖杯：放大并加光晕 */
+#fDoneBox .fCup svg{width:78px;height:78px;
+ -webkit-filter:drop-shadow(0 12px 22px rgba(255,176,56,.45));filter:drop-shadow(0 12px 22px rgba(255,176,56,.45))}
+#fDoneBox .fDoneT{font-size:24px;letter-spacing:.5px;margin-top:4px}
+#fDoneBox .fDoneS{margin-top:8px;font-size:12.5px;color:rgba(206,222,244,.62)}
+
+/* 领奖台：等宽柱子 + 名次徽章 */
+#fDoneBox .fPod{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;
+ -webkit-align-items:flex-end;align-items:flex-end;margin-top:18px}
+#fDoneBox .fPod>div{-webkit-flex:0 0 92px;flex:0 0 92px;max-width:92px;margin:0 5px;text-align:center}
+#fDoneBox .fPodBox{width:100%!important;border-radius:12px 12px 6px 6px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 22px -16px rgba(0,0,0,.9)}
+#fDoneBox .fPodNm{font-size:11.5px;color:rgba(206,222,244,.6)}
+#fDoneBox .fPodI.me .fPodNm{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;
+ color:#1b2340;background:-webkit-linear-gradient(160deg,#ffe6a3,#ffb52e);
+ background:linear-gradient(160deg,#ffe6a3,#ffb52e);box-shadow:0 6px 14px -8px rgba(255,176,40,.9)}
+
+/* 三格统计：左侧彩色竖条 */
+#fDoneBox .fStat{margin-top:18px}
+#fDoneBox .fStat>div{padding:13px 14px;border-radius:14px;text-align:left;
+ background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+ border-left:3px solid rgba(110,150,255,.85)}
+#fDoneBox .fStat>div:nth-child(2){border-left-color:rgba(70,214,150,.85)}
+#fDoneBox .fStat>div:nth-child(3){border-left-color:rgba(255,178,60,.85)}
+#fDoneBox .fStat span{font-size:11.5px;color:rgba(206,222,244,.55)}
+#fDoneBox .fStat b{font-size:24px;letter-spacing:.5px;color:#f2f8ff}
+
+/* 结算底部说明 */
+#fDoneBox .fDoneB{margin-top:12px;font-size:12px;line-height:1.7;color:rgba(206,222,244,.5)}
+
+/* 结算按钮：主按钮渐变、次按钮描边 */
+#fDoneBox .fBtns{margin-top:16px}
+#fDoneBox .fBtns button{border-radius:14px;min-height:48px;font-size:15px;font-weight:700}
+
+/* ================= v119g：结算页收尾 ================= */
+#fDoneBox .fPod{margin-top:14px}
+#fDoneBox .fPodI .fPodNm{margin-bottom:6px}
+#fDoneBox .fDoneB{margin-top:14px}
+#fDoneBox .fStat>div{border-left-width:3px;border-left-style:solid}
+@media (min-height:900px){
+  #funDone> .fDone{margin-top:8vh}
+}
 </style>
 <script>
 /* v113.5：首页专属双色图标，替换原来的 1.9px 细线图标 */
@@ -24220,7 +24601,11 @@ html.night .foEntry .feGo{color:#9fb6ff}
     fxEl('fRight').innerHTML = '答对 ' + FX.right;
     fxEl('fBarFill').style.width = Math.round(FX.qi / FX.n * 100) + '%';
   }
-  function fxMsg(t){ fxEl('fMsg').innerHTML = t; }
+  function fxMsg(t, st){
+    var e = fxEl('fMsg'); if (!e) return;
+    e.innerHTML = t;
+    e.className = 'fMsg' + (st === 1 ? ' ok' : (st === 2 ? ' bad' : ''));
+  }
 
   function fxPaintQ(){
     var q = FX.q, i, os = '';
@@ -24658,7 +25043,7 @@ html.night .foEntry .feGo{color:#9fb6ff}
   function fxOpen(){
     try{ show('fun'); }catch(e){}
     try{ scrollTop('fun'); }catch(e){}
-    try{var _rb=document.getElementById('cyReBtn'); if(_rb) _rb.className = String(_rb.className).replace(/\s*gone/g, '');}catch(eR){}
+    try{var _rb=document.getElementById('cyReBtn'); if(_rb) _rb.className='onfun';}catch(eR){}
     fxEl('funPick').style.display = 'block';
     fxEl('funPlay').style.display = 'none';
     fxEl('funDone').style.display = 'none';
@@ -24748,7 +25133,7 @@ html.night .foEntry .feGo{color:#9fb6ff}
     if (String(v) === String(q.ans)){
       FX.right++; FX.streak++; if (FX.streak > FX.best) FX.best = FX.streak;
       btn.className = 'ok';
-      fxMsg(FX.streak > 1 ? ('答对！连对 ' + FX.streak + ' 题') : '答对啦！');
+      fxMsg(FX.streak > 1 ? ('答对！连对 ' + FX.streak + ' 题') : '答对啦！', 1);
       if (FX.mode === 'build'){ if (FX.parts < 10) FX.parts++; }
       else if (FX.mode === 'fire'){
         for (i = 0; i < FX.fires.length; i++){ if (FX.fires[i] > 0){ FX.fires[i] = 0; fxJet(i); break; } }
@@ -24758,7 +25143,7 @@ html.night .foEntry .feGo{color:#9fb6ff}
     } else {
       FX.streak = 0; FX.tEnd -= 3;
       btn.className = 'bad';
-      fxMsg('差一点，时间少 3 秒');
+      fxMsg('差一点，时间少 3 秒', 2);
       os = fxEl('fOpts').getElementsByTagName('button');
       for (i = 0; i < os.length; i++){ if (String(os[i].getAttribute('data-v')) === String(q.ans)) os[i].className = 'ok'; }
       if (FX.mode === 'fire'){
@@ -25107,7 +25492,7 @@ html.night .foEntry .feGo{color:#9fb6ff}
     stopAll();
     try{ show('focusgym'); }catch(e){}
     try{ if(typeof scrollTop==='function') scrollTop('focusgym'); }catch(e){}
-    try{var _rb=document.getElementById('cyReBtn'); if(_rb) _rb.className = String(_rb.className).replace(/\s*gone/g, '');}catch(eR){}
+    try{var _rb=document.getElementById('cyReBtn'); if(_rb) _rb.className='onfocus';}catch(eR){}
     if(E('foPick')) E('foPick').style.display='block';
     if(E('foPlay')) E('foPlay').style.display='none';
     if(E('foDone')) E('foDone').style.display='none';
