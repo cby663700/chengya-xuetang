@@ -5111,7 +5111,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER='v117.8';
-var APP_BUILD='202612181714';
+var APP_BUILD='202612181717';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -24075,7 +24075,7 @@ html.night .foEntry .feGo{color:#9fb6ff}
         var hc = a[i].me ? 'c1' : ((i % 2) ? 'c2' : 'c3');
         h += '<div class="fLane' + (a[i].me ? ' me' : '') + '"><b>' + fxEsc(a[i].n) + '</b>' +
              '<div class="fRun"><i class="hTurf"></i><i class="hFin"></i>' +
-               '<i class="hHrs ' + hc + '" id="' + fxLanekey(a[i].k, a[i].me ? 'me' : '') + '" style="left:' + (a[i].prog < 6 ? 6 : (a[i].prog > 86 ? 86 : a[i].prog)) + '%">' +
+               '<i class="hHrs ' + hc + '" id="' + fxLanekey(a[i].k, a[i].me ? 'me' : '') + '" style="left:' + (a[i].prog < 20 ? 20 : (a[i].prog > 78 ? 78 : a[i].prog)) + '%">' +
                  fxHorseSvg() +
                  '<i class="hDust d1"></i><i class="hDust d2"></i><i class="hDust d3"></i>' +
                '</i>' +
@@ -24211,7 +24211,7 @@ html.night .foEntry .feGo{color:#9fb6ff}
       var a = fxAll(), i, el, em;
       for (i = 0; i < a.length; i++){
         el = fxEl(fxLanekey(a[i].k, a[i].me ? 'me' : ''));
-        var hp = a[i].prog; if (hp < 6) hp = 6; if (hp > 86) hp = 86;
+        var hp = a[i].prog; if (hp < 20) hp = 20; if (hp > 78) hp = 78;
         if (el) el.style.left = hp + '%';
       }
       var lanes = fxEl('fStage').getElementsByClassName('fLane');
