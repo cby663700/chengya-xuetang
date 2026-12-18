@@ -5164,8 +5164,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v118.0';
-var APP_BUILD='202612182130';
+var APP_VER='v118.1';
+var APP_BUILD='202612182205';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -24023,10 +24023,12 @@ html.night .foEntry .feGo{color:#9fb6ff}
         ['blue','蓝色'],['school','学校'],['teacher','老师'],['family','家庭'],['friend','朋友'],
         ['happy','高兴的'],['run','跑'],['eat','吃'],['morning','早上'],['night','夜晚'],
         ['orange','橙子'],['banana','香蕉'],['pencil','铅笔'],['window','窗户']],
-    cs:[['太阳从哪边升起？','东边'],['一年有几个季节？','四个'],['水在多少度结冰？','0 度'],
-        ['彩虹一般有几种颜色？','七种'],['地球上最大的动物是什么？','蓝鲸'],['植物靠什么制造养分？','阳光'],
-        ['一天有多少小时？','24 小时'],['中国的首都是哪座城市？','北京'],['月亮绕着谁转？','地球'],
-        ['人体最大的器官是什么？','皮肤'],['蜜蜂采花是为了做什么？','酿蜜'],['彩虹出现在什么时候？','雨后']]
+    csEasy:[['太阳从哪边升起？','东边'],['一年有几个季节？','四个'],['水在多少度结冰？','0 度'],
+        ['彩虹一般有几种颜色？','七种'],['一天有多少小时？','24 小时'],['中国的首都是哪座城市？','北京'],
+        ['月亮绕着谁转？','地球'],['蜜蜂采花是为了做什么？','酿蜜'],['彩虹一般出现在什么时候？','雨后'],
+        ['一个星期有几天？','七天']],
+    csHard:[['地球上最大的动物是什么？','蓝鲸'],['植物靠什么制造养分？','阳光'],
+        ['人体最大的器官是什么？','皮肤'],['水沸腾时是多少度？','100 度']]
   };
   FXQ.jy = [['高兴','快乐'],['漂亮','好看'],['立刻','马上'],['忽然','突然'],['安静','宁静'],
             ['仔细','认真'],['勇敢','英勇'],['明白','清楚'],['著名','有名'],['连忙','赶紧']];
@@ -24170,18 +24172,22 @@ html.night .foEntry .feGo{color:#9fb6ff}
     return {sub:'英语', txt:it[0] + ' 是什么意思？', opts:fxOpts(it[1], other), ans:it[1],
             say:it[0] + ' 是什么意思'};
   }
-  function fxCsQ(){
-    var it = fxPickArr(FXQ.cs), other = [], i;
-    for (i = 0; i < FXQ.cs.length; i++) if (FXQ.cs[i][1] !== it[1]) other.push(FXQ.cs[i][1]);
+  function fxCsQ(onlyEasy){
+    var pool = FXQ.csEasy.concat(onlyEasy ? [] : FXQ.csHard);
+    var it = fxPickArr(pool), other = [], i;
+    for (i = 0; i < pool.length; i++) if (pool[i][1] !== it[1]) other.push(pool[i][1]);
     return {sub:'常识', txt:it[0], opts:fxOpts(it[1], other), ans:it[1], say:it[0]};
   }
 
   function fxGenQ(){
     var t = fxTier(), r = Math.random(), q;
-    if (t <= 1){
-      q = r < 0.55 ? fxMath() : (r < 0.72 ? fxPyQ() : (r < 0.84 ? fxFyQ() : (r < 0.94 ? fxEnQ() : fxCsQ())));
+    /* v118.1：英语从三年级（人教版英语起点）才开始出；幼小衔接与一二年级不出现英语与超纲常识 */
+    if (t === 0){
+      q = r < 0.70 ? fxMath() : (r < 0.90 ? fxPyQ() : fxFyQ());
+    } else if (t === 1){
+      q = r < 0.62 ? fxMath() : (r < 0.78 ? fxPyQ() : (r < 0.90 ? fxFyQ() : fxCsQ(1)));
     } else if (t === 2){
-      q = r < 0.45 ? fxMath() : (r < 0.58 ? fxPyQ() : (r < 0.72 ? fxFyQ() : (r < 0.84 ? fxCyQ() : (r < 0.93 ? fxEnQ() : fxCsQ()))));
+      q = r < 0.52 ? fxMath() : (r < 0.60 ? fxPyQ() : (r < 0.74 ? fxFyQ() : (r < 0.88 ? fxCyQ() : fxCsQ(1))));
     } else if (t <= 4){
       q = r < 0.45 ? fxMath() : (r < 0.60 ? fxCyQ() : (r < 0.72 ? fxJyQ() : (r < 0.86 ? fxEnQ() : (r < 0.94 ? fxCsQ() : fxFyQ()))));
     } else {
