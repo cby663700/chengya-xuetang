@@ -23308,7 +23308,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 
 
 /* ---- v117.7.1 专注力补丁 ---- */
-#focusgym #foPlay{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;min-height:calc(100vh - 210px)}
+#focusgym #foPlay{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:flex-start;justify-content:flex-start;min-height:calc(100vh - 190px)}
 #focusgym .foCard{-webkit-flex:1 1 30%;flex:1 1 30%}
 #focusgym .foPad{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;max-width:430px;margin:6px auto 0}
 #focusgym .foPad button{width:64px;height:60px;margin:5px;border-radius:16px;font-size:22px;font-weight:800}
@@ -23330,7 +23330,10 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 #focusgym #foDone{-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;min-height:calc(100vh - 210px)}
 #focusgym .fdCard{width:100%;max-width:620px;margin:0 auto}
 #focusgym .bar .ttl{color:#e9f1ff}
-#focusgym .foStage{min-height:0;padding:20px 16px}
+#focusgym .foStage{min-height:calc(100vh - 268px);padding:20px 16px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+#focusgym .foStage .foHint{width:100%}
+#focusgym .foStage .foNums,#focusgym .foStage .foChars,#focusgym .foStage .foOpts{width:100%}
+
 #focusgym .foCard{min-width:206px}
 #focusgym .foNums{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
 #focusgym .foNum{min-width:74px;font-size:26px}
