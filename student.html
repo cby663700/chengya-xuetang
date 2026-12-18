@@ -3661,6 +3661,13 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         </button>
       </div>
 
+
+      <button class="foEntry" id="focusBtn" type="button">
+        <span class="feIco"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="feTx"><b>专注力</b><span>数字正序 · 正话反说 · 听音记忆 · 短句问答 · 动作游戏</span></span>
+        <span class="feGo">难度 1-10 &#8594;</span>
+      </button>
+
       <button class="big" id="startBtn">开始练习</button>
       <div class="bankline" id="bankLine">题库 0 道</div>
       <div class="focusline" id="focusLine"></div>
@@ -4169,6 +4176,36 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 </section>
 
 <!-- ================= 练习 ================= -->
+
+<section class="screen" id="focusgym">
+  <div class="bar"><div class="r">
+    <button class="back" id="focusBack">&#8249; 返回</button>
+    <div class="ttl" id="focusTitle">专注力训练</div>
+    <div class="funClock" id="foClock">--:--</div>
+  </div></div>
+  <div class="scroll"><div class="wrap">
+
+    <div id="foPick">
+      <div class="foHero">
+        <span class="foTag">专注力</span>
+        <b>五个小游戏，练注意力</b>
+        <em>先选难度（1 最简单，10 最难）。难度越高，数字越多、时间越短</em>
+        <div class="foLv" id="foLv"></div>
+      </div>
+      <div class="foGrid" id="foGrid"></div>
+    </div>
+
+    <div id="foPlay" style="display:none">
+      <div class="foTop"><b id="foName"></b><span class="foPill" id="foProg"></span><span class="foPill" id="foTime">90</span></div>
+      <div class="foStage" id="foStage"></div>
+      <div class="foMsg" id="foMsg" style="text-align:center;margin-top:10px;font-size:13px;color:rgba(206,222,244,.7);min-height:18px"></div>
+    </div>
+
+    <div id="foDone" style="display:none"></div>
+
+  </div></div>
+</section>
+
 <section class="screen" id="quiz">
   <div class="bar">
     <div class="r">
@@ -4996,7 +5033,7 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v117.6';
+var APP_VER='v117.7';
 var APP_BUILD='202612142259';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
@@ -20583,7 +20620,7 @@ html.night #funQuad .q6 .qTx span{color:#c9b295 !important}
 .fm[data-m="fire"] em{background:-webkit-linear-gradient(150deg,rgba(255,92,74,.34),rgba(255,92,74,.10));background:linear-gradient(150deg,rgba(255,92,74,.34),rgba(255,92,74,.10));color:#ffb3a6;box-shadow:inset 0 0 0 1px rgba(255,92,74,.28)}
 .funVs{color:rgba(226,236,250,.74);font-size:13px}
 .funTip{color:rgba(226,236,250,.44);font-size:12px}
-#fun .scroll{padding-bottom:96px}
+#fun .scroll,#focusgym .scroll{padding-bottom:96px}
 #funPlay{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;min-height:calc(100vh - 320px)}
 .fStage{border:1px solid rgba(255,255,255,.12);border-radius:22px;
  background:-webkit-linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.02));background:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.02));
@@ -20656,16 +20693,16 @@ html.night .v36h .hrNext.warn,.v36h .hrNext.warn{background:transparent !importa
 @media (max-height:620px){#funPlay{min-height:0}.fQ{font-size:30px;padding:6px 0 10px}.fOpts button{padding:13px 4px}}
 
 /* ===== v116.0：闯关练习整屏重做（暗色舞台 + 重排布局 + 动效） ===== */
-#fun{background:
+#fun,#focusgym{background:
  radial-gradient(860px 520px at 6% -14%,#1e3358 0%,rgba(9,15,26,0) 62%),
  radial-gradient(700px 460px at 102% -8%,#3a2712 0%,rgba(9,15,26,0) 58%),
  linear-gradient(180deg,#080e18,#0b1320 52%,#080e18);color:#e8f0ff}
-#fun .bar{padding:14px 18px 4px;background:transparent;border:0;box-shadow:none}
-#fun .bar .r{gap:10px}
-#fun .ttl{color:#f2f8ff;font-size:20px;font-weight:800;letter-spacing:.5px}
-#fun .back{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#d7e5ff;border-radius:12px;padding:6px 12px;font-size:14px}
-#fun .scroll{padding-bottom:18px}
-#fun .wrap{max-width:1000px;padding:0 18px}
+#fun .bar,#focusgym .bar{padding:14px 18px 4px;background:transparent;border:0;box-shadow:none}
+#fun .bar .r,#focusgym .bar .r{gap:10px}
+#fun .ttl,#focusgym .ttl{color:#f2f8ff;font-size:20px;font-weight:800;letter-spacing:.5px}
+#fun .back,#focusgym .back{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#d7e5ff;border-radius:12px;padding:6px 12px;font-size:14px}
+#fun .scroll,#focusgym .scroll{padding-bottom:18px}
+#fun .wrap,#focusgym .wrap{max-width:1000px;padding:0 18px}
 
 /* ---- 选择页 ---- */
 .funHero{display:-webkit-flex;display:flex;-webkit-align-items:flex-end;align-items:flex-end;gap:12px;padding:4px 2px 16px}
@@ -23268,6 +23305,154 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 @keyframes fvRush{from{transform:translateX(0)}to{transform:translateX(-17px)}}
 @media (max-width:899px){.fvStage{width:356px;height:192px}}
 
+
+
+/* ---- v117.7.1 专注力补丁 ---- */
+#focusgym #foPlay{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;min-height:calc(100vh - 210px)}
+#focusgym .foCard{-webkit-flex:1 1 30%;flex:1 1 30%}
+#focusgym .foPad{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;max-width:430px;margin:6px auto 0}
+#focusgym .foPad button{width:64px;height:60px;margin:5px;border-radius:16px;font-size:22px;font-weight:800}
+#focusgym .foArena{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;max-width:452px;margin:8px auto;padding:12px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(120,160,255,.14)}
+#focusgym .foCell{width:78px;height:78px;margin:6px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+#focusgym .foCell.on{background:radial-gradient(circle at 50% 40%,#8dffd0,#1ec98a 56%,#0a7f52);border-color:rgba(120,255,200,.6);box-shadow:0 0 0 3px rgba(60,255,180,.18),0 10px 22px -8px rgba(20,220,150,.9);-webkit-animation:foOrb .45s ease-out;animation:foOrb .45s ease-out}
+#focusgym .foCell.bomb{background:radial-gradient(circle at 50% 38%,#ffb3a0,#e2402f 56%,#8c1a10);border-color:rgba(255,150,130,.55);box-shadow:0 10px 22px -8px rgba(230,60,40,.85);-webkit-animation:foOrb .45s ease-out;animation:foOrb .45s ease-out}
+#focusgym .foCell.hit{opacity:.22;-webkit-transform:scale(.92);transform:scale(.92)}
+@-webkit-keyframes foOrb{0%{-webkit-transform:scale(.62);opacity:.3}70%{-webkit-transform:scale(1.08)}100%{-webkit-transform:scale(1);opacity:1}}
+@keyframes foOrb{0%{transform:scale(.62);opacity:.3}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+#focusgym .foSlots{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:2px 0 16px}
+#focusgym .foSlot{width:42px;height:46px;margin:0 5px;border-radius:12px;border:1px dashed rgba(140,180,255,.38);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:22px;font-weight:800;color:#dbe8ff}
+#focusgym .foSlot.on{border-style:solid;border-color:rgba(120,180,255,.7);background:rgba(90,150,255,.18)}
+#focusgym .foSay{display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;width:36px;height:36px;min-width:36px;border-radius:12px;border:1px solid rgba(140,180,255,.35);background:rgba(90,150,255,.16);margin-left:10px;vertical-align:middle}
+#focusgym .foSay svg{width:19px;height:19px;stroke:#cfe0ff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#focusgym .foQ{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+#focusgym .foCell{-webkit-flex:0 0 auto;flex:0 0 auto;width:70px;height:70px;margin:5px;border-radius:18px}
+#focusgym .foArena{max-width:364px}
+#focusgym #foDone{-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;min-height:calc(100vh - 210px)}
+#focusgym .fdCard{width:100%;max-width:620px;margin:0 auto}
+#focusgym .bar .ttl{color:#e9f1ff}
+#focusgym .foStage{min-height:0;padding:20px 16px}
+#focusgym .foCard{min-width:206px}
+#focusgym .foNums{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
+#focusgym .foNum{min-width:74px;font-size:26px}
+#focusgym .foNum.done{background:rgba(120,170,255,.14);border-color:rgba(120,170,255,.3);color:#8fb4ff}
+#focusgym .foNum.bad{background:rgba(255,96,96,.16);border-color:rgba(255,96,96,.45);color:#ff9a9a}
+/* ---- v117.7 专注力模块 ---- */
+.foEntry{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:12px;width:100%;
+ margin:14px 0 2px;padding:14px 16px;border-radius:18px;border:1px solid rgba(120,170,255,.24);
+ background:linear-gradient(120deg,rgba(60,110,255,.24),rgba(120,80,200,.16) 62%,rgba(30,50,90,.55));
+ color:#eef4ff;font-family:inherit;text-align:left;box-shadow:0 18px 34px -26px rgba(0,40,120,.9)}
+.foEntry:active{-webkit-transform:scale(.985);transform:scale(.985)}
+.foEntry .feIco{width:44px;height:44px;border-radius:14px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+ -webkit-justify-content:center;justify-content:center;-webkit-flex:0 0 auto;flex:0 0 auto;
+ background:linear-gradient(160deg,#3f7bff,#6a4bff);box-shadow:0 10px 20px -12px rgba(60,110,255,.9)}
+.foEntry .feIco svg{width:24px;height:24px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.foEntry .feTx{-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0}
+.foEntry .feTx b{display:block;font-size:16px;letter-spacing:.5px}
+.foEntry .feTx span{display:block;margin-top:3px;font-size:11.5px;color:rgba(214,228,250,.66)}
+.foEntry .feGo{font-size:12.5px;color:#cfe0ff;white-space:nowrap}
+
+.foHero{margin:12px 0 4px;padding:16px;border-radius:20px;
+ background:radial-gradient(120% 120% at 0% 0%,rgba(70,120,255,.30),rgba(12,22,40,.92) 64%);
+ border:1px solid rgba(120,170,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.foTag{display:inline-block;font-size:11px;letter-spacing:1px;color:#a9c6ff;border:1px solid rgba(120,170,255,.42);border-radius:999px;padding:3px 9px}
+.foHero b{display:block;margin:9px 0 5px;font-size:21px;color:#f2f7ff;letter-spacing:.5px}
+.foHero em{display:block;font-style:normal;font-size:12px;line-height:1.65;color:rgba(206,222,244,.62)}
+.foLv{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:7px;margin-top:13px}
+.foLv button{width:40px;height:36px;border-radius:11px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06);
+ color:#cfe0ff;font-family:inherit;font-size:14px;font-weight:700}
+.foLv button.on{background:linear-gradient(160deg,#3f7bff,#5f9bff);border-color:rgba(140,180,255,.85);color:#fff;
+ box-shadow:0 10px 20px -12px rgba(60,120,255,.95)}
+.foGrid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:10px;margin-top:12px}
+.foCard{-webkit-flex:1 1 45%;flex:1 1 45%;min-width:148px;display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;gap:11px;
+ padding:13px;border-radius:17px;border:1px solid rgba(255,255,255,.10);
+ background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.022));color:#eef4ff;font-family:inherit;text-align:left}
+.foCard:active{-webkit-transform:scale(.98);transform:scale(.98)}
+.foCard .fcI{width:38px;height:38px;border-radius:12px;display:-webkit-flex;display:flex;-webkit-align-items:center;-webkit-justify-content:center;justify-content:center;
+ -webkit-flex:0 0 auto;flex:0 0 auto;background:rgba(90,140,255,.16);border:1px solid rgba(120,170,255,.28)}
+.foCard .fcI svg{width:21px;height:21px;stroke:#9dc0ff;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.foCard .fcT{min-width:0}
+.foCard b{display:block;font-size:14.5px}
+.foCard span{display:block;margin-top:3px;font-size:11px;line-height:1.45;color:rgba(206,222,244,.55)}
+.foCard .fcBest{display:block;margin-top:4px;font-size:10.5px;color:#8fb6ff}
+
+.foTop{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:10px;margin:12px 2px 9px;font-size:12.5px;color:rgba(206,222,244,.72)}
+.foTop b{color:#eaf2ff;font-size:15px;margin-right:auto}
+.foPill{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-weight:700;color:#dfeaff}
+.foPill.warn{color:#ffb9a8;border-color:rgba(255,120,90,.45);background:rgba(255,90,60,.12)}
+.foStage{position:relative;min-height:286px;border-radius:20px;padding:14px;border:1px solid rgba(120,170,255,.16);
+ background:linear-gradient(180deg,#08182b,#0a1c2e 58%,#08131f);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
+.foHint{text-align:center;font-size:12.5px;color:rgba(206,222,244,.62);margin:2px 0 11px;line-height:1.5}
+.foNums{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:9px;-webkit-justify-content:center;justify-content:center}
+.foNum{width:64px;height:64px;border-radius:16px;border:1px solid rgba(140,180,255,.28);
+ background:linear-gradient(160deg,rgba(90,140,255,.18),rgba(90,140,255,.05));color:#eaf2ff;font-family:inherit;font-size:22px;font-weight:800}
+.foNum.hide{font-size:26px;color:rgba(160,190,230,.30)}
+.foNum.done{background:rgba(52,199,123,.18);border-color:rgba(52,199,123,.55);color:#9ff0c0}
+.foNum.bad,.foChar.bad,.foPad button.bad,.foOpt.bad{-webkit-animation:foShake .32s;animation:foShake .32s;
+ background:rgba(255,90,70,.24);border-color:rgba(255,110,90,.62);color:#ffd0c8}
+@-webkit-keyframes foShake{0%,100%{-webkit-transform:translateX(0)}25%{-webkit-transform:translateX(-4px)}75%{-webkit-transform:translateX(4px)}}
+@keyframes foShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.foWord{text-align:center;padding:34px 8px;font-size:34px;letter-spacing:8px;color:#f2f8ff;font-weight:800}
+.foWord.small{font-size:26px;letter-spacing:5px}
+.foChars{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:9px;-webkit-justify-content:center;justify-content:center}
+.foChar{width:58px;height:58px;border-radius:15px;border:1px solid rgba(140,180,255,.28);background:linear-gradient(160deg,rgba(90,140,255,.16),rgba(90,140,255,.04));
+ color:#eaf2ff;font-family:inherit;font-size:22px;font-weight:800}
+.foChar.done{background:rgba(52,199,123,.18);border-color:rgba(52,199,123,.5);color:#9ff0c0}
+.foPickRow{text-align:center;font-size:14px;color:#bcd4ff;margin:0 0 12px;letter-spacing:3px;min-height:20px}
+.foEar{width:96px;height:96px;margin:16px auto 12px;border-radius:50%;display:-webkit-flex;display:flex;-webkit-align-items:center;-webkit-justify-content:center;justify-content:center;
+ background:radial-gradient(circle,rgba(90,150,255,.35),rgba(90,150,255,.04) 70%);border:1px solid rgba(140,180,255,.35);
+ -webkit-animation:foPulse 1.4s ease-in-out infinite;animation:foPulse 1.4s ease-in-out infinite}
+.foEar svg{width:42px;height:42px;stroke:#bcd8ff;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@-webkit-keyframes foPulse{0%,100%{-webkit-transform:scale(1);opacity:.85}50%{-webkit-transform:scale(1.08);opacity:1}}
+@keyframes foPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
+.foPad{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px;-webkit-justify-content:center;justify-content:center;margin-top:6px}
+.foPad button{width:52px;height:52px;border-radius:14px;border:1px solid rgba(140,180,255,.26);background:rgba(255,255,255,.07);
+ color:#eaf2ff;font-family:inherit;font-size:20px;font-weight:800}
+.foPad button.done{background:rgba(52,199,123,.18);border-color:rgba(52,199,123,.5);color:#9ff0c0}
+.foStory{font-size:16px;line-height:1.85;color:#eaf2ff;padding:4px 4px 10px}
+.foStory em{font-style:normal;color:#ffd27a;font-weight:700}
+.foQ{font-size:15.5px;color:#9dc0ff;margin:4px 0 12px;padding:9px 11px;border-radius:12px;background:rgba(90,140,255,.10);border:1px solid rgba(120,170,255,.22)}
+.foOpts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:9px}
+.foOpt{-webkit-flex:1 1 44%;flex:1 1 44%;min-height:54px;border-radius:15px;border:1px solid rgba(255,255,255,.12);
+ background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));color:#eaf2ff;font-family:inherit;font-size:19px;font-weight:700}
+.foOpt.ok{background:rgba(52,199,123,.22);border-color:rgba(52,199,123,.6);color:#b6f5d0}
+.foArena{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px;margin-top:4px}
+.foCell{-webkit-flex:1 1 22%;flex:1 1 22%;height:60px;border-radius:14px;border:1px solid rgba(255,255,255,.07);
+ background:rgba(255,255,255,.035);position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.foCell.on{background:radial-gradient(circle,rgba(90,220,140,.55),rgba(40,160,90,.18));border-color:rgba(90,230,150,.7)}
+.foCell.bomb{background:radial-gradient(circle,rgba(255,90,70,.55),rgba(170,40,30,.18));border-color:rgba(255,110,90,.7)}
+.foCell.hit{-webkit-animation:foHit .3s;animation:foHit .3s}
+@-webkit-keyframes foHit{0%{-webkit-transform:scale(1)}45%{-webkit-transform:scale(1.14)}100%{-webkit-transform:scale(1)}}
+@keyframes foHit{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
+.foStat{display:-webkit-flex;display:flex;gap:8px;margin-top:10px}
+.foStat div{-webkit-flex:1 1 0;flex:1 1 0;text-align:center;padding:9px 4px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.foStat em{display:block;font-style:normal;font-size:19px;font-weight:800;color:#eaf2ff}
+.foStat span{display:block;margin-top:2px;font-size:10.5px;color:rgba(206,222,244,.55)}
+.fdCard{margin-top:14px;padding:20px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.12);
+ background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.02));text-align:center}
+.fdScore{font-size:56px;font-weight:800;line-height:1;color:#9dc0ff;letter-spacing:-1px}
+.fdLb{display:block;margin-top:6px;font-size:12px;color:rgba(206,222,244,.6)}
+.fdTitle{font-size:16px;color:#eef5ff;margin-bottom:12px}
+.fdRow{display:-webkit-flex;display:flex;gap:9px;margin-top:15px}
+.fdRow button{-webkit-flex:1 1 0;flex:1 1 0;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.14);
+ background:rgba(255,255,255,.07);color:#eaf2ff;font-family:inherit;font-size:14px}
+.fdRow button.main{background:linear-gradient(160deg,#3f7bff,#5f9bff);border-color:rgba(140,180,255,.8);color:#fff;font-weight:700}
+@media (max-width:430px){.foNum{width:56px;height:56px;font-size:20px}.foChar{width:50px;height:50px;font-size:20px}
+ .foCard{-webkit-flex:1 1 100%;flex:1 1 100%}.foWord{font-size:28px;letter-spacing:5px}}
+
+
+/* ---- v117.7.2 首页专注力入口：改成和闯关卡同一套浅色卡片 ---- */
+.foEntry{margin:10px 0 2px;padding:16px 18px;border-radius:20px;border:1px solid rgba(90,110,190,.16);
+ background:-webkit-linear-gradient(140deg,#eef2ff,#dde6ff);background:linear-gradient(140deg,#eef2ff,#dde6ff);
+ color:#1b2350;box-shadow:0 18px 38px -28px rgba(60,80,170,.55),inset 0 1px 0 rgba(255,255,255,.85)}
+.foEntry .feIco{width:46px;height:46px;border-radius:15px;background:-webkit-linear-gradient(160deg,#5b74ff,#7a4bff);background:linear-gradient(160deg,#5b74ff,#7a4bff);
+ box-shadow:0 10px 20px -12px rgba(80,90,255,.85)}
+.foEntry .feTx b{font-size:16.5px;color:#1a2350;letter-spacing:.4px}
+.foEntry .feTx span{margin-top:4px;font-size:12px;color:#5a648c}
+.foEntry .feGo{font-size:13px;font-weight:800;color:#3b4bb5}
+html.night .foEntry{background:-webkit-linear-gradient(145deg,#1b2440,#141b33);background:linear-gradient(145deg,#1b2440,#141b33);border-color:rgba(120,150,255,.18);color:#e6ecff}
+html.night .foEntry .feTx b{color:#e8eeff}
+html.night .foEntry .feTx span{color:#93a0c4}
+html.night .foEntry .feGo{color:#9fb6ff}
 </style>
 <script>
 /* v113.5：首页专属双色图标，替换原来的 1.9px 细线图标 */
@@ -24256,5 +24441,417 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 
   window.fxOpen = fxOpen;
 })();
-</script></body>
+</script>
+<script>
+/* ================= v117.7 专注力 ================= */
+(function(){
+  var FO = { lv:1, g:'', n:6, qi:0, right:0, miss:0, tEnd:0, tmr:null, actT:null, stageT:null,
+             lock:0, over:0, seq:[], idx:0, rt:[], st:0, word:'', cur:null, arena:null, gap:900, life:700 };
+
+  var GAMES = [
+    {k:'seq', n:'数字正序', d:'记住数字，从小到大点', ico:'<circle cx="6" cy="6" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/>'},
+    {k:'rev', n:'正话反说', d:'倒着点字，反过来念', ico:'<path d="M4 9h13l-3-3"/><path d="M20 15H7l3 3"/>'},
+    {k:'hear', n:'听音记忆', d:'听完数字按顺序点', ico:'<path d="M5 9v6h3l4 3V6L8 9H5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 7a6.5 6.5 0 0 1 0 10"/>'},
+    {k:'qa', n:'短句问答', d:'听一句话，回答问题', ico:'<path d="M4 6h16v9H9l-4 3v-3H4z"/><path d="M8 10h8"/>'},
+    {k:'act', n:'动作游戏', d:'快点亮点，别碰炸弹', ico:'<path d="M13 3 5 14h5l-1 7 8-11h-5l1-7z"/>'}
+  ];
+  function E(id){ return document.getElementById(id); }
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':'&quot;'; }); }
+  function now(){ return (new Date()).getTime(); }
+  function rnd(n){ return Math.floor(Math.random()*n); }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=rnd(i+1),t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function foState(){ if(!S.fo || !S.fo.b) S.fo = {b:{}}; return S.fo; }
+  function bestOf(g,lv){ var v=foState().b[g+'_'+lv]; return parseInt(v,10)||0; }
+  function setBest(g,lv,v){
+    var st=foState(), k=g+'_'+lv;
+    if(!(st.b[k]>=v)){ st.b[k]=v; try{ saveS(); }catch(e){} return 1; }
+    return 0;
+  }
+
+  function renderPick(){
+    var h='', i;
+    for(i=1;i<=10;i++) h+='<button type="button" data-lv="'+i+'"'+(i===FO.lv?' class="on"':'')+'>'+i+'</button>';
+    if(E('foLv')) E('foLv').innerHTML=h;
+    var c='';
+    for(i=0;i<GAMES.length;i++){
+      var g=GAMES[i], b=bestOf(g.k,FO.lv);
+      c+='<button class="foCard" type="button" data-g="'+g.k+'">'+
+         '<span class="fcI"><svg viewBox="0 0 24 24" aria-hidden="true">'+g.ico+'</svg></span>'+
+         '<span class="fcT"><b>'+g.n+'</b><span>'+g.d+'</span><span class="fcBest">'+(b?'最好 '+b+' 分':'还没练过')+'</span></span></button>';
+    }
+    if(E('foGrid')) E('foGrid').innerHTML=c;
+  }
+
+  function openFocus(){
+    stopAll();
+    try{ show('focusgym'); }catch(e){}
+    try{ if(typeof scrollTop==='function') scrollTop('focusgym'); }catch(e){}
+    if(E('foPick')) E('foPick').style.display='block';
+    if(E('foPlay')) E('foPlay').style.display='none';
+    if(E('foDone')) E('foDone').style.display='none';
+    if(E('foClock')) E('foClock').innerHTML='--:--';
+    FO.g='';
+    renderPick();
+  }
+  function stopAll(){
+    if(FO.tmr){ clearInterval(FO.tmr); FO.tmr=null; }
+    if(FO.actT){ clearInterval(FO.actT); FO.actT=null; }
+    if(FO.stageT){ clearTimeout(FO.stageT); FO.stageT=null; }
+  }
+  function backPick(){
+    stopAll(); FO.over=1; FO.g='';
+    if(E('foPlay')) E('foPlay').style.display='none';
+    if(E('foDone')) E('foDone').style.display='none';
+    if(E('foPick')) E('foPick').style.display='block';
+    if(E('foClock')) E('foClock').innerHTML='--:--';
+    renderPick();
+  }
+
+  function startGame(g){
+    stopAll();
+    FO.g=g; FO.qi=0; FO.right=0; FO.miss=0; FO.rt=[]; FO.over=0; FO.lock=0; FO.st=0;
+    FO.n = (g==='act'?0:(g==='qa'?8:6));
+    FO.tEnd = now() + (g==='act'?45000:90000);
+    if(E('foPick')) E('foPick').style.display='none';
+    if(E('foDone')) E('foDone').style.display='none';
+    if(E('foPlay')) E('foPlay').style.display='flex';
+    var nm='', i;
+    for(i=0;i<GAMES.length;i++) if(GAMES[i].k===g) nm=GAMES[i].n;
+    if(E('foName')) E('foName').innerHTML=nm+' · 难度 '+FO.lv;
+    if(E('foMsg')) E('foMsg').innerHTML='';
+    if(E('foProg')) E('foProg').innerHTML='';
+    FO.tmr=setInterval(tick,250);
+    tick();
+    if(g==='act') rAct(); else nextRound();
+  }
+  function tick(){
+    if(FO.over) return;
+    var left=Math.max(0, Math.round((FO.tEnd-now())/1000));
+    var tp=E('foTime');
+    if(tp){ tp.innerHTML=left+' 秒'; tp.className='foPill'+(left<=10?' warn':''); }
+    var mm=Math.floor(left/60), ss=left%60;
+    if(E('foClock')) E('foClock').innerHTML=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
+    if(left<=0) finish();
+  }
+  function nextRound(){
+    if(FO.over) return;
+    if(FO.g!=='act' && FO.qi>=FO.n){ finish(); return; }
+    FO.st=now();
+    if(E('foProg')) E('foProg').innerHTML='第 '+Math.min(FO.qi+1,FO.n)+' / '+FO.n;
+    if(FO.g==='seq') rSeq();
+    else if(FO.g==='rev') rRev();
+    else if(FO.g==='hear') rHear();
+    else if(FO.g==='qa') rQa();
+  }
+  function good(msg){
+    FO.right++;
+    if(FO.st) FO.rt.push(now()-FO.st);
+    FO.qi++;
+    if(E('foMsg')) E('foMsg').innerHTML=msg||'对了';
+    if(FO.g==='act'){ if(E('foProg')) E('foProg').innerHTML='得分 '+FO.right; return; }
+    setTimeout(function(){ nextRound(); }, 470);
+  }
+  function bad(msg, delay){
+    FO.miss++; FO.qi++;
+    if(E('foMsg')) E('foMsg').innerHTML=msg||'不对，下一题';
+    if(FO.g==='act'){ if(E('foProg')) E('foProg').innerHTML='得分 '+FO.right; return; }
+    setTimeout(function(){ nextRound(); }, delay||900);
+  }
+
+  /* ---------- 1 数字正序 ---------- */
+  function rSeq(){
+    var lv=FO.lv, cnt=Math.min(9, 3+Math.round(lv*0.65)), mx = lv<=3?9:(lv<=6?20:40), pool=[], i, v;
+    while(pool.length<cnt){ v=1+rnd(mx); if(pool.indexOf(v)<0) pool.push(v); }
+    FO.seq=pool.slice().sort(function(a,b){ return a-b; });
+    FO.idx=0; FO.lock=0;
+    FO.cells=shuffle(pool.slice());
+    var h='<div class="foHint">按从小到大的顺序点，点对会变灰</div><div class="foNums">';
+    for(i=0;i<FO.cells.length;i++) h+='<button class="foNum" type="button" data-n="'+FO.cells[i]+'" data-i="'+i+'">'+FO.cells[i]+'</button>';
+    h+='</div>';
+    if(E('foStage')) E('foStage').innerHTML=h;
+    if(E('foMsg')) E('foMsg').innerHTML='从最小的开始';
+  }
+  function reshuffleSeq(){
+    var btns=E('foStage')?E('foStage').getElementsByClassName('foNum'):[], left=[], i, k=0;
+    for(i=0;i<btns.length;i++) if(btns[i].className.indexOf('done')<0) left.push(parseInt(btns[i].getAttribute('data-n'),10));
+    left=shuffle(left);
+    for(i=0;i<btns.length;i++){
+      if(btns[i].className.indexOf('done')<0){ btns[i].setAttribute('data-n', left[k]); btns[i].innerHTML=left[k]; k++; }
+    }
+  }
+  function tapSeq(el){
+    if(FO.lock || FO.over) return;
+    var v=parseInt(el.getAttribute('data-n'),10);
+    if(v===FO.seq[FO.idx]){
+      el.className='foNum done'; el.innerHTML='&#10003;';
+      FO.idx++;
+      if(FO.idx>=FO.seq.length){ FO.lock=1; good('全部按对了，顺序很稳'); return; }
+      if(FO.lv>=6) reshuffleSeq();
+    } else {
+      el.className='foNum bad'; FO.lock=1;
+      bad('下一步应该是 '+FO.seq[FO.idx], 1300);
+    }
+  }
+
+  /* ---------- 2 正话反说 ---------- */
+  var WP={
+    2:['苹果','太阳','老师','桌子','小鸟','书包','雪花','时钟','铅笔','雨伞'],
+    3:['小学生','红苹果','大月亮','小雨伞','看书本','新书包','小汽车'],
+    4:['一心一意','马马虎虎','快快乐乐','高高兴兴','认认真真','清清楚楚'],
+    5:['我爱学习','小鸟飞走','妈妈做饭','我们一起','天天向上']
+  };
+  function rRev(){
+    var lv=FO.lv, len = lv<=2?2 : (lv<=5?3 : (lv<=8?4:5));
+    var pool=WP[len], w=pool[rnd(pool.length)];
+    FO.word=w; FO.idx=0;
+    if(E('foStage')) E('foStage').innerHTML='<div class="foHint">看一遍，然后从最后一个字开始点</div>'+
+      '<div class="foWord'+(len>3?' small':'')+'">'+esc(w)+'</div>';
+    FO.lock=1;
+    if(E('foMsg')) E('foMsg').innerHTML='看清楚哦';
+    var wait=Math.max(850, 1700-lv*80);
+    FO.stageT=setTimeout(function(){
+      var letters=w.split(''), btn=shuffle(letters.slice()), h,i;
+      h='<div class="foHint">倒着来：最后那个字先点</div><div class="foSlots" id="foPk">';
+      for(i=0;i<letters.length;i++) h+='<span class="foSlot"></span>';
+      h+='</div><div class="foChars">';
+      for(i=0;i<btn.length;i++) h+='<button class="foChar" type="button" data-c="'+esc(btn[i])+'" data-i="'+i+'">'+esc(btn[i])+'</button>';
+      h+='</div>';
+      if(E('foStage')) E('foStage').innerHTML=h;
+      FO.lock=0;
+      if(E('foMsg')) E('foMsg').innerHTML='';
+    }, wait);
+  }
+  function tapRev(el){
+    if(FO.lock || FO.over) return;
+    var ch=el.getAttribute('data-c'), rev=FO.word.split('').reverse(), want=rev[FO.idx];
+    if(ch===want){
+      el.className='foChar done'; el.setAttribute('disabled','disabled');
+      FO.idx++;
+      var pk=E('foPk');
+      if(pk){
+        var sl=pk.getElementsByClassName('foSlot')[FO.idx-1];
+        if(sl){ sl.innerHTML=esc(ch); sl.className='foSlot on'; }
+      }
+      if(FO.idx>=rev.length){ FO.lock=1; good('反过来说也记得住'); }
+    } else {
+      el.className='foChar bad'; FO.lock=1;
+      bad('倒着点，第一个应该是「'+want+'」', 1300);
+    }
+  }
+
+  /* ---------- 3 听音记忆 ---------- */
+  function speakSeq(arr, gap, done){
+    var i=0;
+    function step(){
+      if(FO.over){ return; }
+      if(i>=arr.length){ if(done) done(); return; }
+      try{ speak(String(arr[i]), 1); }catch(e){}
+      var pk=E('foPk'); if(pk) pk.innerHTML=arr.slice(0,i+1).join(' ');
+      i++;
+      FO.stageT=setTimeout(step, gap);
+    }
+    step();
+  }
+  function rHear(){
+    var lv=FO.lv, cnt=Math.min(7, 2+Math.round(lv*0.55)), pool=[], v;
+    while(pool.length<cnt){ v=rnd(10); if(pool.indexOf(v)<0) pool.push(v); }
+    FO.seq=pool; FO.idx=0; FO.lock=1;
+    if(E('foStage')) E('foStage').innerHTML=
+      '<div class="foEar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h3l4 3V6L8 9H5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 7a6.5 6.5 0 0 1 0 10"/></svg></div>'+
+      '<div class="foHint">一共 '+cnt+' 个数字，听清楚</div><div class="foPickRow" id="foPk"></div>';
+    if(E('foMsg')) E('foMsg').innerHTML='正在播报…';
+    speakSeq(pool, Math.max(620, 1050-lv*45), buildPad);
+  }
+  function buildPad(){
+    var h='<div class="foHint">按听到的顺序点出来</div><div class="foPickRow" id="foPk"></div><div class="foPad">', i;
+    for(i=0;i<10;i++) h+='<button type="button" data-d="'+i+'">'+i+'</button>';
+    h+='</div>';
+    if(E('foStage')) E('foStage').innerHTML=h;
+    FO.lock=0;
+    if(E('foMsg')) E('foMsg').innerHTML='';
+  }
+  function tapHear(el){
+    if(FO.lock || FO.over) return;
+    var v=parseInt(el.getAttribute('data-d'),10);
+    if(v===FO.seq[FO.idx]){
+      el.className='done'; el.setAttribute('disabled','disabled');
+      FO.idx++;
+      var pk=E('foPk'); if(pk) pk.innerHTML=FO.seq.slice(0,FO.idx).join(' ');
+      if(FO.idx>=FO.seq.length){ FO.lock=1; good('听得真准'); }
+    } else {
+      el.className='bad'; FO.lock=1;
+      bad('正确顺序是 '+FO.seq.join(' '), 1300);
+    }
+  }
+
+  /* ---------- 4 短句问答 ---------- */
+  function numOpts(ans){
+    var set=[ans], cand=[ans+1,ans-1,ans+2,ans-2,ans+3,ans-3], i;
+    for(i=0;i<cand.length && set.length<4;i++){ if(cand[i]>0 && set.indexOf(cand[i])<0) set.push(cand[i]); }
+    return shuffle(set);
+  }
+  function qaMake(){
+    var lv=FO.lv;
+    var names=['小明','小红','小刚','兰兰','丁丁','乐乐'];
+    var objs=['苹果','铅笔','贴纸','糖果','小鱼','积木'];
+    var n1=names[rnd(names.length)], n2=names[rnd(names.length)];
+    while(n2===n1) n2=names[rnd(names.length)];
+    var ob=objs[rnd(objs.length)];
+    var kinds = lv<=3?['add','sub'] : (lv<=6?['add','sub','tall','last'] : ['add','sub','tall','last','more','notall']);
+    var k=kinds[rnd(kinds.length)], a,b,c,ans;
+    if(k==='add'){ a=2+rnd(8); b=1+rnd(6); return {s:n1+'有'+a+'个'+ob+'，妈妈又买了'+b+'个。', q:'现在一共有几个？', a:(a+b), o:numOpts(a+b)}; }
+    if(k==='sub'){ a=4+rnd(7); b=1+rnd(a-1); return {s:n1+'有'+a+'个'+ob+'，用掉了'+b+'个。', q:'还剩几个？', a:(a-b), o:numOpts(a-b)}; }
+    if(k==='tall'){
+      var n3=names[rnd(names.length)];
+      while(n3===n1||n3===n2) n3=names[rnd(names.length)];
+      return {s:n1+'比'+n2+'高，'+n2+'比'+n3+'高。', q:'谁最高？', a:n1, o:shuffle([n1,n2,n3,'一样高'])};
+    }
+    if(k==='last'){
+      var acts=shuffle(['洗手','吃饭','写作业','刷牙','看书','收拾书包']).slice(0,3);
+      var other=['跳绳','画画','唱歌'][rnd(3)];
+      return {s:n1+'先'+acts[0]+'，再'+acts[1]+'，最后'+acts[2]+'。', q:'他最后做的是什么？', a:acts[2], o:shuffle([acts[0],acts[1],acts[2],other])};
+    }
+    if(k==='more'){ a=3+rnd(6); b=1+rnd(6); var d=Math.abs(a-b)||1; return {s:n1+'有'+a+'个'+ob+'，'+n2+'有'+b+'个'+ob+'。', q:'两人相差几个？', a:d, o:numOpts(d)}; }
+    a=3+rnd(6);
+    return {s:n1+'不是最多的，'+n2+'比'+n1+'还多。', q:'谁更多？', a:n2, o:shuffle([n1,n2,'一样多','说不准'])};
+  }
+  function rQa(){
+    var q=qaMake();
+    FO.curTxt=q.s+' '+q.q;
+    var h='<div class="foStory">'+esc(q.s)+'</div><div class="foQ"><span>'+esc(q.q)+'</span>'+
+      '<button class="foSay" id="qSay" type="button" aria-label="再读一遍"><svg viewBox="0 0 24 24"><path d="M5 9v6h3l4 3V6L8 9H5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 7a6.5 6.5 0 0 1 0 10"/></svg></button></div><div class="foOpts">', i;
+    for(i=0;i<q.o.length;i++) h+='<button class="foOpt" type="button" data-o="'+esc(q.o[i])+'">'+esc(q.o[i])+'</button>';
+    h+='</div>';
+    FO.cur=q; FO.lock=0;
+    if(E('foStage')) E('foStage').innerHTML=h;
+    try{ speak(FO.curTxt, 1); }catch(e){}
+    if(E('qSay')) E('qSay').onclick=function(){ try{ speak(FO.curTxt, 1); }catch(e){} };
+    if(E('foMsg')) E('foMsg').innerHTML='想清楚再点';
+  }
+  function tapQa(el){
+    if(FO.lock || FO.over || !FO.cur) return;
+    var v=el.getAttribute('data-o');
+    if(String(FO.cur.a)===v){ el.className='foOpt ok'; FO.lock=1; good('答对了'); }
+    else { el.className='foOpt bad'; FO.lock=1; bad('正确答案是 '+FO.cur.a, 1200); }
+  }
+
+  /* ---------- 5 动作游戏 ---------- */
+  function rAct(){
+    var h='<div class="foHint">绿色小圆点赶紧点，红色炸弹不许碰</div><div class="foArena" id="foArena">', i;
+    for(i=0;i<16;i++) h+='<div class="foCell" data-i="'+i+'"></div>';
+    h+='</div>';
+    if(E('foStage')) E('foStage').innerHTML=h;
+    FO.arena=E('foArena');
+    FO.gap=Math.max(380, 1150-FO.lv*80);
+    FO.life=Math.max(380, 940-FO.lv*50);
+    FO.actT=setInterval(actSpawn, FO.gap);
+    actSpawn(); actSpawn();
+    if(E('foProg')) E('foProg').innerHTML='得分 0';
+  }
+  function actSpawn(){
+    if(FO.over || !FO.arena) return;
+    var free=[], cells=FO.arena.getElementsByClassName('foCell'), i;
+    for(i=0;i<cells.length;i++){
+      var cn=' '+cells[i].className+' ';
+      if(cn.indexOf(' on ')<0 && cn.indexOf(' bomb ')<0) free.push(cells[i]);
+    }
+    if(!free.length) return;
+    var el=free[rnd(free.length)];
+    var isBomb = Math.random() < (0.16 + FO.lv*0.022);
+    el.className='foCell '+(isBomb?'bomb':'on');
+    (function(node, bomb){
+      setTimeout(function(){
+        var cn=' '+node.className+' ';
+        if(cn.indexOf(' on ')<0 && cn.indexOf(' bomb ')<0) return;
+        node.className='foCell';
+        if(!bomb){ FO.miss++; if(E('foMsg')) E('foMsg').innerHTML='绿点漏掉了'; }
+      }, FO.life);
+    })(el, isBomb);
+  }
+  function tapAct(el){
+    if(FO.over) return;
+    var cn=' '+el.className+' ';
+    if(cn.indexOf(' on ')>=0){
+      el.className='foCell hit';
+      FO.right++;
+      if(E('foProg')) E('foProg').innerHTML='得分 '+FO.right;
+      if(E('foMsg')) E('foMsg').innerHTML='+1';
+    } else if(cn.indexOf(' bomb ')>=0){
+      el.className='foCell hit';
+      FO.miss++;
+      if(E('foMsg')) E('foMsg').innerHTML='炸弹！别碰红的';
+    }
+  }
+
+  /* ---------- 结算 ---------- */
+  function finish(){
+    if(FO.over) return;
+    FO.over=1;
+    stopAll();
+    var tot=FO.right+FO.miss;
+    var acc= tot>0 ? Math.round(FO.right*100/tot) : 0;
+    var avg=0, i, sum=0;
+    if(FO.rt.length){ for(i=0;i<FO.rt.length;i++) sum+=FO.rt[i]; avg=Math.round(sum/FO.rt.length/100)/10; }
+    var score = (FO.g==='act') ? Math.min(100, Math.round(FO.right*3.4))
+              : Math.min(100, Math.round(acc*0.7 + Math.min(30, FO.right*5)));
+    var nb=setBest(FO.g, FO.lv, score);
+    var nm='';
+    for(i=0;i<GAMES.length;i++) if(GAMES[i].k===FO.g) nm=GAMES[i].n;
+    if(E('foPlay')) E('foPlay').style.display='none';
+    if(E('foClock')) E('foClock').innerHTML='--:--';
+    if(E('foDone')){
+      E('foDone').style.display='flex';
+      E('foDone').innerHTML='<div class="fdCard"><div class="fdTitle">'+esc(nm)+' · 难度 '+FO.lv+'</div>'+
+        '<div class="fdScore">'+score+'</div><span class="fdLb">专注力得分'+(nb?' · 新纪录':'')+'</span>'+
+        '<div class="foStat"><div><em>'+FO.right+'</em><span>对</span></div>'+
+        '<div><em>'+FO.miss+'</em><span>错</span></div>'+
+        '<div><em>'+acc+'%</em><span>正确率</span></div>'+
+        '<div><em>'+(avg?avg+' 秒':'—')+'</em><span>平均用时</span></div></div>'+
+        '<div class="fdRow"><button class="main" type="button" id="fdAgain">再来一局</button>'+
+        '<button type="button" id="fdOther">换个游戏</button></div></div>';
+      E('fdAgain').onclick=function(){ startGame(FO.g); };
+      E('fdOther').onclick=function(){ backPick(); };
+    }
+    renderPick();
+  }
+
+  /* ---------- 点击分发 ---------- */
+  function stageTap(e){
+    var t=e.target||e.srcElement, guard=0;
+    while(t && t!==E('foStage') && guard<8){
+      if(t.className){
+        var c=' '+t.className+' ';
+        if(c.indexOf(' foNum ')>=0) return tapSeq(t);
+        if(c.indexOf(' foChar ')>=0) return tapRev(t);
+        if(c.indexOf(' foOpt ')>=0) return tapQa(t);
+        if(c.indexOf(' foCell ')>=0) return tapAct(t);
+        if(t.getAttribute && t.getAttribute('data-d')!==null && t.parentNode && t.parentNode.className && t.parentNode.className.indexOf('foPad')>=0) return tapHear(t);
+      }
+      t=t.parentNode; guard++;
+    }
+  }
+
+  function bind(){
+    var b=E('focusBtn'); if(b) b.onclick=openFocus;
+    var bk=E('focusBack'); if(bk) bk.onclick=function(){ stopAll(); FO.over=1; try{ show('home'); }catch(e){} };
+    var lv=E('foLv');
+    if(lv) lv.onclick=function(e){
+      var t=e.target||e.srcElement;
+      var v=t&&t.getAttribute?t.getAttribute('data-lv'):0;
+      if(v){ FO.lv=parseInt(v,10); renderPick(); }
+    };
+    var gd=E('foGrid');
+    if(gd) gd.onclick=function(e){
+      var t=e.target||e.srcElement, guard=0;
+      while(t && t!==gd && guard<6){ if(t.getAttribute&&t.getAttribute('data-g')){ startGame(t.getAttribute('data-g')); return; } t=t.parentNode; guard++; }
+    };
+    var st=E('foStage'); if(st) st.onclick=stageTap;
+    renderPick();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+})();
+</script>
+
+</body>
 </html>
