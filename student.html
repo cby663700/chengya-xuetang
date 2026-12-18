@@ -4106,29 +4106,60 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
   <div class="scroll"><div class="wrap">
 
     <div id="funPick">
-      <div class="funHead">
-        <b>选一个玩法，边做题边闯关</b>
-        <span>每局 10 题 · 有倒计时 · 同场次的小朋友会一起出现在赛道上</span>
+      <div class="funHero">
+        <div class="fhL">
+          <span class="fhTag">趣味闯关</span>
+          <b>边做题，边冲关</b>
+          <em>每局 10 题 · 有倒计时 · 同场的小朋友会一起出现在赛道上</em>
+        </div>
+        <div class="fhNext"><span>下一场</span><b id="funNext">--:--</b></div>
       </div>
       <div class="funGrid" id="funGrid">
-        <button class="fm" type="button" data-m="car"><em><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="10.4" width="17.2" height="6.2" rx="2"/><path d="M6.2 10.4l2-3.4h7.6l2 3.4"/><path d="M3.4 14.2h17.2"/><circle cx="7.6" cy="17.6" r="1.8"/><circle cx="16.4" cy="17.6" r="1.8"/></svg></em><b>做题赛车</b><i>答对就往前冲，先到终点赢</i></button>
-        <button class="fm" type="button" data-m="horse"><em><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20.5V11a4.5 4.5 0 0 1 9 0v9.5"/><path d="M7.5 16.4h9"/><path d="M10 12.3v1.6"/><path d="M14 12.3v1.6"/><path d="M9 7.6V5.4l1.6 1.1"/><path d="M15 7.6V5.4l-1.6 1.1"/></svg></em><b>做题赛马</b><i>答对抽一鞭，马儿往前跑</i></button>
-        <button class="fm" type="button" data-m="build"><em><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l8 4-8 4-8-4z"/><path d="M4 12.4l8 4 8-4"/><path d="M4 16.4l8 4 8-4"/></svg></em><b>攒零件拼装</b><i>答对得零件，拼出车 / 飞机 / 火箭</i></button>
-        <button class="fm" type="button" data-m="fire"><em><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c3 0 5.4-2 5.4-5.2 0-3.6-3-5.2-3-8.8 0-1.4 1-2.6 1-3.5-3 .6-6.4 3.6-6.4 8.1 0 5.6 2.4 9.4 3 9.4z"/><path d="M12 20.5c1.5 0 2.6-1.1 2.6-2.6 0-2-1.9-2.6-2-4.6-.5 1.2-1.6 2.2-1.6 3.6 0 1.9 1 3.6 1 3.6z"/></svg></em><b>做题灭火</b><i>每题灭一处火，答错火会更大</i></button>
+        <button class="fm" type="button" data-m="car">
+          <em><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 14.6h15.6"/><path d="M5.8 14.6v-2.4l2.1-3.4h7.1l2.2 3.4v2.4"/><path d="M9.4 11.4h5.2"/><circle cx="8" cy="16.8" r="1.7"/><circle cx="15.8" cy="16.8" r="1.7"/></svg></em>
+          <div class="fmT"><b>做题赛车</b><i>答对就往前冲，先到终点赢</i></div>
+          <span class="fmGo">&#8250;</span>
+        </button>
+        <button class="fm" type="button" data-m="horse">
+          <em><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 15.6L9.5 8.7V5.9L11.1 3.4L12.8 5.4L15.5 6.7C18 7.8 19.8 9.8 20.3 12.3C20.7 14.5 20.8 17.5 20.8 20.5H13.7C13.5 19 13 17.7 12.3 16.7Z"/><circle cx="14.7" cy="10.5" r=".9"/></svg></em>
+          <div class="fmT"><b>做题赛马</b><i>答对抽一鞭，马儿往前跑</i></div>
+          <span class="fmGo">&#8250;</span>
+        </button>
+        <button class="fm" type="button" data-m="build">
+          <em><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l7.4 3.9-7.4 3.9L4.6 7.5z"/><path d="M4.6 12.1l7.4 3.9 7.4-3.9"/><path d="M4.6 16.4l7.4 3.9 7.4-3.9"/><path d="M17.6 4.2l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg></em>
+          <div class="fmT"><b>攒零件拼装</b><i>答对得零件，拼出车 / 飞机 / 火箭</i></div>
+          <span class="fmGo">&#8250;</span>
+        </button>
+        <button class="fm" type="button" data-m="fire">
+          <em><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4c3.4 3.4 5.8 6.2 5.8 9.6A5.8 5.8 0 0 1 12 18.8a5.8 5.8 0 0 1-5.8-5.8c0-2 .9-3.7 2.5-5.4.3 1.4 1 2.3 1.9 2.7.6-2.7.8-4.6 1.4-6.9z"/><path d="M12 18.4c-1.4 0-2.4-1-2.4-2.4 0-1.7 1.5-2.4 1.6-4.1 1 1.1 3.2 2.2 3.2 4.1 0 1.4-1 2.4-2.4 2.4z"/></svg></em>
+          <div class="fmT"><b>做题灭火</b><i>每题灭一处火，答错火会更大</i></div>
+          <span class="fmGo">&#8250;</span>
+        </button>
       </div>
       <div class="funVs"><span class="vsDot"></span><span id="funVsTx">正在看同场有谁在练…</span></div>
       <div class="funTip">同场按「3 分钟一场」自动匹配：别的档案的孩子这会儿也在练，就会一起出现在赛道上；没人的时候自己闯也一样算成绩。</div>
+      <div class="funHow">
+        <div><em>1</em><b>选一个玩法</b><span>赛车 / 赛马 / 拼装 / 灭火</span></div>
+        <div><em>2</em><b>答对就前进</b><span>答错扣 3 秒时间</span></div>
+        <div><em>3</em><b>冲线看成绩</b><span>10 题，比分和连对</span></div>
+      </div>
     </div>
 
     <div id="funPlay" style="display:none">
-      <div class="fStage car" id="fStage"></div>
-      <div class="fRivals" id="fRivals"></div>
+      <div class="fLeft">
+        <div class="fBig"><b id="fBigPct">0%</b><span id="fBigNo">第 1 / 10 题</span></div>
+        <div class="fStage car" id="fStage"></div>
+        <div class="fStageHint" id="fStageHint"></div>
+        <div class="fRivals" id="fRivals"></div>
+      </div>
       <div class="fCard">
         <div class="fMeta"><span id="fNo">第 1 / 10 题</span><span id="fRight">答对 0</span><span id="fTime">90 秒</span></div>
         <div class="fBar"><i id="fBarFill"></i></div>
-        <div class="fQ" id="fQ">3 + 4 = ?</div>
-        <div class="fOpts" id="fOpts"></div>
-        <div class="fMsg" id="fMsg">选一个答案</div>
+        <div class="fQWrap">
+          <div class="fQ" id="fQ">3 + 4 = ?</div>
+          <div class="fOpts" id="fOpts"></div>
+          <div class="fMsg" id="fMsg">选一个答案</div>
+        </div>
       </div>
     </div>
 
@@ -4965,7 +4996,7 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER='v115.9';
+var APP_VER='v117.0';
 var APP_BUILD='202612142259';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
@@ -20624,6 +20655,296 @@ html.night .v36h .hrNext.warn,.v36h .hrNext.warn{background:transparent !importa
  white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;height:auto !important}
 @media (max-height:620px){#funPlay{min-height:0}.fQ{font-size:30px;padding:6px 0 10px}.fOpts button{padding:13px 4px}}
 
+/* ===== v116.0：闯关练习整屏重做（暗色舞台 + 重排布局 + 动效） ===== */
+#fun{background:
+ radial-gradient(860px 520px at 6% -14%,#1e3358 0%,rgba(9,15,26,0) 62%),
+ radial-gradient(700px 460px at 102% -8%,#3a2712 0%,rgba(9,15,26,0) 58%),
+ linear-gradient(180deg,#080e18,#0b1320 52%,#080e18);color:#e8f0ff}
+#fun .bar{padding:14px 18px 4px;background:transparent;border:0;box-shadow:none}
+#fun .bar .r{gap:10px}
+#fun .ttl{color:#f2f8ff;font-size:20px;font-weight:800;letter-spacing:.5px}
+#fun .back{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#d7e5ff;border-radius:12px;padding:6px 12px;font-size:14px}
+#fun .scroll{padding-bottom:18px}
+#fun .wrap{max-width:1000px;padding:0 18px}
+
+/* ---- 选择页 ---- */
+.funHero{display:-webkit-flex;display:flex;-webkit-align-items:flex-end;align-items:flex-end;gap:12px;padding:4px 2px 16px}
+.fhL{-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0}
+.fhTag{display:inline-block;font-size:11px;letter-spacing:2px;color:#ffd6a3;background:rgba(255,175,90,.13);
+ border:1px solid rgba(255,175,90,.26);border-radius:999px;padding:3px 10px;margin-bottom:9px}
+.funHero b,.fhL b{display:block;font-size:26px;color:#f6faff;letter-spacing:.6px;line-height:1.2}
+.fhL em{display:block;margin-top:7px;font-style:normal;font-size:12.5px;color:rgba(206,222,244,.56);line-height:1.55}
+.fhNext{-webkit-flex:0 0 auto;flex:0 0 auto;text-align:center;border-radius:16px;padding:9px 15px;
+ background:linear-gradient(150deg,rgba(110,160,255,.16),rgba(255,255,255,.03));border:1px solid rgba(140,180,255,.26)}
+.fhNext span{display:block;font-size:11px;color:rgba(206,222,244,.55)}
+.fhNext b{display:block;font-size:19px;color:#a9d0ff;font-weight:800;letter-spacing:1.5px;margin-top:2px}
+.funGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fm{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:13px;text-align:left;
+ position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 15px;
+ min-height:88px;background:linear-gradient(140deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+ box-shadow:0 18px 34px -26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.1);
+ -webkit-transition:-webkit-transform .18s ease;transition:transform .18s ease;
+ -webkit-animation:fmIn .42s cubic-bezier(.22,.7,.3,1) both;animation:fmIn .42s cubic-bezier(.22,.7,.3,1) both}
+.fm:nth-child(2){-webkit-animation-delay:.05s;animation-delay:.05s}
+.fm:nth-child(3){-webkit-animation-delay:.1s;animation-delay:.1s}
+.fm:nth-child(4){-webkit-animation-delay:.15s;animation-delay:.15s}
+.fm:active{-webkit-transform:scale(.985);transform:scale(.985)}
+@-webkit-keyframes fmIn{from{-webkit-transform:translateY(10px);opacity:0}to{-webkit-transform:none;opacity:1}}
+@keyframes fmIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.fm:before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent)}
+.fm em{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+ width:52px;height:52px;-webkit-flex:0 0 52px;flex:0 0 52px;border-radius:16px;font-size:26px;font-style:normal}
+.fmT{-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0}
+.fmT b{display:block;font-size:17.5px;color:#f4f9ff;letter-spacing:.3px}
+.fmT i{display:block;margin-top:5px;font-style:normal;font-size:12.5px;color:rgba(206,222,244,.6);line-height:1.5}
+.fmGo{font-size:22px;color:rgba(206,222,244,.3);line-height:1}
+.fm[data-m="car"]{border-color:rgba(255,150,80,.3);background:linear-gradient(140deg,rgba(255,150,80,.17),rgba(255,255,255,.025))}
+.fm[data-m="car"] em{background:linear-gradient(150deg,rgba(255,158,88,.36),rgba(255,120,60,.1));color:#ffc59b;box-shadow:inset 0 0 0 1px rgba(255,150,80,.28)}
+.fm[data-m="horse"]{border-color:rgba(52,199,123,.28);background:linear-gradient(140deg,rgba(52,199,123,.15),rgba(255,255,255,.025))}
+.fm[data-m="horse"] em{background:linear-gradient(150deg,rgba(52,199,123,.32),rgba(52,199,123,.08));color:#a6f2c8;box-shadow:inset 0 0 0 1px rgba(52,199,123,.26)}
+.fm[data-m="build"]{border-color:rgba(110,140,255,.3);background:linear-gradient(140deg,rgba(110,140,255,.18),rgba(255,255,255,.025))}
+.fm[data-m="build"] em{background:linear-gradient(150deg,rgba(110,140,255,.36),rgba(110,140,255,.1));color:#c2d0ff;box-shadow:inset 0 0 0 1px rgba(110,140,255,.28)}
+.fm[data-m="fire"]{border-color:rgba(255,92,74,.3);background:linear-gradient(140deg,rgba(255,92,74,.16),rgba(255,255,255,.025))}
+.fm[data-m="fire"] em{background:linear-gradient(150deg,rgba(255,92,74,.36),rgba(255,92,74,.1));color:#ffb3a6;box-shadow:inset 0 0 0 1px rgba(255,92,74,.28)}
+.funVs{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:9px;margin-top:13px;
+ padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+ color:rgba(214,228,248,.78);font-size:12.5px}
+.funVs .vsDot{width:8px;height:8px;border-radius:50%;background:#39d27d;box-shadow:0 0 0 3px rgba(57,210,125,.16)}
+.funTip{margin-top:9px;font-size:11.5px;color:rgba(206,222,244,.4);line-height:1.65}
+.funClock{font-size:15px;font-weight:800;color:#ffd2a0;min-width:66px;text-align:right;letter-spacing:.5px}
+.funClock.hot{color:#ff6b5c}
+
+/* ---- 答题页 ---- */
+#funPlay{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:12px;min-height:0}
+.fLeft{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:8px;min-width:0}
+.fStage{border-radius:20px;border:1px solid rgba(255,255,255,.1);padding:14px;
+ background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015));
+ box-shadow:0 20px 40px -34px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.09)}
+.fStage.fxmcar{background:linear-gradient(160deg,rgba(255,150,80,.13),rgba(255,255,255,.015))}
+.fStage.fxmhorse{background:linear-gradient(160deg,rgba(52,199,123,.12),rgba(255,255,255,.015))}
+.fStage.fxmbuild{background:linear-gradient(160deg,rgba(110,140,255,.14),rgba(255,255,255,.015))}
+.fStage.fxmfire{background:linear-gradient(160deg,rgba(255,92,74,.13),rgba(255,255,255,.015))}
+.fLane{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:9px}
+.fLane+.fLane{margin-top:9px}
+.fLane b{width:52px;-webkit-flex:0 0 52px;flex:0 0 52px;font-size:12px;font-weight:700;color:rgba(220,232,250,.66);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fLane.me b{color:#a9c8ff;font-weight:800}
+.fLane em{width:36px;-webkit-flex:0 0 36px;flex:0 0 36px;text-align:right;font-style:normal;font-size:11px;color:rgba(214,228,248,.5)}
+.fLane.me em{color:#a9c8ff;font-weight:800}
+.fRun{position:relative;-webkit-flex:1 1 auto;flex:1 1 auto;height:40px;border-radius:12px;overflow:hidden;
+ background:linear-gradient(180deg,#1a2942,#111a2a);border:1px solid rgba(255,255,255,.1)}
+.fRun:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;
+ background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.24) 0,rgba(255,255,255,.24) 12px,rgba(255,255,255,0) 12px,rgba(255,255,255,0) 28px);
+ -webkit-animation:roadMove 1.2s linear infinite;animation:roadMove 1.2s linear infinite}
+@-webkit-keyframes roadMove{from{background-position-x:0}to{background-position-x:28px}}
+@keyframes roadMove{from{background-position-x:0}to{background-position-x:28px}}
+.fRun:after{content:"";position:absolute;right:0;top:0;bottom:0;width:10px;z-index:1;
+ background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0,rgba(255,255,255,.55) 4px,rgba(20,28,44,.9) 4px,rgba(20,28,44,.9) 8px);opacity:.55}
+.fLane.me .fRun{border-color:rgba(120,170,255,.5);background:linear-gradient(180deg,#1d3355,#111a2a)}
+.fRun i{position:absolute;top:50%;left:0;z-index:2;font-style:normal;color:#fff;
+ -webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);
+ -webkit-transition:left .45s cubic-bezier(.3,.9,.3,1);transition:left .45s cubic-bezier(.3,.9,.3,1)}
+.fLane .fRun i .fi{font-size:25px}
+.fLane.me .fRun i .fi{-webkit-animation:bumpy 1s ease-in-out infinite;animation:bumpy 1s ease-in-out infinite}
+@-webkit-keyframes bumpy{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(-2px)}}
+@keyframes bumpy{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.fRivals{margin:2px 4px 0;font-size:11.5px;color:rgba(206,222,244,.5);line-height:1.6}
+
+/* 攒零件 */
+.fBuildTop{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:10px;margin-bottom:11px;color:rgba(220,232,250,.72);font-size:12.5px}
+.fBuildTop em{font-size:26px;font-style:normal;line-height:1}
+.fBuildTop b{font-size:13.5px;color:#eef5ff}
+.fBG{display:-webkit-flex;display:flex;gap:6px;margin-left:auto}
+.fBG button{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.07);color:rgba(226,238,252,.78);
+ border-radius:11px;padding:6px 9px;font-size:12.5px;font-family:inherit;display:-webkit-flex;display:flex;
+ -webkit-align-items:center;align-items:center;gap:4px}
+.fBG button.on{background:linear-gradient(150deg,#2b62ff,#4f8bff);border-color:rgba(130,175,255,.8);color:#fff}
+.fParts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fPart{height:44px;border-radius:12px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.14);
+ display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+ font-size:17px;color:rgba(206,222,244,.26)}
+.fPart.on{background:linear-gradient(150deg,rgba(110,140,255,.3),rgba(110,140,255,.1));border:1px solid rgba(140,168,255,.5);
+ color:#dbe6ff;box-shadow:0 8px 18px -12px rgba(43,98,255,.7);-webkit-animation:partIn .34s both;animation:partIn .34s both}
+@-webkit-keyframes partIn{from{-webkit-transform:scale(.6);opacity:0}to{-webkit-transform:none;opacity:1}}
+@keyframes partIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.fBuildShow{margin-top:11px;text-align:center;font-size:26px;line-height:1.25;color:#f4f8ff;min-height:34px}
+.fBuildShow span{display:block;margin-top:3px;font-size:12px;color:rgba(206,222,244,.52)}
+
+/* 灭火 */
+.fFireTop{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;
+ margin-bottom:8px;font-size:12.5px;color:rgba(220,232,250,.66)}
+.fFireTop b{color:#ffc8b8;font-size:13.5px}
+.fFires{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:10px;-webkit-justify-content:center;justify-content:center;padding:2px 0}
+.fFire{width:62px;height:62px;border-radius:16px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+ background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);
+ color:#ffa071;font-size:32px;box-shadow:0 12px 26px -22px rgba(0,0,0,.9);-webkit-transition:all .3s;transition:all .3s}
+.fFire .fi{-webkit-animation:flick 1.7s ease-in-out infinite;animation:flick 1.7s ease-in-out infinite}
+.fFire:nth-child(2n) .fi{-webkit-animation-duration:2.1s;animation-duration:2.1s}
+.fFire:nth-child(3n) .fi{-webkit-animation-duration:1.5s;animation-duration:1.5s}
+@-webkit-keyframes flick{0%,100%{-webkit-transform:scale(1) rotate(-1deg);opacity:.92}50%{-webkit-transform:scale(1.09) rotate(1deg);opacity:1}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-1deg);opacity:.92}50%{transform:scale(1.09) rotate(1deg);opacity:1}}
+.fFire.s2{border-color:rgba(255,120,70,.45);background:linear-gradient(150deg,rgba(255,120,70,.22),rgba(255,120,70,.06));
+ box-shadow:0 0 22px -6px rgba(255,120,60,.45)}
+.fFire.s3{border-color:rgba(255,80,60,.55);background:linear-gradient(150deg,rgba(255,80,60,.3),rgba(255,80,60,.1));
+ box-shadow:0 0 28px -4px rgba(255,80,50,.55);font-size:36px}
+.fFire.out{color:rgba(150,220,180,.8);background:rgba(52,199,123,.1);border-color:rgba(52,199,123,.28);
+ box-shadow:none;font-size:24px}
+.fFire.out .fi{-webkit-animation:none;animation:none}
+
+/* 题目卡 */
+.fCard{margin:0;-webkit-flex:1 1 auto;flex:1 1 auto;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;
+ -webkit-justify-content:center;justify-content:center;border-radius:20px;border:1px solid rgba(255,255,255,.11);
+ padding:16px 18px;background:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.022));
+ box-shadow:0 24px 48px -34px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.1)}
+.fMeta{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;gap:8px;font-size:12px}
+.fMeta span{border-radius:999px;padding:4px 11px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
+ color:rgba(214,228,248,.78)}
+#fTime{color:#ffd9a8;font-weight:700}
+.fBar{height:5px;border-radius:4px;background:rgba(255,255,255,.1);margin:12px 0 2px;overflow:hidden}
+.fBar i{display:block;height:100%;width:0;border-radius:4px;
+ background:linear-gradient(90deg,#3b7bff,#6ea8ff);box-shadow:0 0 12px rgba(90,150,255,.7);-webkit-transition:width .3s;transition:width .3s}
+.fQ{font-size:40px;font-weight:800;color:#f6faff;text-align:center;letter-spacing:1.5px;padding:16px 0 18px;text-shadow:0 10px 24px rgba(0,0,0,.45)}
+.fQ.qin{-webkit-animation:qIn .3s cubic-bezier(.22,.7,.3,1) both;animation:qIn .3s cubic-bezier(.22,.7,.3,1) both}
+@-webkit-keyframes qIn{from{-webkit-transform:translateY(8px) scale(.98);opacity:0}to{-webkit-transform:none;opacity:1}}
+@keyframes qIn{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.fOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.fOpts button{border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:17px 4px;min-height:62px;
+ font-size:26px;font-weight:800;letter-spacing:1px;color:#dce8ff;font-family:inherit;cursor:pointer;
+ background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+ box-shadow:0 14px 26px -22px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.1);
+ -webkit-transition:-webkit-transform .14s,background .18s;transition:transform .14s,background .18s}
+.fOpts button:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.fOpts button.oin{-webkit-animation:oIn .28s both;animation:oIn .28s both}
+@-webkit-keyframes oIn{from{-webkit-transform:translateY(6px);opacity:0}to{-webkit-transform:none;opacity:1}}
+@keyframes oIn{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.fOpts button.ok{border-color:rgba(52,199,123,.55);background:linear-gradient(160deg,rgba(52,199,123,.34),rgba(52,199,123,.12));
+ color:#c3f8d8;-webkit-animation:okPop .42s both;animation:okPop .42s both}
+@-webkit-keyframes okPop{0%{-webkit-transform:scale(1)}45%{-webkit-transform:scale(1.055)}100%{-webkit-transform:scale(1)}}
+@keyframes okPop{0%{transform:scale(1)}45%{transform:scale(1.055)}100%{transform:scale(1)}}
+.fOpts button.bad{border-color:rgba(255,92,74,.55);background:linear-gradient(160deg,rgba(255,92,74,.32),rgba(255,92,74,.12));
+ color:#ffd0c8;-webkit-animation:badShake .4s both;animation:badShake .4s both}
+@-webkit-keyframes badShake{0%,100%{-webkit-transform:translateX(0)}25%{-webkit-transform:translateX(-5px)}75%{-webkit-transform:translateX(5px)}}
+@keyframes badShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fMsg{margin-top:14px;font-size:12.5px;color:rgba(206,222,244,.5);text-align:center;min-height:18px}
+
+/* 结算 */
+.fDone{margin-top:8px;border-radius:22px;border:1px solid rgba(255,255,255,.12);
+ background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
+ box-shadow:0 26px 50px -36px rgba(0,0,0,.95);padding:24px 20px;text-align:center;color:#f2f7ff;
+ -webkit-animation:fmIn .4s both;animation:fmIn .4s both}
+.fDone em{display:block;font-size:44px;font-style:normal;line-height:1}
+.fDone b{display:block;margin-top:10px;font-size:23px;color:#f6faff}
+.fDone .fStat{display:-webkit-flex;display:flex;gap:10px;-webkit-justify-content:center;justify-content:center;margin:16px 0 8px}
+.fDone .fStat div{-webkit-flex:1;flex:1;border-radius:14px;padding:11px 4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.fDone .fStat div span{display:block;font-size:11px;color:rgba(206,222,244,.55)}
+.fDone .fStat div b{font-size:20px;color:#a9c8ff;margin-top:3px}
+.fDone .fBtns{display:-webkit-flex;display:flex;gap:10px;margin-top:16px}
+.fDone .fBtns button{-webkit-flex:1;flex:1;border:0;border-radius:14px;padding:13px 0;font-size:15px;font-weight:800;font-family:inherit}
+.fDone .fBtns .again{background:linear-gradient(140deg,#2b62ff,#5b93ff);color:#fff}
+.fDone .fBtns .home{background:rgba(255,255,255,.09);color:#dfe8f8;border:1px solid rgba(255,255,255,.14)}
+
+/* 横屏平板：左赛道 右题目 */
+@media (min-width:900px){
+ #funPlay{-webkit-flex-direction:row;flex-direction:row;-webkit-align-items:stretch;align-items:stretch;
+  min-height:calc(100vh - 118px)}
+ .fLeft{-webkit-flex:0 0 45%;flex:0 0 45%}
+ .fCard{-webkit-flex:1 1 0%;flex:1 1 0%}
+ .fQ{font-size:44px}
+ .fOpts button{min-height:76px;font-size:28px}
+}
+@media (max-width:899px){
+ #funPlay{min-height:0}
+ .fQ{font-size:34px;padding:12px 0 14px}
+ .fOpts button{min-height:58px;font-size:23px;padding:14px 4px}
+}
+@media (max-width:560px){
+ .funGrid{grid-template-columns:1fr}
+ .fQ{font-size:28px}
+ .fOpts button{font-size:20px;min-height:54px}
+ .funHero b{font-size:22px}
+}
+@media (max-height:560px){
+ #funPlay{min-height:0}
+ .fStage{padding:10px}
+ .fCard{padding:12px 14px}
+ .fQ{font-size:30px;padding:8px 0 10px}
+ .fOpts button{min-height:50px;padding:11px 4px;font-size:22px}
+ .funHero{padding-bottom:10px}
+}
+
+/* ---- v116.1：选择页底部三步 + 答题区对齐 ---- */
+.funHow{display:-webkit-flex;display:flex;gap:10px;margin-top:16px}
+.funHow>div{-webkit-flex:1 1 0%;flex:1 1 0%;min-width:0;border-radius:16px;padding:12px 13px;
+ background:linear-gradient(155deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.09)}
+.funHow em{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+ width:22px;height:22px;border-radius:7px;font-style:normal;font-size:12px;font-weight:800;color:#0c1626;
+ background:linear-gradient(150deg,#8fc0ff,#5f97ff);margin-bottom:8px}
+.funHow b{display:block;font-size:13.5px;color:#eaf2ff;line-height:1.3}
+.funHow span{display:block;margin-top:6px;font-size:11.5px;color:rgba(206,222,244,.5);line-height:1.45}
+.fQWrap{-webkit-flex:1 1 auto;flex:1 1 auto;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;
+ -webkit-justify-content:center;justify-content:center;min-height:0}
+.fCard{-webkit-justify-content:flex-start;justify-content:flex-start}
+.fStageHint{margin:8px 4px 0;font-size:11.5px;color:rgba(206,222,244,.42)}
+
+
+/* ---- v116.7：竖屏也让答题区撑满 ---- */
+@media (max-width:899px) and (min-height:680px){
+ #funPlay{min-height:calc(100vh - 108px);-webkit-justify-content:center;justify-content:center}
+ .fCard{-webkit-flex:0 0 auto;flex:0 0 auto}
+}
+
+/* ---- v116.6：细节收口（火场表头对齐 / 三步卡排版 / 时间紧张时卡片警示） ---- */
+.fFireTop{max-width:280px;width:100%;margin:0 auto 10px}
+.funHow>div{padding:11px 12px}
+.funHow b{font-size:13px;margin-top:1px}
+.funHow em{margin-bottom:7px;width:21px;height:21px;font-size:11.5px}
+#fun.tired .fCard{border-color:rgba(255,92,74,.42);box-shadow:0 24px 48px -34px rgba(255,60,40,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+#fun.tired .fBar i{background:linear-gradient(90deg,#ff7a5c,#ffb199);box-shadow:0 0 12px rgba(255,110,80,.7)}
+#fun.tired #fTime{color:#ff8e7a}
+
+/* ---- v116.5：灭火火场排版 / 拼装头部与零件格 ---- */
+.fFireTop{-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px 10px;padding:0 2px;margin-bottom:10px}
+.fFireTop span{font-size:11.5px;color:rgba(206,222,244,.42)}
+.fFires{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:280px;margin:0 auto;padding:0}
+.fFire{width:auto;height:78px;border-radius:18px;font-size:32px}
+.fFires .fFire .fi{font-size:30px}
+.fFires .fFire.s3 .fi{font-size:34px}
+.fBuildTop{-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px}
+.fBuildTop>em{font-size:24px}
+.fBG{width:100%;margin:9px 0 0;gap:8px}
+.fBG button{padding:8px 12px;font-size:13px;border-radius:12px}
+.fParts{gap:9px}
+.fPart{height:52px;border-radius:13px;position:relative;font-size:15px}
+.fPart:before{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:rgba(206,222,244,.18)}
+.fPart.on:before{display:none}
+.fPart.on{font-size:17px}
+.fBuildShow{margin-top:13px;font-size:24px}
+
+/* ---- v116.4：左栏大进度 + 起点/终点细节 ---- */
+.fBig{display:none}
+@media (min-width:900px){
+ .fBig{display:block;text-align:center;margin-bottom:14px}
+ .fBig b{display:block;font-size:52px;line-height:1;font-weight:800;letter-spacing:-1px;
+  background:linear-gradient(160deg,#eaf3ff,#8fb6ff);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:#a9c8ff}
+ .fBig span{display:block;margin-top:7px;font-size:11.5px;color:rgba(206,222,244,.45);letter-spacing:.5px}
+}
+
+@media (min-width:900px){
+ .fLeft{-webkit-justify-content:center;justify-content:center;-webkit-flex:0 0 45%;flex:0 0 45%;
+  border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:18px;min-height:0;
+  background:linear-gradient(165deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  box-shadow:0 24px 48px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)}
+ .fStage{-webkit-flex:0 0 auto;flex:0 0 auto;border:0;background:transparent !important;box-shadow:none;padding:0}
+ .fRivals{margin-top:10px;text-align:center}
+ .fStageHint{text-align:center;margin-top:12px}
+}
+@media (max-width:899px){
+ .funHow{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+ .funHow>div{-webkit-flex:1 1 46%;flex:1 1 46%}
+}
+
 </style>
 <div id="v74bar"><b>提示</b><span id="v74barT">检测中…</span><button id="v74barBtn" type="button">一键修复</button></div>
 <div id="v74ver"></div>
@@ -22892,6 +23213,9 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
   /* ---------- 画面 ---------- */
   function fxMeta(){
     fxEl('fNo').innerHTML = '第 ' + Math.min(FX.qi + 1, FX.n) + ' / ' + FX.n + ' 题';
+    var bp = fxEl('fBigPct'), bn = fxEl('fBigNo');
+    if (bp) bp.innerHTML = Math.round(FX.qi / FX.n * 100) + '%';
+    if (bn) bn.innerHTML = '第 ' + Math.min(FX.qi + 1, FX.n) + ' / ' + FX.n + ' 题';
     fxEl('fRight').innerHTML = '答对 ' + FX.right;
     fxEl('fBarFill').style.width = Math.round(FX.qi / FX.n * 100) + '%';
   }
@@ -22904,6 +23228,12 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
       os += '<button type="button" data-v="' + q.opts[i] + '">' + q.opts[i] + '</button>';
     }
     fxEl('fOpts').innerHTML = os;
+    var qi, ob = fxEl('fQ');
+    if (ob){ ob.className = 'fQ'; void ob.offsetWidth; ob.className = 'fQ qin'; }
+    var bs = fxEl('fOpts').getElementsByTagName('button');
+    for (qi = 0; qi < bs.length; qi++){
+      (function(b, ix){ setTimeout(function(){ b.className += ' oin'; }, 40 * ix); })(bs[qi], qi);
+    }
     fxMeta();
     fxMsg('选一个答案，答对就往前冲');
   }
@@ -22948,6 +23278,11 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
       h += '</div>';
     }
     st.innerHTML = h;
+    var hint = fxEl('fStageHint');
+    if (hint){
+      hint.innerHTML = (m === 'build') ? '答对一题，装一个零件，10 个拼成一辆'
+        : (m === 'fire') ? '答对一题，灭一处火' : '答对一题，往前冲 10%';
+    }
     if (m === 'car' || m === 'horse') FX.stageKey = 'l' + FX.laneCount;
     fxStageProg();
   }
@@ -22997,6 +23332,17 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
   }
 
   /* ---------- 一局 ---------- */
+  function fxNextSlot(){
+    var el = fxEl('funNext'); if (!el) return;
+    var left = 180 - (fxS() % 180);
+    if (left <= 0) left = 180;
+    el.innerHTML = fxMmssLite(left);
+  }
+  function fxMmssLite(t){
+    if (t < 0) t = 0;
+    var m = Math.floor(t / 60), q = t % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (q < 10 ? '0' : '') + q;
+  }
   function fxOpen(){
     try{ show('fun'); }catch(e){}
     try{ scrollTop('fun'); }catch(e){}
@@ -23006,6 +23352,9 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     fxEl('funTitle').innerHTML = '闯关练习';
     fxEl('funClock').innerHTML = '--:--';
     fxEl('funClock').className = 'funClock';
+    try{ fxNextSlot(); }catch(e){}
+    if (FX.slotT) clearInterval(FX.slotT);
+    FX.slotT = setInterval(function(){ try{ fxNextSlot(); }catch(e){} }, 1000);
     var my = fxMy();
     fxApi('mode=car&fid=' + encodeURIComponent(my.fid) + '&name=' + encodeURIComponent(my.n) + '&av=' + encodeURIComponent(my.av), function(d){
       if (!d || !d.ok){ fxEl('funVsTx').innerHTML = '网络没通，自己闯也能算成绩'; return; }
@@ -23023,6 +23372,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     fxEl('funPick').style.display = 'none';
     fxEl('funDone').style.display = 'none';
     fxEl('funPlay').style.display = 'flex';
+    if (FX.slotT){ clearInterval(FX.slotT); FX.slotT = null; }
     fxEl('funTitle').innerHTML = NM[mode] || '闯关练习';
     fxStage(); fxPaintQ(); fxRivals(); fxClock();
     if (FX.tmr) clearInterval(FX.tmr);
@@ -23042,6 +23392,8 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
     if (FX.done){ return; }
     c.innerHTML = fxMMSS(left);
     if (left <= 15) c.className = 'funClock hot'; else c.className = 'funClock';
+    var scr = fxEl('fun');
+    if (scr) scr.className = (left <= 15 ? 'screen on tired' : scr.className.replace(/ ?tired/g, ''));
     fxEl('fTime').innerHTML = left + ' 秒';
     if (left <= 0) fxFinish();
   }
@@ -23091,7 +23443,10 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
       }
       fxStageProg();
     }
-    fxMeta(); fxClock(); fxPush(0);
+    fxMeta(); fxClock();
+    var bpx = fxEl('fBigPct');
+    if (bpx) bpx.innerHTML = Math.round((FX.qi + 1) / FX.n * 100) + '%';
+    fxPush(0);
     setTimeout(function(){
       FX.locked = 0;
       FX.qi++;
