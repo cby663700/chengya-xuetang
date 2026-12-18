@@ -4280,6 +4280,11 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         <div><em>2</em><b>答对就前进</b><span>答错扣 3 秒时间</span></div>
         <div><em>3</em><b>冲线看成绩</b><span>10 题，比分和连对</span></div>
       </div>
+      <button class="funTpEntry" id="funTpBtn" type="button">
+        <span class="ftpI"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.8 3.4h8.4v5.4a4.2 4.2 0 0 1-8.4 0z"/><path d="M7.8 4.8H5.4a2.3 2.3 0 0 0 2.4 4"/><path d="M16.2 4.8h2.4a2.3 2.3 0 0 1-2.4 4"/><path d="M12 13v3.2"/><path d="M8.8 19.2h6.4"/><path d="M10.2 16.2h3.6"/></g></svg></span>
+        <span class="ftpTx"><b>奖杯库</b><i id="funTpSum">还没有奖杯，闯一局就有</i></span>
+        <span class="ftpGo">&#8250;</span>
+      </button>
       <div class="funRec" id="funRec"></div>
     </div>
 
@@ -5166,8 +5171,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.1';
-var APP_BUILD = '202612182123';
+var APP_VER = 'v119.4';
+var APP_BUILD = '202612182146';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5632,13 +5637,74 @@ function show(id){
   stopSpeak();
   /* v113.3：从别的页面回首页时，列表可能停在上次滚动位置，
      一进来就看不到顶部“你好，某某”。首页固定回到最上面。 */
-  if (id === 'home'){ try{ scrollTop('home'); }catch(eS){} }
+  if (id === 'home'){ try{ scrollTop('home'); }catch(eS){} try{ greetHome(); }catch(eG){} }
   /* v36：悬浮收纳菜单只在首页出现 */
   if (id === 'home') dockShow(); else dockHide();
   /* v45：顶部更新提示只在首页露头 */
   try{ upFloatSync(); }catch(eU){}
   /* v16：换页就停掉正在讲的老师语音，免得串台 */
   try{ if (id !== 'unit'){ AUTOBOOK = 0; if (typeof audStop === 'function') audStop(); } }catch(e0){}
+}
+/* v119.2：进主页报一句「你好，小名」——报的是这台设备档案里的小名，
+   不再统一念固定的吉祥物名。每次打开只报一次；iOS 不允许非手势发声，
+   所以没有手指动作时先挂着，孩子第一次碰屏幕再报。 */
+var _cyLastTouch = 0;
+try{
+  document.addEventListener('touchstart', function(){ _cyLastTouch = Date.now(); }, true);
+  document.addEventListener('mousedown', function(){ _cyLastTouch = Date.now(); }, true);
+}catch(eT0){}
+function cyChildName(){
+  try{
+    var nm = (S && S.child && S.child.name) ? String(S.child.name) : '';
+    return nm.replace(/\s+/g, '');
+  }catch(e){ return ''; }
+}
+function greetHome(){
+  if (window.__GREETED) return;
+  var nm = cyChildName();
+  if (!nm){
+    /* 小名可能还在从云端 / 旧档案往回取，等一下再报，别念成“小朋友” */
+    if (window.__GREET_WAIT) return;
+    window.__GREET_WAIT = 1;
+    var tries = 0;
+    var tk = setInterval(function(){
+      tries++;
+      var nn = cyChildName();
+      if (nn || tries > 12){
+        clearInterval(tk);
+        window.__GREET_WAIT = 0;
+        if (nn && !window.__GREETED){ window.__GREETED = 1; greetSay('你好，' + nn); }
+      }
+    }, 250);
+    return;
+  }
+  window.__GREETED = 1;
+  greetSay('你好，' + nm);
+}
+function greetSay(txt){
+  var done = 0;
+  var go = function(){
+    if (done) return;
+    done = 1;
+    try{ stopSpeak(); }catch(e0){}
+    try{ speak(txt, 1); }catch(e1){}
+  };
+  /* v119.4：有些外壳（桌面 / 安卓 / 原生壳）不需要手势也能响，
+     2.4 秒内没人碰屏幕就先试一次；iOS 上被吞也无害，手指一碰还会补 */
+  setTimeout(function(){ try{ go(); }catch(e){ } }, 2400);
+  if (Date.now() - _cyLastTouch < 2000){ setTimeout(go, 220); return; }
+  /* 没有手势：等孩子第一次触摸再报，否则 iOS 会吞掉 */
+  var h = function(){
+    try{
+      document.removeEventListener('touchstart', h, true);
+      document.removeEventListener('mousedown', h, true);
+    }catch(e2){}
+    setTimeout(go, 140);
+  };
+  try{
+    document.addEventListener('touchstart', h, true);
+    document.addEventListener('mousedown', h, true);
+  }catch(e3){ }
 }
 function scrollTop(id){
   var box = el(id).getElementsByClassName('scroll')[0];
@@ -21862,7 +21928,7 @@ html.night #litGame .gopts button{background:#232c42}
     E.probing = 1;
     E.silent = 1;   /* v119h：通道自检全程静音，别跟题目朗读抢声音 */
     var t0 = Date.now(), r = {};
-    var txt = '你好，我是小芽';
+    var txt = '一二三';   /* v119.4：自检段不念任何名字，避免被听见 */
     function step(i) {
       if (i > 2) { fin(); return; }
       var n = ['file', 'live', 'dev'][i];
@@ -24208,6 +24274,74 @@ html.night .foEntry .feGo{color:#9fb6ff}
 @media (min-height:900px){
   #funDone> .fDone{margin-top:8vh}
 }
+
+/* ================= v119.3 奖杯库 ================= */
+.funTpEntry{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;width:100%;
+  margin-top:12px;padding:13px 16px;-webkit-box-sizing:border-box;box-sizing:border-box;cursor:pointer;
+  text-align:left;color:inherit;border:1px solid rgba(255,196,92,.22);border-radius:18px;
+  background:linear-gradient(120deg,rgba(255,186,64,.13),rgba(255,255,255,.02) 62%);
+  box-shadow:0 10px 24px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-transition:-webkit-transform .18s ease,box-shadow .18s ease;transition:transform .18s ease,box-shadow .18s ease}
+.funTpEntry:active{-webkit-transform:scale(.985);transform:scale(.985)}
+.ftpI{width:44px;height:44px;border-radius:14px;display:-webkit-box;display:flex;-webkit-box-align:center;
+  align-items:center;-webkit-box-pack:center;justify-content:center;color:#ffcf7a;margin-right:14px;
+  -webkit-box-flex:0;flex:0 0 auto;border:1px solid rgba(255,203,120,.28);
+  background:radial-gradient(circle at 32% 28%,rgba(255,205,120,.28),rgba(255,170,60,.06))}
+.ftpI svg{width:24px;height:24px;display:block}
+.ftpTx{-webkit-box-flex:1;flex:1;min-width:0}
+.ftpTx b{display:block;font-size:16px;color:#fff;letter-spacing:.6px;font-weight:700}
+.ftpTx i{display:block;margin-top:3px;font-size:12.5px;color:#b8b2a6;font-style:normal;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftpGo{color:#ffcf7a;font-size:22px;line-height:1;margin-left:8px;opacity:.8}
+
+.fxTpMask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9200;display:none;background:rgba(8,10,14,.74)}
+.fxTpMask.on{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;
+  -webkit-box-pack:center;justify-content:center}
+.fxTpBox{width:92%;max-width:760px;max-height:88%;display:-webkit-box;display:flex;-webkit-box-orient:vertical;
+  flex-direction:column;-webkit-box-sizing:border-box;box-sizing:border-box;padding:18px 16px 12px;
+  border-radius:22px;border:1px solid rgba(255,255,255,.10);color:#e9e4da;
+  background:linear-gradient(160deg,rgba(28,32,40,.98),rgba(16,19,25,.98));
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-animation:tpIn .26s ease both;animation:tpIn .26s ease both}
+@-webkit-keyframes tpIn{0%{-webkit-transform:translateY(14px) scale(.98);opacity:0}100%{-webkit-transform:none;opacity:1}}
+@keyframes tpIn{0%{transform:translateY(14px) scale(.98);opacity:0}100%{transform:none;opacity:1}}
+.fxTpHead{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;padding:0 2px}
+.fxTpHead b{font-size:19px;letter-spacing:1px;color:#fff}
+.fxTpHead span{margin-left:10px;font-size:12.5px;color:#ffcf7a;background:rgba(255,186,64,.12);
+  border:1px solid rgba(255,196,92,.26);border-radius:999px;padding:3px 10px}
+.fxTpX{margin-left:auto;width:34px;height:34px;border-radius:12px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05);color:#c9c2b6;font-size:15px;line-height:1;cursor:pointer}
+.fxTpX:active{-webkit-transform:scale(.94);transform:scale(.94)}
+.fxTpProg{margin:12px 2px 0;height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.fxTpProg i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#ffb330,#ffe0a0);-webkit-transition:width .5s ease;transition:width .5s ease}
+.fxTpGrid{display:-webkit-box;display:flex;-webkit-box-lines:multiple;flex-wrap:wrap;margin:14px -6px 0;
+  overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.fxTpIt{-webkit-box-sizing:border-box;box-sizing:border-box;width:25%;padding:0 6px 12px;text-align:center}
+.fxTpIn{border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 6px 12px;
+  background:rgba(255,255,255,.03);color:#5c6472;height:100%;-webkit-box-sizing:border-box;box-sizing:border-box}
+.fxTpIn .tpIco{display:block;width:40px;height:40px;margin:0 auto 8px}
+.fxTpIn .tpIco svg{width:40px;height:40px;display:block}
+.fxTpIn .tpNm{font-size:13px;color:#8e96a5;font-weight:700;letter-spacing:.4px}
+.fxTpIn .tpDs{font-size:11px;color:#6b7381;margin-top:5px;line-height:1.45;min-height:30px}
+.fxTpIt.on .fxTpIn{border-color:rgba(255,196,92,.42);color:#ffd486;
+  background:linear-gradient(160deg,rgba(255,186,64,.16),rgba(255,255,255,.02));
+  box-shadow:0 8px 22px -14px rgba(255,170,40,.85),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-animation:tpPop .45s ease both;animation:tpPop .45s ease both}
+.fxTpIt.on .tpNm{color:#ffe6b4}
+.fxTpIt.on .tpDs{color:#c8ab7c}
+@-webkit-keyframes tpPop{0%{-webkit-transform:scale(.9);opacity:.4}100%{-webkit-transform:scale(1);opacity:1}}
+@keyframes tpPop{0%{transform:scale(.9);opacity:.4}100%{transform:scale(1);opacity:1}}
+.fxTpFoot{margin-top:8px;text-align:center;font-size:11.5px;color:#7c848f}
+.fxNewTp{display:-webkit-box;display:flex;-webkit-box-lines:multiple;flex-wrap:wrap;
+  -webkit-box-pack:center;justify-content:center;margin-top:14px}
+.fxNewTp .nt{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;
+  margin:0 5px 8px;padding:6px 12px;border-radius:999px;font-size:13px;color:#ffdfa3;
+  border:1px solid rgba(255,196,92,.42);background:rgba(255,186,64,.13);
+  -webkit-animation:tpPop .5s ease both;animation:tpPop .5s ease both}
+.fxNewTp .nt svg{width:15px;height:15px;margin-right:6px;display:block}
+@media (max-width:620px){.fxTpIt{width:33.33%}}
+@media (min-width:900px){.fxTpIt{width:20%}}
 </style>
 <script>
 /* v113.5：首页专属双色图标，替换原来的 1.9px 细线图标 */
@@ -25061,7 +25195,129 @@ html.night .foEntry .feGo{color:#9fb6ff}
       '<div class="funRecCard"><span>单场最好</span><b>' + (f.best || 0) + ' 分</b><i>答对一题 10 分</i></div>' +
       '<div class="funRecCard"><span>最高连对</span><b>' + (f.streak || 0) + ' 题</b><i>连对越多跑得越快</i></div>' +
       '<div class="funRecCard"><span>本期机器人</span><b style="font-size:14px;line-height:1.6">' + (bl || '小虎　小鹿　小豹') + '</b><i>没人对战时先跟它们比</i></div>';
+    try{ fxTpEntrySync(); }catch(eT){}
   }
+
+
+  /* ================= v119.3 奖杯库 ================= */
+  var TPI = {
+    flag:'<path d="M6.4 20.6V4.2"/><path d="M6.4 4.8h10.4l-2.1 3.4 2.1 3.4H6.4"/>',
+    target:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3.1"/><path d="M12 3.3v1.9M12 18.8v1.9M3.3 12h1.9M18.8 12h1.9"/>',
+    star:'<path d="M12 4.2l2.3 4.8 5.2.8-3.8 3.7.9 5.2-4.6-2.4-4.6 2.4.9-5.2L4.5 9.8l5.2-.8z"/>',
+    bolt:'<path d="M13.4 3.4L6 13.2h5l-.8 7.4 7.6-9.9h-5.1z"/>',
+    car:'<rect x="3.4" y="10.4" width="17.2" height="6" rx="2"/><path d="M6.2 10.4l2-3.2h7.6l2 3.2"/><circle cx="7.6" cy="17.4" r="1.7"/><circle cx="16.4" cy="17.4" r="1.7"/>',
+    horse:'<path d="M6.6 19.4v-7.2a4.2 4.2 0 0 1 8.4 0v7.2"/><path d="M6.6 15.6h8.4"/><path d="M8.6 12.2v1.3M12.9 12.2v1.3"/><path d="M8 8.2V6.2l1.5 1"/><path d="M13.6 8.2V6.2l-1.5 1"/>',
+    gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.8v2.1M12 18.1v2.1M3.8 12h2.1M18.1 12h2.1M6.2 6.2l1.5 1.5M16.3 16.3l1.5 1.5M17.8 6.2l-1.5 1.5M7.7 16.3l-1.5 1.5"/>',
+    fire:'<path d="M12 3.4c3.4 3.4 5.8 6.2 5.8 9.6A5.8 5.8 0 0 1 12 18.8a5.8 5.8 0 0 1-5.8-5.8c0-2 .9-3.7 2.5-5.4.3 1.4 1 2.3 1.9 2.7.6-2.7.8-4.6 1.4-6.9z"/><path d="M12 18.4c-1.4 0-2.4-1-2.4-2.4 0-1.7 1.5-2.4 1.6-4.1 1 1.1 3.2 2.2 3.2 4.1 0 1.4-1 2.4-2.4 2.4z"/>',
+    grid:'<rect x="4.2" y="4.2" width="6.6" height="6.6" rx="1.6"/><rect x="13.2" y="4.2" width="6.6" height="6.6" rx="1.6"/><rect x="4.2" y="13.2" width="6.6" height="6.6" rx="1.6"/><rect x="13.2" y="13.2" width="6.6" height="6.6" rx="1.6"/>',
+    crown:'<path d="M4.2 17.4l-1.3-8.6 4.6 3.2L12 5.8l4.5 6.2 4.6-3.2-1.3 8.6z"/>',
+    medal:'<circle cx="12" cy="14.4" r="4.4"/><path d="M8.8 10.4L7.2 3.8h9.6l-1.6 6.6"/><path d="M12 12.6l.8 1.6 1.8.2-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.2z"/>'
+  };
+  var TPL = [
+    {id:'first',   n:'初出茅庐', d:'完成第一局闯关',   ic:'flag'},
+    {id:'r5',      n:'手感来了', d:'单局答对 5 题',    ic:'target'},
+    {id:'r8',      n:'稳稳当当', d:'单局答对 8 题',    ic:'star'},
+    {id:'full',    n:'满堂红',   d:'一局 10 题全对',   ic:'crown'},
+    {id:'s5',      n:'连对五题', d:'单局连对 5 题',    ic:'bolt'},
+    {id:'s8',      n:'势如破竹', d:'单局连对 8 题',    ic:'bolt'},
+    {id:'m_car',   n:'赛车手',   d:'玩过做题赛车',     ic:'car'},
+    {id:'m_horse', n:'小骑手',   d:'玩过做题赛马',     ic:'horse'},
+    {id:'m_build', n:'小工匠',   d:'玩过攒零件拼装',   ic:'gear'},
+    {id:'m_fire',  n:'消防员',   d:'玩过做题灭火',     ic:'fire'},
+    {id:'allmode', n:'全能选手', d:'四种玩法都玩过',   ic:'grid'},
+    {id:'win1',    n:'第一名',   d:'单局拿到第一名',   ic:'medal'},
+    {id:'n10',     n:'十战老兵', d:'累计闯关 10 场',   ic:'star'},
+    {id:'n50',     n:'五十战将', d:'累计闯关 50 场',   ic:'medal'},
+    {id:'fo5',     n:'专注达人', d:'专注力难度到 5',   ic:'target'}
+  ];
+  var TPMAP = {};
+  for (var _ti = 0; _ti < TPL.length; _ti++) TPMAP[TPL[_ti].id] = TPL[_ti];
+
+  function tpAll(){
+    try{
+      if (!S.fun) S.fun = {n:0, best:0, streak:0};
+      if (!S.fun.tp) S.fun.tp = {};
+      if (!S.fun.modes) S.fun.modes = {};
+      return S.fun.tp;
+    }catch(e){ return {}; }
+  }
+  function tpSvg(ic){
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" ' +
+      'stroke-linecap="round" stroke-linejoin="round">' + (TPI[ic] || TPI.star) + '</g></svg>';
+  }
+  function tpCount(){
+    var t = tpAll(), c = 0, k;
+    for (k in t) if (t[k]) c++;
+    return c;
+  }
+  function tpUnlock(id){
+    if (!TPMAP[id]) return 0;
+    var t = tpAll();
+    if (t[id]) return 0;
+    t[id] = Date.now();
+    try{ saveS(); }catch(e){}
+    return 1;
+  }
+  function tpRender(){
+    var t = tpAll(), i, on = tpCount(), h = '';
+    if (fxEl('fxTpCnt')) fxEl('fxTpCnt').innerHTML = on + ' / ' + TPL.length;
+    if (fxEl('fxTpBar')) fxEl('fxTpBar').style.width = Math.round(on / TPL.length * 100) + '%';
+    for (i = 0; i < TPL.length; i++){
+      var it = TPL[i], has = !!t[it.id];
+      h += '<div class="fxTpIt' + (has ? ' on' : '') + '"><div class="fxTpIn">' +
+           '<span class="tpIco">' + tpSvg(it.ic) + '</span>' +
+           '<div class="tpNm">' + it.n + '</div>' +
+           '<div class="tpDs">' + (has ? it.d : ('未解锁 · ' + it.d)) + '</div></div></div>';
+    }
+    if (fxEl('fxTpGrid')) fxEl('fxTpGrid').innerHTML = h;
+  }
+  function tpOpen(){ tpRender(); if (fxEl('fxTpMask')) fxEl('fxTpMask').className = 'fxTpMask on'; }
+  function tpClose(){ if (fxEl('fxTpMask')) fxEl('fxTpMask').className = 'fxTpMask'; }
+  function fxTpEntrySync(){
+    var t = tpAll(), i, on = 0, last = '';
+    for (i = 0; i < TPL.length; i++) if (t[TPL[i].id]){ on++; last = TPL[i].n; }
+    var sum = fxEl('funTpSum');
+    if (sum) sum.innerHTML = on ? ('已收集 ' + on + ' / ' + TPL.length + ' · 最近：' + last) : '还没有奖杯，闯一局就有';
+  }
+  function fxTrophyRun(o){
+    var got = [], f = (S && S.fun) || {}, i;
+    function A(id){ if (tpUnlock(id)) got.push(id); }
+    if (!f.modes) f.modes = {};
+    if (o.mode) f.modes[o.mode] = 1;
+    if ((parseInt(f.n, 10) || 0) >= 1) A('first');
+    if (o.right >= 5) A('r5');
+    if (o.right >= 8) A('r8');
+    if (o.n > 0 && o.right >= o.n) A('full');
+    if (o.best >= 5) A('s5');
+    if (o.best >= 8) A('s8');
+    if (o.mode === 'car') A('m_car');
+    if (o.mode === 'horse') A('m_horse');
+    if (o.mode === 'build') A('m_build');
+    if (o.mode === 'fire') A('m_fire');
+    if (f.modes.car && f.modes.horse && f.modes.build && f.modes.fire) A('allmode');
+    if (o.rank === 1) A('win1');
+    if ((parseInt(f.n, 10) || 0) >= 10) A('n10');
+    if ((parseInt(f.n, 10) || 0) >= 50) A('n50');
+    try{ saveS(); }catch(e){}
+    if (got.length && o.box){
+      var h = '', btns = null;
+      for (i = 0; i < got.length; i++) h += '<span class="nt">' + tpSvg(TPMAP[got[i]].ic) + TPMAP[got[i]].n + '</span>';
+      try{ btns = o.box.querySelector('.fBtns'); }catch(e){}
+      if (btns && btns.insertAdjacentHTML) btns.insertAdjacentHTML('beforebegin', '<div class="fxNewTp">' + h + '</div>');
+      else o.box.innerHTML += '<div class="fxNewTp">' + h + '</div>';
+    }
+    try{ fxTpEntrySync(); }catch(e){}
+    return got;
+  }
+  try{
+    window.cyTrophy = {
+      unlock: function(id){ var r = tpUnlock(id); try{ fxTpEntrySync(); }catch(e){} return r; },
+      has: function(id){ return !!tpAll()[id]; },
+      count: tpCount,
+      total: TPL.length,
+      open: tpOpen
+    };
+  }catch(e0){}
 
   function fxNextSlot(){
     var el = fxEl('funNext'); if (!el) return;
@@ -25287,6 +25543,7 @@ html.night .foEntry .feGo{color:#9fb6ff}
       if (FX.best > (S.fun.streak || 0)) S.fun.streak = FX.best;
       saveS();
     }catch(e){}
+    try{ fxTrophyRun({mode:FX.mode, right:FX.right, n:FX.n, best:FX.best, rank:myRow, box:fxEl('fDoneBox')}); }catch(eT){}
     try{ speak('答对 ' + FX.right + ' 题，' + (FX.right >= 7 ? '真棒' : '继续练')); }catch(e){}
     try{ scrollTop('fun'); }catch(e){}
     };
@@ -25297,6 +25554,13 @@ html.night .foEntry .feGo{color:#9fb6ff}
   /* ---------- 事件 ---------- */
   function fxBind(){
     var b = fxEl('funBtn'); if (b) b.onclick = fxOpen;
+    var tpB = fxEl('funTpBtn');
+    if (tpB) tpB.onclick = function(e){ if (e && e.stopPropagation) e.stopPropagation(); tpOpen(); };
+    var tpX = fxEl('fxTpClose');
+    if (tpX) tpX.onclick = function(e){ if (e && e.stopPropagation) e.stopPropagation(); tpClose(); };
+    var tpM = fxEl('fxTpMask');
+    if (tpM) tpM.onclick = function(e){ var t = e.target || e.srcElement; if (t === tpM) tpClose(); };
+    fxTpEntrySync();
     var bk = fxEl('funBack');
     if (bk) bk.onclick = function(){
       if (FX.tmr){ clearInterval(FX.tmr); FX.tmr = null; }
@@ -25840,6 +26104,7 @@ html.night .foEntry .feGo{color:#9fb6ff}
     var score = (FO.g==='act') ? Math.min(100, Math.round(FO.right*3.4))
               : Math.min(100, Math.round(acc*0.7 + Math.min(30, FO.right*5)));
     var nb=setBest(FO.g, FO.lv, score);
+    try{ if(FO.lv>=5 && window.cyTrophy) window.cyTrophy.unlock('fo5'); }catch(eTp){}
     var nm='';
     for(i=0;i<GAMES.length;i++) if(GAMES[i].k===FO.g) nm=GAMES[i].n;
     if(E('foPlay')) E('foPlay').style.display='none';
@@ -25898,5 +26163,16 @@ html.night .foEntry .feGo{color:#9fb6ff}
 })();
 </script>
 
+<div class="fxTpMask" id="fxTpMask">
+  <div class="fxTpBox">
+    <div class="fxTpHead">
+      <b>奖杯库</b><span id="fxTpCnt">0 / 15</span>
+      <button type="button" class="fxTpX" id="fxTpClose">&#10005;</button>
+    </div>
+    <div class="fxTpProg"><i id="fxTpBar"></i></div>
+    <div class="fxTpGrid" id="fxTpGrid"></div>
+    <div class="fxTpFoot">每局闯关结束自动结算，拿到的奖杯一直留在这台设备</div>
+  </div>
+</div>
 </body>
 </html>
