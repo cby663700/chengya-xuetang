@@ -5166,8 +5166,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.0';
-var APP_BUILD = '202612182059';
+var APP_VER = 'v119.1';
+var APP_BUILD = '202612182123';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -6878,6 +6878,7 @@ function vsNumKeys(n){
 /* 按碎片键顺序播；一个碎片都没有就退回文本 */
 function vsSay(keys, text, force){
   if (!force && (!S || !S.set.read)) return;
+  try{ if (window.cyVoiceHardStop) window.cyVoiceHardStop(); }catch(eV0){}
 
   var i, list = [], u;
   for (i = 0; i < keys.length; i++){
@@ -21684,7 +21685,7 @@ html.night #litGame .gopts button{background:#232c42}
   'use strict';
   var LS = 'cy_aud_best_v3';
   var E = {
-    el: null, ready: 0, best: '', probing: 0,
+    el: null, ready: 0, best: '', probing: 0, silent: 0,
     stat: { file: 0, live: 0, dev: 0 }, tok: 0, mute: 0
   };
   var BLOB = {};      /* txt -> blob:url */
@@ -21739,6 +21740,7 @@ html.night #litGame .gopts button{background:#232c42}
       a.pause();
       a.src = url;
       a.load();
+      try { a.volume = E.silent ? 0 : 1; } catch (eV) { }
       var p = a.play();
       if (p && p['catch']) p['catch'](function () { fin(0); });
     } catch (e) { fin(0); return; }
@@ -21782,7 +21784,7 @@ html.night #litGame .gopts button{background:#232c42}
       var v = null;
       try { if (typeof zhVoice !== 'undefined' && zhVoice) v = zhVoice; } catch (e0) { }
       var u = new SpeechSynthesisUtterance(s.slice(0, 240));
-      u.lang = 'zh-CN'; u.rate = 0.95; u.volume = 1;
+      u.lang = 'zh-CN'; u.rate = 0.95; u.volume = E.silent ? 0 : 1;
       if (v) { try { u.voice = v; } catch (e1) { } }
       u.onstart = function () { started = 1; fin(1); };
       u.onerror = function () { fin(0); };
@@ -21858,6 +21860,7 @@ html.night #litGame .gopts button{background:#232c42}
   function probe(cb) {
     if (E.probing) { if (cb) setTimeout(function () { cb(E.best); }, 200); return; }
     E.probing = 1;
+    E.silent = 1;   /* v119h：通道自检全程静音，别跟题目朗读抢声音 */
     var t0 = Date.now(), r = {};
     var txt = '你好，我是小芽';
     function step(i) {
@@ -21875,6 +21878,7 @@ html.night #litGame .gopts button{background:#232c42}
     }
     function fin() {
       E.probing = 0;
+      E.silent = 0;
       var rank = ['file', 'live', 'dev'].filter(function (k) { return r[k] > 0; });
       E.best = rank[0] || '';
       E.ready = 1;
@@ -21963,7 +21967,7 @@ html.night #litGame .gopts button{background:#232c42}
     document.addEventListener('mousedown', unlock, true);
     document.addEventListener('click', function () { if (!unlocked) unlock(); }, true);
   } catch (e3) { }
-  setTimeout(function () { try { probe(); } catch (e) { } }, 2500);
+  /* v119h：去掉页面加载后的自动发声自检，只在首次手势时静音探测 */
 
   window.CYAUD2 = { say: say, probe: probe, norm: norm, pre: pre, stat: E.stat, get best() { return E.best; }, unlock: unlock };
   try {
@@ -22705,7 +22709,7 @@ window.CYZX = {
   }
   function nextInQ() {
     BUSY = 0;
-    if (Q.length) { var it = Q.shift(); kick(it.t, it.cb); }
+    if (Q.length) { var it = Q.shift(); kick(it.t, it.cb, 1); }
   }
   function finish(cb) { if (cb) cb(); nextInQ(); }
 
@@ -22795,10 +22799,33 @@ window.CYZX = {
     setTimeout(function () { if (closed || a.__tok !== tok) return; try { if (a.currentTime > 0.05) return; } catch (e) { return; } fail(); }, 1200);
   }
 
-  function kick(t, cb) {
+  /* v119h：任何一句新语音开播前，先把所有还在响的声音掐掉——
+     已经排队的句子、Web Audio 缓冲、HTML5 播放器、系统 TTS 一起停，
+     从根上杜绝「上一句答案还在响，下一句题干已经开口」的叠音。 */
+  function hardStop() {
+    try { Q = []; } catch (e0) { }
+    try { if (SRC) { SRC.onended = null; SRC.stop(0); } } catch (e1) { }
+    SRC = null;
+    try {
+      if (HPLAY) {
+        HPLAY.__tok = (HPLAY.__tok || 0) + 1;
+        HPLAY.onended = null; HPLAY.onerror = null;
+        HPLAY.pause();
+        try { HPLAY.currentTime = 0; } catch (e2) { }
+      }
+    } catch (e3) { }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e4) { }
+    try { if (window.CYAUD2 && window.CYAUD2.muteStop) window.CYAUD2.muteStop(); } catch (e5) { }
+    try { if (typeof vsStopAll === 'function') vsStopAll(); } catch (e6) { }
+    try { if (typeof audStop === 'function') audStop(); } catch (e7) { }
+    BUSY = 0;
+    try { LAST_TXT = ''; } catch (e8) { }
+  }
+  window.cyVoiceHardStop = hardStop;
+  function kick(t, cb, internal) {
     t = norm(t);
     if (!t) { if (cb) cb(); return; }
-    if (BUSY) { Q.push({ t: t, cb: cb }); return; }
+    if (!internal) hardStop();
     LAST_TXT = t;
     if (!known(t)) { tts(t, cb); return; }
     var rel = relOf(t);
@@ -22810,12 +22837,19 @@ window.CYZX = {
 
   function say(t, cb) { kick(t, cb); }
   function parts(arr) {
-    var i, one;
+    var i, one, list = [], seg = [], cur = '';
     for (i = 0; i < arr.length; i++) {
       one = norm(arr[i]);
-      if (one) Q.push({ t: one, cb: null });
+      if (one) list.push(one);
     }
-    if (!BUSY && Q.length) { var it = Q.shift(); kick(it.t, it.cb); }
+    if (!list.length) return;
+    for (i = 0; i < list.length; i++) {
+      if (cur && (cur.length + list[i].length + 1) > 60) { seg.push(cur); cur = ''; }
+      cur = cur ? (cur + '，' + list[i]) : list[i];
+    }
+    if (cur) seg.push(cur);
+    kick(seg[0], null);          /* 首段抢占，清掉所有旧声 */
+    for (i = 1; i < seg.length; i++) Q.push({ t: seg[i], cb: null });
   }
   /* 预热：数字 0-20 + 口算常用词，第一次手指后悄悄拉到本地 */
   function prefetch(list) {
