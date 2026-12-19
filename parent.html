@@ -801,8 +801,11 @@ body{background:
   <div class="card full">
     <h3>今日作业拆分 · 时长预估</h3>
     <div class="tips" style="padding:2px 0 8px">把今天要做的题按科目拆开，按「先易后难、口算放最后」排顺序，每段给出预估时长。</div>
-    <div id="hwSplit"><div class="tips">点下面按钮，按当前任务拆一次。</div></div>
-    <button class="tbtn" id="hwSplitGo">按今天任务拆一遍</button>
+    <div id="hwSplit"><div class="tips">先把今天的作业录进来（下面两张卡都行），再点下面按钮拆。没录入作业时不会生成任何东西。</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="tbtn" id="hwSplitGo" style="flex:1;min-width:170px;margin:0">拆今天的作业</button>
+      <button class="gbtn" id="hwSplitClear" style="flex:0 0 auto;margin:0">清空今日作业</button>
+    </div>
     <div class="saved" id="hwSplitSaved"></div>
   </div>
 
@@ -3237,40 +3240,92 @@ function renderDeep(){
     '<div class="tips">错题本是空的，说明最近做得挺稳。</div>';
 }
 
+function hwFakeItem(n){
+  var t = String(n || '');
+  if (/^先热身[：:]/.test(t)) return 1;
+  if (/^中间[：:]\s*错题重做/.test(t)) return 1;
+  if (/^最后[：:]\s*口算/.test(t)) return 1;
+  return 0;
+}
+/* 只用真实录入的作业拆分，不再凭空生成模板作业 */
+function hwRealRows(set){
+  var rows = hwManualRows(), out = [], i;
+  if (rows.length){
+    for (i = 0; i < rows.length; i++){ if (!hwFakeItem(rows[i].n)) out.push(rows[i]); }
+    return out;
+  }
+  var old = (set && set.hwSplit && set.hwSplit.length) ? set.hwSplit : [];
+  for (i = 0; i < old.length; i++){
+    if (old[i] && !hwFakeItem(old[i].n)) out.push({n: old[i].n, sub: old[i].sub || '其他'});
+  }
+  return out;
+}
+function hwPrio(n){
+  var t = String(n || '');
+  if (/口算|心算|速算|竖式/.test(t)) return 9;
+  if (/语文|朗读|背诵|生字|听写|阅读|古诗/.test(t)) return 1;
+  if (/英语|单词|听读/.test(t)) return 3;
+  if (/数学|练习册|试卷|计算/.test(t)) return 5;
+  return 6;
+}
+function hwMin(n){
+  var t = String(n || '');
+  if (/口算|心算|速算/.test(t)) return 5;
+  if (/听写|默写/.test(t)) return 8;
+  if (/朗读|背诵|读三遍|读一遍|背/.test(t)) return 8;
+  if (/练习册|试卷|页|题/.test(t)) return 12;
+  if (/抄写|写/.test(t)) return 10;
+  return 10;
+}
+function hwWhy(n, idx, total){
+  var t = String(n || '');
+  if (idx === 0) return '刚坐下脑子最清楚，先做要动脑的';
+  if (/口算|心算|速算/.test(t)) return '口算靠熟练，放最后不占脑力';
+  if (/朗读|背诵|读/.test(t)) return '读出来能提神，适合中间换换脑子';
+  if (idx === total - 1) return '最后一段，做完就可以休息了';
+  return '按顺序往下做，别来回跳';
+}
 function doSplit(){
   var o = DATA || {}, set = o.set || {};
-  var goal = +(set.goal || 20);
-  var names = {all:'综合', cn:'语文', ma:'数学', po:'古诗', ot:'认图认色', en:'英语'};
-  var su = names[set.pickSub] || '综合';
-  var per = Math.max(3, Math.round(goal * 0.4));
-  var wc = 0, k;
-  var wr = o.wrong || {};
-  for (k in wr){ if (wr[k] && (wr[k].n || 0) > 0) wc++; }
-  var items = [
-    {n:'先热身：' + su + ' ' + per + ' 题', m: Math.max(2, Math.round(per * 14 / 60)), why:'刚坐下注意力最好，先做要动脑的'},
-    {n:'中间：错题重做 ' + Math.max(2, Math.min(wc, 5)) + ' 题', m: 2, why:'趁精神好把薄弱点过一遍，比重做新题划算'},
-    {n:'最后：口算 ' + Math.max(5, Math.round(goal * 0.4)) + ' 题', m: Math.max(2, Math.round(goal * 0.4 * 6 / 60)), why:'口算靠熟练，放最后不占脑力'}
-  ];
-  var total = 0, h = '', i;
-  for (i = 0; i < items.length; i++) total += items[i].m;
+  var boxEl = v34El('hwSplit'), saved = v34El('hwSplitSaved');
+  var rows = hwRealRows(set), i;
+  if (!rows.length){
+    if (boxEl) boxEl.innerHTML = '<div class="tips">还没有今天的真实作业。<br>先在下面「手动录入作业」或「拍照识别」把老师留的作业录进来，再点这里拆分。系统不会凭空生成作业。</div>';
+    if (saved) saved.textContent = '没有真实作业，已停止下发';
+    return;
+  }
+  rows.sort(function(a, b){ return hwPrio(a.n) - hwPrio(b.n); });
+  var items = [], total = 0, h = '';
+  for (i = 0; i < rows.length; i++){
+    var m = hwMin(rows[i].n);
+    items.push({n: rows[i].n, m: m, why: hwWhy(rows[i].n, i, rows.length)});
+    total += m;
+  }
   for (i = 0; i < items.length; i++){
     h += '<div class="trow"><div class="k">' + (i + 1) + '. ' + v34Esc(items[i].n) + '</div>' +
          '<div class="v">约 ' + items[i].m + ' 分钟</div></div>' +
          '<div class="adv" style="margin:2px 0 8px">' + v34Esc(items[i].why) + '</div>';
   }
   h += '<div class="tips" style="padding-top:10px"><b>合计约 ' + total + ' 分钟</b>。每 15 分钟让孩子起来动一下，比一口气做完效率高。</div>';
-  if (v34El('hwSplit')) v34El('hwSplit').innerHTML = h;
+  if (boxEl) boxEl.innerHTML = h;
   post({set:{hwSplit:items}}, function(r){
-    if (v34El('hwSplitSaved')) v34El('hwSplitSaved').textContent =
-      (r && r.ok !== false) ? '已拆好并下发，孩子端「今日作业」里能看到' : '已拆好，但没连上孩子端';
+    if (saved) saved.textContent = (r && r.ok !== false) ? '已拆好并下发，孩子端「今日作业」里能看到' : '已拆好，但没连上孩子端';
   });
   try{
     var rec = JSON.parse(localStorage.getItem('cy_hwrec') || '[]');
-    rec.unshift({t:Math.round(new Date().getTime() / 1000), g:goal, m:total});
+    rec.unshift({t:Math.round(new Date().getTime() / 1000), g:items.length, m:total});
     rec = rec.slice(0, 20);
     localStorage.setItem('cy_hwrec', JSON.stringify(rec));
     renderHwHistory();
   }catch(e){}
+}
+function hwClearDay(){
+  var saved = v34El('hwSplitSaved');
+  post({set:{hwSplit:[]}}, function(r){
+    if (saved) saved.textContent = (r && r.ok !== false) ? '今日作业已清空，孩子端也不会再显示' : '清空失败，检查连接';
+    var b = v34El('hwSplit');
+    if (b) b.innerHTML = '<div class="tips">今天是空的。录了作业再点上面的按钮拆分。</div>';
+  });
 }
 
 var PH_TYPE = {
@@ -3447,6 +3502,7 @@ function renderHwHistory(){
 }
 function renderWork(){
   if (v34El('hwSplitGo')) v34El('hwSplitGo').onclick = doSplit;
+  if (v34El('hwSplitClear')) v34El('hwSplitClear').onclick = hwClearDay;
   if (v34El('hwPhotoBtn')){
     v34El('hwPhotoBtn').onclick = function(){
       var i = v34El('hwPhoto');

@@ -4079,6 +4079,35 @@ html[data-perf="low"], html[data-perf="low"] *{-webkit-animation:none!important;
   #fun .fRun .hHrs{width:112px;height:80px}
 }
 </style>
+<style>
+/* ===== v119.21 听写：田字格书写 ===== */
+#dict .dwCard{
+  margin:6px auto 12px;padding:16px 14px 16px;border-radius:20px;max-width:620px;
+  background:-webkit-linear-gradient(160deg,#ffffff,#f4f8ff);
+  background:linear-gradient(160deg,#ffffff,#f4f8ff);
+  border:1px solid #dbe6f7;box-shadow:0 18px 36px -28px rgba(24,58,120,.55);
+}
+#dict .dwTtl{font-size:19px;font-weight:900;color:#20304a;text-align:center;letter-spacing:.4px}
+#dict .dwSub{margin-top:6px;text-align:center;font-size:12.5px;color:#7b8aa3;line-height:1.5}
+#dict .dwStage{margin:12px auto 0;text-align:center;overflow:hidden}
+#dict #dwCv{display:block;margin:0 auto;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #eef2f9,0 8px 20px -16px rgba(30,60,110,.5);touch-action:none}
+#dict .dwTip{margin-top:10px;text-align:center;font-size:12.5px;color:#8a99b0;min-height:18px}
+#dict .dwTip.done{color:#0f8a5b;font-weight:800}
+#dict .dwBtns{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin-top:12px;padding-bottom:8px;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+#dict .dwBtn{
+  min-width:132px;height:44px;margin:5px;padding:0 18px;border-radius:14px;font-size:14.5px;font-weight:800;
+  color:#4a5f7e;background:#fff;border:1px solid #dbe6f7;box-shadow:0 8px 18px -14px rgba(30,60,110,.6);
+}
+#dict .dwBtn.pri{color:#fff;border-color:transparent;background:-webkit-linear-gradient(180deg,#8fa8c9,#6d86a8);background:linear-gradient(180deg,#8fa8c9,#6d86a8)}
+#dict .dwBtn.pri.on{background:-webkit-linear-gradient(180deg,#3fd08a,#12a267);background:linear-gradient(180deg,#3fd08a,#12a267);box-shadow:0 12px 24px -12px rgba(18,162,103,.85)}
+#dict .dwBtn:active{-webkit-transform:scale(.97);transform:scale(.97)}
+@media (max-width:520px){
+  #dict .dwCard{padding:12px 8px 62px;border-radius:16px}
+  #dict .dwTtl{font-size:17px}
+  #dict .dwSub{font-size:11.5px}
+  #dict .dwBtn{min-width:112px;height:42px;font-size:13.5px}
+}
+</style>
 </head>
 <body>
 <div id="cySplash"><div class="csico">橙</div><div class="cst">橙芽学堂</div><div class="css">正在打开…</div></div>
@@ -4463,7 +4492,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         </button>
         <button class="miniCard t2" id="dictBtn" type="button">
           <span class="mcIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 11h7"/><path d="M15.5 4.5 19 8l-8.5 8.5H7v-3.5z"/><path d="M4 19h16"/></svg></span>
-          <span style="min-width:0"><b>听写</b><span>听一个词，选出写对的字</span></span>
+          <span style="min-width:0"><b>听写</b><span>听一个词，先选对再写 3 遍</span></span>
         </button>
       </div>
 
@@ -5902,8 +5931,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.20';
-var APP_BUILD = '202612200130';
+var APP_VER = 'v119.21';
+var APP_BUILD = '202612191630';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -6256,8 +6285,33 @@ function lanCopy(){
     }
   }catch(e){}
 }
+/* v119.21：过滤历史遗留的“自动拆分模板”作业（用户从未录入过） */
+function hwIsFake(n){
+  var t = String(n || '');
+  if (/^先热身[：:]/.test(t)) return 1;
+  if (/^中间[：:]\s*错题重做/.test(t)) return 1;
+  if (/^最后[：:]\s*口算/.test(t)) return 1;
+  return 0;
+}
+function hwCleanSp(list){
+  var out = [], ch = 0, i;
+  list = list || [];
+  for (i = 0; i < list.length; i++){
+    if (hwIsFake(list[i] && list[i].n)){ ch = 1; continue; }
+    out.push(list[i]);
+  }
+  return { list: out, changed: ch };
+}
 function openHwDay(){
   var sp = (S && S.set && S.set.hwSplit && S.set.hwSplit.length) ? S.set.hwSplit : null;
+  if (sp){
+    var cl = hwCleanSp(sp);
+    if (cl.changed){
+      sp = cl.list;
+      try{ S.set.hwSplit = sp; saveS(); }catch(eHw){}
+    }
+    if (!sp.length) sp = null;
+  }
   var box = el('hwdayList'), sub = el('hwdaySub');
   if (!sp || !box){
     if (box) box.innerHTML = '<div class="empty">今天还没有安排。<br>让家长打开家长端，在「作业」页点一下「拆分今天的作业」，这里就会自动出现。</div>';
@@ -6889,7 +6943,7 @@ function dictRender(){
   var it = DT.list[DT.i], h = '';
   DT.opts = dShuffle([it.w[0], it.w[1], it.w[2], it.w[3]]);
   if (el('dictSc')) el('dictSc').innerHTML = (DT.i + 1) + ' / ' + DT.list.length;
-  h += '<div class="diHead"><div class="dh">第 ' + (DT.i + 1) + ' 题 · 听一听，哪个写法是对的？</div>';
+  h += '<div class="diHead"><div class="dh">第 ' + (DT.i + 1) + ' 题 · 听一听，先选对，再到田字格里写 3 遍</div>';
   h += '<div class="dv">答对 ' + DT.ok + ' 题</div>';
   h += '<div class="diDots">';
   for (var d2 = 0; d2 < DT.list.length; d2++){
@@ -6929,10 +6983,282 @@ function dictPick(k){
     try{ blip(300, 0.1, 0.16); }catch(eB){}
   }
   setTimeout(function(){
-    DT.lock = 0;
-    DT.i++;
-    dictRender();
-  }, ok ? 780 : 1350);
+    dictWrite(it, ok);
+  }, ok ? 620 : 1100);
+}
+
+/* ---------------- v119.21 听写：写 3 遍 田字格 ---------------- */
+var DW = { cv:null, cx:null, on:0, bound:0, hit:[0,0,0], it:null, ok:0, cell:0, gap:12, cols:3, rows:1, m:null, cssW:0, cssH:0, dpr:1, down:0, lastX:0, lastY:0 };
+
+function dictWrite(it, ok){
+  var box = el('dictBody');
+  if (!box) return;
+  var w = it.w[0];
+  var h = '';
+  h += '<div class="dwCard">';
+  h += '<div class="dwTtl">' + (ok ? '选对了！' : '正确答案是「' + w + '」') + '</div>';
+  h += '<div class="dwSub">在田字格里把「' + w + '」写 3 遍，每格写一遍，写满才能继续</div>';
+  h += '<div class="dwStage"><canvas id="dwCv"></canvas></div>';
+  h += '<div class="dwTip" id="dwTip">第 1 遍：沿着淡淡的字描一遍</div>';
+  h += '<div class="dwBtns">';
+  h += '<button class="dwBtn" id="dwClear" type="button">擦了重写</button>';
+  h += '<button class="dwBtn pri" id="dwNext" type="button">写完了，继续</button>';
+  h += '</div></div>';
+  box.innerHTML = h;
+  DW.it = it; DW.ok = ok; DW.hit = [0, 0, 0]; DW.on = 1; DW.bound = 0;
+  try{ scrollTop('dict'); }catch(e){}
+  setTimeout(function(){ dwInit(); }, 30);
+  setTimeout(function(){
+    try{ sayOne(ok ? ('对了，在田字格里写 3 遍') : ('正确答案是 ' + w + '，写 3 遍')); }catch(e){}
+  }, 380);
+}
+
+function dwRound(x, px, py, w, h, r){
+  x.beginPath();
+  x.moveTo(px + r, py);
+  x.lineTo(px + w - r, py);
+  x.quadraticCurveTo(px + w, py, px + w, py + r);
+  x.lineTo(px + w, py + h - r);
+  x.quadraticCurveTo(px + w, py + h, px + w - r, py + h);
+  x.lineTo(px + r, py + h);
+  x.quadraticCurveTo(px, py + h, px, py + h - r);
+  x.lineTo(px, py + r);
+  x.quadraticCurveTo(px, py, px + r, py);
+  x.closePath();
+}
+
+/* 量一次墨迹包围盒，后面复用，不重复扫像素 */
+function dwMeasure(txt){
+  var cw = 96 * txt.length + 96, chh = 220;
+  var tb = document.createElement('canvas');
+  tb.width = cw; tb.height = chh;
+  var t = tb.getContext('2d');
+  t.fillStyle = '#000';
+  t.font = '700 140px "PingFang SC","Heiti SC","STHeiti","Microsoft YaHei",sans-serif';
+  t.textAlign = 'center';
+  t.textBaseline = 'middle';
+  t.fillText(txt, cw / 2, chh / 2);
+  var d, x0 = 99999, y0 = 99999, x1 = -1, y1 = -1, px, py;
+  try{ d = t.getImageData(0, 0, cw, chh).data; }catch(e){ return null; }
+  for (py = 0; py < chh; py++){
+    for (px = 0; px < cw; px++){
+      if (d[(py * cw + px) * 4 + 3] > 26){
+        if (px < x0) x0 = px;
+        if (px > x1) x1 = px;
+        if (py < y0) y0 = py;
+        if (py > y1) y1 = py;
+      }
+    }
+  }
+  if (x1 < 0) return null;
+  return { txt: txt, cw: cw, chh: chh, x0: x0, y0: y0, bw: x1 - x0 + 1, bh: y1 - y0 + 1 };
+}
+
+function dwGlyph(ctx, txt, dx, dy, dw, dh, color){
+  var m = DW.m;
+  if (!m || m.txt !== txt){ m = dwMeasure(txt); DW.m = m; if (!m) return; }
+  var sc = Math.min(dw / m.bw, dh / m.bh);
+  var nx = dx + (dw - m.bw * sc) / 2, ny = dy + (dh - m.bh * sc) / 2 + dh * 0.055;
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.font = '700 140px "PingFang SC","Heiti SC","STHeiti","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.translate(nx - m.x0 * sc, ny - m.y0 * sc);
+  ctx.scale(sc, sc);
+  ctx.fillText(txt, m.cw / 2, m.chh / 2);
+  ctx.restore();
+}
+
+function dwInit(){
+  var cv = el('dwCv');
+  if (!cv) return;
+  var wrap = cv.parentNode;
+  var avail = wrap.clientWidth || 320;
+  var gap = 12;
+  var word = DW.it ? DW.it.w[0] : '';
+  var cols, rows, cell;
+  var c3 = Math.floor((avail - gap * 2) / 3);
+  if (c3 >= 158){ cols = 3; rows = 1; cell = c3; }
+  else {
+    cols = 1; rows = 3;
+    cell = Math.min(avail, 168);
+    if (cell < 108) cell = 108;
+  }
+  var W = cols * cell + (cols - 1) * gap;
+  var H = rows * cell + (rows - 1) * gap;
+  var dpr = (window.devicePixelRatio || 1);
+  if (dpr > 2) dpr = 2;
+  cv.style.width = W + 'px';
+  cv.style.height = H + 'px';
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  DW.cv = cv;
+  DW.cx = cv.getContext('2d');
+  DW.cell = cell; DW.gap = gap; DW.cols = cols; DW.rows = rows;
+  DW.cssW = W; DW.cssH = H; DW.dpr = dpr;
+  DW.m = null;
+  DW.hit = [0, 0, 0];
+  dwPaint();
+  if (!DW.bound){
+    DW.bound = 1;
+    cv.addEventListener('touchstart', dwDown, { passive: false });
+    cv.addEventListener('touchmove', dwMove, { passive: false });
+    cv.addEventListener('touchend', dwUp, false);
+    cv.addEventListener('mousedown', dwDown, false);
+    cv.addEventListener('mousemove', dwMove, false);
+    cv.addEventListener('mouseup', dwUp, false);
+    cv.addEventListener('mouseleave', dwUp, false);
+  }
+  var cl = el('dwClear'), nx = el('dwNext');
+  if (cl) cl.onclick = function(){ dwClear(); };
+  if (nx) nx.onclick = function(){ dictNextQ(); };
+  dwTipUpdate();
+  dwCheck();
+}
+
+function dwPaint(){
+  var x = DW.cx;
+  if (!x) return;
+  var W = DW.cssW, H = DW.cssH, cell = DW.cell, gap = DW.gap, cols = DW.cols, rows = DW.rows;
+  x.setTransform(DW.dpr, 0, 0, DW.dpr, 0, 0);
+  x.clearRect(0, 0, W, H);
+  var word = DW.it ? DW.it.w[0] : '';
+  var r, c, ox, oy, i = 0, pad;
+  for (r = 0; r < rows; r++){
+    for (c = 0; c < cols; c++){
+      ox = c * (cell + gap);
+      oy = r * (cell + gap);
+      x.save();
+      x.fillStyle = '#fffdfb';
+      dwRound(x, ox + 1, oy + 1, cell - 2, cell - 2, Math.min(14, cell * 0.085));
+      x.fill();
+      x.strokeStyle = 'rgba(214,138,150,.85)';
+      x.lineWidth = 2;
+      x.stroke();
+      x.strokeStyle = 'rgba(214,138,150,.42)';
+      x.lineWidth = 1.3;
+      if (x.setLineDash) x.setLineDash([7, 6]);
+      x.beginPath();
+      x.moveTo(ox + cell / 2, oy + 7); x.lineTo(ox + cell / 2, oy + cell - 7);
+      x.moveTo(ox + 7, oy + cell / 2); x.lineTo(ox + cell - 7, oy + cell / 2);
+      x.stroke();
+      if (x.setLineDash) x.setLineDash([]);
+      x.restore();
+      pad = Math.round(cell * 0.125);
+      dwGlyph(x, word, ox + pad, oy + pad, cell - pad * 2, cell - pad * 2, 'rgba(104,136,188,.14)');
+      x.save();
+      x.fillStyle = 'rgba(122,138,164,.95)';
+      x.font = '600 12px "PingFang SC","Microsoft YaHei",sans-serif';
+      x.textAlign = 'left';
+      x.textBaseline = 'top';
+      x.fillText(String(i + 1), ox + 9, oy + 7);
+      x.restore();
+      i++;
+    }
+  }
+}
+
+function dwPos(ev){
+  var r = DW.cv.getBoundingClientRect();
+  var t = (ev.touches && ev.touches[0]) ? ev.touches[0] : ev;
+  var sx = r.width ? (DW.cssW / r.width) : 1;
+  var sy = r.height ? (DW.cssH / r.height) : 1;
+  return { x: (t.clientX - r.left) * sx, y: (t.clientY - r.top) * sy };
+}
+
+function dwIdx(p){
+  var col = Math.floor(p.x / (DW.cell + DW.gap));
+  var row = Math.floor(p.y / (DW.cell + DW.gap));
+  if (col < 0) col = 0;
+  if (col > DW.cols - 1) col = DW.cols - 1;
+  if (row < 0) row = 0;
+  if (row > DW.rows - 1) row = DW.rows - 1;
+  return row * DW.cols + col;
+}
+
+function dwDown(ev){
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var p = dwPos(ev);
+  DW.down = 1; DW.lastX = p.x; DW.lastY = p.y;
+  var idx = dwIdx(p);
+  if (idx > 2) idx = 2;
+  if (!DW.hit[idx]){ DW.hit[idx] = 1; dwTipUpdate(); dwCheck(); }
+  dwStroke(p.x, p.y, p.x + 0.1, p.y + 0.1);
+}
+
+function dwMove(ev){
+  if (!DW.down) return;
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var p = dwPos(ev);
+  dwStroke(DW.lastX, DW.lastY, p.x, p.y);
+  DW.lastX = p.x; DW.lastY = p.y;
+}
+
+function dwUp(){
+  DW.down = 0;
+}
+
+function dwStroke(x1, y1, x2, y2){
+  var x = DW.cx;
+  if (!x) return;
+  x.save();
+  x.strokeStyle = '#23334d';
+  x.lineWidth = Math.max(3, Math.round(DW.cell * 0.036));
+  x.lineCap = 'round';
+  x.lineJoin = 'round';
+  x.beginPath();
+  x.moveTo(x1, y1);
+  x.lineTo(x2, y2);
+  x.stroke();
+  x.restore();
+}
+
+function dwClear(){
+  if (!DW.cx) return;
+  DW.hit = [0, 0, 0];
+  dwPaint();
+  dwTipUpdate();
+  dwCheck();
+}
+
+function dwTipUpdate(){
+  var t = el('dwTip');
+  if (!t) return;
+  var n = 0, i;
+  for (i = 0; i < 3; i++){ if (DW.hit[i]) n++; }
+  if (n >= 3){
+    t.innerHTML = '三遍都写完了，点【写完了，继续】';
+    t.className = 'dwTip done';
+    if (!DW.beep){ DW.beep = 1; try{ blip(880, 0.08, 0.10); }catch(eB2){} }
+  } else {
+    DW.beep = 0;
+    t.innerHTML = '已写 ' + n + ' / 3 遍，每格写一遍';
+    t.className = 'dwTip';
+  }
+}
+
+function dwCheck(){
+  var n = 0, i;
+  for (i = 0; i < 3; i++){ if (DW.hit[i]) n++; }
+  var b = el('dwNext');
+  if (b){
+    if (n >= 3) b.className = 'dwBtn pri on';
+    else b.className = 'dwBtn pri';
+  }
+}
+
+function dictNextQ(){
+  var n = 0, i;
+  for (i = 0; i < 3; i++){ if (DW.hit[i]) n++; }
+  if (n < 3){
+    try{ toast('还差 ' + (3 - n) + ' 遍，每个田字格都写一个'); }catch(e){}
+    return;
+  }
+  DW.on = 0;
+  DT.lock = 0;
+  DT.i++;
+  dictRender();
 }
 function dictFinish(){
   var box = el('dictBody');
@@ -6981,6 +7307,8 @@ function dictBind(){
         if (it){ try{ sayOne(it.w[0]); }catch(eS){} }
         return;
       }
+      if (t.id === 'dwClear'){ dwClear(); return; }
+      if (t.id === 'dwNext'){ dictNextQ(); return; }
       var d = t.getAttribute ? t.getAttribute('data-do') : null;
       if (d !== null && d !== undefined && d !== ''){
         dictPick(parseInt(d, 10));
