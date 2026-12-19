@@ -4028,6 +4028,8 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
       <div class="cyKidNt" id="noticeBox"></div>
 
       <!-- v115.9：闯关练习提到第一页，打开就能看到 -->
+      <button class="big" id="startBtn">开始练习</button>
+
       <div class="quad" id="funQuad">
         <button class="qcard q5 q6" id="funBtn" type="button">
           <span class="qi">
@@ -4062,7 +4064,6 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 
       
 
-      <button class="big" id="startBtn">开始练习</button>
       <div class="bankline" id="bankLine">题库 0 道</div>
       <div class="focusline" id="focusLine"></div>
       <div class="taskcard" id="taskBox" style="display:none"></div>
@@ -5499,8 +5500,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.9';
-var APP_BUILD = '202612191201';
+var APP_VER = 'v119.11';
+var APP_BUILD = '202612192030';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -25700,13 +25701,61 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
  #hp2 .tile{width:100% !important}
  #hp2 .tile#tileHwDay{display:none !important}
 }
+/* v119.11：主页布局收紧——新增卡片后「开始练习」被挤到底栏下面，这里把主按钮和三张小卡抢回一屏 */
+@media (min-width:721px){
+  #hp1 .hero{padding:10px 16px 8px !important}
+  #hp1 .hero .ava{width:44px !important;height:44px !important;line-height:44px !important;font-size:19px !important;border-radius:14px !important;margin-right:10px !important}
+  #hp1 .hero .hi{font-size:20px !important}
+  #hp1 .hero .sm{margin-top:2px !important;font-size:11.5px !important}
+  #hp1 .hero .hrank{margin-top:6px !important;padding:5px 10px 5px 5px !important}
+  #hp1 .hero .hrScore{-webkit-flex-basis:56px !important;flex-basis:56px !important;width:56px !important;height:56px !important}
+  #hp1 .hero .hrSvg{width:56px !important;height:56px !important}
+  #hp1 .hero .hstats{margin:8px -4px 0 !important}
+  #hp1 .hero .goalcard{margin-top:6px !important;padding:7px 12px 5px !important}
+  #hp1 .big{padding:14px 0 !important;margin:10px 0 2px !important;font-size:20px !important;letter-spacing:4px !important}
+  #hp1 .quad{gap:12px !important}
+  #hp1 .quad>.qcard .qi,#hp1 .quad>.foEntry{min-height:0 !important}
+  #hp1 .quad>.qcard .qi{padding:11px 14px !important}
+  #hp1 .miniRow{margin-top:7px !important}
+  #hp1 .focusline{margin-top:8px !important}
+  #hp1 .bankline{margin-top:22px !important}
+}
+/* 矮屏（笔记本 720 高、横屏平板）：隐掉与目标条重复的两格小数据，让三张小卡也一屏看得到 */
+@media (min-width:721px) and (max-height:740px){
+  #hp1 .hero .hstats{display:none !important}
+  #hp1 .hero .goalcard{margin-top:8px !important}
+}
+/* v119.11：手机窄屏——识字卡/测验卡不再挤成竖排，三张小卡改两列 */
+@media (max-width:560px){
+  #home #cyRow2{display:block !important}
+  #home #cyRow2>*{width:100% !important;box-sizing:border-box;min-width:0 !important;margin:8px 0 0 !important}
+  #home #cyRow2>*:first-child{margin-top:0 !important}
+  #home #miniRow{-webkit-flex-wrap:wrap !important;flex-wrap:wrap !important;padding-right:0 !important}
+  #home #miniRow>.miniCard{-webkit-flex:1 1 calc(50% - 5px) !important;flex:1 1 calc(50% - 5px) !important;
+    min-width:0 !important;margin:5px 0 0 !important}
+  #home #miniRow>.miniCard:last-child{-webkit-flex:1 1 100% !important;flex:1 1 100% !important}
+  #home #miniRow>.miniCard span{font-size:10.5px !important;line-height:1.35}
+}
+/* v119.11：手机上沙漏球缩小并贴边，卡片右侧留出避让带，不压文字 */
+@media (max-width:560px){
+  .foBall{width:46px !important;height:46px !important;border-radius:15px !important;right:10px !important;bottom:78px !important}
+  .foBall svg{width:26px !important;height:26px !important}
+  .foBall .foMin{font-size:9px !important;bottom:3px !important}
+  #hp1 .quad>.foEntry{padding-right:40px !important}
+  #hp1 .quad>.qcard .qi{padding-right:40px !important}
+  #hp1 .quad>.foEntry .feGo,#hp1 .quad>.qcard .qGo{white-space:normal !important;font-size:11.5px !important;text-align:right;max-width:84px}
+  #hp1 #miniRow>.miniCard span{padding-right:2px}
+}
+/* 所有屏幕：首页两页都可纵向滚动到底，底栏不会盖住最后一行 */
+#home .hpage{-webkit-overflow-scrolling:touch}
+#home .hpage::-webkit-scrollbar{width:0;height:0}
 /* v113.6：刷新球下移，避开首页主按钮；底部主控件交给两页分页条 */
 #cyReBtn{bottom:90px !important;width:42px !important;height:42px !important;border-radius:14px !important}
 #cyReBtn .crIc{width:42px !important;height:42px !important}
 #cyReBtn .crIc svg{width:21px !important;height:21px !important;margin:-10.5px 0 0 -10.5px !important}
 #cyReAsk{bottom:144px !important}
 /* 大屏两页内容已压缩到一屏，锁住页内竖滑，保证左右手势一定交给外层；小屏仍允许页内竖滑 */
-@media (min-width:721px) and (min-height:740px){#home .hpage{overflow-y:hidden !important}}
+@media (min-width:721px) and (min-height:740px){#home .hpage{overflow-y:auto !important;-webkit-overflow-scrolling:touch}}
 .v36h.wrap{gap:0 !important;-webkit-column-gap:0 !important;column-gap:0 !important}
 /* v115.4：横屏矮屏（浏览器工具栏占高、老 iPad 横屏）压紧第二页，整页落在底栏空槽上方 */
 @media (min-width:700px) and (max-height:720px){
