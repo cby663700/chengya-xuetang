@@ -9404,7 +9404,7 @@ setTimeout(function(){ try{ gmBind(); gmRender(); }catch(e){ } }, 1400);
 /* ---- 飞行棋：4 色 4 机，52 格外圈 + 6 格通道，掷 6 起飞、掷 6 再掷 ---- */
 GMGAMES.fly = {
   start: function(stage, foot){
-    var C = 24, TOT = 57, N = 52;
+    var C = 26, TOT = 57, N = 52;
     var TM = [
       {n: '黄', c: '#f0a92c', s: 0,  rd: {ax: 'y', f: 7, a: 12, b: 7},  base: {x: 9, y: 9}},
       {n: '蓝', c: '#3f7fdc', s: 13, rd: {ax: 'x', f: 7, a: 1, b: 6},  base: {x: 1, y: 9}},
@@ -25872,7 +25872,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 
 /* ---- v119.9 飞行棋盘 ---- */
 .flyWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
-.flyBoard{position:relative;width:336px;height:336px;margin:0 auto;box-sizing:border-box;
+.flyBoard{position:relative;width:364px;height:364px;margin:0 auto;box-sizing:border-box;
  border-radius:20px;border:1px solid rgba(255,255,255,.08);
  background:radial-gradient(circle at 50% 38%,rgba(44,66,104,.55),rgba(16,26,46,.72));
  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px -28px rgba(0,0,0,.9)}
@@ -25938,8 +25938,9 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 .mqCell .mqIn{font-size:24px;font-weight:900;line-height:1;letter-spacing:0;color:#1a2941}
 .mqCell.back{background:linear-gradient(142deg,#3a4f74 0%,#243552 62%,#1b2942 100%);border-color:rgba(255,255,255,.1);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 14px -10px rgba(10,25,50,.85)}
-.mqCell.back .mqIn{width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.34);
- background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.02))}
+.mqCell.back .mqIn{position:absolute;left:3px;top:3px;right:3px;bottom:3px;border:0;border-radius:9px;
+ background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 3px,rgba(255,255,255,0) 3px 7px);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.13)}
 .mqCell.mine{background:linear-gradient(160deg,#fff4f1,#ffe3dc);border-color:rgba(206,72,52,.45);
  box-shadow:inset 0 1px 0 #fff,0 6px 14px -10px rgba(190,60,40,.8)}
 .mqCell.mine .mqIn{color:#c23b28}
