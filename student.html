@@ -27371,9 +27371,9 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
     var t = fxTier(), r = Math.random(), q;
     /* v118.1：英语从三年级（人教版英语起点）才开始出；幼小衔接与一二年级不出现英语与超纲常识 */
     if (t === 0){
-      q = r < 0.70 ? fxMath() : (r < 0.90 ? fxPyQ() : fxFyQ());
+      q = r < 0.45 ? fxMath() : (r < 0.70 ? fxPyQ() : (r < 0.88 ? fxFyQ() : fxCsQ(1)));
     } else if (t === 1){
-      q = r < 0.62 ? fxMath() : (r < 0.78 ? fxPyQ() : (r < 0.90 ? fxFyQ() : fxCsQ(1)));
+      q = r < 0.45 ? fxMath() : (r < 0.66 ? fxPyQ() : (r < 0.86 ? fxFyQ() : fxCsQ(1)));
     } else if (t === 2){
       q = r < 0.52 ? fxMath() : (r < 0.60 ? fxPyQ() : (r < 0.74 ? fxFyQ() : (r < 0.88 ? fxCyQ() : fxCsQ(1))));
     } else if (t <= 4){
