@@ -249,9 +249,32 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
   #pane-task > .wrap > :nth-child(1),
   #pane-task > .wrap > :nth-child(2){grid-column:span 6}
 
-  /* 设置页 */
-  #pane-set > .wrap > *{grid-column:1/-1}
 }
+/* ===== v119.10：设置页桌面与平板统一两栏，不再一条长卡通到底 ===== */
+@media (min-width:700px){
+  #pane-set > .wrap{
+    display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:16px 18px;max-width:1080px;align-items:start;
+  }
+  #pane-set > .wrap > .card{grid-column:span 6;margin:0}
+  #pane-set > .wrap > .full,
+  #pane-set > .wrap > .tips,
+  #pane-set > .wrap > .foot{grid-column:1/-1}
+  #pane-set > .wrap > .card > h3{margin-bottom:4px}
+  #pane-set .qrc img{width:126px;height:126px}
+}
+@media (min-width:700px) and (max-width:1023px){
+  #pane-set > .wrap{padding:14px 16px 0}
+  #pane-set .qrc img{width:112px;height:112px}
+}
+/* 竖屏平板/窄窗：卡片整宽，但卡内仍是两列，不通到底 */
+@media (min-width:700px) and (max-width:899px){
+  #pane-set > .wrap > .card{grid-column:1/-1}
+}
+@media (max-width:699px){
+  #pane-set > .wrap > .card{margin-bottom:14px}
+}
+
 /* 动效 */
 .card,.cell{transition:box-shadow .24s ease,transform .24s ease}
 .tab{transition:color .2s ease,background .2s ease,transform .12s ease}
@@ -880,41 +903,47 @@ body{background:
   </div>
   <div class="card" style="padding-bottom:16px">
     <h3>练一练范围（孩子点「开始练习」就直接做）</h3>
-    <div class="pkl">学段</div>
-    <select class="tsel" id="stPickSt"></select>
-    <div class="pkl">学科</div>
-    <select class="tsel" id="stPickSub"></select>
-    <div class="pkl">单元</div>
-    <select class="tsel" id="stPickUnit"></select>
-    <div class="pkl">每轮做多少题</div>
-    <select class="tsel" id="stPickNum">
-      <option value="10">10 题</option>
-      <option value="20">20 题</option>
-      <option value="30">30 题</option>
-      <option value="0">全部做完</option>
-    </select>
+    <div class="row2">
+      <div><div class="pkl" style="margin-top:0">学段</div>
+        <select class="tsel" id="stPickSt"></select></div>
+      <div><div class="pkl" style="margin-top:0">学科</div>
+        <select class="tsel" id="stPickSub"></select></div>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <div><div class="pkl" style="margin-top:0">单元</div>
+        <select class="tsel" id="stPickUnit"></select></div>
+      <div><div class="pkl" style="margin-top:0">每轮做多少题</div>
+        <select class="tsel" id="stPickNum">
+          <option value="10">10 题</option>
+          <option value="20">20 题</option>
+          <option value="30">30 题</option>
+          <option value="0">全部做完</option>
+        </select></div>
+    </div>
     <div class="tips" id="stPickTip" style="margin-top:8px">这里是孩子点「开始练习」时直接出的范围。</div>
     <button class="tbtn" id="stPickSave">保存范围到儿童端</button>
     <div class="saved" id="stPickSaved"></div>
   </div>
   <div class="card" style="padding-bottom:16px">
     <h3>口算题海（孩子点「口算题海」直接开做）</h3>
-    <div class="pkl">练什么</div>
-    <select class="tsel" id="stDrOp">
-      <option value="add">加法</option>
-      <option value="sub">减法</option>
-      <option value="mix">加减混合</option>
-      <option value="md">表内乘除</option>
-      <option value="all">什么都来</option>
-    </select>
-    <div class="pkl">数字多大</div>
-    <select class="tsel" id="stDrMax">
-      <option value="10">10 以内</option>
-      <option value="20">20 以内</option>
-      <option value="50">50 以内</option>
-      <option value="100">100 以内</option>
-    </select>
-    <div class="pkl">刷多少题</div>
+    <div class="row2">
+      <div><div class="pkl" style="margin-top:0">练什么</div>
+        <select class="tsel" id="stDrOp">
+          <option value="add">加法</option>
+          <option value="sub">减法</option>
+          <option value="mix">加减混合</option>
+          <option value="md">表内乘除</option>
+          <option value="all">什么都来</option>
+        </select></div>
+      <div><div class="pkl" style="margin-top:0">数字多大</div>
+        <select class="tsel" id="stDrMax">
+          <option value="10">10 以内</option>
+          <option value="20">20 以内</option>
+          <option value="50">50 以内</option>
+          <option value="100">100 以内</option>
+        </select></div>
+    </div>
+    <div class="pkl" style="margin-top:12px">刷多少题</div>
     <select class="tsel" id="stDrNum">
       <option value="20">20 题</option>
       <option value="30">30 题</option>
@@ -927,18 +956,20 @@ body{background:
   </div>
   <div class="card" style="padding-bottom:16px">
     <h3>儿童端上的设置（改完自动同步）</h3>
-    <div class="pkl">每天做多少题</div>
-    <select class="tsel" id="stGoal">
-      <option value="10">10 题（轻松）</option>
-      <option value="20">20 题（标准）</option>
-      <option value="30">30 题（加量）</option>
-      <option value="40">40 题（冲一冲）</option>
-    </select>
-    <div class="pkl">朗读声音</div>
-    <select class="tsel" id="stRead">
-      <option value="1">开（题目会念出来）</option>
-      <option value="0">关（安静做题）</option>
-    </select>
+    <div class="row2">
+      <div><div class="pkl" style="margin-top:0">每天做多少题</div>
+        <select class="tsel" id="stGoal">
+          <option value="10">10 题（轻松）</option>
+          <option value="20">20 题（标准）</option>
+          <option value="30">30 题（加量）</option>
+          <option value="40">40 题（冲一冲）</option>
+        </select></div>
+      <div><div class="pkl" style="margin-top:0">朗读声音</div>
+        <select class="tsel" id="stRead">
+          <option value="1">开（题目会念出来）</option>
+          <option value="0">关（安静做题）</option>
+        </select></div>
+    </div>
     <div class="pkl">老师声线</div>
     <div class="tips" style="padding:8px 0 2px">清亮活泼（固定）· 全站朗读统一用这一条声线，不再单独选</div>
     <div class="pkl">晚上锁屏</div>
@@ -1002,24 +1033,26 @@ body{background:
       <option value="1">开（达标后用积分换）</option>
       <option value="0">关（孩子看不到）</option>
     </select>
-    <div class="pkl">玩一次扣多少积分</div>
-    <select class="tsel" id="gmPt">
-      <option value="0">免费</option>
-      <option value="10">10 分</option>
-      <option value="20">20 分（推荐）</option>
-      <option value="30">30 分</option>
-      <option value="50">50 分</option>
-      <option value="80">80 分</option>
-    </select>
-    <div class="pkl">每天最多玩多久</div>
-    <select class="tsel" id="gmDay">
-      <option value="0">不限时</option>
-      <option value="15">15 分钟</option>
-      <option value="20">20 分钟</option>
-      <option value="30">30 分钟（推荐）</option>
-      <option value="45">45 分钟</option>
-      <option value="60">60 分钟</option>
-    </select>
+    <div class="row2">
+      <div><div class="pkl" style="margin-top:0">玩一次扣多少积分</div>
+        <select class="tsel" id="gmPt">
+          <option value="0">免费</option>
+          <option value="10">10 分</option>
+          <option value="20">20 分（推荐）</option>
+          <option value="30">30 分</option>
+          <option value="50">50 分</option>
+          <option value="80">80 分</option>
+        </select></div>
+      <div><div class="pkl" style="margin-top:0">每天最多玩多久</div>
+        <select class="tsel" id="gmDay">
+          <option value="0">不限时</option>
+          <option value="15">15 分钟</option>
+          <option value="20">20 分钟</option>
+          <option value="30">30 分钟（推荐）</option>
+          <option value="45">45 分钟</option>
+          <option value="60">60 分钟</option>
+        </select></div>
+    </div>
     <button class="tbtn" id="gmSave">保存游戏厅设置</button>
     <div class="saved" id="gmSaved"></div>
   </div>
@@ -1082,7 +1115,7 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
-var P_BUILD = 202612141000;   /* v113.4：报告两栏、全量单元、连接卡、按档号绑定 */
+var P_BUILD = 202612191900;   /* v119.10：设置页两栏（桌面/平板一致） */
 /* v108.9：历史甜心档号补齐映射，三端统一 */
 var FID_LEGACY = { 'Ttt-2018': 'Ttt-20180101' };
 /* v58fix7：链接里带 ?fid=XXX（或 #fid=）时，打开就直接绑这个档号 */
