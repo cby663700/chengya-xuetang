@@ -3788,8 +3788,8 @@ html[data-perf="low"], html[data-perf="low"] *{-webkit-animation:none!important;
 </script>
 <style>
 /* ===== v119.12 陆战军棋 ===== */
-.lqWrap{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;width:100%;-webkit-align-self:stretch;align-self:stretch;min-height:0;padding:2px 0 0;box-sizing:border-box}
-.lqTop{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:0 4px 6px;font-size:12px;color:rgba(226,236,250,.82)}
+.lqWrap{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;width:100%;-webkit-align-self:center;align-self:center;padding:2px 0 0;box-sizing:border-box}
+.lqTop{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:0 6px 10px;font-size:12px;color:rgba(226,236,250,.82)}
 .lqTop b{color:#ffd479;font-weight:700}
 .lqTop span{white-space:nowrap}
 .lqMsg{font-size:12px;color:#9fd0ff;text-align:center;-webkit-flex:1;flex:1;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3799,7 +3799,7 @@ html[data-perf="low"], html[data-perf="low"] *{-webkit-animation:none!important;
 .lqRail{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .lqRail line{stroke:rgba(255,196,120,.42);stroke-width:.8;stroke-linecap:round}
 .lqRail line.lqMid{stroke:rgba(120,220,255,.5);stroke-width:.9;stroke-dasharray:3 2.4}
-.lqCell{position:absolute;width:8.3333%;height:20%;box-sizing:border-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;z-index:2}
+.lqCell{position:absolute;width:20%;height:8.3333%;box-sizing:border-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;z-index:2}
 .lqCell:before{content:"";position:absolute;left:4%;top:4%;right:4%;bottom:4%;border-radius:5px;pointer-events:none;
   border:1px solid rgba(126,170,235,.15);background:rgba(255,255,255,.012)}
 .lqCell.hos:before{border-radius:50%;border:1px dashed rgba(160,200,255,.52);background:rgba(120,170,255,.10)}
@@ -5931,8 +5931,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.21';
-var APP_BUILD = '202612191630';
+var APP_VER = 'v119.22';
+var APP_BUILD = '202612191620';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -10050,6 +10050,34 @@ function gmRender(){
     ? ('做题攒积分 · 每局扣 ' + c.pt + ' 分 · ' + gmLeftTxt())
     : ('做题攒积分 · 游戏免费 · ' + gmLeftTxt());
 }
+/* v119.22：老浏览器（iOS 9 / 老 WebView）里父级高度不确定时，
+   flex:1 的舞台会塔成 0 高，只剩下一条顶栏。
+   这里给弹层一个显式像素高度，让 flex 子项有确定的可分配高度。 */
+function gmFit(){
+  var mask = el('fxGmMask');
+  if (!mask) return;
+  var box = mask.getElementsByClassName('fxGmBox')[0];
+  if (!box) return;
+  var vh = window.innerHeight || document.documentElement.clientHeight || 700;
+  var H = Math.round(vh * 0.92);
+  if (H > 820) H = 820;
+  if (H < 340) H = 340;
+  box.style.height = H + 'px';
+}
+/* 真正塔陷时才补高，正常浏览器不加多余空白 */
+function gmFixIfFlat(){
+  var st = el('fxGmStage2');
+  if (!st) return;
+  var h = st.getBoundingClientRect().height;
+  if (h >= 170) return;
+  gmFit();
+}
+function gmUnfit(){
+  var mask = el('fxGmMask');
+  if (!mask) return;
+  var box = mask.getElementsByClassName('fxGmBox')[0];
+  if (box) box.style.height = '';
+}
 function gmList(){
   if (el('fxGmList')) el('fxGmList').style.display = '';
   if (el('fgStat')) el('fgStat').style.display = '';
@@ -10057,6 +10085,7 @@ function gmList(){
   if (el('fxGmPlay')) el('fxGmPlay').className = 'fgPlay';
 }
 function gmOpen(){
+  gmUnfit();
   if (el('fxGmMask')) el('fxGmMask').className = 'fxGmMask on';
   gmList();
   gmRender();
@@ -10072,10 +10101,12 @@ function gmEnd(quiet){
     GM.on = 0; GM.stop = null; GM.g = '';
     try{ saveS(); }catch(e2){}
   }
+  gmUnfit();
   if (!quiet){ gmList(); gmRender(); }
 }
 function gmClose(){
   gmEnd(1);
+  gmUnfit();
   if (el('fxGmMask')) el('fxGmMask').className = 'fxGmMask';
   gmRender();
 }
@@ -10103,8 +10134,19 @@ function gmEnter(id){
   clearInterval(GM.tk);
   GM.tk = setInterval(gmTick, 1000);
   var f = GMGAMES[id];
-  if (f && f.start) GM.stop = f.start(el('fxGmStage2'), el('fxGmFoot')) || null;
-  else toast('这个游戏马上就好');
+  if (f && f.start){
+    try{
+      GM.stop = f.start(el('fxGmStage2'), el('fxGmFoot')) || null;
+    }catch(eGm){
+      GM.stop = null;
+      if (el('fxGmStage2')) el('fxGmStage2').innerHTML =
+        '<div style="text-align:center;color:#aab6c8;font-size:13.5px;line-height:1.9;padding:20px 16px">' +
+        '这个游戏没能加载出来。<br>点【返回】换一个，或者关掉重开试试。</div>';
+      try{ toast('游戏加载出错'); }catch(eT){}
+    }
+  } else toast('这个游戏马上就好');
+  setTimeout(gmFixIfFlat, 90);
+  setTimeout(gmFixIfFlat, 420);
 }
 function gmRestart(){
   var id = GM.g;
@@ -10137,7 +10179,11 @@ setTimeout(function(){ try{ gmBind(); gmRender(); }catch(e){ } }, 1400);
 /* ---- 飞行棋：4 色 4 机，52 格外圈 + 6 格通道，掷 6 起飞、掷 6 再掷 ---- */
 GMGAMES.fly = {
   start: function(stage, foot){
-    var C = 26, TOT = 57, N = 52;
+    var TOT = 57, N = 52;
+    var sw = (stage && stage.clientWidth) ? stage.clientWidth : 360;
+    var C = Math.floor((sw - 12) / 14);
+    if (C > 26) C = 26;
+    if (C < 18) C = 18;
     var TM = [
       {n: '黄', c: '#f0a92c', s: 0,  rd: {ax: 'y', f: 7, a: 12, b: 7},  base: {x: 9, y: 9}},
       {n: '蓝', c: '#3f7fdc', s: 13, rd: {ax: 'x', f: 7, a: 1, b: 6},  base: {x: 1, y: 9}},
@@ -10161,9 +10207,13 @@ GMGAMES.fly = {
     stage.innerHTML = '<div class="flyWrap">' +
       '<div class="flyBoard" id="flyBoard"></div>' +
       '<div class="flyBar"><div class="flyTeams" id="flyTeams"></div>' +
-      '<button class="flyDice" id="flyDice"><span id="flyDiceN">?</span></button></div>' +
+      '<button class="flyDice" id="flyDice"><span id="flyDiceN">掷骰子</span></button></div>' +
       '<div class="flyMsg" id="flyMsg">你的回合，掷出 6 才能起飞</div></div>';
     var board = el('flyBoard');
+    if (board){
+      board.style.width = (C * 14 + 4) + 'px';
+      board.style.height = (C * 14 + 4) + 'px';
+    }
 
     function px(v){ return v * C + 2; }
     function mk(cls, x2, y2, w, h){
@@ -10173,6 +10223,9 @@ GMGAMES.fly = {
       d.style.top = (y2 * C + 2) + 'px';
       if (w) d.style.width = w + 'px';
       if (h) d.style.height = h + 'px';
+      if (!w && (cls.indexOf('flyCell') === 0 || cls.indexOf('flyRoad') === 0)){
+        d.style.width = (C - 4) + 'px'; d.style.height = (C - 4) + 'px';
+      }
       return d;
     }
     /* 外圈 52 格 */
@@ -10200,8 +10253,11 @@ GMGAMES.fly = {
         hp.className = 'flyHang t' + k;
         hp.setAttribute('data-k', k);
         hp.setAttribute('data-i', String(i));
-        hp.style.left = (16 + (i % 2) * 34) + 'px';
-        hp.style.top = (16 + Math.floor(i / 2) * 34) + 'px';
+        var hpPad = Math.round(C * 0.62), hpStep = Math.round(C * 1.18);
+        var hsz = Math.round(C * 0.56);
+        hp.style.left = (hpPad + (i % 2) * hpStep) + 'px';
+        hp.style.top = (hpPad + Math.floor(i / 2) * hpStep) + 'px';
+        hp.style.width = hsz + 'px'; hp.style.height = hsz + 'px';
         bs.appendChild(hp);
       }
     }
@@ -10211,6 +10267,8 @@ GMGAMES.fly = {
       for (i = 0; i < 4; i++){
         var p = document.createElement('i');
         p.className = 'flyPc t' + k;
+        var pw0 = Math.max(10, Math.round(C * 0.62));
+        p.style.width = pw0 + 'px'; p.style.height = pw0 + 'px';
         p.setAttribute('data-k', k);
         p.setAttribute('data-i', String(i));
         board.appendChild(p);
@@ -10231,9 +10289,12 @@ GMGAMES.fly = {
       for (k = 0; k < 4; k++){
         for (i = 0; i < 4; i++){
           var pp = pcs[k * 4 + i], pv = pos[k][i];
+          var pw = Math.max(10, Math.round(C * 0.62));
+          var hpPad2 = Math.round(C * 0.62), hpStep2 = Math.round(C * 1.18);
+          var hoff = Math.round((C * 0.56 - pw) / 2);
           if (pv <= 0){
-            pp.style.left = (TM[k].base.x * C + 18 + (i % 2) * 34) + 'px';
-            pp.style.top = (TM[k].base.y * C + 18 + Math.floor(i / 2) * 34) + 'px';
+            pp.style.left = (TM[k].base.x * C + hpPad2 + (i % 2) * hpStep2 + hoff) + 'px';
+            pp.style.top = (TM[k].base.y * C + hpPad2 + Math.floor(i / 2) * hpStep2 + hoff) + 'px';
             pp.className = 'flyPc t' + k + ' home';
             continue;
           }
@@ -10242,8 +10303,8 @@ GMGAMES.fly = {
           var key = cp.x + '_' + cp.y;
           used[key] = (used[key] || 0) + 1;
           j = used[key] - 1;
-          pp.style.left = (cp.x * C + 2 + Math.min(j, 3) * 4) + 'px';
-          pp.style.top = (cp.y * C + 2 + Math.min(j, 3) * 4) + 'px';
+          pp.style.left = (cp.x * C + (C - pw) / 2 + Math.min(j, 3) * 3) + 'px';
+          pp.style.top = (cp.y * C + (C - pw) / 2 + Math.min(j, 3) * 3) + 'px';
           pp.className = 'flyPc t' + k + (pv >= 52 ? ' in' : '');
         }
       }
@@ -10254,7 +10315,7 @@ GMGAMES.fly = {
         h += '<span class="ft t' + m + '"><i></i>' + TM[m].n + '<b>' + fin + '/4</b></span>';
       }
       if (el('flyTeams')) el('flyTeams').innerHTML = h;
-      if (el('flyDiceN')) el('flyDiceN').innerHTML = dice ? String(dice) : '?';
+      if (el('flyDiceN')) el('flyDiceN').innerHTML = dice ? String(dice) : '掷骰子';
     }
     function msg(t){ if (el('flyMsg')) el('flyMsg').innerHTML = t; }
     function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
@@ -10652,21 +10713,21 @@ GMGAMES.chess = {
 
     /* ---- 画面 ---- */
     function railSvg(){
-      var h = '', cols = [1, 4, 7, 10], q, x, o;
-      for (o = -0.85; o < 1; o += 1.7){
-        h += '<line x1="' + (10 + o) + '" y1="10" x2="' + (10 + o) + '" y2="90"></line>';
-        h += '<line x1="' + (230 + o) + '" y1="10" x2="' + (230 + o) + '" y2="90"></line>';
-        for (q = 0; q < cols.length; q++){
-          x = cols[q] * 20 + 10 + o;
-          h += '<line x1="' + x + '" y1="10" x2="' + x + '" y2="90"></line>';
+      var h = '', rows = [1, 4, 7, 10], q, y, o;
+      for (o = -0.8; o < 1; o += 1.6){
+        h += '<line x1="' + (10 + o) + '" y1="10" x2="' + (10 + o) + '" y2="230"></line>';
+        h += '<line x1="' + (90 + o) + '" y1="10" x2="' + (90 + o) + '" y2="230"></line>';
+        for (q = 0; q < rows.length; q++){
+          y = rows[q] * 20 + 10 + o;
+          h += '<line x1="10" y1="' + y + '" x2="90" y2="' + y + '"></line>';
         }
       }
-      h += '<line class="lqMid" x1="110" y1="1" x2="110" y2="99"></line>';
+      h += '<line class="lqMid" x1="1" y1="120" x2="99" y2="120"></line>';
       return h;
     }
     function draw(){
       if (!boardEl) return;
-      var h = '<svg class="lqRail" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true">' + railSvg() + '</svg>';
+      var h = '<svg class="lqRail" viewBox="0 0 100 240" preserveAspectRatio="none" aria-hidden="true">' + railSvg() + '</svg>';
       var rr, cc, id, p, cls, inner, extra;
       var canMap = {};
       if (!over && turn === 1 && sel >= 0){
@@ -10687,10 +10748,9 @@ GMGAMES.chess = {
             var sc = 'lqS ' + (p.sd === 1 ? 'mine' : 'foe');
             if (p.sd === 1 && sel === id) sc += ' sel';
             if (p.sd === 2 && over) sc += ' dim';
-            if (p.sd === 1) inner = '<i class="' + sc + '">' + p.c + '</i>';
-            else inner = '<i class="' + sc + '">' + (over ? p.c : '军') + '</i>';
+            inner = '<i class="' + sc + '">' + p.c + '</i>';
           }
-          h += '<div class="' + cls + '" data-i="' + id + '" style="left:' + (rr * (100 / 12)) + '%;top:' + (cc * 20) + '%">' + inner + '</div>';
+          h += '<div class="' + cls + '" data-i="' + id + '" style="left:' + (cc * 20) + '%;top:' + (rr * (100 / 12)) + '%">' + inner + '</div>';
         }
       }
       boardEl.innerHTML = h;
@@ -10705,13 +10765,13 @@ GMGAMES.chess = {
       var W = boxEl.clientWidth || stageEl.clientWidth || 360;
       if (!(W > 60)) W = 360;
       var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 700;
-      var H = Math.min(vh * 0.60, 560);
-      if (!(H > 140)) H = 300;
-      var u = Math.min((W - 14) / 12, (H - 10) / 5);
-      if (!(u > 10)) u = 40;
-      boardEl.style.width = Math.round(u * 12) + 'px';
-      boardEl.style.height = Math.round(u * 5) + 'px';
-      boardEl.style.fontSize = Math.max(10, Math.round(u * 0.46)) + 'px';
+      var H = Math.min(vh * 0.72, 760);
+      if (!(H > 200)) H = 420;
+      var u = Math.min((W - 16) / 5, (H - 12) / 12);
+      if (!(u > 12)) u = 34;
+      boardEl.style.width = Math.round(u * 5) + 'px';
+      boardEl.style.height = Math.round(u * 12) + 'px';
+      boardEl.style.fontSize = Math.max(11, Math.round(u * 0.46)) + 'px';
     }
     function redrawCell(){
       draw();
@@ -26779,60 +26839,6 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 
 
 
-/* ---- v119.9 飞行棋盘 ---- */
-.flyWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
-.flyBoard{position:relative;width:364px;height:364px;margin:0 auto;box-sizing:border-box;
- border-radius:20px;border:1px solid rgba(255,255,255,.08);
- background:radial-gradient(circle at 50% 38%,rgba(44,66,104,.55),rgba(16,26,46,.72));
- box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px -28px rgba(0,0,0,.9)}
-.flyCell{position:absolute;width:20px;height:20px;border-radius:6px;box-sizing:border-box;
- border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
-.flyCell.c0{background:rgba(240,169,44,.5);border-color:rgba(240,169,44,.7)}
-.flyCell.c1{background:rgba(63,127,220,.5);border-color:rgba(63,127,220,.7)}
-.flyCell.c2{background:rgba(47,174,116,.5);border-color:rgba(47,174,116,.7)}
-.flyCell.c3{background:rgba(224,85,74,.5);border-color:rgba(224,85,74,.7)}
-.flyRoad{position:absolute;width:20px;height:20px;border-radius:6px;box-sizing:border-box;
- border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08)}
-.flyRoad.t0{background:rgba(240,169,44,.26);border-color:rgba(240,169,44,.5)}
-.flyRoad.t1{background:rgba(63,127,220,.26);border-color:rgba(63,127,220,.5)}
-.flyRoad.t2{background:rgba(47,174,116,.26);border-color:rgba(47,174,116,.5)}
-.flyRoad.t3{background:rgba(224,85,74,.26);border-color:rgba(224,85,74,.5)}
-.flyBase{position:absolute;border-radius:16px;box-sizing:border-box;border:1.5px dashed rgba(255,255,255,.16);
- background:rgba(255,255,255,.03)}
-.flyBase.t0{border-color:rgba(240,169,44,.5)}
-.flyBase.t1{border-color:rgba(63,127,220,.5)}
-.flyBase.t2{border-color:rgba(47,174,116,.5)}
-.flyBase.t3{border-color:rgba(224,85,74,.5)}
-.flyHang{position:absolute;width:14px;height:14px;border-radius:50%;opacity:.28}
-.flyHang.t0{background:#f0a92c}.flyHang.t1{background:#3f7fdc}
-.flyHang.t2{background:#2fae74}.flyHang.t3{background:#e0554a}
-.flyPc{position:absolute;width:16px;height:16px;border-radius:50%;transition:left .28s ease,top .28s ease;
- box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.55);z-index:5;
- border:1.5px solid rgba(255,255,255,.85)}
-.flyPc.home{opacity:.9}
-.flyPc.in{box-shadow:0 0 0 2px rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.5)}
-.flyPc.t0{background:linear-gradient(160deg,#ffcb6b,#e08e10)}
-.flyPc.t1{background:linear-gradient(160deg,#7fafff,#2c62bd)}
-.flyPc.t2{background:linear-gradient(160deg,#6fdcaa,#1c8b58)}
-.flyPc.t3{background:linear-gradient(160deg,#ff8a7d,#c53a2c)}
-.flyBar{display:flex;align-items:center;justify-content:center;margin:12px 0 0;width:100%}
-.flyTeams{display:flex;align-items:center;margin-right:14px}
-.flyTeams .ft{display:flex;align-items:center;font-size:12px;color:rgba(228,238,252,.66);margin-right:10px}
-.flyTeams .ft i{width:8px;height:8px;border-radius:50%;margin-right:4px;display:block}
-.flyTeams .ft.t0 i{background:#f0a92c}.flyTeams .ft.t1 i{background:#3f7fdc}
-.flyTeams .ft.t2 i{background:#2fae74}.flyTeams .ft.t3 i{background:#e0554a}
-.flyTeams .ft b{color:#fff;font-size:12.5px;margin-left:3px}
-.flyDice{width:52px;height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.22);
- background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));
- color:#fff;font-size:21px;font-weight:900;box-shadow:0 8px 20px -12px rgba(0,0,0,.9)}
-.flyDice:active{transform:scale(.94)}
-.flyMsg{margin:10px 0 0;font-size:13.5px;color:rgba(232,240,252,.8);text-align:center;min-height:19px}
-@media (max-height:620px){
- .flyBoard{transform:scale(.84);transform-origin:50% 50%;margin:-24px 0}
-}
-@media (max-width:760px){
- .flyBoard{transform:scale(.92);transform-origin:50% 50%;margin:-12px 0}
-}
 /* ---- v119.9 军棋翻翻棋盘 ---- */
 .mqWrap{display:flex;flex-direction:column;align-items:center;width:100%}
 .mqTop{display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(228,238,252,.62);margin:0 0 8px}
@@ -27696,7 +27702,9 @@ html.night .foEntry .feGo{color:#9fb6ff}
 .fgTop .clk{margin-left:auto;font-size:13px;color:#9fc4ff}
 .fgStage{-webkit-box-flex:1;flex:1;min-height:0;display:-webkit-box;display:flex;
   -webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;
-  margin-top:10px;overflow:hidden}
+  margin-top:10px;overflow:auto;-webkit-overflow-scrolling:touch;min-height:200px;
+  padding:2px 0 8px;box-sizing:border-box}
+.fgStage > *{-webkit-box-flex:0;flex:0 0 auto}
 .fgFoot{display:-webkit-box;display:flex;margin-top:10px}
 .fgFoot button{-webkit-box-flex:1;flex:1;padding:13px 0;border-radius:14px;font-size:15px;font-weight:700;
   border:none;cursor:pointer;color:#0b1220;background:linear-gradient(160deg,#9fc4ff,#6ea8ff);
@@ -27735,48 +27743,63 @@ html.night .foEntry .feGo{color:#9fb6ff}
   .chCell .in{height:46px;font-size:16px;border-radius:9px}
   .chTop b{font-size:18px}
 }
-/* 飞行棋 */
-.flyBox{display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;
-  -webkit-box-align:center;align-items:center;width:100%}
-.flyBoard{position:relative;width:420px;height:420px;margin:2px auto 0}
-.flyCell{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:8px;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.085);
-  font-size:10px;line-height:24px;text-align:center;color:#6f7889;overflow:hidden}
-.flyCell.start{background:rgba(255,207,122,.18);border-color:rgba(255,207,122,.6);color:#ffd486;font-size:11px}
-.flyCell.ev{font-size:10px}
-.flyCell.up{background:rgba(87,214,166,.13);border-color:rgba(87,214,166,.42);color:#8fe8c6}
-.flyCell.down{background:rgba(255,122,138,.13);border-color:rgba(255,122,138,.42);color:#ffb1b9}
-.flyCell.again{background:rgba(110,168,255,.15);border-color:rgba(110,168,255,.5);color:#b0ccff}
-.flyCell.skip{background:rgba(160,170,190,.1);border-color:rgba(160,170,190,.32);color:#a9b4c6}
-.flyTok{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:99px;
-  z-index:3;border:2px solid rgba(10,14,20,.9);
-  -webkit-transition:left .12s linear,top .12s linear;transition:left .12s linear,top .12s linear}
-.flyMid{position:absolute;left:50%;top:50%;width:152px;height:152px;margin:-76px 0 0 -76px;
-  border-radius:99px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);
-  display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;
-  -webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;
-  text-align:center;z-index:4}
-.flyDice{width:44px;height:44px;border-radius:13px;background:linear-gradient(160deg,#fff,#c9d5e8);
-  color:#0b1220;font-size:24px;font-weight:800;line-height:44px;text-align:center;
-  box-shadow:0 6px 16px -8px rgba(0,0,0,.9)}
-.flyRoll{margin-top:10px;width:96px;padding:8px 0;border-radius:11px;border:none;font-size:12.5px;
-  font-weight:700;color:#0b1220;background:linear-gradient(160deg,#9fc4ff,#6ea8ff);cursor:pointer}
-.flyRoll:disabled{color:#7c8698;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
-.flyWho{margin-top:7px;font-size:11px;color:#8b95a5;letter-spacing:.3px}
-.flyMsg{margin-top:12px;min-height:19px;font-size:13px;color:#cfd8e6;text-align:center;letter-spacing:.3px}
-.flyLeg{display:-webkit-box;display:flex;-webkit-box-pack:center;justify-content:center;margin-top:7px}
-.flyLeg span{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;
-  margin:0 7px;font-size:11px;color:#8b95a5}
-.flyLeg i{width:9px;height:9px;border-radius:99px;display:inline-block;margin-right:5px}
-@media (max-width:560px){
-  .flyBoard{width:300px;height:300px}
-  .flyMid{width:118px;height:118px;margin:-59px 0 0 -59px}
-  .flyDice{width:36px;height:36px;line-height:36px;font-size:20px}
-  .flyRoll{width:82px;padding:6px 0;font-size:11.5px}
-  .flyCell{width:21px;height:21px;margin:-10.5px 0 0 -10.5px;line-height:19px;font-size:9px}
-}
+/* ===== 飞行棋 v119.22 尺寸由 JS 动态注入 ===== */
+.flyWrap{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;
+  -webkit-align-items:center;align-items:center;width:100%}
+.flyBoard{position:relative;margin:2px auto 0;box-sizing:border-box;border-radius:18px;
+  border:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(circle at 50% 38%,rgba(44,66,104,.55),rgba(16,26,46,.72));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px -28px rgba(0,0,0,.9)}
+.flyCell{position:absolute;box-sizing:border-box;border-radius:6px;
+  border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06)}
+.flyCell.c0{background:rgba(240,169,44,.52);border-color:rgba(240,169,44,.72)}
+.flyCell.c1{background:rgba(63,127,220,.52);border-color:rgba(63,127,220,.72)}
+.flyCell.c2{background:rgba(47,174,116,.52);border-color:rgba(47,174,116,.72)}
+.flyCell.c3{background:rgba(224,85,74,.52);border-color:rgba(224,85,74,.72)}
+.flyRoad{position:absolute;box-sizing:border-box;border-radius:6px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07)}
+.flyRoad.t0{background:rgba(240,169,44,.26);border-color:rgba(240,169,44,.5)}
+.flyRoad.t1{background:rgba(63,127,220,.26);border-color:rgba(63,127,220,.5)}
+.flyRoad.t2{background:rgba(47,174,116,.26);border-color:rgba(47,174,116,.5)}
+.flyRoad.t3{background:rgba(224,85,74,.26);border-color:rgba(224,85,74,.5)}
+.flyBase{position:absolute;border-radius:14px;box-sizing:border-box;
+  border:1.5px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.03)}
+.flyBase.t0{border-color:rgba(240,169,44,.5)}
+.flyBase.t1{border-color:rgba(63,127,220,.5)}
+.flyBase.t2{border-color:rgba(47,174,116,.5)}
+.flyBase.t3{border-color:rgba(224,85,74,.5)}
+.flyHang{position:absolute;border-radius:99px;opacity:.26}
+.flyHang.t0{background:#f0a92c}.flyHang.t1{background:#3f7fdc}
+.flyHang.t2{background:#2fae74}.flyHang.t3{background:#e0554a}
+.flyPc{position:absolute;border-radius:99px;
+  -webkit-transition:left .26s ease,top .26s ease;transition:left .26s ease,top .26s ease;
+  box-shadow:0 2px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6);z-index:5;
+  border:1.5px solid rgba(255,255,255,.9)}
+.flyPc.home{opacity:.92}
+.flyPc.in{box-shadow:0 0 0 2px rgba(255,255,255,.4),0 2px 8px rgba(0,0,0,.55)}
+.flyPc.t0{background:linear-gradient(160deg,#ffcb6b,#e08e10)}
+.flyPc.t1{background:linear-gradient(160deg,#7fafff,#2c62bd)}
+.flyPc.t2{background:linear-gradient(160deg,#6fdcaa,#1c8b58)}
+.flyPc.t3{background:linear-gradient(160deg,#ff8a7d,#c53a2c)}
+.flyBar{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;
+  -webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center;margin:10px 0 0;width:100%}
+.flyTeams{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center;margin:0 0 10px}
+.flyTeams .ft{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+  font-size:12px;color:rgba(228,238,252,.66);margin-right:10px}
+.flyTeams .ft i{width:8px;height:8px;border-radius:99px;margin-right:4px;display:block}
+.flyTeams .ft.t0 i{background:#f0a92c}.flyTeams .ft.t1 i{background:#3f7fdc}
+.flyTeams .ft.t2 i{background:#2fae74}.flyTeams .ft.t3 i{background:#e0554a}
+.flyTeams .ft b{color:#fff;font-size:12.5px;margin-left:3px}
+.flyDice{width:118px;height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.26);
+  background:linear-gradient(160deg,rgba(126,176,255,.32),rgba(58,96,168,.24));
+  color:#fff;font-size:22px;font-weight:900;line-height:50px;text-align:center;letter-spacing:1px;
+  box-shadow:0 10px 24px -14px rgba(0,0,0,.95);padding:0;cursor:pointer}
+.flyDice:active{-webkit-transform:scale(.94);transform:scale(.94)}
+.flyMsg{margin:10px 0 0;font-size:13.5px;color:rgba(232,240,252,.8);text-align:center;min-height:19px}
 /* 反应灯 */
-.rlWrap{width:100%;max-width:400px;text-align:center}
+.rlWrap{width:100%;max-width:400px;text-align:center;padding:0 6px;box-sizing:border-box}
 .rlTop{display:-webkit-box;display:flex;-webkit-box-align:baseline;align-items:baseline;
   -webkit-box-pack:center;justify-content:center;margin-bottom:14px;font-size:13px;color:#9aa6b8;
   letter-spacing:.4px}
