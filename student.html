@@ -3825,6 +3825,48 @@ html[data-perf="low"], html[data-perf="low"] *{-webkit-animation:none!important;
 @keyframes lqPop{0%{transform:scale(.7);opacity:.2}100%{transform:scale(1);opacity:1}}
 .lqS.pop{-webkit-animation:lqPop .22s ease-out;animation:lqPop .22s ease-out}
 </style>
+<style>
+/* ===== v119.13 专注力：玩法讲解卡 / 倒数 / 变体标签 ===== */
+#focusgym .foStage{position:relative}
+.foGuide{width:100%;max-width:660px;padding:18px 20px 16px;border-radius:20px;box-sizing:border-box;
+  background:-webkit-linear-gradient(180deg,rgba(26,40,66,.94),rgba(13,22,38,.97));
+  background:linear-gradient(180deg,rgba(26,40,66,.94),rgba(13,22,38,.97));
+  border:1px solid rgba(120,170,255,.22);box-shadow:0 22px 50px -22px rgba(0,0,0,.85)}
+.fguHead{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;margin-bottom:10px}
+.fguHead b{font-size:17px;color:#eaf2ff;letter-spacing:.8px}
+.fguTag{font-size:12px;color:#10203a;background:-webkit-linear-gradient(180deg,#ffe2a1,#ffc65c);background:linear-gradient(180deg,#ffe2a1,#ffc65c);
+  padding:4px 11px;border-radius:999px;font-weight:700;white-space:nowrap;margin-left:10px}
+.fguList{list-style:none;margin:0;padding:0}
+.fguList li{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(120,170,255,.1)}
+.fguList li:last-child{border-bottom:0}
+.fguList em{-webkit-flex:0 0 22px;flex:0 0 22px;width:22px;height:22px;border-radius:8px;background:rgba(110,168,255,.18);
+  color:#9fc4ff;font-size:12px;font-weight:700;font-style:normal;display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin-right:10px;margin-top:1px}
+.fguList li.on em{background:-webkit-linear-gradient(180deg,#ffe2a1,#ffc65c);background:linear-gradient(180deg,#ffe2a1,#ffc65c);color:#1a2740}
+.fguList div{-webkit-flex:1;flex:1;min-width:0}
+.fguList div b{display:block;font-size:14px;color:#e8f1ff;margin-bottom:3px;letter-spacing:.3px}
+.fguList div span{display:block;font-size:12.5px;color:rgba(198,214,236,.78);line-height:1.65}
+.fguFoot{display:-webkit-flex;display:flex;-webkit-align-items:stretch;align-items:stretch;margin-top:14px}
+#fgGo{-webkit-flex:1;flex:1;padding:13px 0;border-radius:14px;border:0;font-size:15px;font-weight:700;color:#10203a;
+  background:-webkit-linear-gradient(160deg,#a9e8ff,#5aa9ff);background:linear-gradient(160deg,#a9e8ff,#5aa9ff);
+  box-shadow:0 10px 24px -10px rgba(90,169,255,.85)}
+#fgAgain2{-webkit-flex:0 0 104px;flex:0 0 104px;margin-left:10px;padding:13px 0;border-radius:14px;font-size:13px;font-weight:700;
+  background:rgba(255,255,255,.06);color:#c3cbd8;border:1px solid rgba(255,255,255,.12)}
+#fgGo:active,#fgAgain2:active{-webkit-transform:scale(.98);transform:scale(.98)}
+.foCount{position:absolute;left:0;top:0;right:0;bottom:0;display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;pointer-events:none;z-index:9}
+.foCount b{font-size:88px;font-weight:800;color:#fff;line-height:1;text-shadow:0 12px 46px rgba(90,169,255,.75)}
+.foCount b{-webkit-animation:foCd .8s ease-out;animation:foCd .8s ease-out}
+@-webkit-keyframes foCd{0%{-webkit-transform:scale(.35);opacity:0}45%{-webkit-transform:scale(1.12);opacity:1}100%{-webkit-transform:scale(1);opacity:.92}}
+@keyframes foCd{0%{transform:scale(.35);opacity:0}45%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:.92}}
+.foCount.go b{font-size:52px;color:#8dffd0;text-shadow:0 10px 34px rgba(60,220,160,.7)}
+.foCell.c-green{background:radial-gradient(circle at 50% 40%,#b7ffd6,#28d38a 56%,#12784f);border-color:rgba(110,255,200,.6);box-shadow:0 0 18px -2px rgba(40,220,150,.85)}
+.foCell.c-blue{background:radial-gradient(circle at 50% 40%,#a9d4ff,#3b8bff 56%,#1a4fa8);border-color:rgba(120,180,255,.62);
+  box-shadow:0 0 18px -2px rgba(70,150,255,.8)}
+.foCell.c-yellow{background:radial-gradient(circle at 50% 38%,#ffe9a8,#ffc23a 56%,#a8781a);border-color:rgba(255,210,120,.62);
+  box-shadow:0 0 18px -2px rgba(255,200,80,.8)}
+.foCell.dim{opacity:.32}
+</style>
 </head>
 <body>
 <div id="cySplash"><div class="csico">橙</div><div class="cst">橙芽学堂</div><div class="css">正在打开…</div></div>
@@ -5648,8 +5690,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.12';
-var APP_BUILD = '202612192240';
+var APP_VER = 'v119.13';
+var APP_BUILD = '202612192330';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -28718,18 +28760,55 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
 })();
 </script>
 <script>
-/* ================= v117.7 专注力 ================= */
+/* ================= v119.13 专注力：先讲玩法、多玩法轮换、节奏放慢 ================= */
 (function(){
   var FO = { lv:1, g:'', n:6, qi:0, right:0, miss:0, tEnd:0, tmr:null, actT:null, stageT:null,
-             lock:0, over:0, seq:[], idx:0, rt:[], st:0, word:'', cur:null, arena:null, gap:900, life:700 };
+             lock:0, over:0, seq:[], idx:0, rt:[], st:0, word:'', cur:null, arena:null,
+             gap:900, life:700, vr:'', vrN:'', phase:'guide', sayTk:0, lastV:{}, actColor:'blue' };
 
   var GAMES = [
-    {k:'seq', n:'数字正序', d:'记住数字，从小到大点', ico:'<circle cx="6" cy="6" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/>'},
-    {k:'rev', n:'正话反说', d:'倒着点字，反过来念', ico:'<path d="M4 9h13l-3-3"/><path d="M20 15H7l3 3"/>'},
-    {k:'hear', n:'听音记忆', d:'听完数字按顺序点', ico:'<path d="M5 9v6h3l4 3V6L8 9H5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 7a6.5 6.5 0 0 1 0 10"/>'},
-    {k:'qa', n:'短句问答', d:'听一句话，回答问题', ico:'<path d="M4 6h16v9H9l-4 3v-3H4z"/><path d="M8 10h8"/>'},
-    {k:'act', n:'动作游戏', d:'快点亮点，别碰炸弹', ico:'<path d="M13 3 5 14h5l-1 7 8-11h-5l1-7z"/>'}
+    {k:'seq', n:'数字排排队', d:'看数字比大小，按顺序点',
+     ico:'<circle cx="6" cy="6" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/>'},
+    {k:'rev', n:'倒着说话', d:'记住一句话，再倒过来点',
+     ico:'<path d="M4 9h13l-3-3"/><path d="M20 15H7l3 3"/>'},
+    {k:'hear', n:'听音记忆', d:'只用耳朵听，记住听到的',
+     ico:'<path d="M5 9v6h3l4 3V6L8 9H5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 7a6.5 6.5 0 0 1 0 10"/>'},
+    {k:'qa', n:'短句问答', d:'听一个小故事，回答问题',
+     ico:'<path d="M4 6h16v9H9l-4 3v-3H4z"/><path d="M8 10h8"/>'},
+    {k:'act', n:'找一找', d:'看准了再点，别碰炸弹',
+     ico:'<path d="M13 3 5 14h5l-1 7 8-11h-5l1-7z"/>'}
   ];
+
+  var VARS = {
+    seq: [
+      {id:'up',   n:'从小到大'},
+      {id:'down', n:'从大到小'},
+      {id:'odd',  n:'只点单数'},
+      {id:'even', n:'只点双数'}
+    ],
+    rev: [
+      {id:'rev',  n:'倒着点'},
+      {id:'skip', n:'跳着点'},
+      {id:'ends', n:'先尾后首'}
+    ],
+    hear: [
+      {id:'fwd',   n:'按顺序点'},
+      {id:'rev',   n:'倒着点'},
+      {id:'count', n:'只听，数个数'},
+      {id:'max',   n:'只听，找最大'}
+    ],
+    qa: [
+      {id:'mix', n:'听句子答题'}
+    ],
+    act: [
+      {id:'classic', n:'绿点全点'},
+      {id:'color',   n:'只点指定颜色'},
+      {id:'chase',   n:'只点最新的'}
+    ]
+  };
+
+  var COLN = {blue:'蓝色', yellow:'黄色', green:'绿色'};
+
   function E(id){ return document.getElementById(id); }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':'&quot;'; }); }
   function now(){ return (new Date()).getTime(); }
@@ -28742,394 +28821,709 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
     if(!(st.b[k]>=v)){ st.b[k]=v; try{ saveS(); }catch(e){} return 1; }
     return 0;
   }
+  function nameOf(k){ var i; for(i=0;i<GAMES.length;i++) if(GAMES[i].k===k) return GAMES[i].n; return ''; }
+
+  /* ---------- 慢速逐句朗读：一句播完停一会儿再说下一句 ---------- */
+  function foSaySeq(list, gap, tk){
+    var i = 0;
+    function step(){
+      if (tk !== FO.sayTk || FO.over) return;
+      if (i >= list.length) return;
+      var t = list[i++];
+      if (!t){ FO.stageT = setTimeout(step, 120); return; }
+      var done = 0;
+      var tm = setTimeout(function(){
+        if (done) return; done = 1; FO.stageT = setTimeout(step, gap);
+      }, 1200 + String(t).length * 110);
+      try{
+        sayOne(t, function(){
+          if (done) return; done = 1; clearTimeout(tm);
+          FO.stageT = setTimeout(step, gap);
+        });
+      }catch(e){
+        if (!done){ done = 1; clearTimeout(tm); FO.stageT = setTimeout(step, gap); }
+      }
+    }
+    step();
+  }
+
+  /* ---------- 玩法说明文案 ---------- */
+  function guideItems(){
+    var g = FO.g, vr = FO.vr, a = [];
+    if (g === 'seq'){
+      a.push({t:'看清数字', d:'屏幕上会出现一组数字，位置是故意打乱的。'});
+      if (vr === 'up') a.push({t:'从最小的开始', d:'先点最小的那个，再点比它大一点的，一个比一个大。'});
+      else if (vr === 'down') a.push({t:'从最大的开始', d:'先点最大的那个，再点比它小一点的，一个比一个小。'});
+      else if (vr === 'odd') a.push({t:'只点单数', d:'单数是 1、3、5、7、9，双数一个都不要点。'});
+      else a.push({t:'只点双数', d:'双数是 2、4、6、8、10，单数一个都不要点。'});
+      a.push({t:'点对变勾，点错算错', d:'点对了会变成一个勾；点错这一题就算错，接着做下一题。'});
+    } else if (g === 'rev'){
+      a.push({t:'先记住这个词', d:'它只在屏幕上显示一小会儿，一个字一个字看清楚。'});
+      if (vr === 'rev') a.push({t:'倒着点回来', d:'从最后一个字开始，一个一个字倒着点回去。'});
+      else if (vr === 'skip') a.push({t:'跳着点', d:'只点第 2、4、6 个字，从左边往右边点，别的字不要碰。'});
+      else a.push({t:'先尾后首', d:'先点最后一个字，再点第一个字，中间的字从左往右点。'});
+      a.push({t:'点错算错', d:'点错了这一题就算错，下一题换一个新词。'});
+    } else if (g === 'hear'){
+      a.push({t:'竖起耳朵听', d:'会出现耳机图标，数字一个一个念给你听，先别急着点。'});
+      if (vr === 'fwd') a.push({t:'按顺序点回来', d:'念完你再点，顺序要和听到的一模一样。'});
+      else if (vr === 'rev') a.push({t:'倒着点回来', d:'听到的最后一个先点，一个一个字倒着点回来。'});
+      else if (vr === 'count') a.push({t:'只听，数个数', d:'不用记顺序，听完告诉我一共念了几个数字。'});
+      else a.push({t:'只听，找最大', d:'不用记顺序，听完告诉我最大的数字是几。'});
+      a.push({t:'听不清可以重听', d:'点一下小喇叭，会再念一遍。'});
+    } else if (g === 'qa'){
+      a.push({t:'先读小故事', d:'屏幕上有一句小故事，会自动念给你听，看着字一起听。'});
+      a.push({t:'看清问题', d:'问题写在故事下面，问的是谁、几个、还是先后顺序。'});
+      a.push({t:'选一个答案', d:'四个选项里只有一个是对的，想清楚再点。'});
+    } else {
+      if (vr === 'classic') a.push({t:'绿点亮了就点', d:'绿色圆点一亮就点掉它，点掉一个得一分，越快越好。'});
+      else if (vr === 'color') a.push({t:'只点一种颜色', d:'屏幕上方写着要点哪种颜色，别的颜色一个都不要碰。'});
+      else a.push({t:'只点最新的一个', d:'每次只亮一个绿点，旧的会变暗，变暗的就不要点了。'});
+      a.push({t:'红炸弹千万别碰', d:'带尖刺的红色炸弹，点一下就扣分。'});
+      a.push({t:'点慢了会消失', d:'亮着的点过一会儿自己灭掉，灭掉就算漏了一个。'});
+    }
+    return a;
+  }
+
+  function showGuide(){
+    var items = guideItems(), h = '', i;
+    h += '<div class="foGuide">';
+    h += '<div class="fguHead"><b>玩法说明</b><span class="fguTag">本局：' + esc(FO.vrN) + '</span></div>';
+    h += '<ol class="fguList">';
+    for (i = 0; i < items.length; i++){
+      h += '<li><em>' + (i + 1) + '</em><div><b>' + esc(items[i].t) + '</b><span>' + esc(items[i].d) + '</span></div></li>';
+    }
+    h += '</ol><div class="fguFoot"><button id="fgGo" type="button">听懂了，开始</button>' +
+         '<button id="fgAgain2" type="button">再读一遍</button></div></div>';
+    if (E('foStage')) E('foStage').innerHTML = h;
+    if (E('foMsg')) E('foMsg').innerHTML = '没听清就点「再读一遍」，看完再点开始';
+    var go = E('fgGo'), ag = E('fgAgain2');
+    if (go) go.onclick = function(){ try{ initAudio(); }catch(e){} countdown(); };
+    if (ag) ag.onclick = function(){ readGuide(); };
+    readGuide();
+  }
+
+  function readGuide(){
+    var items = guideItems(), list = ['这个游戏的玩法是这样的，听我说一遍。'], i;
+    for (i = 0; i < items.length; i++) list.push(items[i].t + '。' + items[i].d);
+    list.push('听懂了吧，点下面这个蓝色的按钮，就可以开始。');
+    FO.sayTk++;
+    foSaySeq(list, 780, FO.sayTk);
+  }
+
+  function foSay1(txt, cb){
+    var done = 0;
+    var tm = setTimeout(function(){ if (done) return; done = 1; if (cb) cb(); }, 800 + String(txt).length * 90);
+    try{
+      sayOne(txt, function(){ if (done) return; done = 1; clearTimeout(tm); if (cb) cb(); });
+    }catch(e){
+      if (!done){ done = 1; clearTimeout(tm); if (cb) cb(); }
+    }
+  }
+
+  function countdown(){
+    var n = 3, WORDS = ['', '一', '二', '三'];
+    FO.sayTk++;
+    FO.phase = 'cd';
+    var tk = FO.sayTk;
+    var st = E('foStage');
+    if (st) st.innerHTML = '<div class="foCount" id="foCount"><b>3</b></div>';
+    function step(){
+      if (FO.over || tk !== FO.sayTk) return;
+      var c = E('foCount');
+      if (n <= 0){
+        if (c){ c.className = 'foCount go'; c.innerHTML = '<b>开始</b>'; }
+        foSay1('开始', function(){
+          if (FO.over || tk !== FO.sayTk) return;
+          FO.stageT = setTimeout(function(){
+            var c2 = E('foCount');
+            if (c2) c2.style.display = 'none';
+            runStart();
+          }, 620);
+        });
+        return;
+      }
+      if (c){ c.className = 'foCount'; c.innerHTML = '<b>' + WORDS[n] + '</b>'; }
+      foSay1(WORDS[n], function(){
+        if (FO.over || tk !== FO.sayTk) return;
+        n--;
+        FO.stageT = setTimeout(step, 260);
+      });
+    }
+    step();
+  }
+
+  function runStart(){
+    var g = FO.g;
+    FO.phase = 'play'; FO.qi = 0; FO.right = 0; FO.miss = 0; FO.lock = 0; FO.over = 0; FO.st = 0;
+    FO.n = (g === 'act' ? 0 : (g === 'qa' ? 8 : 6));
+    FO.tEnd = now() + (g === 'act' ? 45000 : 120000);
+    if (E('foStage')) E('foStage').innerHTML = '';
+    if (E('foMsg')) E('foMsg').innerHTML = '';
+    if (E('foTime')){ E('foTime').style.display = ''; E('foTime').className = 'foPill'; }
+    if (E('foProg')) E('foProg').innerHTML = '';
+    FO.tmr = setInterval(tick, 250);
+    tick();
+    if (g === 'act') rAct(); else nextRound();
+  }
 
   function renderPick(){
-    var h='', i;
-    for(i=1;i<=10;i++) h+='<button type="button" data-lv="'+i+'"'+(i===FO.lv?' class="on"':'')+'>'+i+'</button>';
-    if(E('foLv')) E('foLv').innerHTML=h;
-    var c='';
-    for(i=0;i<GAMES.length;i++){
-      var g=GAMES[i], b=bestOf(g.k,FO.lv);
-      c+='<button class="foCard" type="button" data-g="'+g.k+'">'+
-         '<span class="fcI"><svg viewBox="0 0 24 24" aria-hidden="true">'+g.ico+'</svg></span>'+
-         '<span class="fcT"><b>'+g.n+'</b><span>'+g.d+'</span><span class="fcBest">'+(b?'最好 '+b+' 分':'还没练过')+'</span></span></button>';
+    var h = '', i;
+    for (i = 1; i <= 10; i++) h += '<button type="button" data-lv="' + i + '"' + (i === FO.lv ? ' class="on"' : '') + '>' + i + '</button>';
+    if (E('foLv')) E('foLv').innerHTML = h;
+    var c = '';
+    for (i = 0; i < GAMES.length; i++){
+      var g = GAMES[i], b = bestOf(g.k, FO.lv);
+      c += '<button class="foCard" type="button" data-g="' + g.k + '">' +
+           '<span class="fcI"><svg viewBox="0 0 24 24" aria-hidden="true">' + g.ico + '</svg></span>' +
+           '<span class="fcT"><b>' + g.n + '</b><span>' + g.d + '</span><span class="fcBest">' + (b ? '最好 ' + b + ' 分' : '还没练过') + '</span></span></button>';
     }
-    if(E('foGrid')) E('foGrid').innerHTML=c;
+    if (E('foGrid')) E('foGrid').innerHTML = c;
   }
 
   function openFocus(){
+    FO.sayTk++;
     stopAll();
     try{ show('focusgym'); }catch(e){}
-    try{ if(typeof scrollTop==='function') scrollTop('focusgym'); }catch(e){}
-    try{var _rb=document.getElementById('cyReBtn'); if(_rb) _rb.className='onfocus';}catch(eR){}
-    if(E('foPick')) E('foPick').style.display='block';
-    if(E('foPlay')) E('foPlay').style.display='none';
-    if(E('foDone')) E('foDone').style.display='none';
-    if(E('foClock')) E('foClock').innerHTML='--:--';
-    FO.g='';
+    try{ if (typeof scrollTop === 'function') scrollTop('focusgym'); }catch(e){}
+    try{ var _rb = document.getElementById('cyReBtn'); if (_rb) _rb.className = 'onfocus'; }catch(eR){}
+    if (E('foPick')) E('foPick').style.display = 'block';
+    if (E('foPlay')) E('foPlay').style.display = 'none';
+    if (E('foDone')) E('foDone').style.display = 'none';
+    if (E('foClock')) E('foClock').innerHTML = '--:--';
+    FO.g = '';
     renderPick();
   }
+
   function stopAll(){
-    if(FO.tmr){ clearInterval(FO.tmr); FO.tmr=null; }
-    if(FO.actT){ clearInterval(FO.actT); FO.actT=null; }
-    if(FO.stageT){ clearTimeout(FO.stageT); FO.stageT=null; }
+    if (FO.tmr){ clearInterval(FO.tmr); FO.tmr = null; }
+    if (FO.actT){ clearInterval(FO.actT); FO.actT = null; }
+    if (FO.stageT){ clearTimeout(FO.stageT); FO.stageT = null; }
   }
+
   function backPick(){
-    stopAll(); FO.over=1; FO.g='';
-    if(E('foPlay')) E('foPlay').style.display='none';
-    if(E('foDone')) E('foDone').style.display='none';
-    if(E('foPick')) E('foPick').style.display='block';
-    if(E('foClock')) E('foClock').innerHTML='--:--';
+    FO.sayTk++;
+    stopAll(); FO.over = 1; FO.g = '';
+    if (E('foPlay')) E('foPlay').style.display = 'none';
+    if (E('foDone')) E('foDone').style.display = 'none';
+    if (E('foPick')) E('foPick').style.display = 'block';
+    if (E('foClock')) E('foClock').innerHTML = '--:--';
     renderPick();
+  }
+
+  function filterV(list, ids){
+    var out = [], i, j, ok;
+    for (i = 0; i < list.length; i++){
+      ok = 0;
+      for (j = 0; j < ids.length; j++) if (list[i].id === ids[j]) ok = 1;
+      if (ok) out.push(list[i]);
+    }
+    return out.length ? out : list;
   }
 
   function startGame(g){
-    try{var _rb=document.getElementById('cyReBtn'); if(_rb) _rb.className += ' gone';}catch(eR){}
+    FO.sayTk++;
     stopAll();
-    FO.g=g; FO.qi=0; FO.right=0; FO.miss=0; FO.rt=[]; FO.over=0; FO.lock=0; FO.st=0;
-    FO.n = (g==='act'?0:(g==='qa'?8:6));
-    FO.tEnd = now() + (g==='act'?45000:90000);
-    if(E('foPick')) E('foPick').style.display='none';
-    if(E('foDone')) E('foDone').style.display='none';
-    if(E('foPlay')) E('foPlay').style.display='flex';
-    var nm='', i;
-    for(i=0;i<GAMES.length;i++) if(GAMES[i].k===g) nm=GAMES[i].n;
-    if(E('foName')) E('foName').innerHTML=nm+' · 难度 '+FO.lv;
-    if(E('foMsg')) E('foMsg').innerHTML='';
-    if(E('foProg')) E('foProg').innerHTML='';
-    FO.tmr=setInterval(tick,250);
-    tick();
-    if(g==='act') rAct(); else nextRound();
+    FO.g = g; FO.qi = 0; FO.right = 0; FO.miss = 0; FO.rt = []; FO.over = 0; FO.lock = 0; FO.st = 0;
+    FO.phase = 'guide'; FO.idx = 0; FO.cur = null; FO.arena = null;
+    var pool = (VARS[g] || VARS.seq).slice();
+    var prev = FO.lastV[g] || '', cand = [], i;
+    for (i = 0; i < pool.length; i++) if (pool[i].id !== prev) cand.push(pool[i]);
+    if (!cand.length) cand = pool.slice();
+    if (g === 'rev' && FO.lv <= 2) cand = filterV(cand, ['rev']);
+    if (g === 'hear' && FO.lv <= 2) cand = filterV(cand, ['fwd']);
+    if (g === 'act' && FO.lv <= 2) cand = filterV(cand, ['classic']);
+    var vr = cand[rnd(cand.length)];
+    FO.vr = vr.id; FO.vrN = vr.n; FO.lastV[g] = vr.id;
+    if (E('foPick')) E('foPick').style.display = 'none';
+    if (E('foDone')) E('foDone').style.display = 'none';
+    if (E('foPlay')) E('foPlay').style.display = 'flex';
+    if (E('foName')) E('foName').innerHTML = nameOf(g) + ' · ' + vr.n + ' · 难度 ' + FO.lv;
+    if (E('foProg')) E('foProg').innerHTML = '';
+    if (E('foTime')){ E('foTime').innerHTML = ''; E('foTime').style.display = 'none'; }
+    if (E('foClock')) E('foClock').innerHTML = '--:--';
+    showGuide();
   }
+
   function tick(){
-    if(FO.over) return;
-    var left=Math.max(0, Math.round((FO.tEnd-now())/1000));
-    var tp=E('foTime');
-    if(tp){ tp.innerHTML=left+' 秒'; tp.className='foPill'+(left<=10?' warn':''); }
-    var mm=Math.floor(left/60), ss=left%60;
-    if(E('foClock')) E('foClock').innerHTML=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
-    if(left<=0) finish();
+    if (FO.over) return;
+    var left = Math.max(0, Math.round((FO.tEnd - now()) / 1000));
+    var tp = E('foTime');
+    if (tp){ tp.innerHTML = left + ' 秒'; tp.className = 'foPill' + (left <= 10 ? ' warn' : ''); }
+    var mm = Math.floor(left / 60), ss = left % 60;
+    if (E('foClock')) E('foClock').innerHTML = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+    if (left <= 0) finish();
   }
+
   function nextRound(){
-    if(FO.over) return;
-    if(FO.g!=='act' && FO.qi>=FO.n){ finish(); return; }
-    FO.st=now();
-    if(E('foProg')) E('foProg').innerHTML='第 '+Math.min(FO.qi+1,FO.n)+' / '+FO.n;
-    if(FO.g==='seq') rSeq();
-    else if(FO.g==='rev') rRev();
-    else if(FO.g==='hear') rHear();
-    else if(FO.g==='qa') rQa();
+    if (FO.over) return;
+    if (FO.g !== 'act' && FO.qi >= FO.n){ finish(); return; }
+    FO.st = now();
+    if (E('foProg')) E('foProg').innerHTML = '第 ' + Math.min(FO.qi + 1, FO.n) + ' / ' + FO.n;
+    if (FO.g === 'seq') rSeq();
+    else if (FO.g === 'rev') rRev();
+    else if (FO.g === 'hear') rHear();
+    else if (FO.g === 'qa') rQa();
   }
+
   function good(msg){
     FO.right++;
-    if(FO.st) FO.rt.push(now()-FO.st);
+    if (FO.st) FO.rt.push(now() - FO.st);
     FO.qi++;
-    if(E('foMsg')) E('foMsg').innerHTML=msg||'对了';
-    if(FO.g==='act'){ if(E('foProg')) E('foProg').innerHTML='得分 '+FO.right; return; }
-    setTimeout(function(){ nextRound(); }, 470);
+    if (E('foMsg')) E('foMsg').innerHTML = msg || '对了';
+    if (FO.g === 'act'){ if (E('foProg')) E('foProg').innerHTML = '得分 ' + FO.right; return; }
+    FO.sayTk++;
+    setTimeout(function(){ nextRound(); }, 900);
   }
+
   function bad(msg, delay){
     FO.miss++; FO.qi++;
-    if(E('foMsg')) E('foMsg').innerHTML=msg||'不对，下一题';
-    if(FO.g==='act'){ if(E('foProg')) E('foProg').innerHTML='得分 '+FO.right; return; }
-    setTimeout(function(){ nextRound(); }, delay||900);
+    if (E('foMsg')) E('foMsg').innerHTML = msg || '不对，下一题';
+    if (FO.g === 'act'){ if (E('foProg')) E('foProg').innerHTML = '得分 ' + FO.right; return; }
+    FO.sayTk++;
+    setTimeout(function(){ nextRound(); }, delay || 1600);
   }
 
-  /* ---------- 1 数字正序 ---------- */
+  /* ---------- 1 数字排排队 ---------- */
+  function seqData(){
+    var lv = FO.lv, vr = FO.vr, cnt = Math.min(9, 3 + Math.round(lv * 0.6));
+    var mx = (lv <= 3 ? 9 : (lv <= 6 ? 20 : 40)), guard = 0, v, want = [], other = [];
+    if (vr === 'odd' || vr === 'even'){
+      var base = (vr === 'odd') ? 1 : 2, base2 = (vr === 'odd') ? 2 : 1;
+      var n1 = Math.max(3, Math.round(cnt * 0.62)), n2 = Math.max(1, cnt - n1);
+      while (want.length < n1 && guard++ < 400){
+        v = base + rnd(Math.max(1, Math.floor(mx / 2))) * 2;
+        if (v <= mx && want.indexOf(v) < 0) want.push(v);
+      }
+      guard = 0;
+      while (other.length < n2 && guard++ < 400){
+        v = base2 + rnd(Math.max(1, Math.floor(mx / 2))) * 2;
+        if (v <= mx && want.indexOf(v) < 0 && other.indexOf(v) < 0) other.push(v);
+      }
+      return { seq: want.slice().sort(function(a,b){ return a-b; }), cells: shuffle(want.concat(other)) };
+    }
+    while (want.length < cnt && guard++ < 600){
+      v = 1 + rnd(mx);
+      if (want.indexOf(v) < 0) want.push(v);
+    }
+    var so = want.slice().sort(function(a,b){ return vr === 'down' ? (b-a) : (a-b); });
+    return { seq: so, cells: shuffle(want.slice()) };
+  }
+
   function rSeq(){
-    var lv=FO.lv, cnt=Math.min(9, 3+Math.round(lv*0.65)), mx = lv<=3?9:(lv<=6?20:40), pool=[], i, v;
-    while(pool.length<cnt){ v=1+rnd(mx); if(pool.indexOf(v)<0) pool.push(v); }
-    FO.seq=pool.slice().sort(function(a,b){ return a-b; });
-    FO.idx=0; FO.lock=0;
-    FO.cells=shuffle(pool.slice());
-    var h='<div class="foHint">按从小到大的顺序点，点对会变灰</div><div class="foNums">';
-    for(i=0;i<FO.cells.length;i++) h+='<button class="foNum" type="button" data-n="'+FO.cells[i]+'" data-i="'+i+'">'+FO.cells[i]+'</button>';
-    h+='</div>';
-    if(E('foStage')) E('foStage').innerHTML=h;
-    if(E('foMsg')) E('foMsg').innerHTML='从最小的开始';
-    try{ speak('请从小到大点击数字：' + FO.seq.join('、'), 1); }catch(e){}
-  }
-  function reshuffleSeq(){
-    var btns=E('foStage')?E('foStage').getElementsByClassName('foNum'):[], left=[], i, k=0;
-    for(i=0;i<btns.length;i++) if(btns[i].className.indexOf('done')<0) left.push(parseInt(btns[i].getAttribute('data-n'),10));
-    left=shuffle(left);
-    for(i=0;i<btns.length;i++){
-      if(btns[i].className.indexOf('done')<0){ btns[i].setAttribute('data-n', left[k]); btns[i].innerHTML=left[k]; k++; }
+    var r = seqData(), i, h;
+    FO.seq = r.seq; FO.idx = 0; FO.lock = 0;
+    var tip = FO.vr === 'up' ? '从最小的开始，一个一个往大点'
+            : FO.vr === 'down' ? '从最大的开始，一个一个往小点'
+            : FO.vr === 'odd' ? '只点单数：1、3、5、7……'
+            : '只点双数：2、4、6、8……';
+    h = '<div class="foHint">' + tip + '</div><div class="foNums">';
+    for (i = 0; i < r.cells.length; i++){
+      h += '<button class="foNum" type="button" data-n="' + r.cells[i] + '" data-i="' + i + '">' + r.cells[i] + '</button>';
     }
+    h += '</div>';
+    if (E('foStage')) E('foStage').innerHTML = h;
+    if (E('foMsg')) E('foMsg').innerHTML = tip;
+    FO.sayTk++;
+    try{ speak(tip, 1); }catch(e){}
   }
-  function tapSeq(el){
-    if(FO.lock || FO.over) return;
-    var v=parseInt(el.getAttribute('data-n'),10);
-    if(v===FO.seq[FO.idx]){
-      el.className='foNum done'; el.innerHTML='&#10003;';
-      FO.idx++;
-      if(FO.idx>=FO.seq.length){ FO.lock=1; good('全部按对了，顺序很稳'); return; }
-      if(FO.lv>=6) reshuffleSeq();
-    } else {
-      el.className='foNum bad'; FO.lock=1;
-      bad('下一步应该是 '+FO.seq[FO.idx], 1300);
+
+  function reshuffleSeq(){
+    var btns = E('foStage') ? E('foStage').getElementsByClassName('foNum') : [], left = [], i, k = 0;
+    for (i = 0; i < btns.length; i++) if (btns[i].className.indexOf('done') < 0) left.push(parseInt(btns[i].getAttribute('data-n'), 10));
+    left = shuffle(left);
+    for (i = 0; i < btns.length; i++){
+      if (btns[i].className.indexOf('done') < 0){ btns[i].setAttribute('data-n', left[k]); btns[i].innerHTML = left[k]; k++; }
     }
   }
 
-  /* ---------- 2 正话反说 ---------- */
-  var WP={
+  function tapSeq(el){
+    if (FO.lock || FO.over) return;
+    var v = parseInt(el.getAttribute('data-n'), 10);
+    if (v === FO.seq[FO.idx]){
+      el.className = 'foNum done'; el.innerHTML = '&#10003;';
+      FO.idx++;
+      if (FO.idx >= FO.seq.length){ FO.lock = 1; good('全部按对了，顺序很稳'); return; }
+      if (FO.lv >= 6) reshuffleSeq();
+    } else {
+      el.className = 'foNum bad'; FO.lock = 1;
+      bad('下一个应该是 ' + FO.seq[FO.idx], 1700);
+    }
+  }
+
+  /* ---------- 2 倒着说话 ---------- */
+  var WP = {
     2:['苹果','太阳','老师','桌子','小鸟','书包','雪花','时钟','铅笔','雨伞'],
     3:['小学生','红苹果','大月亮','小雨伞','看书本','新书包','小汽车'],
     4:['一心一意','马马虎虎','快快乐乐','高高兴兴','认认真真','清清楚楚'],
     5:['我爱学习','小鸟飞走','妈妈做饭','我们一起','天天向上']
   };
+  function revExpect(w){
+    var a = w.split(''), out = [], i;
+    if (FO.vr === 'skip'){
+      for (i = 1; i < a.length; i += 2) out.push(a[i]);
+      if (!out.length) out.push(a[a.length - 1]);
+      return out;
+    }
+    if (FO.vr === 'ends'){
+      out.push(a[a.length - 1]);
+      if (a.length > 2) out.push(a[0]);
+      for (i = 1; i < a.length - 1; i++) out.push(a[i]);
+      return out;
+    }
+    return a.slice().reverse();
+  }
   function rRev(){
-    var lv=FO.lv, len = lv<=2?2 : (lv<=5?3 : (lv<=8?4:5));
-    var pool=WP[len], w=pool[rnd(pool.length)];
-    FO.word=w; FO.idx=0;
-    if(E('foStage')) E('foStage').innerHTML='<div class="foHint">看一遍，然后从最后一个字开始点</div>'+
-      '<div class="foWord'+(len>3?' small':'')+'">'+esc(w)+'</div>';
-    FO.lock=1;
-    if(E('foMsg')) E('foMsg').innerHTML='看清楚哦';
-    try{ speak('请记住这个词：' + w, 1); }catch(e){}
-    var wait=Math.max(850, 1700-lv*80);
-    FO.stageT=setTimeout(function(){
-      var letters=w.split(''), btn=shuffle(letters.slice()), h,i;
-      h='<div class="foHint">倒着来：最后那个字先点</div><div class="foSlots" id="foPk">';
-      for(i=0;i<letters.length;i++) h+='<span class="foSlot"></span>';
-      h+='</div><div class="foChars">';
-      for(i=0;i<btn.length;i++) h+='<button class="foChar" type="button" data-c="'+esc(btn[i])+'" data-i="'+i+'">'+esc(btn[i])+'</button>';
-      h+='</div>';
-      if(E('foStage')) E('foStage').innerHTML=h;
-      FO.lock=0;
-      if(E('foMsg')) E('foMsg').innerHTML='';
+    var lv = FO.lv, len = lv <= 2 ? 2 : (lv <= 5 ? 3 : (lv <= 8 ? 4 : 5));
+    if (FO.vr === 'skip' && len < 4) len = 4;
+    var pool = WP[len] || WP[3], w = pool[rnd(pool.length)];
+    FO.word = w; FO.idx = 0; FO.lock = 1;
+    var tip = FO.vr === 'rev' ? '看一遍，然后从最后一个字开始点'
+            : FO.vr === 'skip' ? '看一遍，等下只点第 2、4、6 个字'
+            : '看一遍，等下先点最后一个字，再点第一个字';
+    if (E('foStage')){
+      E('foStage').innerHTML = '<div class="foHint">' + tip + '</div>' +
+        '<div class="foWord' + (len > 3 ? ' small' : '') + '">' + esc(w) + '</div>';
+    }
+    if (E('foMsg')) E('foMsg').innerHTML = '记住这个词';
+    FO.sayTk++;
+    var tk = FO.sayTk;
+    foSaySeq(['看清楚这个词：' + w], 0, tk);
+    var wait = Math.max(1500, 2400 - lv * 90);
+    FO.stageT = setTimeout(function(){
+      if (tk !== FO.sayTk || FO.over) return;
+      var letters = w.split(''), btn = shuffle(letters.slice()), h = '', i;
+      h = '<div class="foHint">' + tip + '</div><div class="foSlots" id="foPk">';
+      for (i = 0; i < letters.length; i++) h += '<span class="foSlot"></span>';
+      h += '</div><div class="foChars">';
+      for (i = 0; i < btn.length; i++) h += '<button class="foChar" type="button" data-c="' + esc(btn[i]) + '" data-i="' + i + '">' + esc(btn[i]) + '</button>';
+      h += '</div>';
+      if (E('foStage')) E('foStage').innerHTML = h;
+      FO.lock = 0;
+      if (E('foMsg')) E('foMsg').innerHTML = '';
     }, wait);
   }
   function tapRev(el){
-    if(FO.lock || FO.over) return;
-    var ch=el.getAttribute('data-c'), rev=FO.word.split('').reverse(), want=rev[FO.idx];
-    if(ch===want){
-      el.className='foChar done'; el.setAttribute('disabled','disabled');
+    if (FO.lock || FO.over) return;
+    var ch = el.getAttribute('data-c'), want = revExpect(FO.word);
+    if (ch === want[FO.idx]){
+      el.className = 'foChar done'; el.setAttribute('disabled', 'disabled');
       FO.idx++;
-      var pk=E('foPk');
-      if(pk){
-        var sl=pk.getElementsByClassName('foSlot')[FO.idx-1];
-        if(sl){ sl.innerHTML=esc(ch); sl.className='foSlot on'; }
+      var pk = E('foPk');
+      if (pk){
+        var sl = pk.getElementsByClassName('foSlot')[FO.idx - 1];
+        if (sl){ sl.innerHTML = esc(ch); sl.className = 'foSlot on'; }
       }
-      if(FO.idx>=rev.length){ FO.lock=1; good('反过来说也记得住'); }
+      if (FO.idx >= want.length){ FO.lock = 1; good('这个顺序也记住了'); }
     } else {
-      el.className='foChar bad'; FO.lock=1;
-      bad('倒着点，第一个应该是「'+want+'」', 1300);
+      el.className = 'foChar bad'; FO.lock = 1;
+      bad('这一步应该是「' + want[FO.idx] + '」', 1700);
     }
   }
 
   /* ---------- 3 听音记忆 ---------- */
-  function speakSeq(arr, gap, done){
-    var i=0;
+  function hearSeq(arr, gap, tk, done){
+    var i = 0;
     function step(){
-      if(FO.over){ return; }
-      if(i>=arr.length){ if(done) done(); return; }
+      if (tk !== FO.sayTk || FO.over) return;
+      if (i >= arr.length){ if (done) done(); return; }
       try{ speak(String(arr[i]), 1); }catch(e){}
-      var pk=E('foPk'); if(pk) pk.innerHTML=arr.slice(0,i+1).join(' ');
+      var pk = E('foPk');
+      if (pk) pk.innerHTML = arr.slice(0, i + 1).join(' ');
       i++;
-      FO.stageT=setTimeout(step, gap);
+      FO.stageT = setTimeout(step, gap);
     }
     step();
   }
   function rHear(){
-    var lv=FO.lv, cnt=Math.min(7, 2+Math.round(lv*0.55)), pool=[], v;
-    while(pool.length<cnt){ v=rnd(10); if(pool.indexOf(v)<0) pool.push(v); }
-    FO.seq=pool; FO.idx=0; FO.lock=1;
-    if(E('foStage')) E('foStage').innerHTML=
-      '<div class="foEar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h3l4 3V6L8 9H5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 7a6.5 6.5 0 0 1 0 10"/></svg></div>'+
-      '<div class="foHint">一共 '+cnt+' 个数字，听清楚</div><div class="foPickRow" id="foPk"></div>';
-    if(E('foMsg')) E('foMsg').innerHTML='正在播报…';
-    try{ speak('仔细听，一共 ' + cnt + ' 个数字', 1); }catch(e){}
-    FO.stageT=setTimeout(function(){ speakSeq(pool, Math.max(620, 1050-lv*45), buildPad); }, 1500);
+    var lv = FO.lv, cnt = Math.min(7, 2 + Math.round(lv * 0.55)), pool = [], v, guard = 0;
+    while (pool.length < cnt && guard++ < 300){ v = rnd(10); if (pool.indexOf(v) < 0) pool.push(v); }
+    FO.seq = pool; FO.idx = 0; FO.lock = 1;
+    if (E('foStage')){
+      E('foStage').innerHTML =
+        '<div class="foEar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h3l4 3V6L8 9H5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 7a6.5 6.5 0 0 1 0 10"/></svg></div>' +
+        '<div class="foHint">一共 ' + cnt + ' 个数字，听清楚，先别急着点</div><div class="foPickRow" id="foPk"></div>';
+    }
+    if (E('foMsg')) E('foMsg').innerHTML = '正在播报…';
+    FO.sayTk++;
+    var tk = FO.sayTk;
+    FO.stageT = setTimeout(function(){
+      if (tk !== FO.sayTk || FO.over) return;
+      try{ speak('仔细听，一共 ' + cnt + ' 个数字', 1); }catch(e){}
+      FO.stageT = setTimeout(function(){
+        if (tk !== FO.sayTk || FO.over) return;
+        hearSeq(pool, Math.max(780, 1300 - lv * 45), tk, function(){
+          if (tk !== FO.sayTk || FO.over) return;
+          FO.stageT = setTimeout(afterHear, 1100);
+        });
+      }, 2100);
+    }, 450);
+  }
+  function afterHear(){
+    if (FO.over) return;
+    if (FO.vr === 'count' || FO.vr === 'max'){
+      hearQuiz();
+      try{ speak(FO.vr === 'count' ? '刚才一共几个数字？' : '刚才最大的数字是几？', 1); }catch(e){}
+    } else {
+      buildPad();
+      try{ speak(FO.vr === 'rev' ? '请倒着点回来' : '请按顺序点回来', 1); }catch(e){}
+    }
+  }
+  function hearQuiz(){
+    var ans = (FO.vr === 'count') ? FO.seq.length : Math.max.apply(null, FO.seq);
+    var set = [ans], d = 1, i, opts = [];
+    while (set.length < 4 && d < 9){
+      if (set.length < 4 && ans + d > 0 && set.indexOf(ans + d) < 0) set.push(ans + d);
+      if (set.length < 4 && ans - d > 0 && set.indexOf(ans - d) < 0) set.push(ans - d);
+      d++;
+    }
+    opts = shuffle(set);
+    var h = '<div class="foHint">' + (FO.vr === 'count' ? '刚才一共念了几个数字？' : '刚才最大的数字是几？') + '</div><div class="foOpts">';
+    for (i = 0; i < opts.length; i++) h += '<button class="foHOpt" type="button" data-o="' + opts[i] + '">' + opts[i] + '</button>';
+    h += '</div>';
+    if (E('foStage')) E('foStage').innerHTML = h;
+    FO.lock = 0;
+    if (E('foMsg')) E('foMsg').innerHTML = '选一个，想清楚再点';
+  }
+  function tapHearQuiz(el){
+    if (FO.lock || FO.over) return;
+    var v = parseInt(el.getAttribute('data-o'), 10);
+    var ans = (FO.vr === 'count') ? FO.seq.length : Math.max.apply(null, FO.seq);
+    FO.lock = 1;
+    if (v === ans){ el.className = 'foOpt ok'; good('答对了'); }
+    else { el.className = 'foOpt bad'; bad('正确答案是 ' + ans, 1800); }
   }
   function buildPad(){
-    var h='<div class="foHint">按听到的顺序点出来</div><div class="foPickRow" id="foPk"></div><div class="foPad">', i;
-    for(i=0;i<10;i++) h+='<button type="button" data-d="'+i+'">'+i+'</button>';
-    h+='</div>';
-    if(E('foStage')) E('foStage').innerHTML=h;
-    FO.lock=0;
-    if(E('foMsg')) E('foMsg').innerHTML='';
+    var h = '<div class="foHint">' + (FO.vr === 'rev' ? '倒着点：听到的最后一个先点' : '按听到的顺序点出来') + '</div><div class="foPickRow" id="foPk"></div><div class="foPad">', i;
+    for (i = 0; i < 10; i++) h += '<button type="button" data-d="' + i + '">' + i + '</button>';
+    h += '</div>';
+    if (E('foStage')) E('foStage').innerHTML = h;
+    FO.lock = 0;
+    if (E('foMsg')) E('foMsg').innerHTML = '';
+  }
+  function hearExpect(){
+    return FO.vr === 'rev' ? FO.seq.slice().reverse() : FO.seq.slice();
   }
   function tapHear(el){
-    if(FO.lock || FO.over) return;
-    var v=parseInt(el.getAttribute('data-d'),10);
-    if(v===FO.seq[FO.idx]){
-      el.className='done'; el.setAttribute('disabled','disabled');
+    if (FO.lock || FO.over) return;
+    var v = parseInt(el.getAttribute('data-d'), 10), want = hearExpect();
+    if (v === want[FO.idx]){
+      el.className = 'done'; el.setAttribute('disabled', 'disabled');
       FO.idx++;
-      var pk=E('foPk'); if(pk) pk.innerHTML=FO.seq.slice(0,FO.idx).join(' ');
-      if(FO.idx>=FO.seq.length){ FO.lock=1; good('听得真准'); }
+      var pk = E('foPk'); if (pk) pk.innerHTML = want.slice(0, FO.idx).join(' ');
+      if (FO.idx >= want.length){ FO.lock = 1; good('听得真准'); }
     } else {
-      el.className='bad'; FO.lock=1;
-      bad('正确顺序是 '+FO.seq.join(' '), 1300);
+      el.className = 'bad'; FO.lock = 1;
+      bad('接下来应该是 ' + want[FO.idx], 1800);
     }
   }
 
   /* ---------- 4 短句问答 ---------- */
   function numOpts(ans){
-    var set=[ans], cand=[ans+1,ans-1,ans+2,ans-2,ans+3,ans-3], i;
-    for(i=0;i<cand.length && set.length<4;i++){ if(cand[i]>0 && set.indexOf(cand[i])<0) set.push(cand[i]); }
+    var set = [ans], cand = [ans+1, ans-1, ans+2, ans-2, ans+3, ans-3], i;
+    for (i = 0; i < cand.length && set.length < 4; i++){ if (cand[i] > 0 && set.indexOf(cand[i]) < 0) set.push(cand[i]); }
     return shuffle(set);
   }
   function qaMake(){
-    var lv=FO.lv;
-    var names=['小明','小红','小刚','兰兰','丁丁','乐乐'];
-    var objs=['苹果','铅笔','贴纸','糖果','小鱼','积木'];
-    var n1=names[rnd(names.length)], n2=names[rnd(names.length)];
-    while(n2===n1) n2=names[rnd(names.length)];
-    var ob=objs[rnd(objs.length)];
-    var kinds = lv<=3?['add','sub'] : (lv<=6?['add','sub','tall','last'] : ['add','sub','tall','last','more','notall']);
-    var k=kinds[rnd(kinds.length)], a,b,c,ans;
-    if(k==='add'){ a=2+rnd(8); b=1+rnd(6); return {s:n1+'有'+a+'个'+ob+'，妈妈又买了'+b+'个。', q:'现在一共有几个？', a:(a+b), o:numOpts(a+b)}; }
-    if(k==='sub'){ a=4+rnd(7); b=1+rnd(a-1); return {s:n1+'有'+a+'个'+ob+'，用掉了'+b+'个。', q:'还剩几个？', a:(a-b), o:numOpts(a-b)}; }
-    if(k==='tall'){
-      var n3=names[rnd(names.length)];
-      while(n3===n1||n3===n2) n3=names[rnd(names.length)];
+    var lv = FO.lv;
+    var names = ['小明','小红','小刚','兰兰','丁丁','乐乐'];
+    var objs = ['苹果','铅笔','贴纸','糖果','小鱼','积木'];
+    var n1 = names[rnd(names.length)], n2 = names[rnd(names.length)];
+    while (n2 === n1) n2 = names[rnd(names.length)];
+    var ob = objs[rnd(objs.length)];
+    var kinds = lv <= 3 ? ['add','sub'] : (lv <= 6 ? ['add','sub','tall','last'] : ['add','sub','tall','last','more','notall']);
+    var k = kinds[rnd(kinds.length)], a, b, c, ans;
+    if (k === 'add'){ a = 2 + rnd(8); b = 1 + rnd(6); return {s:n1+'有'+a+'个'+ob+'，妈妈又买了'+b+'个。', q:'现在一共有几个？', a:(a+b), o:numOpts(a+b)}; }
+    if (k === 'sub'){ a = 4 + rnd(7); b = 1 + rnd(a-1); return {s:n1+'有'+a+'个'+ob+'，用掉了'+b+'个。', q:'还剩几个？', a:(a-b), o:numOpts(a-b)}; }
+    if (k === 'tall'){
+      var n3 = names[rnd(names.length)];
+      while (n3 === n1 || n3 === n2) n3 = names[rnd(names.length)];
       return {s:n1+'比'+n2+'高，'+n2+'比'+n3+'高。', q:'谁最高？', a:n1, o:shuffle([n1,n2,n3,'一样高'])};
     }
-    if(k==='last'){
-      var acts=shuffle(['洗手','吃饭','写作业','刷牙','看书','收拾书包']).slice(0,3);
-      var other=['跳绳','画画','唱歌'][rnd(3)];
+    if (k === 'last'){
+      var acts = shuffle(['洗手','吃饭','写作业','刷牙','看书','收拾书包']).slice(0,3);
+      var other = ['跳绳','画画','唱歌'][rnd(3)];
       return {s:n1+'先'+acts[0]+'，再'+acts[1]+'，最后'+acts[2]+'。', q:'他最后做的是什么？', a:acts[2], o:shuffle([acts[0],acts[1],acts[2],other])};
     }
-    if(k==='more'){ a=3+rnd(6); b=1+rnd(6); var d=Math.abs(a-b)||1; return {s:n1+'有'+a+'个'+ob+'，'+n2+'有'+b+'个'+ob+'。', q:'两人相差几个？', a:d, o:numOpts(d)}; }
-    a=3+rnd(6);
+    if (k === 'more'){ a = 3 + rnd(6); b = 1 + rnd(6); var d = Math.abs(a-b)||1; return {s:n1+'有'+a+'个'+ob+'，'+n2+'有'+b+'个'+ob+'。', q:'两人相差几个？', a:d, o:numOpts(d)}; }
+    a = 3 + rnd(6);
     return {s:n1+'不是最多的，'+n2+'比'+n1+'还多。', q:'谁更多？', a:n2, o:shuffle([n1,n2,'一样多','说不准'])};
   }
   function rQa(){
-    var q=qaMake();
-    FO.curTxt=q.s+' '+q.q;
-    var h='<div class="foStory">'+esc(q.s)+'</div><div class="foQ"><span>'+esc(q.q)+'</span>'+
-      '<button class="foSay" id="qSay" type="button" aria-label="再读一遍"><svg viewBox="0 0 24 24"><path d="M5 9v6h3l4 3V6L8 9H5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 7a6.5 6.5 0 0 1 0 10"/></svg></button></div><div class="foOpts">', i;
-    for(i=0;i<q.o.length;i++) h+='<button class="foOpt" type="button" data-o="'+esc(q.o[i])+'">'+esc(q.o[i])+'</button>';
-    h+='</div>';
-    FO.cur=q; FO.lock=0;
-    if(E('foStage')) E('foStage').innerHTML=h;
-    try{ speak(FO.curTxt, 1); }catch(e){}
-    if(E('qSay')) E('qSay').onclick=function(){ try{ speak(FO.curTxt, 1); }catch(e){} };
-    if(E('foMsg')) E('foMsg').innerHTML='想清楚再点';
+    var q = qaMake(), i;
+    FO.curTxt = q.s + ' ' + q.q;
+    var h = '<div class="foStory">' + esc(q.s) + '</div><div class="foQ"><span>' + esc(q.q) + '</span>' +
+      '<button class="foSay" id="qSay" type="button" aria-label="再读一遍"><svg viewBox="0 0 24 24"><path d="M5 9v6h3l4 3V6L8 9H5z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 7a6.5 6.5 0 0 1 0 10"/></svg></button></div><div class="foOpts">';
+    for (i = 0; i < q.o.length; i++) h += '<button class="foOpt" type="button" data-o="' + esc(q.o[i]) + '">' + esc(q.o[i]) + '</button>';
+    h += '</div>';
+    FO.cur = q; FO.lock = 0;
+    if (E('foStage')) E('foStage').innerHTML = h;
+    FO.sayTk++;
+    foSaySeq([q.s, q.q], 700, FO.sayTk);
+    if (E('qSay')) E('qSay').onclick = function(){ FO.sayTk++; foSaySeq([q.s, q.q], 700, FO.sayTk); };
+    if (E('foMsg')) E('foMsg').innerHTML = '想清楚再点';
   }
   function tapQa(el){
-    if(FO.lock || FO.over || !FO.cur) return;
-    var v=el.getAttribute('data-o');
-    if(String(FO.cur.a)===v){ el.className='foOpt ok'; FO.lock=1; good('答对了'); }
-    else { el.className='foOpt bad'; FO.lock=1; bad('正确答案是 '+FO.cur.a, 1200); }
+    if (FO.lock || FO.over || !FO.cur) return;
+    var v = el.getAttribute('data-o');
+    if (String(FO.cur.a) === v){ el.className = 'foOpt ok'; FO.lock = 1; good('答对了'); }
+    else { el.className = 'foOpt bad'; FO.lock = 1; bad('正确答案是 ' + FO.cur.a, 1800); }
   }
 
-  /* ---------- 5 动作游戏 ---------- */
+  /* ---------- 5 找一找 ---------- */
   function rAct(){
-    var h='<div class="foHint">绿色小圆点赶紧点，红色炸弹不许碰</div><div class="foArena" id="foArena">', i;
-    for(i=0;i<16;i++) h+='<div class="foCell" data-i="'+i+'"></div>';
-    h+='</div>';
-    if(E('foStage')) E('foStage').innerHTML=h;
-    FO.arena=E('foArena');
-    FO.gap=Math.max(380, 1150-FO.lv*80);
-    FO.life=Math.max(380, 940-FO.lv*50);
-    FO.actT=setInterval(actSpawn, FO.gap);
+    var h = '', i;
+    if (FO.vr === 'color'){
+      var cs = ['blue','yellow','green'];
+      FO.actColor = cs[rnd(cs.length)];
+      h = '<div class="foHint">本局只点<b style="color:#9fc4ff">' + COLN[FO.actColor] + '</b>的点，别的颜色不要碰</div>';
+    } else if (FO.vr === 'chase'){
+      h = '<div class="foHint">每次只亮一个，点最新的那个，变暗的不要点</div>';
+    } else {
+      h = '<div class="foHint">绿色小圆点亮了就点，红色带刺的是炸弹，不要碰</div>';
+    }
+    h += '<div class="foArena" id="foArena">';
+    for (i = 0; i < 16; i++) h += '<div class="foCell" data-i="' + i + '"></div>';
+    h += '</div>';
+    if (E('foStage')) E('foStage').innerHTML = h;
+    FO.arena = E('foArena');
+    FO.gap = Math.max(420, 1150 - FO.lv * 70);
+    FO.life = Math.max(560, 1250 - FO.lv * 60);
+    FO.actT = setInterval(actSpawn, FO.gap);
     actSpawn(); actSpawn();
-    if(E('foProg')) E('foProg').innerHTML='得分 0';
+    if (E('foProg')) E('foProg').innerHTML = '得分 0';
+    if (E('foMsg')) E('foMsg').innerHTML = FO.vr === 'color' ? ('只点' + COLN[FO.actColor]) : '看准了再点';
   }
   function actSpawn(){
-    if(FO.over || !FO.arena) return;
-    var free=[], cells=FO.arena.getElementsByClassName('foCell'), i;
-    for(i=0;i<cells.length;i++){
-      var cn=' '+cells[i].className+' ';
-      if(cn.indexOf(' on ')<0 && cn.indexOf(' bomb ')<0) free.push(cells[i]);
+    if (FO.over || !FO.arena) return;
+    var cells = FO.arena.getElementsByClassName('foCell'), i, free = [];
+    if (FO.vr === 'chase'){
+      for (i = 0; i < cells.length; i++){
+        if ((' ' + cells[i].className + ' ').indexOf(' on ') >= 0) cells[i].className = 'foCell dim';
+      }
     }
-    if(!free.length) return;
-    var el=free[rnd(free.length)];
-    var isBomb = Math.random() < (0.16 + FO.lv*0.022);
-    el.className='foCell '+(isBomb?'bomb':'on');
+    for (i = 0; i < cells.length; i++){
+      var cn = ' ' + cells[i].className + ' ';
+      if (cn.indexOf(' on ') < 0 && cn.indexOf(' bomb ') < 0) free.push(cells[i]);
+    }
+    if (!free.length) return;
+    var el = free[rnd(free.length)];
+    var isBomb = Math.random() < (0.14 + FO.lv * 0.02);
+    var ck = '';
+    if (isBomb){ el.className = 'foCell bomb'; }
+    else {
+      if (FO.vr === 'color'){
+        var hitTarget = Math.random() < 0.6;
+        ck = hitTarget ? FO.actColor : (FO.actColor === 'blue' ? 'yellow' : 'blue');
+        el.className = 'foCell on c-' + ck;
+      } else {
+        el.className = 'foCell on';
+      }
+    }
+    el.setAttribute('data-t', String(now()));
+    el.setAttribute('data-ck', ck);
     (function(node, bomb){
       setTimeout(function(){
-        var cn=' '+node.className+' ';
-        if(cn.indexOf(' on ')<0 && cn.indexOf(' bomb ')<0) return;
-        node.className='foCell';
-        if(!bomb){ FO.miss++; if(E('foMsg')) E('foMsg').innerHTML='绿点漏掉了'; }
+        var c2 = ' ' + node.className + ' ';
+        if (c2.indexOf(' on ') < 0 && c2.indexOf(' bomb ') < 0) return;
+        node.className = 'foCell';
+        if (!bomb){ FO.miss++; }
       }, FO.life);
     })(el, isBomb);
   }
   function tapAct(el){
-    if(FO.over) return;
-    var cn=' '+el.className+' ';
-    if(cn.indexOf(' on ')>=0){
-      el.className='foCell hit';
+    if (FO.over) return;
+    var cn = ' ' + el.className + ' ';
+    if (cn.indexOf(' on ') >= 0){
+      if (FO.vr === 'color' && el.getAttribute('data-ck') !== FO.actColor){
+        el.className = 'foCell hit'; FO.miss++;
+        if (E('foMsg')) E('foMsg').innerHTML = '颜色不对，只点' + COLN[FO.actColor];
+        return;
+      }
+      el.className = 'foCell hit';
       FO.right++;
-      if(E('foProg')) E('foProg').innerHTML='得分 '+FO.right;
-      if(E('foMsg')) E('foMsg').innerHTML='+1';
-    } else if(cn.indexOf(' bomb ')>=0){
-      el.className='foCell hit';
+      if (E('foProg')) E('foProg').innerHTML = '得分 ' + FO.right;
+      if (E('foMsg')) E('foMsg').innerHTML = '+1';
+    } else if (cn.indexOf(' bomb ') >= 0){
+      el.className = 'foCell hit'; FO.miss++;
+      if (E('foMsg')) E('foMsg').innerHTML = '炸弹！别碰红的';
+    } else if (cn.indexOf(' dim ') >= 0){
       FO.miss++;
-      if(E('foMsg')) E('foMsg').innerHTML='炸弹！别碰红的';
+      if (E('foMsg')) E('foMsg').innerHTML = '那个已经过期了，只点最新亮的';
     }
   }
 
   /* ---------- 结算 ---------- */
   function finish(){
-    if(FO.over) return;
-    FO.over=1;
+    if (FO.over) return;
+    FO.over = 1;
+    FO.sayTk++;
     stopAll();
-    var tot=FO.right+FO.miss;
-    var acc= tot>0 ? Math.round(FO.right*100/tot) : 0;
-    var avg=0, i, sum=0;
-    if(FO.rt.length){ for(i=0;i<FO.rt.length;i++) sum+=FO.rt[i]; avg=Math.round(sum/FO.rt.length/100)/10; }
-    var score = (FO.g==='act') ? Math.min(100, Math.round(FO.right*3.4))
-              : Math.min(100, Math.round(acc*0.7 + Math.min(30, FO.right*5)));
-    var nb=setBest(FO.g, FO.lv, score);
-    try{ if(FO.lv>=5 && window.cyTrophy) window.cyTrophy.unlock('fo5'); }catch(eTp){}
-    var nm='';
-    for(i=0;i<GAMES.length;i++) if(GAMES[i].k===FO.g) nm=GAMES[i].n;
-    if(E('foPlay')) E('foPlay').style.display='none';
-    if(E('foClock')) E('foClock').innerHTML='--:--';
-    if(E('foDone')){
-      E('foDone').style.display='flex';
-      E('foDone').innerHTML='<div class="fdCard"><div class="fdTitle">'+esc(nm)+' · 难度 '+FO.lv+'</div>'+
-        '<div class="fdScore">'+score+'</div><span class="fdLb">专注力得分'+(nb?' · 新纪录':'')+'</span>'+
-        '<div class="foStat"><div><em>'+FO.right+'</em><span>对</span></div>'+
-        '<div><em>'+FO.miss+'</em><span>错</span></div>'+
-        '<div><em>'+acc+'%</em><span>正确率</span></div>'+
-        '<div><em>'+(avg?avg+' 秒':'—')+'</em><span>平均用时</span></div></div>'+
-        '<div class="fdRow"><button class="main" type="button" id="fdAgain">再来一局</button>'+
+    var tot = FO.right + FO.miss;
+    var acc = tot > 0 ? Math.round(FO.right * 100 / tot) : 0;
+    var avg = 0, i, sum = 0;
+    if (FO.rt.length){ for (i = 0; i < FO.rt.length; i++) sum += FO.rt[i]; avg = Math.round(sum / FO.rt.length / 100) / 10; }
+    var score = (FO.g === 'act') ? Math.min(100, Math.round(FO.right * 3.4))
+              : Math.min(100, Math.round(acc * 0.7 + Math.min(30, FO.right * 5)));
+    var nb = setBest(FO.g, FO.lv, score);
+    try{ if (FO.lv >= 5 && window.cyTrophy) window.cyTrophy.unlock('fo5'); }catch(eTp){}
+    if (E('foPlay')) E('foPlay').style.display = 'none';
+    if (E('foClock')) E('foClock').innerHTML = '--:--';
+    if (E('foDone')){
+      E('foDone').style.display = 'flex';
+      E('foDone').innerHTML = '<div class="fdCard"><div class="fdTitle">' + esc(nameOf(FO.g)) + ' · ' + esc(FO.vrN) + ' · 难度 ' + FO.lv + '</div>' +
+        '<div class="fdScore">' + score + '</div><span class="fdLb">专注力得分' + (nb ? ' · 新纪录' : '') + '</span>' +
+        '<div class="foStat"><div><em>' + FO.right + '</em><span>对</span></div>' +
+        '<div><em>' + FO.miss + '</em><span>错</span></div>' +
+        '<div><em>' + acc + '%</em><span>正确率</span></div>' +
+        '<div><em>' + (avg ? avg + ' 秒' : '—') + '</em><span>平均用时</span></div></div>' +
+        '<div class="fdRow"><button class="main" type="button" id="fdAgain">再来一局</button>' +
         '<button type="button" id="fdOther">换个游戏</button></div></div>';
-      E('fdAgain').onclick=function(){ startGame(FO.g); };
-      E('fdOther').onclick=function(){ backPick(); };
+      E('fdAgain').onclick = function(){ startGame(FO.g); };
+      E('fdOther').onclick = function(){ backPick(); };
     }
     renderPick();
   }
 
   /* ---------- 点击分发 ---------- */
   function stageTap(e){
-    var t=e.target||e.srcElement, guard=0;
-    while(t && t!==E('foStage') && guard<8){
-      if(t.className){
-        var c=' '+t.className+' ';
-        if(c.indexOf(' foNum ')>=0) return tapSeq(t);
-        if(c.indexOf(' foChar ')>=0) return tapRev(t);
-        if(c.indexOf(' foOpt ')>=0) return tapQa(t);
-        if(c.indexOf(' foCell ')>=0) return tapAct(t);
-        if(t.getAttribute && t.getAttribute('data-d')!==null && t.parentNode && t.parentNode.className && t.parentNode.className.indexOf('foPad')>=0) return tapHear(t);
+    var t = e.target || e.srcElement, guard = 0;
+    while (t && t !== E('foStage') && guard < 10){
+      if (t.className && typeof t.className === 'string'){
+        var c = ' ' + t.className + ' ';
+        if (c.indexOf(' foNum ') >= 0) return tapSeq(t);
+        if (c.indexOf(' foChar ') >= 0) return tapRev(t);
+        if (c.indexOf(' foHOpt ') >= 0) return tapHearQuiz(t);
+        if (c.indexOf(' foOpt ') >= 0) return tapQa(t);
+        if (c.indexOf(' foCell ') >= 0) return tapAct(t);
+        if (t.getAttribute && t.getAttribute('data-d') !== null && t.parentNode && t.parentNode.className && t.parentNode.className.indexOf('foPad') >= 0) return tapHear(t);
       }
-      t=t.parentNode; guard++;
+      t = t.parentNode; guard++;
     }
   }
 
   function bind(){
-    var b=E('focusBtn'); if(b) b.onclick=openFocus;
-    var bk=E('focusBack'); if(bk) bk.onclick=function(){ stopAll(); FO.over=1; try{ show('home'); }catch(e){} };
-    var lv=E('foLv');
-    if(lv) lv.onclick=function(e){
-      var t=e.target||e.srcElement;
-      var v=t&&t.getAttribute?t.getAttribute('data-lv'):0;
-      if(v){ FO.lv=parseInt(v,10); renderPick(); }
+    var b = E('focusBtn'); if (b) b.onclick = openFocus;
+    var bk = E('focusBack');
+    if (bk) bk.onclick = function(){ FO.sayTk++; stopAll(); FO.over = 1; try{ show('home'); }catch(e){} };
+    var lv = E('foLv');
+    if (lv) lv.onclick = function(e){
+      var t = e.target || e.srcElement;
+      var v = t && t.getAttribute ? t.getAttribute('data-lv') : 0;
+      if (v){ FO.lv = parseInt(v, 10); renderPick(); }
     };
-    var gd=E('foGrid');
-    if(gd) gd.onclick=function(e){
-      var t=e.target||e.srcElement, guard=0;
-      while(t && t!==gd && guard<6){ if(t.getAttribute&&t.getAttribute('data-g')){ startGame(t.getAttribute('data-g')); return; } t=t.parentNode; guard++; }
+    var gd = E('foGrid');
+    if (gd) gd.onclick = function(e){
+      var t = e.target || e.srcElement, guard = 0;
+      while (t && t !== gd && guard < 8){
+        if (t.getAttribute && t.getAttribute('data-g')){ try{ initAudio(); }catch(eA){} startGame(t.getAttribute('data-g')); return; }
+        t = t.parentNode; guard++;
+      }
     };
-    var st=E('foStage'); if(st) st.onclick=stageTap;
+    var st = E('foStage');
+    if (st) st.onclick = stageTap;
     renderPick();
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bind);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
 })();
 </script>
