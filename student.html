@@ -28960,7 +28960,7 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
     if (E('foStage')) E('foStage').innerHTML = '';
     if (E('foMsg')) E('foMsg').innerHTML = '';
     if (E('foTime')){ E('foTime').style.display = ''; E('foTime').className = 'foPill'; }
-    if (E('foProg')) E('foProg').innerHTML = '';
+    if (E('foProg')){ E('foProg').style.display = ''; E('foProg').innerHTML = ''; }
     FO.tmr = setInterval(tick, 250);
     tick();
     if (g === 'act') rAct(); else nextRound();
@@ -29038,7 +29038,7 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
     if (E('foDone')) E('foDone').style.display = 'none';
     if (E('foPlay')) E('foPlay').style.display = 'flex';
     if (E('foName')) E('foName').innerHTML = nameOf(g) + ' · ' + vr.n + ' · 难度 ' + FO.lv;
-    if (E('foProg')) E('foProg').innerHTML = '';
+    if (E('foProg')){ E('foProg').innerHTML = ''; E('foProg').style.display = 'none'; }
     if (E('foTime')){ E('foTime').innerHTML = ''; E('foTime').style.display = 'none'; }
     if (E('foClock')) E('foClock').innerHTML = '--:--';
     showGuide();
