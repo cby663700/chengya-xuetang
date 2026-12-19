@@ -667,6 +667,19 @@ body{background:
     <div class="cell"><b id="cGame">0</b><span>小游戏场次</span></div>
   </div>
 
+  <div class="card" id="liveCard">
+    <h3>实时看护</h3>
+    <div class="tips" id="liveTip">孩子端在「我的 → 家长实时看护」里打开摄像头，这里就能看到。</div>
+    <div id="liveBox" style="display:none;margin-top:8px">
+      <img id="liveImg" alt="孩子端画面" style="width:100%;border-radius:14px;display:block;background:#0d1626"/>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="tbtn" id="liveOn" style="flex:1;margin-top:0" onclick="try{liveStart()}catch(e){}">开始看</button>
+      <button class="gbtn" id="liveOff" style="flex:0 0 88px;margin-top:0" onclick="try{liveStop()}catch(e){}">停止</button>
+    </div>
+    <div class="tips" style="margin-top:8px">每 4 秒刷新一帧。浏览器规定摄像头和屏幕共享必须由孩子本人在设备上点一次授权，家长这边无法远程强制开启；孩子停下或关掉页面，画面就断。</div>
+  </div>
+
   <div class="card">
     <h3>能力评估</h3>
     <div id="evalBox"></div>
@@ -1216,6 +1229,49 @@ function kbSwitch(fid){
   kbProbe(fid);
   setTimeout(function(){ try{ load(); }catch(e2){} }, 1800);
 }
+/* v119.9：家长实时看护——拉孩子端最新一帧 */
+var LIVE = { tk: null, n: 0, miss: 0 };
+var LIVAPI = (typeof API !== 'undefined' && API) ? API : 'https://chengya-api.pages.dev';
+function liveSay(t){ var b = document.getElementById('liveTip'); if (b) b.innerHTML = t; }
+function liveHide(){ var b = document.getElementById('liveBox'); if (b) b.style.display = 'none'; }
+function liveTick(){
+  var fid = (typeof BIND !== 'undefined' && BIND) ? BIND : '';
+  if (!fid){ liveSay('还没绑定孩子的档案号，先在上面绑定。'); return; }
+  var x = new XMLHttpRequest();
+  x.open('GET', LIVAPI + '/live/get?fid=' + encodeURIComponent(fid) + '&t=' + (new Date().getTime()), true);
+  x.timeout = 9000;
+  x.onreadystatechange = function(){
+    if (x.readyState !== 4) return;
+    if (x.status !== 200){ liveSay('连不上云端，检查网络后再点开始看。'); return; }
+    var d = null;
+    try{ d = JSON.parse(x.responseText); }catch(e){ return; }
+    if (!d || !d.ok){ liveSay('云端返回异常'); return; }
+    if (!d.d){ LIVE.miss++; liveSay('孩子端还没开启摄像头（等 ' + LIVE.miss + ' 次）'); liveHide(); return; }
+    LIVE.miss = 0;
+    var age = (parseInt(d.now, 10) || 0) - (parseInt(d.d.t, 10) || 0);
+    if (age < 0) age = 0;
+    if (age > 45) liveSay('画面停在 ' + age + ' 秒前，孩子可能关掉了');
+    else liveSay('正在看 · ' + age + ' 秒前 · ' + (d.d.kind === 'scr' ? '共享屏幕' : '摄像头'));
+    var box = document.getElementById('liveBox');
+    var img = document.getElementById('liveImg');
+    if (img) img.src = d.d.img;
+    if (box) box.style.display = '';
+    LIVE.n++;
+  };
+  try{ x.send(); }catch(e){}
+}
+function liveStart(){
+  if (LIVE.tk) return;
+  LIVE.miss = 0;
+  liveTick();
+  LIVE.tk = setInterval(liveTick, 4000);
+  liveSay('正在连接孩子端…');
+}
+function liveStop(){
+  if (LIVE.tk){ clearInterval(LIVE.tk); LIVE.tk = null; }
+  liveSay('已停止刷新');
+}
+
 function kbProbe(fid){
   fid = fidApiForm(fid);
   if (!fid || !API) return;

@@ -1050,6 +1050,42 @@ html.night .qrbox .qru{color:#9fb0c9}
 html.night .qrbox .qrn{color:#7d8ca3}
 html.night .qrbox .qrimg{background:#22304d}
 /* ===================== v119.8 专注沙漏 ===================== */
+/* ===================== v119.9 未达标退出：记一笔 ===================== */
+.penMask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9100;display:none;
+  background:rgba(8,12,22,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.penMask.on{display:-webkit-flex;display:flex}
+.penBox{width:92vw;max-width:420px;box-sizing:border-box;border-radius:24px;padding:22px 20px 18px;
+  background:-webkit-linear-gradient(160deg,#1c2536,#121826);background:linear-gradient(160deg,#1c2536,#121826);
+  border:1px solid rgba(255,190,90,.26);box-shadow:0 30px 64px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-animation:penIn .26s cubic-bezier(.3,1.3,.6,1);animation:penIn .26s cubic-bezier(.3,1.3,.6,1)}
+@-webkit-keyframes penIn{0%{-webkit-transform:scale(.92) translateY(10px);opacity:0}100%{-webkit-transform:scale(1) translateY(0);opacity:1}}
+@keyframes penIn{0%{transform:scale(.92) translateY(10px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+.penBox .pnIco{width:46px;height:46px;border-radius:15px;margin-bottom:12px;
+  background:-webkit-linear-gradient(150deg,#ffb648,#f08a2a);background:linear-gradient(150deg,#ffb648,#f08a2a);
+  display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+  box-shadow:0 10px 24px rgba(240,140,40,.32)}
+.penBox .pnIco svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.penBox .pnT{font-size:19px;font-weight:900;color:#f5f8ff;letter-spacing:.5px}
+.penBox .pnD{margin-top:8px;font-size:13.5px;color:#a9b8d0;line-height:1.7}
+.penBox .pnD b{color:#ffd27a}
+.penBox .pnW{margin-top:14px;padding:13px 14px;border-radius:15px;background:rgba(255,168,60,.10);
+  border:1px solid rgba(255,168,60,.28);font-size:13px;color:#ffd9a8;line-height:1.9}
+.penBox .pnW i{display:block;font-style:normal}
+.penBox .pnW b{color:#ffb648}
+.penBox .pnB{display:-webkit-flex;display:flex;margin-top:16px}
+.penBox .pnB button{-webkit-flex:1 1 0;flex:1 1 0;margin:0 4px;padding:14px 0;border-radius:15px;font-size:15px;
+  font-weight:900;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c8d4e6;font-family:inherit}
+.penBox .pnB button.main{background:-webkit-linear-gradient(135deg,#3b76ff,#5b8cff);background:linear-gradient(135deg,#3b76ff,#5b8cff);
+  border-color:#5b8cff;color:#fff;box-shadow:0 12px 26px rgba(59,118,255,.34)}
+.penBox .pnB button:active{-webkit-transform:scale(.97);transform:scale(.97)}
+/* 首页作业卡 */
+.miniCard.t3 .mcIco{background:-webkit-linear-gradient(150deg,#e7f6ee,#cfeedd);background:linear-gradient(150deg,#e7f6ee,#cfeedd);color:#12805a}
+.miniCard .mcNum{position:absolute;right:10px;top:9px;min-width:18px;height:18px;line-height:18px;padding:0 5px;
+  border-radius:9px;background:#ff5a5f;color:#fff;font-size:10.5px;font-weight:900;text-align:center;
+  box-shadow:0 3px 8px rgba(220,60,70,.34)}
+.miniCard{position:relative}
+
 .foBall{position:fixed;right:18px;bottom:98px;z-index:58;width:58px;height:58px;border-radius:19px;
   background:-webkit-linear-gradient(160deg,#fffdf7,#fff3da);background:linear-gradient(160deg,#fffdf7,#fff3da);
   border:1px solid rgba(212,176,108,.42);box-shadow:0 10px 26px rgba(150,110,40,.20),inset 0 1px 0 #fff;
@@ -1099,7 +1135,7 @@ html.night .qrbox .qrimg{background:#22304d}
 .foRing .frTxt{position:absolute;text-align:center}
 
 /* ===================== v119.8 首页两张小卡 ===================== */
-.miniRow{display:-webkit-flex;display:flex;width:100%;-webkit-flex:0 0 100%;flex:0 0 100%;box-sizing:border-box;margin:10px 0 0;padding-right:70px}
+.miniRow{display:-webkit-flex;display:flex;width:100%;-webkit-flex:0 0 100%;flex:0 0 100%;box-sizing:border-box;margin:10px 0 0;padding-right:66px}
 .miniCard{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
   padding:13px 13px;margin:0 5px;border:1px solid #e6edf9;border-radius:18px;background:#fff;
   box-shadow:0 6px 18px rgba(45,80,150,.07);text-align:left;font-family:inherit;
@@ -4009,6 +4045,10 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 
       <!-- v119.8：故事屋 + 听写 -->
       <div class="miniRow" id="miniRow">
+        <button class="miniCard t3" id="hwCardNew" type="button">
+          <span class="mcIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+          <span style="min-width:0"><b>今日作业</b><span id="hwCardSub">家长布置的，照着做</span></span>
+        </button>
         <button class="miniCard t1" id="taleBtn" type="button">
           <span class="mcIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 3.5h5.5V20H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5.5V20H18a2 2 0 0 1 2 1.5z"/></svg></span>
           <span style="min-width:0"><b>故事屋</b><span>带拼音的短故事，一段一段听</span></span>
@@ -4071,7 +4111,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 
       <div class="toolsHead"><b>学习工具</b><span>作业、奖励、报告、榜单都在这里</span></div>
       <div class="tiles">
-        <div class="tile" id="tileHwDay"><span class="ti"><span class="tIco" data-ico="note"></span><span class="ttx"><b>今日作业</b><span>家长布置的任务</span></span><span class="tGo">&#8250;</span></span></div>
+        <div class="tile" id="tileHwDay" style="display:none"><span class="ti"><span class="tIco" data-ico="note"></span><span class="ttx"><b>今日作业</b><span>家长布置的任务</span></span><span class="tGo">&#8250;</span></span></div>
         <div class="tile" id="tableBtn"><span class="ti"><span class="tIco" data-ico="grid"></span><span class="ttx"><b>读表跟读</b><span>跟着音频读一遍</span></span><span class="tGo">&#8250;</span></span></div>
         <div class="tile" id="rewBtn"><span class="ti"><span class="tIco" data-ico="gift"></span><span class="ttx"><b>我的奖励</b><span>积分兑换小心愿</span></span><span class="tGo">&#8250;</span></span><em id="rewNum">0</em></div>
         <div class="tile" id="tileWrong"><span class="ti"><span class="tIco" data-ico="eraser"></span><span class="ttx"><b>错题本</b><span>错过的再练一次</span></span><span class="tGo">&#8250;</span></span><em id="wrongNum">0</em></div>
@@ -4741,6 +4781,18 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
       <div class="row" style="border-top:1px dashed rgba(22,35,59,.10)"><div><div class="k">家里的孩子</div>
         <div class="d" id="kidBarSub">当前还没有档案</div></div>
         <button class="iconbtn" id="kidManage" style="white-space:nowrap" type="button" onclick="try{pkOpen()}catch(e){}">切换/管理</button></div>
+    </div>
+    <div class="sec-t">家长实时看护</div>
+    <div class="card">
+      <div class="row"><div><div class="k">摄像头画面</div>
+        <div class="d">开启后，爸爸妈妈能看到你在学习</div></div>
+        <button class="iconbtn" id="lvCamBtn" type="button" style="white-space:nowrap" onclick="try{lvStart('cam')}catch(e){toast('打不开摄像头')}">开启</button></div>
+      <div class="row" style="border-top:1px dashed rgba(22,35,59,.10)"><div><div class="k">共享本屏</div>
+        <div class="d">会弹窗，选“整个屏幕”再点分享</div></div>
+        <button class="iconbtn" id="lvScrBtn" type="button" style="white-space:nowrap" onclick="try{lvStart('scr')}catch(e){toast('这台设备不支持共享屏幕')}">开启</button></div>
+      <div class="row" style="border-top:1px dashed rgba(22,35,59,.10)"><div><div class="k">状态</div>
+        <div class="d" id="lvState">没开启 · 只有你打开时才会传画面</div></div>
+        <button class="iconbtn" id="lvStopBtn" type="button" style="white-space:nowrap" onclick="try{lvStop()}catch(e){}">全部停止</button></div>
     </div>
     <div class="sec-t">学习统计</div>
     <div class="card" id="statList"></div>
@@ -5447,8 +5499,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.8';
-var APP_BUILD = '202612191505';
+var APP_VER = 'v119.9';
+var APP_BUILD = '202612191201';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5905,12 +5957,102 @@ function hwTeachPlay(box, steps){
   speakSeq(list, tk);
 }
 
+/* ---- v119.9：家长实时看护（摄像头 / 屏幕） ---- */
+var LV = {cam: null, scr: null, tk: null, n: 0, kind: ''};
+function lvSub(t){ var b = el('lvState'); if (b) b.innerHTML = t; }
+function lvVideo(){
+  var v = el('lvVideo');
+  if (!v){
+    v = document.createElement('video');
+    v.id = 'lvVideo'; v.muted = 1;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('autoplay', '');
+    v.style.cssText = 'position:fixed;left:-6px;top:-6px;width:2px;height:2px;opacity:.02;pointer-events:none';
+    document.body.appendChild(v);
+  }
+  return v;
+}
+function lvStart(kind){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('这台设备不支持摄像头'); return; }
+  var host = location.hostname;
+  if (location.protocol !== 'https:' && host !== 'localhost' && host !== '127.0.0.1'){
+    toast('要用 https 打开才能开摄像头'); return;
+  }
+  var pr;
+  if (kind === 'scr'){
+    if (!navigator.mediaDevices.getDisplayMedia){ toast('这台设备不支持共享屏幕'); return; }
+    pr = navigator.mediaDevices.getDisplayMedia({ video: true });
+  } else {
+    pr = navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+  }
+  lvSub('正在申请权限…');
+  pr.then(function(st){
+    LV[kind] = st;
+    var v = lvVideo();
+    v.srcObject = st;
+    try{ v.play(); }catch(e){}
+    if (kind === 'scr'){
+      st.onended = function(){ lvStop(); toast('屏幕共享已结束'); };
+    }
+    lvSub('已开启，正在上传画面…');
+    toast(kind === 'scr' ? '屏幕共享已开启' : '摄像头已开启');
+    if (LV.tk) clearInterval(LV.tk);
+    LV.kind = kind;
+    LV.tk = setInterval(lvTick, 4000);
+    setTimeout(lvTick, 900);
+  }).catch(function(e){
+    lvSub('没拿到权限 · 检查浏览器设置');
+    toast('没拿到权限，检查一下浏览器设置');
+  });
+}
+function lvStop(){
+  if (LV.tk){ clearInterval(LV.tk); LV.tk = null; }
+  var a = ['cam', 'scr'], i;
+  for (i = 0; i < a.length; i++){
+    var st = LV[a[i]];
+    if (st && st.getTracks){
+      try{ st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+    }
+    LV[a[i]] = null;
+  }
+  lvSub('已停止');
+}
+function lvTick(){
+  var v = el('lvVideo');
+  if (!v || !v.videoWidth) return;
+  var c = el('lvCanvas');
+  if (!c){
+    c = document.createElement('canvas'); c.id = 'lvCanvas';
+    c.style.display = 'none'; document.body.appendChild(c);
+  }
+  var W = 480, H = Math.round(W * v.videoHeight / v.videoWidth);
+  if (H > 480){ H = 480; W = Math.round(H * v.videoWidth / v.videoHeight); }
+  c.width = W; c.height = H;
+  var g = c.getContext('2d');
+  try{ g.drawImage(v, 0, 0, W, H); }catch(e){ return; }
+  var url;
+  try{ url = c.toDataURL('image/jpeg', 0.5); }catch(e){ return; }
+  var f = (typeof S !== 'undefined' && S && S.fid) ? S.fid : '';
+  if (!f) { lvSub('还没有档案号，先在上一栏设置'); return; }
+  try{
+    var x = new XMLHttpRequest();
+    x.open('POST', CY_API + '/live/push', true);
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      if (x.status === 200) lvSub('正在同步 · 第 ' + (++LV.n) + ' 帧');
+      else lvSub('同步失败，检查网络');
+    };
+    x.send(JSON.stringify({ fid: f, kind: LV.kind, img: url, ver: APP_VER }));
+  }catch(e){}
+}
+
 function hwTeachClose(){
   var box = el('hwTeach');
   if (box){ box.className = 'tqmask'; box.innerHTML = ''; }
   stopSpeak();
 }
 function show(id){
+  try{ var _oh2 = document.getElementById('tileHwDay'); if (_oh2 && _oh2.parentNode) _oh2.parentNode.removeChild(_oh2); }catch(eOH2){}
   var ss = document.getElementsByTagName('section');
   for (var i = 0; i < ss.length; i++){ ss[i].className = 'screen'; }
   el(id).className = 'screen on';
@@ -5918,6 +6060,7 @@ function show(id){
   try{ var _rb2 = document.getElementById('cyReBtn'); if (_rb2){
     _rb2.className = (id === 'fun' ? 'onfun' : (id === 'focusgym' ? 'onfocus' : ''));
   } }catch(eRB){}
+  if (AUTOHOME.t && id !== 'done'){ clearInterval(AUTOHOME.t); AUTOHOME.t = 0; }
   stopSpeak();
   /* v113.3：从别的页面回首页时，列表可能停在上次滚动位置，
      一进来就看不到顶部“你好，某某”。首页固定回到最上面。 */
@@ -6450,6 +6593,14 @@ function cyNewInit(){
   if (_cyNewInited) return;
   _cyNewInited = 1;
   try{ foBind(); }catch(eF){}
+  try{ var _oldHw = el('tileHwDay'); if (_oldHw && _oldHw.parentNode) _oldHw.parentNode.removeChild(_oldHw); }catch(eOH){}
+  var hw = el('hwCardNew');
+  if (hw) hw.onclick = function(){ try{ openHwDay(); }catch(eH){ toast('今日作业打不开，稍后再试'); } };
+  try{
+    var _sp = (S && S.set && S.set.hwSplit && S.set.hwSplit.length) ? S.set.hwSplit : null;
+    var _hs = el('hwCardSub');
+    if (_hs) _hs.innerHTML = _sp ? ('今天 ' + _sp.length + ' 段，点开照着做') : '家长布置的，照着做';
+  }catch(eHS){}
   var tb = el('taleBtn');
   if (tb) tb.onclick = function(){ taleOpen(); };
   var db = el('dictBtn');
@@ -9034,20 +9185,37 @@ function finish(){
     el('againBtn').onclick = function(){ runContinue(more); };
     el('homeBtn').innerHTML = '今天先不练了';
     el('homeBtn').className = 'act tiny';
-    el('homeBtn').onclick = function(){
-      if (window.confirm('还没达到爸爸妈妈设的标准，确定要离开吗？')) toHome();
-    };
+    el('homeBtn').onclick = function(){ penAsk(pct, needRate, secAvg, needSec); };
   } else {
     if (dttl) dttl.innerHTML = '这一轮完成啦';
     el('againBtn').innerHTML = '再来一轮';
     el('againBtn').className = 'act sec';
-    el('againBtn').onclick = function(){ initAudio(); startPractice(); };
+    el('againBtn').onclick = function(){
+      if (AUTOHOME.t){ clearInterval(AUTOHOME.t); AUTOHOME.t = 0; }
+      initAudio(); startPractice();
+    };
     el('homeBtn').innerHTML = '回主页';
     el('homeBtn').className = 'act sec';
     el('homeBtn').onclick = function(){
+      if (AUTOHOME.t){ clearInterval(AUTOHOME.t); AUTOHOME.t = 0; }
       if (ZXRET){ ZXRET = 0; openZx(); return; }
       toHome();
     };
+    /* v119.9：全部做完就自己回主页，不用孩子再点 */
+    if (AUTOHOME.t){ clearInterval(AUTOHOME.t); AUTOHOME.t = 0; }
+    var _al = 3;
+    el('homeBtn').innerHTML = '回主页（' + _al + '）';
+    AUTOHOME.t = setInterval(function(){
+      _al--;
+      if (_al <= 0){
+        clearInterval(AUTOHOME.t); AUTOHOME.t = 0;
+        if (ZXRET){ ZXRET = 0; openZx(); return; }
+        toHome();
+        return;
+      }
+      var hb = el('homeBtn');
+      if (hb) hb.innerHTML = '回主页（' + _al + '）';
+    }, 1000);
   }
 
   show('done');
@@ -9233,420 +9401,544 @@ window.addEventListener('load', gmBind, false);
 setTimeout(function(){ try{ gmBind(); gmRender(); }catch(e){ } }, 1400);
 
 
-/* ---- 飞行棋 ---- */
+/* ---- 飞行棋：4 色 4 机，52 格外圈 + 6 格通道，掷 6 起飞、掷 6 再掷 ---- */
 GMGAMES.fly = {
   start: function(stage, foot){
-    var N = 32, TOK = ['#ffcf7a', '#6ea8ff', '#ff7a8a', '#57d6a6'];
-    var NAME = ['你', '小蓝', '小红', '小绿'];
-    var EV = {up:'+3', down:'-2', again:'再', skip:'停'};
-    var pos = [0, 0, 0, 0], skip = [0, 0, 0, 0], turn = 0, over = 0, busy = 0, agains = 0;
-    var evt = {}, timers = [];
-    var i;
-    var pool = [3, 7, 11, 15, 19, 23, 27, 30];
-    var kinds = ['up', 'down', 'again', 'skip', 'up', 'down', 'again', 'skip'];
-    for (i = 0; i < pool.length; i++) evt[pool[i]] = kinds[i];
-    var stage2 = stage;
-    stage.innerHTML = '<div class="flyBox">' +
-      '<div class="flyBoard" id="flyBoard">' +
-      '<div class="flyMid"><div class="flyDice" id="flyDice">?</div>' +
-      '<button class="flyRoll" id="flyRoll">掷骰子</button>' +
-      '<div class="flyWho" id="flyWho">你的回合</div></div></div>' +
-      '<div class="flyMsg" id="flyMsg">每人 1 个棋子，先跑完一圈赢</div>' +
-      '<div class="flyLeg"><span><i style="background:#ffcf7a"></i>你</span>' +
-      '<span><i style="background:#6ea8ff"></i>小蓝</span>' +
-      '<span><i style="background:#ff7a8a"></i>小红</span>' +
-      '<span><i style="background:#57d6a6"></i>小绿</span></div></div>';
-    var board = el('flyBoard');
-    var W = board.clientWidth || 330;
-    var CX = W / 2, CY = W / 2, R = W * 0.45;
-    var cell = [], tok = [], k, n;
-    for (i = 0; i < N; i++){
-      var d = document.createElement('div');
-      d.className = 'flyCell' + (i === 0 ? ' start' : (evt[i] ? (' ev ' + evt[i]) : ''));
-      d.innerHTML = i === 0 ? '终' : (evt[i] ? EV[evt[i]] : '');
-      d.style.left = (CX + R * Math.cos(-Math.PI / 2 + i * 2 * Math.PI / N)) + 'px';
-      d.style.top = (CY + R * Math.sin(-Math.PI / 2 + i * 2 * Math.PI / N)) + 'px';
-      board.appendChild(d);
-      cell.push(d);
-    }
-    for (k = 0; k < 4; k++){
-      var t = document.createElement('div');
-      t.className = 'flyTok';
-      t.style.background = TOK[k];
-      board.appendChild(t);
-      tok.push(t);
-    }
-    function place(k2){
-      var p = Math.min(pos[k2], N - 1);
-      var a = -Math.PI / 2 + p * 2 * Math.PI / N;
-      var ox = (k2 === 0 || k2 === 3) ? -4 : 4;
-      var oy = (k2 < 2) ? -4 : 4;
-      tok[k2].style.left = (CX + R * Math.cos(a) + ox) + 'px';
-      tok[k2].style.top = (CY + R * Math.sin(a) + oy) + 'px';
-    }
-    function msg(t){ var m = el('flyMsg'); if (m) m.innerHTML = t; }
-    function who(){
-      var m = el('flyWho');
-      if (m) m.innerHTML = (turn === 0 ? '你的回合' : NAME[turn] + ' 的回合');
-      var b = el('flyRoll');
-      if (b) b.disabled = (turn !== 0 || over || busy);
-    }
-    function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
-    for (k = 0; k < 4; k++) place(k);
+    var C = 24, TOT = 57, N = 52;
+    var TM = [
+      {n: '黄', c: '#f0a92c', s: 0,  rd: {ax: 'y', f: 7, a: 12, b: 7},  base: {x: 9, y: 9}},
+      {n: '蓝', c: '#3f7fdc', s: 13, rd: {ax: 'x', f: 7, a: 1, b: 6},  base: {x: 1, y: 9}},
+      {n: '绿', c: '#2fae74', s: 26, rd: {ax: 'y', f: 6, a: 1, b: 6},  base: {x: 1, y: 1}},
+      {n: '红', c: '#e0554a', s: 39, rd: {ax: 'x', f: 6, a: 12, b: 7}, base: {x: 9, y: 1}}
+    ];
+    var ring = [], x, y, i, k;
+    for (x = 7; x >= 1; x--) ring.push({x: x, y: 13});
+    ring.push({x: 0, y: 13});
+    for (y = 12; y >= 1; y--) ring.push({x: 0, y: y});
+    ring.push({x: 0, y: 0});
+    for (x = 1; x <= 12; x++) ring.push({x: x, y: 0});
+    ring.push({x: 13, y: 0});
+    for (y = 1; y <= 12; y++) ring.push({x: 13, y: y});
+    ring.push({x: 13, y: 13});
+    for (x = 12; x >= 8; x--) ring.push({x: x, y: 13});
 
-    function step(k2, n2, cb){
-      if (n2 <= 0){ cb(); return; }
-      pos[k2]++;
-      place(k2);
-      if (pos[k2] >= N){ later(cb, 160); return; }
-      later(function(){ step(k2, n2 - 1, cb); }, 130);
+    var pos = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+    var turn = 0, over = 0, busy = 0, timers = [], last = 0, dice = 0;
+
+    stage.innerHTML = '<div class="flyWrap">' +
+      '<div class="flyBoard" id="flyBoard"></div>' +
+      '<div class="flyBar"><div class="flyTeams" id="flyTeams"></div>' +
+      '<button class="flyDice" id="flyDice"><span id="flyDiceN">?</span></button></div>' +
+      '<div class="flyMsg" id="flyMsg">你的回合，掷出 6 才能起飞</div></div>';
+    var board = el('flyBoard');
+
+    function px(v){ return v * C + 2; }
+    function mk(cls, x2, y2, w, h){
+      var d = document.createElement('div');
+      d.className = cls;
+      d.style.left = (x2 * C + 2) + 'px';
+      d.style.top = (y2 * C + 2) + 'px';
+      if (w) d.style.width = w + 'px';
+      if (h) d.style.height = h + 'px';
+      return d;
     }
-    function back(k2, n2, cb){
-      if (n2 <= 0){ cb(); return; }
-      pos[k2] = pos[k2] > 0 ? pos[k2] - 1 : 0;
-      place(k2);
-      later(function(){ back(k2, n2 - 1, cb); }, 110);
+    /* 外圈 52 格 */
+    for (i = 0; i < N; i++){
+      var c = mk('flyCell c' + (i % 4), ring[i].x, ring[i].y);
+      c.setAttribute('data-i', String(i));
+      board.appendChild(c);
     }
-    function win(k2){
-      over = 1;
-      msg(k2 === 0 ? '你赢了！跑完一圈啦' : (NAME[k2] + ' 先跑完了'));
-      var b = el('flyRoll');
-      if (b){ b.disabled = 1; }
-      foot.innerHTML = '<button id="flyAgain">再来一局</button><button class="sec" id="flyBack">返回</button>';
-      if (el('flyAgain')) el('flyAgain').onclick = function(){ gmRestart(); };
-      if (el('flyBack')) el('flyBack').onclick = function(){ gmEnd(); };
+    /* 通道 6 格 */
+    for (k = 0; k < 4; k++){
+      for (i = 0; i < 6; i++){
+        var rd = TM[k].rd, gx, gy;
+        if (rd.ax === 'y'){ gx = rd.f; gy = rd.a + (rd.a > rd.b ? -i : i); }
+        else { gy = rd.f; gx = rd.a + (rd.a > rd.b ? -i : i); }
+        var rc = mk('flyRoad t' + k, gx, gy);
+        board.appendChild(rc);
+      }
     }
-    function next(){
-      if (over) return;
-      var guard = 0;
-      turn = (turn + 1) % 4;
-      while (skip[turn] && guard < 4){
-        skip[turn] = 0;
-        msg(NAME[turn] + ' 停一轮');
-        turn = (turn + 1) % 4;
-        guard++;
+    /* 机场 */
+    for (k = 0; k < 4; k++){
+      var bs = mk('flyBase t' + k, TM[k].base.x, TM[k].base.y, C * 4 - 4, C * 4 - 4);
+      board.appendChild(bs);
+      for (i = 0; i < 4; i++){
+        var hp = document.createElement('i');
+        hp.className = 'flyHang t' + k;
+        hp.setAttribute('data-k', k);
+        hp.setAttribute('data-i', String(i));
+        hp.style.left = (16 + (i % 2) * 34) + 'px';
+        hp.style.top = (16 + Math.floor(i / 2) * 34) + 'px';
+        bs.appendChild(hp);
       }
-      who();
-      if (turn === 0){ msg('轮到你了，掷骰子'); return; }
-      busy = 1;
-      later(function(){ roll(); }, 620);
     }
-    function land(k2){
-      if (pos[k2] >= N){ win(k2); return; }
-      var e = evt[pos[k2]];
-      if (e === 'again'){
-        agains++;
-        if (agains > 3){ busy = 0; later(function(){ next(); }, 420); return; }
-        msg(NAME[k2] + ' 掷出再来一次');
-        busy = 1;
-        later(function(){ roll(); }, 620);
-        return;
+    /* 棋子 */
+    var pcs = [];
+    for (k = 0; k < 4; k++){
+      for (i = 0; i < 4; i++){
+        var p = document.createElement('i');
+        p.className = 'flyPc t' + k;
+        p.setAttribute('data-k', k);
+        p.setAttribute('data-i', String(i));
+        board.appendChild(p);
+        pcs.push(p);
       }
-      if (e === 'skip'){
-        skip[k2] = 1;
-        msg(NAME[k2] + ' 掉进暂停格，停一轮');
-        busy = 0;
-        later(function(){ next(); }, 700);
-        return;
-      }
-      if (e === 'up'){
-        msg(NAME[k2] + ' 踩到加速，向前再走 3 格');
-        busy = 1;
-        later(function(){
-          step(k2, 3, function(){
-            if (pos[k2] >= N){ win(k2); return; }
-            busy = 0; next();
-          });
-        }, 380);
-        return;
-      }
-      if (e === 'down'){
-        msg(NAME[k2] + ' 踩到泥坑，退回 2 格');
-        busy = 1;
-        later(function(){
-          back(k2, 2, function(){ busy = 0; next(); });
-        }, 380);
-        return;
-      }
-      busy = 0;
-      later(function(){ next(); }, 520);
     }
-    function roll(){
-      if (over) return;
-      var k2 = turn, n2 = 1 + Math.floor(Math.random() * 6);
-      var b = el('flyRoll');
-      if (b) b.disabled = 1;
-      busy = 1;
-      var dice = el('flyDice'), f = 0;
-      var spin = setInterval(function(){
-        f++;
-        if (dice) dice.innerHTML = String(1 + Math.floor(Math.random() * 6));
-        if (f > 5){
-          clearInterval(spin);
-          if (dice) dice.innerHTML = String(n2);
-          msg((k2 === 0 ? '你' : NAME[k2]) + ' 掷出 ' + n2);
-          later(function(){
-            step(k2, n2, function(){ land(k2); });
-          }, 260);
+
+    function cellOf(tm, p){
+      if (p <= 0) return null;
+      if (p <= 51) return ring[(TM[tm].s + p - 1) % N];
+      var rd = TM[tm].rd, q = p - 52, gx, gy;
+      if (rd.ax === 'y'){ gx = rd.f; gy = rd.a + (rd.a > rd.b ? -q : q); }
+      else { gy = rd.f; gx = rd.a + (rd.a > rd.b ? -q : q); }
+      return {x: gx, y: gy};
+    }
+    function draw(){
+      var used = {}, j;
+      for (k = 0; k < 4; k++){
+        for (i = 0; i < 4; i++){
+          var pp = pcs[k * 4 + i], pv = pos[k][i];
+          if (pv <= 0){
+            pp.style.left = (TM[k].base.x * C + 18 + (i % 2) * 34) + 'px';
+            pp.style.top = (TM[k].base.y * C + 18 + Math.floor(i / 2) * 34) + 'px';
+            pp.className = 'flyPc t' + k + ' home';
+            continue;
+          }
+          var cp = cellOf(k, pv);
+          if (!cp) continue;
+          var key = cp.x + '_' + cp.y;
+          used[key] = (used[key] || 0) + 1;
+          j = used[key] - 1;
+          pp.style.left = (cp.x * C + 2 + Math.min(j, 3) * 4) + 'px';
+          pp.style.top = (cp.y * C + 2 + Math.min(j, 3) * 4) + 'px';
+          pp.className = 'flyPc t' + k + (pv >= 52 ? ' in' : '');
         }
-      }, 70);
-      timers.push(spin);
+      }
+      var h = '', m;
+      for (m = 0; m < 4; m++){
+        var n = 0, fin = 0, q;
+        for (q = 0; q < 4; q++){ if (pos[m][q] > 0) n++; if (pos[m][q] === TOT) fin++; }
+        h += '<span class="ft t' + m + '"><i></i>' + TM[m].n + '<b>' + fin + '/4</b></span>';
+      }
+      if (el('flyTeams')) el('flyTeams').innerHTML = h;
+      if (el('flyDiceN')) el('flyDiceN').innerHTML = dice ? String(dice) : '?';
     }
-    var btn = el('flyRoll');
-    if (btn) btn.onclick = function(){
+    function msg(t){ if (el('flyMsg')) el('flyMsg').innerHTML = t; }
+    function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+    function nameOf(m){ return m === 0 ? '你' : (TM[m].n + '队'); }
+    function checkWin(m){
+      var q, n = 0;
+      for (q = 0; q < 4; q++){ if (pos[m][q] === TOT) n++; }
+      if (n < 4) return 0;
+      over = 1;
+      msg(m === 0 ? '四架全到终点，你赢了！' : (TM[m].n + '队四架全到，赢了'));
+      foot.innerHTML = '<button id="flyAgain">再来一局</button><button class="sec" id="flyOut">返回</button>';
+      if (el('flyAgain')) el('flyAgain').onclick = function(){ gmRestart(); };
+      if (el('flyOut')) el('flyOut').onclick = function(){ gmEnd(); };
+      return 1;
+    }
+    /* 撞子：同格的其他家棋子回机场 */
+    function crash(m, p){
+      if (p > 51) return 0;
+      var cp = cellOf(m, p), q, t, n = 0;
+      for (q = 0; q < 4; q++){
+        if (q === m) continue;
+        for (t = 0; t < 4; t++){
+          if (pos[q][t] <= 0 || pos[q][t] > 51) continue;
+          var o = cellOf(q, pos[q][t]);
+          if (o.x === cp.x && o.y === cp.y){ pos[q][t] = 0; n++; }
+        }
+      }
+      return n;
+    }
+    function moveOne(m, idx, steps, done){
+      var p = pos[m][idx], np = p + steps;
+      if (p === 0){
+        if (steps !== 6){ done(0); return; }
+        pos[m][idx] = 1;
+        draw();
+        msg(nameOf(m) + ' 起飞了');
+        later(function(){ done(1); }, 380);
+        return;
+      }
+      if (np > TOT){ msg(nameOf(m) + ' 点数超了，这架先不动'); later(function(){ done(1); }, 520); return; }
+      pos[m][idx] = np;
+      draw();
+      later(function(){
+        if (np <= 51){
+          var cc = (TM[m].s + np - 1) % N;
+          if (cc % 4 === m && np + 4 <= 51){
+            pos[m][idx] = np + 4;
+            msg(nameOf(m) + ' 走到本色格，向前跳 4 格');
+            draw();
+            later(function(){ afterLand(m, idx, done); }, 520);
+            return;
+          }
+        }
+        afterLand(m, idx, done);
+      }, 420);
+    }
+    function afterLand(m, idx, done){
+      var p = pos[m][idx], n = crash(m, p);
+      if (n > 0){ msg(nameOf(m) + ' 撞回 ' + n + ' 架'); draw(); }
+      if (p === TOT){
+        msg(nameOf(m) + ' 一架到终点了！');
+        var q, all = 1;
+        for (q = 0; q < 4; q++){ if (pos[m][q] !== TOT) all = 0; }
+        if (all){ draw(); if (checkWin(m)) return; }
+      }
+      later(function(){ done(1); }, 300);
+    }
+    function choose(m, d){
+      /* 返回要动的棋子下标；-1 = 不动 */
+      var best = -1, bidx = -1, q, p, np;
+      for (q = 0; q < 4; q++){
+        p = pos[m][q];
+        if (p === 0){
+          if (d === 6 && 5 > best){ best = 5; bidx = q; }
+          continue;
+        }
+        np = p + d;
+        if (np > TOT) continue;
+        var sc = 1;
+        if (np === TOT) sc = 9;
+        else if (np >= 52) sc = 3;
+        if (np <= 51){
+          var cc = (TM[m].s + np - 1) % N;
+          if (cc % 4 === m) sc += 2;
+          var cp = cellOf(m, np), z, t2, hit = 0;
+          for (z = 0; z < 4; z++){
+            if (z === m) continue;
+            for (t2 = 0; t2 < 4; t2++){
+              if (pos[z][t2] <= 0 || pos[z][t2] > 51) continue;
+              var o = cellOf(z, pos[z][t2]);
+              if (o.x === cp.x && o.y === cp.y) hit = 1;
+            }
+          }
+          if (hit) sc += 4;
+          if (p <= 51 && p > 0) sc += 0.5;
+        }
+        if (sc > best){ best = sc; bidx = q; }
+      }
+      return bidx;
+    }
+    function endTurn(m, again){
+      if (over) return;
+      if (again){
+        turn = m;
+        msg(nameOf(m) + ' 掷出 6，再来一次');
+        nextTurn();
+        return;
+      }
+      turn = (m + 1) % 4;
+      nextTurn();
+    }
+    function nextTurn(){
+      if (over) return;
+      if (checkWinAll()) return;
+      if (turn === 0){
+        busy = 0;
+        msg('你的回合，点骰子');
+        if (el('flyDice')) el('flyDice').className = 'flyDice';
+        return;
+      }
+      busy = 1;
+      msg(nameOf(turn) + ' 正在掷…');
+      later(function(){ roll(turn); }, 300);
+    }
+    function checkWinAll(){
+      var q;
+      for (q = 0; q < 4; q++){
+        var n = 0, t;
+        for (t = 0; t < 4; t++){ if (pos[q][t] === TOT) n++; }
+        if (n === 4){ if (checkWin(q)) return 1; }
+      }
+      return 0;
+    }
+    function roll(m){
+      if (over) return;
+      var d = 1 + Math.floor(Math.random() * 6);
+      dice = d; last = d;
+      draw();
+      msg(nameOf(m) + ' 掷出 ' + d);
+      var idx = choose(m, d);
+      later(function(){
+        if (idx < 0){
+          msg(nameOf(m) + ' 没得走，换人');
+          later(function(){ endTurn(m, d === 6); }, 420);
+          return;
+        }
+        moveOne(m, idx, d, function(){
+          if (over) return;
+          later(function(){ endTurn(m, d === 6); }, 170);
+        });
+      }, 420);
+    }
+    if (el('flyDice')) el('flyDice').onclick = function(){
       if (over || busy || turn !== 0) return;
-      roll();
+      busy = 1;
+      roll(0);
     };
-    who();
+    draw();
+    msg('你的回合，掷出 6 才能起飞');
+    window.__FLY = function(){ return {turn: turn, busy: busy, over: over, pos: JSON.stringify(pos)}; };
     return function(){
       over = 1;
-      for (var q = 0; q < timers.length; q++){ clearTimeout(timers[q]); clearInterval(timers[q]); }
+      for (var q = 0; q < timers.length; q++) clearTimeout(timers[q]);
     };
   }
 };
 
-
-/* ---- 暗棋翻翻（军棋） ---- */
+/* ---- 暗棋翻翻（军棋 50 子）：双方各 25 子，全背面随机摆放，先翻定色 ---- */
 GMGAMES.chess = {
   start: function(stage, foot){
-    var RK = {'司':9, '军':8, '师':7, '旅':6, '团':5, '营':4, '连':3, '排':2, '工':1, '雷':0};
-    var LIST = [['司', 1], ['军', 1], ['师', 1], ['旅', 1], ['团', 2], ['营', 2],
-                ['连', 2], ['排', 2], ['工', 2], ['雷', 1]];
-    var N = 30, board = [], turn = 1, sel = -1, over = 0, timers = [], moved = 0;
+    var SPEC = [['司', 9, 1], ['军', 8, 1], ['师', 7, 2], ['旅', 6, 2], ['团', 5, 2], ['营', 4, 2],
+                ['连', 3, 3], ['排', 2, 3], ['工', 1, 3], ['炸', 0, 2], ['雷', -1, 3], ['旗', -2, 1]];
+    var FULL = {'司': '司令', '军': '军长', '师': '师长', '旅': '旅长', '团': '团长', '营': '营长',
+                '连': '连长', '排': '排长', '工': '工兵', '炸': '炸弹', '雷': '地雷', '旗': '军旗'};
+    var RANK = {'司': 9, '军': 8, '师': 7, '旅': 6, '团': 5, '营': 4, '连': 3, '排': 2, '工': 1, '炸': 0, '雷': -1, '旗': -2};
+    var N = 50, board = [], mySide = 0, turn = 0, sel = -1, over = 0, timers = [], busy = 0;
     var i, j, k;
-    var pool = [];
-    for (k = 0; k < LIST.length; k++){
-      for (j = 0; j < LIST[k][1]; j++){
-        pool.push({c: LIST[k][0], side: 1});
-        pool.push({c: LIST[k][0], side: 2});
+
+    var all = [];
+    for (k = 0; k < SPEC.length; k++){
+      for (j = 0; j < SPEC[k][2]; j++){
+        all.push({c: SPEC[k][0], side: 1});
+        all.push({c: SPEC[k][0], side: 2});
       }
     }
-    /* 洗牌 */
-    for (i = pool.length - 1; i > 0; i--){
+    for (i = all.length - 1; i > 0; i--){
       j = Math.floor(Math.random() * (i + 1));
-      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      var tp = all[i]; all[i] = all[j]; all[j] = tp;
     }
+    for (i = 0; i < N; i++) board.push({c: all[i].c, side: all[i].side, open: 0, empty: 0});
+
+    stage.innerHTML = '<div class="mqWrap">' +
+      '<div class="mqTop"><span>你</span><b id="mqMy">25</b><i></i><span>对手</span><b id="mqOp">25</b>' +
+      '<i></i><span>未翻</span><b id="mqBk">50</b></div>' +
+      '<div class="mqGrid" id="mqGrid"></div>' +
+      '<div class="mqMsg" id="mqMsg">先翻一张牌，翻到什么颜色就执什么颜色</div></div>';
+    var grid = el('mqGrid');
     for (i = 0; i < N; i++){
-      board.push({open: 0, side: pool[i].side, c: pool[i].c});
+      var d = document.createElement('div');
+      d.className = 'mqCell';
+      d.setAttribute('data-i', String(i));
+      d.innerHTML = '<div class="mqIn"></div>';
+      d.onclick = function(){ tap(parseInt(this.getAttribute('data-i'), 10)); };
+      grid.appendChild(d);
     }
-    stage2Html();
-    function stage2Html(){
-      var h = '<div class="chWrap"><div class="chTop"><span>你</span><b id="chMy">15</b>' +
-        '<i>|</i><span>对手</span><b id="chOp">15</b>' +
-        '<i>|</i><span>未翻</span><b id="chBack">30</b></div>' +
-        '<div class="chGrid" id="chGrid"></div>' +
-        '<div class="chMsg" id="chMsg">点一张背着的牌翻开它</div></div>';
-      stage.innerHTML = h;
-      var grid = el('chGrid');
-      for (i = 0; i < N; i++){
-        var d = document.createElement('div');
-        d.className = 'chCell';
-        d.setAttribute('data-i', String(i));
-        d.innerHTML = '<div class="in"></div>';
-        d.onclick = function(){
-          onClick(parseInt(this.getAttribute('data-i'), 10));
-        };
-        grid.appendChild(d);
-      }
-      draw();
-    }
-    function cnt(sd){
-      var n = 0, q;
-      for (q = 0; q < N; q++){ if (!board[q].empty && board[q].side === sd) n++; }
-      return n;
-    }
-    function draw(){
-      var grid = el('chGrid');
-      if (!grid) return;
-      var cs = grid.children, q, b, cls, txt;
-      for (q = 0; q < N; q++){
-        b = board[q];
-        cls = 'chCell';
-        txt = '';
-        if (b.empty){ cls += ' emp'; }
-        else if (!b.open){ txt = ''; }
-        else {
-          cls += (b.side === 1 ? ' rd' : ' bl');
-          txt = b.c;
-        }
-        if (q === sel) cls += ' sel';
-        if (sel >= 0 && adj(sel, q)) cls += ' hi';
-        if (cs[q]){
-          cs[q].className = cls;
-          if (cs[q].firstChild) cs[q].firstChild.innerHTML = txt;
-        }
-      }
-      if (el('chMy')) el('chMy').innerHTML = String(cnt(1));
-      if (el('chOp')) el('chOp').innerHTML = String(cnt(2));
-      if (el('chBack')) el('chBack').innerHTML = String(backLeft());
-    }
-    function msg(t){ if (el('chMsg')) el('chMsg').innerHTML = t; }
-    function adj(a, b){
-      var ra = Math.floor(a / 6), ca = a % 6, rb = Math.floor(b / 6), cb = b % 6;
+
+    function msg(t){ var m = el('mqMsg'); if (m) m.innerHTML = t; }
+    function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+    function setE(p){ board[p] = {c: '', side: 0, open: 1, empty: 1}; }
+    function nb(a2, b2){
+      var ra = Math.floor(a2 / 5), ca = a2 % 5, rb = Math.floor(b2 / 5), cb = b2 % 5;
       return (Math.abs(ra - rb) + Math.abs(ca - cb)) === 1;
     }
-    function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
-    function endGame(winSide){
-      over = 1;
-      msg(winSide === 1 ? '你赢了！把对方吃光了' : '对手赢了，再来一局吧');
-      foot.innerHTML = '<button id="chAgain">再来一局</button><button class="sec" id="chBack">返回</button>';
-      if (el('chAgain')) el('chAgain').onclick = function(){ gmRestart(); };
-      if (el('chBack')) el('chBack').onclick = function(){ gmEnd(); };
-      draw();
-    }
-    function checkEnd(){
-      var a = cnt(1), b = cnt(2);
-      if (a === 0 && b === 0){ msg('同归于尽'); over = 1; draw(); return 1; }
-      if (a === 0){ endGame(2); return 1; }
-      if (b === 0){ endGame(1); return 1; }
-      return 0;
+    function alive(sd){
+      var n = 0, q, b2;
+      for (q = 0; q < N; q++){
+        b2 = board[q];
+        if (!b2.empty && b2.side === sd && b2.c !== '雷' && b2.c !== '旗') n++;
+      }
+      return n;
     }
     function backLeft(){
       var n = 0, q;
       for (q = 0; q < N; q++){ if (!board[q].empty && !board[q].open) n++; }
       return n;
     }
-    function openCell(pos2, sd){
-      var b = board[pos2];
-      if (!b || b.empty || b.open) return 0;
-      b.open = 1;
-      b.side = sd;
-      return 1;
+    function myColor(){
+      if (mySide === 1) return '红方';
+      if (mySide === 2) return '蓝方';
+      return '';
     }
-    function fight(from, to){
-      var a = board[from], b = board[to];
-      var ra = RK[a.c], rb = RK[b.c];
-      if (b.empty){
-        board[to] = {open: 1, side: a.side, c: a.c};
-        board[from] = {empty: 1, open: 1};
-        return 'move';
-      }
-      if (!b.open) return 'no';
-      if (a.c === '工' && b.c === '雷'){
-        board[from] = {empty: 1, open: 1};
-        board[to] = {open: 1, side: a.side, c: '工'};
-        return 'eat';
-      }
-      if (b.c === '雷'){
-        board[from] = {empty: 1, open: 1};
-        return 'boom';
-      }
-      if (ra > rb){
-        board[to] = {open: 1, side: a.side, c: a.c};
-        board[from] = {empty: 1, open: 1};
-        return 'eat';
-      }
-      if (ra === rb){
-        board[from] = {empty: 1, open: 1};
-        board[to] = {empty: 1, open: 1};
-        return 'both';
-      }
-      board[from] = {empty: 1, open: 1};
-      return 'die';
-    }
-    function onClick(pos2){
-      if (over || turn !== 1) return;
-      var b = board[pos2];
-      if (!b) return;
-      if (!b.empty && !b.open){
-        openCell(pos2, 1);
-        sel = -1;
-        msg('翻开：' + b.c + '（你的）');
-        draw();
-        if (checkEnd()) return;
-        turn = 2;
-        later(aiTurn, 700);
-        return;
-      }
-      if (!b.empty && b.open && b.side === 1){
-        if (sel === pos2){ sel = -1; draw(); msg('取消选择'); return; }
-        sel = pos2;
-        draw();
-        msg('选中 ' + b.c + '，点相邻的格子走');
-        return;
-      }
-      if (sel >= 0 && adj(sel, pos2)){
-        var from = sel, res;
-        res = fight(from, pos2);
-        if (res === 'no'){ msg('背面还没翻开，不能直接吃'); return; }
-        sel = -1;
-        msg(res === 'eat' ? '吃掉了！' : (res === 'move' ? '走了一步' : (res === 'die' ? '被吃掉了…' : '同归于尽')));
-        draw();
-        if (checkEnd()) return;
-        turn = 2;
-        later(aiTurn, 700);
-        return;
-      }
-      msg('只能点自己的棋，或者翻一张背着的牌');
-    }
-    function aiTurn(){
-      if (over) return;
-      var q, t, b, best = -1, bestVal = -1, mov = null, back = [];
-      /* 1. 能吃就吃（优先高收益） */
+    function draw(){
+      var g = el('mqGrid'); if (!g) return;
+      var cs = g.children, q, b2, cls, txt;
       for (q = 0; q < N; q++){
-        b = board[q];
-        if (b.empty || !b.open || b.side !== 2) continue;
-        for (t = 0; t < N; t++){
-          if (!adj(q, t)) continue;
-          var bb = board[t];
-          if (bb.empty){
-            if (!mov) mov = {f: q, t: t};
-            continue;
-          }
-          if (!bb.open || bb.side === 2) continue;
-          var ra = RK[b.c], rb = RK[bb.c], good = 0;
-          if (b.c === '工' && bb.c === '雷') good = 1;
-          else if (bb.c === '雷') good = 0;
-          else if (ra > rb) good = 1;
-          if (good && rb > bestVal){ bestVal = rb; best = t; }
+        b2 = board[q];
+        cls = 'mqCell';
+        txt = '';
+        if (b2.empty){ cls += ' emp'; }
+        else if (!b2.open){ cls += ' back'; }
+        else {
+          cls += (b2.side === mySide ? ' mine' : ' foe');
+          txt = b2.c;
         }
-        if (best >= 0 && bestVal >= 0){ break; }
-      }
-      if (best >= 0){
-        /* 找到能吃的那颗子 */
-        var fq = -1;
-        for (q = 0; q < N; q++){
-          b = board[q];
-          if (b.empty || !b.open || b.side !== 2) continue;
-          if (adj(q, best)){ fq = q; break; }
-        }
-        if (fq >= 0){
-          fight(fq, best);
-          msg('对手吃掉你一颗棋');
-          draw();
-          if (checkEnd()) return;
-          turn = 1; sel = -1; draw();
-          msg('轮到你了');
-          return;
+        if (q === sel) cls += ' sel';
+        if (sel >= 0 && !b2.empty && !b2.open && nb(sel, q)) cls += ' hi';
+        if (cs[q]){
+          cs[q].className = cls;
+          if (cs[q].firstChild) cs[q].firstChild.innerHTML = txt;
         }
       }
-      /* 2. 翻一张背面 */
-      for (q = 0; q < N; q++){ if (!board[q].empty && !board[q].open) back.push(q); }
-      if (back.length){
-        var pick = back[Math.floor(Math.random() * back.length)];
-        openCell(pick, 2);
-        msg('对手翻开一张：' + board[pick].c);
-        draw();
-        if (checkEnd()) return;
-        turn = 1; sel = -1;
-        later(function(){ msg('轮到你了'); draw(); }, 10);
-        return;
-      }
-      /* 3. 随便走走 */
-      if (mov){
-        fight(mov.f, mov.t);
-        draw();
-        turn = 1; sel = -1;
-        msg('对手走了一步，轮到你了');
-        return;
-      }
-      msg('对手没棋可动');
-      turn = 1;
+      if (el('mqMy')) el('mqMy').innerHTML = String(mySide ? alive(mySide) : 25);
+      if (el('mqOp')) el('mqOp').innerHTML = String(mySide ? alive(3 - mySide) : 25);
+      if (el('mqBk')) el('mqBk').innerHTML = String(backLeft());
+    }
+    function endGame(win, why){
+      over = 1;
+      msg(win ? ('你赢了！' + why) : ('这局输了，' + why));
+      foot.innerHTML = '<button id="mqAgain">再来一局</button><button class="sec" id="mqOut">返回</button>';
+      if (el('mqAgain')) el('mqAgain').onclick = function(){ gmRestart(); };
+      if (el('mqOut')) el('mqOut').onclick = function(){ gmEnd(); };
       draw();
     }
+    function checkOver(){
+      if (mySide === 0) return 0;
+      var m = alive(mySide), o = alive(3 - mySide);
+      if (m === 0 && o === 0){ over = 1; msg('双方都动不了了，和棋'); return 1; }
+      if (m === 0){ endGame(0, '你的子都不能动了'); return 1; }
+      if (o === 0){ endGame(1, '对方没有能动的子了'); return 1; }
+      return 0;
+    }
+    function fight(f, t){
+      var a2 = board[f], b2 = board[t], ac = a2.c, bc = b2.c;
+      if (b2.empty){
+        board[t] = {c: ac, side: a2.side, open: 1, empty: 0};
+        setE(f); return 'move';
+      }
+      if (!b2.open) return 'dark';
+      if (b2.side === a2.side) return 'own';
+      if (bc === '旗'){
+        setE(f);
+        board[t] = {c: ac, side: a2.side, open: 1, empty: 0};
+        return 'flag';
+      }
+      if (ac === '炸' || bc === '炸'){
+        setE(f); setE(t); return 'boom';
+      }
+      if (bc === '雷'){
+        if (ac === '工'){
+          board[t] = {c: '工', side: a2.side, open: 1, empty: 0};
+          setE(f); return 'mine';
+        }
+        setE(f); return 'boom';
+      }
+      if (ac === '雷' || ac === '旗') return 'no';
+      var ra = RANK[ac], rb = RANK[bc];
+      if (ra > rb){ board[t] = {c: ac, side: a2.side, open: 1, empty: 0}; setE(f); return 'eat'; }
+      if (ra < rb){ setE(f); return 'die'; }
+      setE(f); setE(t); return 'both';
+    }
+    function afterMove(who){
+      if (checkOver()) return;
+      sel = -1;
+      draw();
+      turn = 3 - who;
+      if (turn !== mySide){
+        msg('对手在想…');
+        later(aiTurn, 620);
+      } else {
+        msg('轮到你了：点自己的子走一步，或者翻一张牌');
+      }
+    }
+    function firstFlip(p){
+      board[p].open = 1;
+      mySide = board[p].side;
+      turn = 3 - mySide;
+      draw();
+      msg('你翻到' + FULL[board[p].c] + '，执' + myColor() + '。再点一张牌，或点自己的子走');
+      if (turn !== mySide) later(aiTurn, 900);
+    }
+    function tap(p){
+      if (over || busy) return;
+      var b2 = board[p];
+      if (!b2) return;
+      if (mySide === 0){
+        if (b2.empty || b2.open) return;
+        firstFlip(p);
+        return;
+      }
+      if (turn !== mySide) return;
+      if (!b2.empty && !b2.open){
+        b2.open = 1;
+        msg('翻开：' + (b2.side === mySide ? '你的 ' : '对手的 ') + FULL[b2.c]);
+        afterMove(mySide);
+        return;
+      }
+      if (!b2.empty && b2.open && b2.side === mySide){
+        if (b2.c === '雷' || b2.c === '旗'){ msg('地雷和军旗不能移动'); return; }
+        if (sel === p){ sel = -1; draw(); msg('取消选择'); return; }
+        sel = p; draw();
+        msg('选中 ' + FULL[b2.c] + '，点旁边一格走');
+        return;
+      }
+      if (sel >= 0 && nb(sel, p)){
+        var from = sel, res = fight(from, p), nm = FULL[board[from] ? board[from].c : ''] || '';
+        if (res === 'own'){ msg('那是自己的子'); return; }
+        if (res === 'no'){ msg('这颗子不能动'); return; }
+        if (res === 'die'){ msg('撞上更大的子，被吃掉了'); }
+        else if (res === 'both'){ msg('同归于尽'); }
+        else if (res === 'boom'){ msg('炸弹！两个一起没了'); }
+        else if (res === 'mine'){ msg('工兵排雷成功'); }
+        else if (res === 'eat'){ msg('吃掉对方一颗子'); }
+        else if (res === 'flag'){ msg('夺到军旗！'); }
+        else { msg('走了一步'); }
+        if (res === 'flag'){ draw(); endGame(1, '夺到对方军旗'); return; }
+        afterMove(mySide);
+        return;
+      }
+      msg('点自己的子选中，再点相邻的格子；也可以点一张背牌翻开');
+    }
+    function aiTurn(){
+      if (over || mySide === 0) return;
+      var sd = 3 - mySide, q, t, b2, bb, best = -1, bestGain = -1, fq = -1;
+      for (q = 0; q < N; q++){
+        b2 = board[q];
+        if (b2.empty || !b2.open || b2.side !== sd) continue;
+        if (b2.c === '雷' || b2.c === '旗') continue;
+        for (t = 0; t < N; t++){
+          if (!nb(q, t)) continue;
+          bb = board[t];
+          if (!bb.empty && !bb.open) continue;
+          if (!bb.empty && bb.open && bb.side === sd) continue;
+          var gain = -1;
+          if (bb.empty){ gain = 0; }
+          else {
+            var rb = RANK[bb.c], ra = RANK[b2.c];
+            if (bb.c === '旗') gain = 99;
+            else if (b2.c === '炸') gain = 5;
+            else if (bb.c === '炸') gain = 5;
+            else if (bb.c === '雷') gain = (b2.c === '工' ? 3 : 1);
+            else if (ra > rb) gain = 4 + rb * 0.1;
+          }
+          if (gain > bestGain){ bestGain = gain; fq = q; best = t; }
+        }
+      }
+      if (fq >= 0 && bestGain >= 4){
+        var r2 = fight(fq, best);
+        if (r2 === 'flag'){ draw(); endGame(0, '军旗被对方夺走'); return; }
+        msg('对手吃掉你一颗子');
+        afterMove(sd);
+        return;
+      }
+      /* 翻牌：优先翻自己阵型附近 */
+      var backs = [], q2;
+      for (q2 = 0; q2 < N; q2++){ if (!board[q2].empty && !board[q2].open) backs.push(q2); }
+      if (backs.length){
+        var pick = backs[Math.floor(Math.random() * backs.length)];
+        board[pick].open = 1;
+        msg('对手翻开一张：' + (board[pick].side === mySide ? '你的 ' : '对手的 ') + FULL[board[pick].c]);
+        afterMove(sd);
+        return;
+      }
+      if (fq >= 0){
+        var r3 = fight(fq, best);
+        if (r3 === 'flag'){ draw(); endGame(0, '军旗被对方夺走'); return; }
+        msg('对手走了一步');
+        afterMove(sd);
+        return;
+      }
+      msg('对手没有能走的子');
+      turn = mySide;
+      checkOver();
+    }
+    draw();
     return function(){
       over = 1;
-      for (var q = 0; q < timers.length; q++) clearTimeout(timers[q]);
+      for (var z = 0; z < timers.length; z++) clearTimeout(timers[z]);
     };
   }
 };
@@ -9977,6 +10269,14 @@ function normStage(st){
   return st;
 }
 function startPick(){
+  /* v119.9：上一次没做完，这次先把加的题补上 */
+  try{
+    var _pq = penTakeAddQ();
+    if (_pq > 0){
+      PICK.num = (parseInt(PICK.num, 10) || 0) + _pq;
+      try{ toast('上次没做完，这次多练 ' + _pq + ' 题'); }catch(ePT){}
+    }
+  }catch(ePQ){}
   var sel = (PICK.sts && PICK.sts.length) ? PICK.sts.slice(0) : [PICK.st];
   for (var z = 0; z < sel.length; z++){ if (sel[z] !== 'all') sel[z] = normStage(sel[z]); }
   PICK.sts = sel; PICK.st = sel[0];
@@ -11669,6 +11969,80 @@ function drillFinish(){
 }
 
 /* ---------- 主页 / 统计 ---------- */
+/* ===================== v119.9 未达标退出惩罚 ===================== */
+var AUTOHOME = { t: 0 };
+function penDay(){
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+function penGet(){
+  if (!S.pen || typeof S.pen !== 'object') S.pen = { d: '', quit: 0, addQ: 0, total: 0, log: [] };
+  var p = S.pen, td = penDay();
+  if (!p.d) p.d = td;
+  if (p.d !== td){ p.d = td; p.quit = 0; }
+  p.addQ = parseInt(p.addQ, 10) || 0;
+  p.quit = parseInt(p.quit, 10) || 0;
+  p.total = parseInt(p.total, 10) || 0;
+  if (!p.log || !p.log.length) p.log = [];
+  return p;
+}
+function penTakeAddQ(){
+  var p = penGet();
+  var n = p.addQ;
+  if (n > 0){ p.addQ = 0; try{ saveS(); }catch(e){} }
+  return n;
+}
+function penAsk(pct, needRate, secAvg, needSec){
+  var p = penGet();
+  var box = el('penMask');
+  if (!box){
+    box = document.createElement('div');
+    box.id = 'penMask';
+    box.className = 'penMask';
+    document.body.appendChild(box);
+  }
+  var lack = '';
+  if (needRate && pct < needRate) lack += '<div>答对率 <b>' + pct + '%</b>，要到 <b>' + needRate + '%</b> 才算过。</div>';
+  if (needSec && secAvg > needSec) lack += '<div>每题平均 <b>' + secAvg + ' 秒</b>，要在 <b>' + needSec + ' 秒</b> 以内。</div>';
+  if (!lack) lack = '<div>这一轮还没做完。</div>';
+  var h = '';
+  h += '<div class="penBox">';
+  h += '<div class="pnIco"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5M12 17h.01"/></svg></div>';
+  h += '<div class="pnT">还没到标准，现在要走吗</div>';
+  h += '<div class="pnD">' + lack + '</div>';
+  h += '<div class="pnW"><i>现在走会记一笔：</i><i>· 扣 <b>10 积分</b></i><i>· 下次练习多 <b>5 题</b></i><i>· 爸爸妈妈那边会看到今天没做完</i></div>';
+  h += '<div class="pnB"><button class="main" data-pen="go">继续做题</button><button data-pen="quit">我还是想走</button></div>';
+  h += '</div>';
+  box.innerHTML = h;
+  box.className = 'penMask on';
+  box.onclick = function(e){
+    var t = e.target || e.srcElement;
+    while (t && t.nodeType === 1 && t !== box){
+      var a = t.getAttribute ? t.getAttribute('data-pen') : null;
+      if (a === 'go'){ box.className = 'penMask'; return; }
+      if (a === 'quit'){ box.className = 'penMask'; penQuit(pct, needRate, secAvg, needSec); return; }
+      t = t.parentNode;
+    }
+  };
+  try{ blip(300, 0.1, 0.16); }catch(eB){}
+}
+function penQuit(pct, needRate, secAvg, needSec){
+  var p = penGet();
+  var left = 0;
+  try{ left = ptGet(); }catch(e){ left = parseInt(S.ptAll, 10) || 0; }
+  var cut = Math.min(10, Math.max(0, left));
+  if (cut > 0){ try{ ptSpend(cut); }catch(eP){} }
+  p.quit = (parseInt(p.quit, 10) || 0) + 1;
+  p.total = (parseInt(p.total, 10) || 0) + 1;
+  p.addQ = (parseInt(p.addQ, 10) || 0) + 5;
+  p.log.push({ ts: new Date().getTime(), d: penDay(), pct: pct, need: needRate || 0, sec: secAvg || 0, needSec: needSec || 0 });
+  if (p.log.length > 20) p.log = p.log.slice(-20);
+  try{ saveS(); }catch(e){}
+  try{ toast('记了一笔：-10 积分，下次多 5 题'); }catch(eT){}
+  try{ blip(240, 0.16, 0.18); }catch(eB){}
+  try{ sayOne('这一笔已经记给爸爸妈妈了，明天补上就好。'); }catch(eS){}
+  setTimeout(function(){ toHome(); }, 650);
+}
 function toHome(){
   ZXRET = 0;
   stopTimer();
@@ -25131,6 +25505,7 @@ window.CYZX = {
  font-size:10px;font-weight:900;color:#fff;background:#ff6b5e;text-align:center;padding:0 4px;box-shadow:0 4px 10px -4px rgba(255,70,60,.7)}
 /* 每个工具的图标底色，不再清一色淡蓝 */
 #tileHwDay .tIco{background:#e8f1ff;color:#2b62d9}
+#tileHwDay{display:none !important}
 #tableBtn .tIco{background:#e9f8ef;color:#12835c}
 #rewBtn .tIco{background:#fff0e8;color:#c25a23}
 #tileWrong .tIco{background:#ffecec;color:#c43b3b}
@@ -25323,6 +25698,7 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
  #hp2 .q2 .qi{height:194px !important}#hp2 .q3 .qi,#hp2 .q4 .qi{height:168px !important}
  #hp2 .q5 .qi{height:auto !important;min-height:76px !important}
  #hp2 .tile{width:100% !important}
+ #hp2 .tile#tileHwDay{display:none !important}
 }
 /* v113.6：刷新球下移，避开首页主按钮；底部主控件交给两页分页条 */
 #cyReBtn{bottom:90px !important;width:42px !important;height:42px !important;border-radius:14px !important}
@@ -25494,6 +25870,98 @@ html.night .hpBar{background:rgba(8,15,28,.94)}/* 第二页只放学习入口和
 
 
 
+/* ---- v119.9 飞行棋盘 ---- */
+.flyWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.flyBoard{position:relative;width:336px;height:336px;margin:0 auto;box-sizing:border-box;
+ border-radius:20px;border:1px solid rgba(255,255,255,.08);
+ background:radial-gradient(circle at 50% 38%,rgba(44,66,104,.55),rgba(16,26,46,.72));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px -28px rgba(0,0,0,.9)}
+.flyCell{position:absolute;width:20px;height:20px;border-radius:6px;box-sizing:border-box;
+ border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
+.flyCell.c0{background:rgba(240,169,44,.5);border-color:rgba(240,169,44,.7)}
+.flyCell.c1{background:rgba(63,127,220,.5);border-color:rgba(63,127,220,.7)}
+.flyCell.c2{background:rgba(47,174,116,.5);border-color:rgba(47,174,116,.7)}
+.flyCell.c3{background:rgba(224,85,74,.5);border-color:rgba(224,85,74,.7)}
+.flyRoad{position:absolute;width:20px;height:20px;border-radius:6px;box-sizing:border-box;
+ border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08)}
+.flyRoad.t0{background:rgba(240,169,44,.26);border-color:rgba(240,169,44,.5)}
+.flyRoad.t1{background:rgba(63,127,220,.26);border-color:rgba(63,127,220,.5)}
+.flyRoad.t2{background:rgba(47,174,116,.26);border-color:rgba(47,174,116,.5)}
+.flyRoad.t3{background:rgba(224,85,74,.26);border-color:rgba(224,85,74,.5)}
+.flyBase{position:absolute;border-radius:16px;box-sizing:border-box;border:1.5px dashed rgba(255,255,255,.16);
+ background:rgba(255,255,255,.03)}
+.flyBase.t0{border-color:rgba(240,169,44,.5)}
+.flyBase.t1{border-color:rgba(63,127,220,.5)}
+.flyBase.t2{border-color:rgba(47,174,116,.5)}
+.flyBase.t3{border-color:rgba(224,85,74,.5)}
+.flyHang{position:absolute;width:14px;height:14px;border-radius:50%;opacity:.28}
+.flyHang.t0{background:#f0a92c}.flyHang.t1{background:#3f7fdc}
+.flyHang.t2{background:#2fae74}.flyHang.t3{background:#e0554a}
+.flyPc{position:absolute;width:16px;height:16px;border-radius:50%;transition:left .28s ease,top .28s ease;
+ box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.55);z-index:5;
+ border:1.5px solid rgba(255,255,255,.85)}
+.flyPc.home{opacity:.9}
+.flyPc.in{box-shadow:0 0 0 2px rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.5)}
+.flyPc.t0{background:linear-gradient(160deg,#ffcb6b,#e08e10)}
+.flyPc.t1{background:linear-gradient(160deg,#7fafff,#2c62bd)}
+.flyPc.t2{background:linear-gradient(160deg,#6fdcaa,#1c8b58)}
+.flyPc.t3{background:linear-gradient(160deg,#ff8a7d,#c53a2c)}
+.flyBar{display:flex;align-items:center;justify-content:center;margin:12px 0 0;width:100%}
+.flyTeams{display:flex;align-items:center;margin-right:14px}
+.flyTeams .ft{display:flex;align-items:center;font-size:12px;color:rgba(228,238,252,.66);margin-right:10px}
+.flyTeams .ft i{width:8px;height:8px;border-radius:50%;margin-right:4px;display:block}
+.flyTeams .ft.t0 i{background:#f0a92c}.flyTeams .ft.t1 i{background:#3f7fdc}
+.flyTeams .ft.t2 i{background:#2fae74}.flyTeams .ft.t3 i{background:#e0554a}
+.flyTeams .ft b{color:#fff;font-size:12.5px;margin-left:3px}
+.flyDice{width:52px;height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.22);
+ background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));
+ color:#fff;font-size:21px;font-weight:900;box-shadow:0 8px 20px -12px rgba(0,0,0,.9)}
+.flyDice:active{transform:scale(.94)}
+.flyMsg{margin:10px 0 0;font-size:13.5px;color:rgba(232,240,252,.8);text-align:center;min-height:19px}
+@media (max-height:620px){
+ .flyBoard{transform:scale(.84);transform-origin:50% 50%;margin:-24px 0}
+}
+@media (max-width:760px){
+ .flyBoard{transform:scale(.92);transform-origin:50% 50%;margin:-12px 0}
+}
+/* ---- v119.9 军棋翻翻棋盘 ---- */
+.mqWrap{display:flex;flex-direction:column;align-items:center;width:100%}
+.mqTop{display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(228,238,252,.62);margin:0 0 8px}
+.mqTop span{margin:0 4px}
+.mqTop b{font-size:16px;font-weight:800;color:#fff;margin:0 4px 0 2px;letter-spacing:.3px}
+.mqTop i{width:1px;height:12px;background:rgba(255,255,255,.18);margin:0 8px}
+.mqGrid{display:flex;flex-wrap:wrap;width:322px;margin:0 auto;justify-content:center}
+.mqCell{width:56px;height:56px;margin:3px;border-radius:13px;position:relative;
+ background:#f1f5fb;border:1px solid rgba(20,40,70,.09);box-sizing:border-box;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 5px 12px -10px rgba(18,40,75,.65);transition:transform .12s ease,box-shadow .2s ease,background .2s ease}
+.mqCell .mqIn{font-size:24px;font-weight:900;line-height:1;letter-spacing:0;color:#1a2941}
+.mqCell.back{background:linear-gradient(142deg,#3a4f74 0%,#243552 62%,#1b2942 100%);border-color:rgba(255,255,255,.1);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 14px -10px rgba(10,25,50,.85)}
+.mqCell.back .mqIn{width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.34);
+ background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.02))}
+.mqCell.mine{background:linear-gradient(160deg,#fff4f1,#ffe3dc);border-color:rgba(206,72,52,.45);
+ box-shadow:inset 0 1px 0 #fff,0 6px 14px -10px rgba(190,60,40,.8)}
+.mqCell.mine .mqIn{color:#c23b28}
+.mqCell.foe{background:linear-gradient(160deg,#eef5ff,#dbe8fb);border-color:rgba(42,86,160,.42);
+ box-shadow:inset 0 1px 0 #fff,0 6px 14px -10px rgba(30,70,150,.8)}
+.mqCell.foe .mqIn{color:#21539e}
+.mqCell.emp{background:transparent;border:1px dashed rgba(20,40,70,.1);box-shadow:none}
+.mqCell.hi{box-shadow:0 0 0 2px rgba(245,166,60,.85),0 6px 14px -8px rgba(220,140,30,.8)}
+.mqCell.sel{transform:translateY(-2px) scale(1.04);box-shadow:0 0 0 2.5px #f5a63c,0 10px 18px -10px rgba(200,120,20,.9)}
+.mqCell:active{transform:scale(.96)}
+.mqMsg{margin:10px 0 0;font-size:13.5px;color:rgba(232,240,252,.8);text-align:center;min-height:19px;padding:0 10px}
+@media (max-height:860px){
+ .mqCell{width:44px;height:44px;margin:2px;border-radius:11px}
+ .mqCell .mqIn{font-size:19px}
+ .mqGrid{width:240px}
+ .mqCell.back .mqIn{width:18px;height:18px;border-radius:6px}
+}
+@media (max-height:700px){
+ .mqCell{width:38px;height:38px;margin:2px}
+ .mqCell .mqIn{font-size:16px}
+ .mqGrid{width:210px}
+}
 /* ---- v117.7.1 专注力补丁 ---- */
 #focusgym #foPlay{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:flex-start;justify-content:flex-start;min-height:calc(100vh - 190px)}
 #focusgym .foCard{-webkit-flex:1 1 30%;flex:1 1 30%}
