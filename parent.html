@@ -274,6 +274,15 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,s
 @media (max-width:699px){
   #pane-set > .wrap > .card{margin-bottom:14px}
 }
+/* v119.10：「再加一条奖励」是次要按钮，不能被 .tbtn 的强制渐变盖成蓝底蓝字 */
+#rwAdd{background:#eef3ff!important;color:#2b62ff!important;box-shadow:0 6px 16px -12px rgba(43,98,255,.7)!important;border:1px solid rgba(43,98,255,.26)}
+#rwAdd:active{background:#e2eaff!important}
+/* v119.10：手机小屏时卡内回到单列，避免下拉框文字被截断 */
+@media (max-width:479px){
+  #pane-set .row2{display:block;margin:0}
+  #pane-set .row2>div{margin:10px 0 0}
+  #pane-set .row2>div:first-child{margin-top:0}
+}
 
 /* 动效 */
 .card,.cell{transition:box-shadow .24s ease,transform .24s ease}
@@ -1024,7 +1033,7 @@ body{background:
     <button class="tbtn" id="stSave">保存到儿童端</button>
     <div class="saved" id="stSaved"></div>
   </div>
-  <div class="card">
+  <div class="card" id="cardGm">
     <h3>游戏厅 · 用积分开门</h3>
     <div class="tips" style="padding:2px 0 10px">孩子做题攒的积分可以拿去玩游戏（飞行棋、暗棋、反应类小游戏）。
       不达标不给玩，玩之前先扣积分，每天还有时长上限。</div>
@@ -1056,7 +1065,7 @@ body{background:
     <button class="tbtn" id="gmSave">保存游戏厅设置</button>
     <div class="saved" id="gmSaved"></div>
   </div>
-  <div class="card">
+  <div class="card" id="cardRw">
     <h3>奖励库 · 做题攒分换奖励</h3>
     <div class="tips" style="padding:2px 0 8px">孩子做 1 道题攒 1 分（练一练、口算题海都算），读表 1 句 1 分。
       攒够就能在儿童端「我的奖励」里换，换了立刻在这里看到，用掉后自动标记。</div>
@@ -1115,6 +1124,33 @@ var LOCALHOST_SVC = (function(){
 var CY_API = 'https://chengya-api.pages.dev';
 /* 作业识别单独走 Cloudflare Pages：Netlify 额度已满，Pages 国内可直连 */
 var OCR_API = 'https://chengya-ocr.pages.dev';
+/* v119.10：宽屏两栏配对更均衡——奖励库(高)紧跟儿童端设置(高)，游戏厅(矮)与课本作业(矮)并列（只改 order，不动 DOM） */
+(function(){
+  function cards(){
+    var st=document.getElementById('pane-set'); if(!st) return null;
+    var wraps=st.getElementsByClassName('wrap');
+    var wrap=wraps.length>1?wraps[1]:wraps[0]; if(!wrap) return null;
+    var ch=wrap.children, out=[], i, c;
+    for(i=0;i<ch.length;i++){
+      c=ch[i];
+      if(c.className && (' '+c.className+' ').indexOf(' card ')>=0) out.push(c);
+    }
+    return out;
+  }
+  function fit(){
+    try{
+      var cs=cards(); if(!cs) return;
+      var wide = window.matchMedia && window.matchMedia('(min-width:900px)').matches;
+      var i;
+      for(i=0;i<cs.length;i++) cs[i].style.order = wide ? i : '';
+      if(wide && cs.length>5){ cs[4].style.order=5; cs[5].style.order=4; }
+    }catch(e){}
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', fit, false); }
+  else { fit(); }
+  var t=null;
+  window.addEventListener('resize', function(){ if(t) clearTimeout(t); t=setTimeout(fit,180); }, false);
+})();
 var P_BUILD = 202612191900;   /* v119.10：设置页两栏（桌面/平板一致） */
 /* v108.9：历史甜心档号补齐映射，三端统一 */
 var FID_LEGACY = { 'Ttt-2018': 'Ttt-20180101' };
