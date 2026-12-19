@@ -5448,7 +5448,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v119.8';
-var APP_BUILD = '202612191430';
+var APP_BUILD = '202612191505';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -6512,6 +6512,18 @@ function foRender(){
   var p = FO.total > 0 ? (FO.left / FO.total) : 1;
   if (FO.run === 0) foDraw(1); else foDraw(p);
 }
+/* 点面板外面收起 */
+try{
+  document.addEventListener('click', function(e){
+    var pn = document.getElementById('foPanel'), bl = document.getElementById('foBall');
+    if (!pn || pn.style.display !== 'block') return;
+    var t = e.target || e.srcElement;
+    var inP = 0, inB = 0;
+    try{ inP = pn.contains(t) ? 1 : 0; }catch(e1){}
+    try{ inB = (bl && bl.contains(t)) ? 1 : 0; }catch(e2){}
+    if (!inP && !inB) pn.style.display = 'none';
+  }, true);
+}catch(eFC){}
 function foOpen(v){
   var pn = el('foPanel');
   if (!pn) return;
