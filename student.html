@@ -1049,6 +1049,150 @@ html.night .qrbox .qrt{color:#e6eefc}
 html.night .qrbox .qru{color:#9fb0c9}
 html.night .qrbox .qrn{color:#7d8ca3}
 html.night .qrbox .qrimg{background:#22304d}
+/* ===================== v119.8 专注沙漏 ===================== */
+.foBall{position:fixed;right:18px;bottom:98px;z-index:58;width:58px;height:58px;border-radius:19px;
+  background:-webkit-linear-gradient(160deg,#fffdf7,#fff3da);background:linear-gradient(160deg,#fffdf7,#fff3da);
+  border:1px solid rgba(212,176,108,.42);box-shadow:0 10px 26px rgba(150,110,40,.20),inset 0 1px 0 #fff;
+  display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+  padding:0;-webkit-transition:-webkit-transform .2s cubic-bezier(.3,1.4,.6,1);transition:transform .2s cubic-bezier(.3,1.4,.6,1)}
+.foBall:active{-webkit-transform:scale(.92);transform:scale(.92)}
+.foBall svg{width:34px;height:34px;display:block;overflow:visible}
+.foBall .foTag{position:absolute;right:-4px;top:-6px;font-size:10px;font-weight:900;color:#fff;
+  background:-webkit-linear-gradient(135deg,#f0a53c,#e08a26);background:linear-gradient(135deg,#f0a53c,#e08a26);
+  border-radius:9px;padding:1px 6px;box-shadow:0 3px 8px rgba(190,130,40,.42);letter-spacing:.4px}
+.foBall.run{background:-webkit-linear-gradient(160deg,#fff6e0,#ffe3ae);background:linear-gradient(160deg,#fff6e0,#ffe3ae);
+  border-color:rgba(212,166,80,.6);box-shadow:0 12px 28px rgba(170,120,30,.28),inset 0 1px 0 #fff}
+.foBall .foMin{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10px;font-weight:900;
+  color:#8a6425;letter-spacing:.2px}
+.foPanel{position:fixed;right:14px;bottom:166px;z-index:59;width:252px;max-width:calc(100vw - 28px);
+  border-radius:22px;background:-webkit-linear-gradient(160deg,#fffdf8,#fff6e6);background:linear-gradient(160deg,#fffdf8,#fff6e6);
+  border:1px solid rgba(212,176,108,.36);box-shadow:0 18px 44px rgba(120,86,26,.22);
+  -webkit-transform-origin:bottom right;transform-origin:bottom right;
+  -webkit-animation:foIn .22s cubic-bezier(.3,1.3,.6,1);animation:foIn .22s cubic-bezier(.3,1.3,.6,1)}
+@-webkit-keyframes foIn{0%{-webkit-transform:scale(.86) translateY(8px);opacity:0}100%{-webkit-transform:scale(1) translateY(0);opacity:1}}
+@keyframes foIn{0%{transform:scale(.86) translateY(8px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+.foPanel .fp{padding:14px 15px 15px}
+.foPanel .fph{font-size:14px;font-weight:900;color:#3a2f18;letter-spacing:.4px}
+.foPanel .fps{font-size:11px;color:#9a8760;margin-top:4px;line-height:1.5}
+.foTimes{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:11px -4px 0}
+.foTimes b{display:block;width:calc(50% - 8px);margin:0 4px 8px;padding:9px 0;text-align:center;border-radius:12px;
+  font-size:13px;font-weight:900;color:#7a6535;background:#fff;border:1px solid #eddcb6;box-sizing:border-box}
+.foTimes b.on{background:-webkit-linear-gradient(135deg,#f7c46a,#eda733);background:linear-gradient(135deg,#f7c46a,#eda733);
+  color:#fff;border-color:#eda733;box-shadow:0 6px 16px rgba(220,160,50,.32)}
+.foGo{display:block;width:100%;margin-top:4px;padding:13px 0;border:none;border-radius:14px;color:#fff;font-size:15px;
+  font-weight:900;letter-spacing:1px;background:-webkit-linear-gradient(135deg,#f0ad3f,#dd8b1e);
+  background:linear-gradient(135deg,#f0ad3f,#dd8b1e);box-shadow:0 10px 22px rgba(210,140,30,.30)}
+.foGo:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.foToday{font-size:11px;color:#a08b62;margin-top:9px;text-align:center}
+.foRun{text-align:center}
+.foRun .frBig{font-size:34px;font-weight:900;color:#5a4318;letter-spacing:1px;line-height:1.1;
+  font-variant-numeric:tabular-nums}
+.foRun .frSub{font-size:11px;color:#a08b62;margin-top:3px}
+.foRun .frBtn{display:-webkit-flex;display:flex;margin-top:12px}
+.foRun .frBtn button{-webkit-flex:1 1 0;flex:1 1 0;margin:0 3px;padding:11px 0;border-radius:13px;font-size:13.5px;
+  font-weight:900;border:1px solid #e8d6ae;background:#fff;color:#8a6f35}
+.foRun .frBtn button.main{background:-webkit-linear-gradient(135deg,#f0ad3f,#dd8b1e);background:linear-gradient(135deg,#f0ad3f,#dd8b1e);
+  color:#fff;border-color:#dd8b1e;box-shadow:0 8px 18px rgba(210,140,30,.26)}
+.foRing{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+  margin:6px 0 2px}
+.foRing svg{width:96px;height:96px}
+.foRing .frTxt{position:absolute;text-align:center}
+
+/* ===================== v119.8 首页两张小卡 ===================== */
+.miniRow{display:-webkit-flex;display:flex;width:100%;-webkit-flex:0 0 100%;flex:0 0 100%;box-sizing:border-box;margin:10px 0 0;padding-right:70px}
+.miniCard{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+  padding:13px 13px;margin:0 5px;border:1px solid #e6edf9;border-radius:18px;background:#fff;
+  box-shadow:0 6px 18px rgba(45,80,150,.07);text-align:left;font-family:inherit;
+  -webkit-transition:-webkit-transform .16s;transition:transform .16s}
+.miniCard:active{-webkit-transform:scale(.975);transform:scale(.975)}
+.miniCard .mcIco{width:38px;height:38px;border-radius:12px;flex:0 0 38px;margin-right:10px;
+  display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.miniCard .mcIco svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.miniCard.t1 .mcIco{background:-webkit-linear-gradient(150deg,#fff0d6,#ffe0b0);background:linear-gradient(150deg,#fff0d6,#ffe0b0);color:#c07a1a}
+.miniCard.t2 .mcIco{background:-webkit-linear-gradient(150deg,#e6f0ff,#d6e6ff);background:linear-gradient(150deg,#e6f0ff,#d6e6ff);color:#2b62ff}
+.miniCard b{display:block;font-size:15px;font-weight:900;color:#1e2c45;letter-spacing:.3px}
+.miniCard span{display:block;font-size:11px;color:#7d8da6;margin-top:3px}
+
+/* ===================== v119.8 故事屋 ===================== */
+.tlCard{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:10px 13px;border-radius:18px;
+  background:#fff;border:1px solid #e7edf8;box-shadow:0 3px 12px rgba(38,70,140,.06);margin-bottom:10px}
+.tlCard:active{-webkit-transform:scale(.99);transform:scale(.99)}
+.tlArt{width:56px;height:56px;-webkit-flex:0 0 56px;flex:0 0 56px;border-radius:15px;overflow:hidden;margin-right:12px;
+  background:#f5f8ff;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.tlArt svg{width:56px;height:56px;display:block}
+.tlArt b{font-size:25px;font-weight:800;line-height:1;font-family:"Kaiti SC","STKaiti","KaiTi",serif}
+.tlMid{-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0}
+.tlMid .tn{display:block;font-size:15.5px;font-weight:900;color:#22304a;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlMid .td{display:block;font-size:11.5px;color:#8a9ab2;margin-top:5px}
+.tlTag{display:inline-block;font-size:10.5px;font-weight:900;color:#b0751c;background:#fdf1dd;border-radius:6px;
+  padding:1px 6px;margin-right:6px;vertical-align:1px}
+.tlTag.done{color:#0f7a4d;background:#e8f8f0}
+.tlArrow{font-size:19px;color:#c7d2e2;flex:0 0 auto;margin-left:6px}
+.tlTop{padding:16px 16px 14px;border-radius:20px;background:-webkit-linear-gradient(150deg,#fffaf0,#fff3de);
+  background:linear-gradient(150deg,#fffaf0,#fff3de);border:1px solid #f0e2c6;margin-bottom:12px;text-align:center}
+.tlTop .tt{font-size:20px;font-weight:900;color:#3a2f18;letter-spacing:1px}
+.tlTop .ts{font-size:11.5px;color:#a08b62;margin-top:6px}
+.tlTop .tart{margin:12px auto 4px;width:120px;height:90px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 10px 22px rgba(150,110,40,.16)}
+.tlTop .tart svg{width:120px;height:90px;display:block}
+.tlTop .tbtn{display:-webkit-flex;display:flex;margin-top:12px}
+.tlTop .tbtn button{-webkit-flex:1 1 0;flex:1 1 0;margin:0 4px;padding:12px 0;border-radius:14px;font-size:14px;
+  font-weight:900;border:1px solid #e8d6ae;background:#fff;color:#8a6f35}
+.tlTop .tbtn button.main{background:-webkit-linear-gradient(135deg,#f2b350,#e2952c);background:linear-gradient(135deg,#f2b350,#e2952c);
+  color:#fff;border-color:#e2952c;box-shadow:0 8px 20px rgba(210,150,40,.26)}
+.trs{display:block;padding:10px 13px;border-radius:14px;margin-bottom:8px;background:#fffdf7;border:1px solid #f1e7d2;
+  -webkit-transition:-webkit-transform .15s;transition:transform .15s}
+.trs:active{-webkit-transform:scale(.99);transform:scale(.99)}
+.trs i{display:block;font-style:normal;font-size:11px;color:#b09b74;letter-spacing:2px;margin-bottom:2px}
+.trs b{font-size:20px;font-weight:800;color:#2b2f3a;letter-spacing:2px;line-height:1.5;font-family:"Kaiti SC","STKaiti","KaiTi",serif}
+.trs.on{border-color:#f2c778;background:#fffbee;box-shadow:0 6px 18px rgba(210,160,60,.16)}
+.tlQ{padding:14px 15px;border-radius:18px;background:#fff;border:1px solid #e7edf8;margin-top:10px}
+.tlQ .qq{font-size:15px;font-weight:900;color:#22304a;line-height:1.5}
+.tlQ .qo{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:10px}
+.tlQ .qo b{display:block;width:100%;margin-bottom:8px;padding:12px 14px;border-radius:13px;box-sizing:border-box;
+  font-size:15px;font-weight:800;color:#41506a;background:#f6f9ff;border:1px solid #e2ebfa}
+.tlQ .qo b.ok{background:#e9fbf2;border-color:#a9e3c6;color:#0f7a4d}
+.tlQ .qo b.no{background:#fff0ec;border-color:#f6c4b6;color:#c2411f}
+.tlQ .qr{font-size:12.5px;color:#8a9ab2;margin-top:8px;line-height:1.6}
+.tlNav{display:-webkit-flex;display:flex;margin-top:12px}
+.tlNav button{-webkit-flex:1 1 0;flex:1 1 0;margin:0 4px;padding:14px 0;border-radius:15px;font-size:14.5px;font-weight:900;border:1px solid #e2eaf7;background:#fff;color:#5b6d89}
+.tlNav button.main{background:-webkit-linear-gradient(135deg,#f2b350,#e2952c);background:linear-gradient(135deg,#f2b350,#e2952c);color:#fff;border-color:#e2952c;box-shadow:0 8px 20px rgba(210,150,40,.24)}
+
+/* ===================== v119.8 听写 ===================== */
+.diHead{padding:14px;border-radius:18px;background:-webkit-linear-gradient(150deg,#eef4ff,#f6f0ff);
+  background:linear-gradient(150deg,#eef4ff,#f6f0ff);border:1px solid #e0e8fb;margin-bottom:12px}
+.diHead .dh{font-size:12px;color:#7d8da6}
+.diHead .dv{font-size:15px;font-weight:900;color:#1f2f4a;margin-top:4px}
+.diPlay{display:block;width:100%;margin:12px 0 4px;padding:18px 0;border:none;border-radius:20px;color:#fff;
+  font-size:19px;font-weight:900;letter-spacing:2px;background:-webkit-linear-gradient(135deg,#3b6bff,#6f8dff);
+  background:linear-gradient(135deg,#3b6bff,#6f8dff);box-shadow:0 14px 30px rgba(50,90,220,.26)}
+.diPlay:active{-webkit-transform:scale(.98);transform:scale(.98)}
+.diPlay.on{background:-webkit-linear-gradient(135deg,#22b18d,#4fd0aa);background:linear-gradient(135deg,#22b18d,#4fd0aa)}
+.diOpts{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:12px -5px 0}
+.diOpt{width:calc(50% - 10px);margin:0 5px 10px;padding:18px 0;border-radius:16px;background:#fff;border:1px solid #e3ebf8;
+  font-size:26px;font-weight:900;color:#22304a;box-sizing:border-box;letter-spacing:2px;
+  box-shadow:0 4px 14px rgba(40,80,160,.06);-webkit-transition:-webkit-transform .12s;transition:transform .12s}
+.diOpt:active{-webkit-transform:scale(.96);transform:scale(.96)}
+.diOpt.ok{background:#e9fbf2;border-color:#8ed9b6;color:#0f7a4d}
+.diOpt.no{background:#fff0ec;border-color:#f3b8a6;color:#c2411f}
+.diBar{height:8px;border-radius:99px;background:#e8eefb;margin:12px 0 4px;overflow:hidden}
+.diDots{display:-webkit-flex;display:flex;margin-top:10px}
+.diDots i{display:block;-webkit-flex:1 1 0;flex:1 1 0;height:5px;border-radius:99px;background:#e2e9f6;margin:0 3px 0 0}
+.diDots i.d{background:#63cfa8}
+.diDots i.c{background:#ffc457}
+.diDots i.last{margin-right:0}
+.diBar i{display:block;height:100%;border-radius:99px;background:-webkit-linear-gradient(90deg,#2fc3a8,#5fd39a);
+  background:linear-gradient(90deg,#2fc3a8,#5fd39a);width:0;-webkit-transition:width .35s;transition:width .35s}
+.diStat{display:-webkit-flex;display:flex;margin-top:12px}
+.diStat .ds{-webkit-flex:1 1 0;flex:1 1 0;text-align:center;padding:12px 0;border-radius:16px;background:#fff;
+  border:1px solid #e7edf8;margin:0 5px}
+.diStat .ds b{display:block;font-size:22px;font-weight:900;color:#1f2f4a}
+.diStat .ds span{display:block;font-size:11px;color:#8a9ab2;margin-top:3px}
+.diWrong{padding:12px 14px;border-radius:16px;background:#fff8f5;border:1px solid #f6d9cf;margin-top:12px;
+  font-size:13px;color:#a4503a;line-height:1.8}
+.diWrong b{color:#c2411f}
+.diRe{display:block;width:100%;margin-top:12px;padding:15px 0;border:none;border-radius:16px;color:#fff;font-size:16px;
+  font-weight:900;background:-webkit-linear-gradient(135deg,#2b62ff,#5b8cff);background:linear-gradient(135deg,#2b62ff,#5b8cff)}
+
 /* ===== v119.6 学一学：闯关地图 + 星星 ===== */
 .qh{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:13px 14px;border-radius:20px;
     background:linear-gradient(135deg,#eef5ff 0%,#f8fcff 62%,#f1fff9 100%);border:1px solid #dbe8fb;
@@ -3863,6 +4007,18 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
       </button>
       </div>
 
+      <!-- v119.8：故事屋 + 听写 -->
+      <div class="miniRow" id="miniRow">
+        <button class="miniCard t1" id="taleBtn" type="button">
+          <span class="mcIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 3.5h5.5V20H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5.5V20H18a2 2 0 0 1 2 1.5z"/></svg></span>
+          <span style="min-width:0"><b>故事屋</b><span>带拼音的短故事，一段一段听</span></span>
+        </button>
+        <button class="miniCard t2" id="dictBtn" type="button">
+          <span class="mcIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 11h7"/><path d="M15.5 4.5 19 8l-8.5 8.5H7v-3.5z"/><path d="M4 19h16"/></svg></span>
+          <span style="min-width:0"><b>听写</b><span>听一个词，选出写对的字</span></span>
+        </button>
+      </div>
+
 
       
 
@@ -3940,6 +4096,21 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
   </div></section>
 
 <!-- v36：悬浮收纳菜单。数据备份、锁屏、夜间这些工具收起来，首页只留内容 -->
+<!-- v119.8：主页专注沙漏（悬浮） -->
+<button class="foBall" id="foBall" type="button" aria-label="专注沙漏">
+  <svg viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M13 6.5h22" stroke="#c9a05a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M13 41.5h22" stroke="#c9a05a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M15.5 8.5c0 8.5 8.5 9.5 8.5 15.5s-8.5 7-8.5 15.5" stroke="#c9a05a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M32.5 8.5c0 8.5-8.5 9.5-8.5 15.5s8.5 7 8.5 15.5" stroke="#c9a05a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <polygon id="foUp" points="16.5,9.5 31.5,9.5 25,20.5 23,20.5" fill="#d9932f"/>
+    <polygon id="foDn" points="23,26 25,26 32,39.5 16,39.5" fill="#e8b155"/>
+    <line x1="24" y1="21" x2="24" y2="25.5" stroke="#d9932f" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+  <i class="foTag" id="foTag" style="display:none">专注</i>
+</button>
+<div class="foPanel" id="foPanel" style="display:none"><div class="fp" id="foInner"></div></div>
+
 <div class="dockMask" id="dockMask"></div>
 <div class="dock" id="dock">
   <div class="dockList">
@@ -4120,6 +4291,32 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
       </div>
     </div>
     <div id="sPick" class="slist"></div>
+    <div style="height:14px"></div>
+  </div></div>
+</section>
+
+<!-- ================= v119.8 故事屋 ================= -->
+<section class="screen" id="tale">
+  <div class="bar"><div class="r">
+    <button class="back" id="taleBack">&#8249; 返回</button>
+    <div class="ttl" id="taleTtl">故事屋</div>
+    <div style="width:74px"></div>
+  </div></div>
+  <div class="scroll"><div class="wrap">
+    <div id="taleBody" class="stag"></div>
+    <div style="height:14px"></div>
+  </div></div>
+</section>
+
+<!-- ================= v119.8 听写 ================= -->
+<section class="screen" id="dict">
+  <div class="bar"><div class="r">
+    <button class="back" id="dictBack">&#8249; 返回</button>
+    <div class="ttl">听写</div>
+    <div id="dictSc" style="min-width:74px;text-align:right;font-size:13px;font-weight:900;color:#5b6d89">0 / 0</div>
+  </div></div>
+  <div class="scroll"><div class="wrap">
+    <div id="dictBody" class="stag"></div>
     <div style="height:14px"></div>
   </div></div>
 </section>
@@ -5250,8 +5447,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.7';
-var APP_BUILD = '202612191245';
+var APP_VER = 'v119.8';
+var APP_BUILD = '202612191430';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -5402,7 +5599,9 @@ function snapData(){
           /* v31.2：周测成绩和家长设的练习范围也一起存，换设备不用重配 */
           wk: S.wk || null, set: S.set || {},
           /* v34：最近 80 道题的耗时一起同步，家长端才能算节奏和卡壳 */
-          qt: (S.qt || []).slice(-80)};
+          qt: (S.qt || []).slice(-80),
+          /* v119.8：专注时长、故事已读、听写最好成绩 */
+          fo: S.fo || null, tale: S.tale || {}, dict: S.dict || null};
 }
 /* v26.1：改成"一存就推"，只做 200ms 合并（原来 6 秒节流，答完题马上刷新会丢那一题） */
 function snapPush(force){
@@ -5725,6 +5924,14 @@ function show(id){
   if (id === 'home'){ try{ scrollTop('home'); }catch(eS){} try{ greetHome(); }catch(eG){} }
   /* v36：悬浮收纳菜单只在首页出现 */
   if (id === 'home') dockShow(); else dockHide();
+  /* v119.8：专注沙漏悬浮球只在首页；离开首页收起面板（计时不停） */
+  try{
+    var _fb = el('foBall');
+    if (_fb) _fb.style.display = (id === 'home') ? 'block' : 'none';
+    if (id !== 'home'){ var _fp = el('foPanel'); if (_fp) _fp.style.display = 'none'; }
+  }catch(eFB){}
+  /* v119.8：首页新入口首次绑事件 */
+  if (id === 'home'){ try{ if (typeof cyNewInit === 'function') cyNewInit(); }catch(eNI){} }
   /* v119.5：进玩一玩页面时刷新游戏厅入口的积分与时长 */
   if (id === 'funPick'){ try{ gmRender(); }catch(eGM){} }
   /* v45：顶部更新提示只在首页露头 */
@@ -5745,6 +5952,682 @@ function cyChildName(){
     var nm = (S && S.child && S.child.name) ? String(S.child.name) : '';
     return nm.replace(/\s+/g, '');
   }catch(e){ return ''; }
+}
+/* ===================== v119.8 专注沙漏 ===================== */
+var FO = { pick: 10, left: 0, total: 0, run: 0, end: 0, timer: null, init: 0, lastBeep: -1 };
+function foDay(){
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+function foGet(){
+  if (!S.fo || typeof S.fo !== 'object') S.fo = { d: foDay(), sec: 0, done: 0 };
+  var f = S.fo, td = foDay();
+  if (!f.d) f.d = td;
+  if (f.d !== td){ f.d = td; f.sec = 0; f.done = 0; }
+  f.sec = parseInt(f.sec, 10) || 0;
+  f.done = parseInt(f.done, 10) || 0;
+  return f;
+}
+function foSave(){
+  try{ saveS(); }catch(e){}
+}
+/* 画沙：p = 剩余比例 0..1（1 = 满，0 = 漏完） */
+function foDraw(p){
+  var up = el('foUp'), dn = el('foDn');
+  if (!up || !dn) return;
+  if (p < 0) p = 0; if (p > 1) p = 1;
+  var yTop = 9.5 + 11 * (1 - p);
+  var hl = 0.5 + 7 * ((20.5 - yTop) / 11);
+  up.setAttribute('points', (24 - hl).toFixed(1) + ',' + yTop.toFixed(1) + ' ' +
+                             (24 + hl).toFixed(1) + ',' + yTop.toFixed(1) + ' 24.8,20.5 23.2,20.5');
+  var q = 1 - p;
+  var yS = 39.5 - 13.5 * q;
+  var hd = 0.5 + 7.5 * ((yS - 26) / 13.5);
+  if (q <= 0){ yS = 39.5; hd = 0.5; }
+  dn.setAttribute('points', (24 - hd).toFixed(1) + ',' + yS.toFixed(1) + ' ' +
+                             (24 + hd).toFixed(1) + ',' + yS.toFixed(1) + ' 32,39.5 16,39.5');
+}
+/* ===================== v119.8 故事屋 ===================== */
+var TLCOL = [['#ffe9cf','#ffd0a1','#a85f14'],['#dceaff','#b9d4ff','#1c56b0'],['#dff6ea','#b9ecd2','#147a52'],
+             ['#f3e7ff','#e0c6ff','#6a34b0'],['#ffe4e6','#ffc4c9','#a83241'],['#e8f0ff','#cfdfff','#2a4c8a']];
+var TALES = [
+  { id:'t01', lv:1, t:'小蚂蚁搬米粒', tag:'坚持', c:0,
+    s:[['xiǎo mǎ yǐ，bān mǐ lì','小蚂蚁，搬米粒'],
+       ['yī lì dà mǐ bǐ tā dà','一粒大米比它大'],
+       ['tā tuī yī xià，bù dòng','它推一下，不动'],
+       ['tā jiào lái hǎo péng you','它叫来好朋友'],
+       ['dà jiā yī qǐ tái huí jiā','大家一起抬回家']],
+    q:{ q:'米粒最后是怎么回家的？', o:['自己滚回去的','被风刮回去的','大家一起抬回去的'], a:2,
+        e:'一只蚂蚁推不动，叫来朋友一起抬，米粒就回家了。' } },
+  { id:'t02', lv:1, t:'月亮跟着我', tag:'好奇', c:1,
+    s:[['wǎn shang，wǒ zǒu zài lù shang','晚上，我走在路上'],
+       ['yuè liang gēn zhe wǒ zǒu','月亮跟着我走'],
+       ['wǒ tíng xià，tā yě tíng xià','我停下，它也停下'],
+       ['mā ma shuō，yuè liang lí wǒ hěn yuǎn','妈妈说，月亮离我很远']],
+    q:{ q:'月亮真的跟着“我”走吗？', o:['真的跟着我走','它离我们很远，看起来才像跟着','月亮怕黑'], a:1,
+        e:'月亮离我们非常远，我们走一小段路，看到的月亮几乎没有变，所以像在跟着我们。' } },
+  { id:'t03', lv:1, t:'小雨点找家', tag:'自然', c:2,
+    s:[['xiǎo yǔ diǎn cóng yún lǐ tiào xià lái','小雨点从云里跳下来'],
+       ['tā luò zài shù yè shang','它落在树叶上'],
+       ['tā luò zài huā bàn shang','它落在花瓣上'],
+       ['zuì hòu，tā zuān jìn ní tǔ lǐ','最后，它钻进泥土里'],
+       ['zhǒng zi hē bǎo le shuǐ','种子喝饱了水']],
+    q:{ q:'小雨点最后去了哪里？', o:['树叶上','花瓣上','泥土里'], a:2,
+        e:'小雨点落在树上、花上，最后钻进泥土，让种子喝饱了水。' } },
+  { id:'t04', lv:1, t:'小白兔的伞', tag:'分享', c:3,
+    s:[['xià yǔ le，xiǎo bái tù dǎ zhe sǎn','下雨了，小白兔打着伞'],
+       ['tā kàn jiàn xiǎo jī zài yǔ lǐ pǎo','它看见小鸡在雨里跑'],
+       ['xiǎo bái tù shuō，kuài jìn lái','小白兔说，快进来'],
+       ['liǎng gè hǎo péng you yī qǐ zǒu','两个好朋友一起走']],
+    q:{ q:'小白兔看见小鸡在雨里跑，它做了什么？', o:['自己先走了','让小鸡一起打伞','把伞收起来'], a:1,
+        e:'它把伞分给小鸡一半，两个好朋友一起走。' } },
+  { id:'t05', lv:2, t:'会走路的树', tag:'想象', c:2,
+    s:[['sēn lín lǐ yǒu yī kē huì zǒu lù de shù','森林里有一棵会走路的树'],
+       ['tā měi tiān zǎo shang nuó yī bù，qù kàn xīn de fēng jǐng','它每天早上挪一步，去看新的风景'],
+       ['xiǎo niǎo wèn tā，nǐ bù lèi ma','小鸟问它，你不累吗'],
+       ['shù shuō，wǒ zǒu de màn，kě wǒ kàn jiàn le zhěng piàn sēn lín','树说，我走得慢，可我看见了整片森林'],
+       ['hòu lái，xiǎo niǎo bǎ jiā ān zài tā de zhī shang','后来，小鸟把家安在它的枝上']],
+    q:{ q:'树为什么每天只挪一步？', o:['它走不动','它走得慢，却看见了整片森林','它怕被人发现'], a:1,
+        e:'它不走快，慢慢走，反而把整片森林都看遍了。' } },
+  { id:'t06', lv:2, t:'爷爷的旧钟', tag:'珍惜', c:1,
+    s:[['yé ye yǒu yī zhī hěn jiù de zhōng','爷爷有一只很旧的钟'],
+       ['tā měi tiān màn sān fēn zhōng','它每天慢三分钟'],
+       ['wǒ wèn yé ye，wèi shén me bù huàn yī zhī xīn de','我问爷爷，为什么不换一只新的'],
+       ['yé ye shuō，tā màn，dàn tā cóng bù sā huǎng','爷爷说，它慢，但它从不撒谎'],
+       ['nà nián dōng tiān，wǒ dì yī cì jué de jiù dōng xi yě yǒu wēn dù','那年冬天，我第一次觉得旧东西也有温度']],
+    q:{ q:'爷爷为什么不换一只新钟？', o:['新钟太贵','旧钟虽然慢，却从不撒谎','他不会调时间'], a:1,
+        e:'在爷爷心里，这只旧钟陪了他很多年，慢一点，可一直很老实。' } },
+  { id:'t07', lv:2, t:'纸飞机飞过操场', tag:'勇气', c:0,
+    s:[['wǒ bǎ yuàn wàng xiě zài zhǐ fēi jī shang','我把愿望写在纸飞机上'],
+       ['wǒ zhàn zài cāo chǎng zhè tóu，fēng hěn dà','我站在操场这头，风很大'],
+       ['wǒ bì shàng yǎn jing，bǎ tā rēng le chū qù','我闭上眼睛，把它扔了出去'],
+       ['zhǐ fēi jī dǎ le gè zhuǎn，luò zài huā tán biān','纸飞机打了个转，落在花坛边'],
+       ['wǒ yòu zhé le yī zhī，zhè yī cì，wǒ zhēng zhe yǎn jing rēng','我又折了一只，这一次，我睁着眼睛扔']],
+    q:{ q:'“我”第二次扔纸飞机，有什么不一样？', o:['风变小了','他睁着眼睛扔','他换了新飞机'], a:1,
+        e:'第一次他闭着眼睛，第二次他睁着眼睛——他敢看着自己扔出去的东西了。' } },
+  { id:'t08', lv:2, t:'蚂蚁的桥', tag:'合作', c:2,
+    s:[['yī chǎng dà yǔ guò hòu，lù shang jī le yī gè shuǐ kēng','一场大雨过后，路上积了一个水坑'],
+       ['yī duì mǎ yǐ yào guò qù，kě shuǐ tài kuān','一队蚂蚁要过去，可水太宽'],
+       ['dì yī zhī mǎ yǐ pā xià，dì èr zhī pá zài tā bèi shang','第一只蚂蚁趴下，第二只爬在它背上'],
+       ['yī zhī jiē yī zhī，tā men dā chéng le yī zuò qiáo','一只接一只，它们搭成了一座桥'],
+       ['zuì hòu yī zhī mǎ yǐ zǒu guò shí，qiáo hái zài dòng','最后一只蚂蚁走过时，桥还在动']],
+    q:{ q:'蚂蚁们是怎么过水坑的？', o:['绕远路走的','一只接一只搭成桥','等水干了再走'], a:1,
+        e:'它们叠在一起，用身体搭了一座桥。' } },
+  { id:'t09', lv:3, t:'一碗热汤面', tag:'亲情', c:4,
+    s:[['nà nián dōng tiān，wǒ fā zhe shāo，tǎng zài chuáng shang shǔ tiān huā bǎn shang de liè fèng','那年冬天，我发着烧，躺在床上数天花板上的裂缝'],
+       ['fù qīn bù cháng jìn chú fáng，nà tiān què duān lái yī wǎn miàn，tāng shang fú zhe liǎng gè jī dàn','父亲不常进厨房，那天却端来一碗面，汤上浮着两个鸡蛋'],
+       ['miàn tiáo zhǔ de tài ruǎn，xián de fā kǔ','面条煮得太软，咸得发苦'],
+       ['wǒ hái shi yī kǒu yī kǒu chī wán le','我还是一口一口吃完了'],
+       ['hěn duō nián hòu wǒ cái míng bai，tā nà tiān yī zhí zài děng wǒ xiān dòng kuài zi','很多年后我才明白，他那天一直在等我先动筷子']],
+    q:{ q:'“他那天一直在等我先动筷子”说明了什么？', o:['父亲不饿','父亲在等我先吃，他才安心','父亲不喜欢吃面'], a:1,
+        e:'他不说，只是一直等着。很多爱是安静的。' } },
+  { id:'t10', lv:3, t:'灯下的影子', tag:'陪伴', c:3,
+    s:[['tíng diàn de yè lǐ，mǔ qīn diǎn le yī zhī là zhú','停电的夜里，母亲点了一支蜡烛'],
+       ['wǒ de yǐng zi bèi lā de hěn gāo，yī zhí pá dào qiáng shang','我的影子被拉得很高，一直爬到墙上'],
+       ['wǒ shēn shǒu，tā yě shēn shǒu，wǒ xiào，tā yě gēn zhe huàng','我伸手，它也伸手，我笑，它也跟着晃'],
+       ['mǔ qīn shuō，yǐng zi shì guāng liú xià de jiǎo yìn','母亲说，影子是光留下的脚印'],
+       ['nà wǎn wǒ jiǔ jiǔ bù kěn chuī miè là zhú，pà jiǎo yìn yě zǒu le','那晚我久久不肯吹灭蜡烛，怕脚印也走了']],
+    q:{ q:'“怕脚印也走了”表达的是什么心情？', o:['怕黑','舍不得这盏灯和灯下的陪伴','怕蜡烛用完'], a:1,
+        e:'吹灭蜡烛，光和影子都会消失。他舍不得的，是那一段陪伴。' } },
+  { id:'t11', lv:3, t:'山顶的日出', tag:'坚持', c:0,
+    s:[['líng chén sì diǎn，wǒ men mō hēi wǎng shān dǐng zǒu','凌晨四点，我们摸黑往山顶走'],
+       ['shí jiē shī huá，wǒ de tuǐ dǒu de xiàng shāi zi','石阶湿滑，我的腿抖得像筛子'],
+       ['zǒu dào yī bàn，wǒ shuō xiǎng huí qù','走到一半，我说想回去'],
+       ['fù qīn zhǐ huí le yī jù，zài zǒu èr shí jí','父亲只回了一句，再走二十级'],
+       ['tiān biān fàn bái shí，tài yáng tū rán tiào chū lái，bǎ zhěng zuò shān dōu zhào liàng le','天边泛白时，太阳突然跳出来，把整座山都照亮了']],
+    q:{ q:'父亲说的“再走二十级”，是想告诉“我”什么？', o:['山只有二十级','别想太远，先走完眼前这一小段','他走不动了'], a:1,
+        e:'难走的路，不用一次想完全程，走完眼前二十级，再走二十级。' } },
+  { id:'t12', lv:3, t:'旧书里的字', tag:'传承', c:5,
+    s:[['jiù shū tān shang，wǒ mǎi dào yī běn fàn huáng de yǔ wén shū','旧书摊上，我买到一本泛黄的语文书'],
+       ['fēi yè shang yǒu yī háng hěn qīng de qiān bǐ zì，yī dìng yào kǎo chū qù','扉页上有一行很轻的铅笔字，一定要考出去'],
+       ['zì jì hěn zhì qì，luò kuǎn shì yī gè mò shēng de míng zi','字迹很稚气，落款是一个陌生的名字'],
+       ['wǒ bù zhī dào nà gè rén hòu lái qù le nǎ lǐ','我不知道那个人后来去了哪里'],
+       ['dàn cóng nà tiān qǐ，wǒ yě zài zì jǐ de shū shang xiě le yī háng','但从那天起，我也在自己的书上写了一行']],
+    q:{ q:'“我”为什么也在自己的书上写了一行？', o:['老师要求的','被那行字打动了，也想给自己留一句','想卖书'], a:1,
+        e:'一句话穿过很多年，落到了另一个人心里，于是又被写了一遍。' } }
+];
+var TALECUR = null;
+var TLSPK = 0;
+function taleLvNeed(){
+  var st = '';
+  try{ st = (S.child && S.child.stages && S.child.stages[0]) ? String(S.child.stages[0]) : ''; }catch(e){}
+  if (!st) return 1;
+  if (st.charAt(0) === 'k') return 1;
+  var m = st.match(/g(\d)/);
+  if (m){
+    var g = parseInt(m[1], 10);
+    if (g <= 1) return 1;
+    if (g <= 3) return 2;
+    return 3;
+  }
+  return 3;
+}
+function taleGot(id){
+  try{ return (S.tale && S.tale[id]) ? 1 : 0; }catch(e){ return 0; }
+}
+function taleListByLv(){
+  var lv = taleLvNeed(), arr = [], i, t;
+  var other = (lv === 1) ? 2 : lv - 1;
+  for (i = 0; i < TALES.length; i++){ t = TALES[i]; if (t.lv === lv) arr.push(t); }
+  for (i = 0; i < TALES.length; i++){ t = TALES[i]; if (t.lv === other) arr.push(t); }
+  return arr;
+}
+function taleOpen(){
+  try{ taleBind(); }catch(eTB){}
+  TLSPK = 0;
+  TALECUR = null;
+  show('tale');
+  renderTaleList();
+}
+function renderTaleList(){
+  var box = el('taleBody');
+  if (!box) return;
+  if (el('taleTtl')) el('taleTtl').innerHTML = '故事屋';
+  var arr = taleListByLv(), got = 0, i, t, c, h = '';
+  for (i = 0; i < arr.length; i++){ if (taleGot(arr[i].id)) got++; }
+  h += '<div class="diHead"><div class="dh">故事屋 · 一段一段听</div><div class="dv">这一架上有 ' + arr.length +
+       ' 本，你已经读完 ' + got + ' 本</div></div>';
+  for (i = 0; i < arr.length; i++){
+    t = arr[i];
+    c = TLCOL[t.c % TLCOL.length];
+    h += '<div class="tlCard" data-tl="' + t.id + '">';
+    h += '<span class="tlArt" style="background:-webkit-linear-gradient(150deg,' + c[0] + ',' + c[1] +
+         ');background:linear-gradient(150deg,' + c[0] + ',' + c[1] + ');color:' + c[2] + '"><b>' + t.t.charAt(0) + '</b></span>';
+    h += '<span class="tlMid"><span class="tn">' + t.t + '</span><span class="td">' +
+         '<span class="tlTag' + (taleGot(t.id) ? ' done' : '') + '">' + (taleGot(t.id) ? '已读' : t.tag) + '</span>' +
+         t.s.length + ' 句 · 约 ' + Math.max(1, Math.round(t.s.length * 0.2)) + ' 分钟</span></span>';
+    h += '<span class="tlArrow">&#8250;</span></div>';
+  }
+  box.innerHTML = h;
+}
+function taleRead(id){
+  var t = null, i;
+  for (i = 0; i < TALES.length; i++){ if (TALES[i].id === id){ t = TALES[i]; break; } }
+  if (!t) return;
+  TALECUR = t;
+  TLSPK = 0;
+  try{ if (typeof audStop === 'function') audStop(); }catch(eA){}
+  if (el('taleTtl')) el('taleTtl').innerHTML = t.t;
+  var c = TLCOL[t.c % TLCOL.length], h = '';
+  h += '<div class="tlTop">';
+  h += '<div class="tart" style="background:-webkit-linear-gradient(150deg,' + c[0] + ',' + c[1] +
+       ');background:linear-gradient(150deg,' + c[0] + ',' + c[1] + ');color:' + c[2] +
+       ';display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;' +
+       'font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:64px;font-weight:800">' + t.t.charAt(0) + '</div>';
+  h += '<div class="tt">' + t.t + '</div>';
+  h += '<div class="ts">' + t.tag + ' · ' + t.s.length + ' 句 · 点句子可以听一遍</div>';
+  h += '<div class="tbtn"><button data-ta="all" class="main" type="button">整篇朗读</button>' +
+       '<button data-ta="stop" type="button">停一下</button></div>';
+  h += '</div>';
+  for (i = 0; i < t.s.length; i++){
+    h += '<div class="trs" data-ts="' + i + '"><i>' + t.s[i][0] + '</i><b>' + t.s[i][1] + '</b></div>';
+  }
+  h += '<div class="tlQ">';
+  h += '<div class="qq">想一想：' + t.q.q + '</div>';
+  h += '<div class="qo">';
+  for (i = 0; i < t.q.o.length; i++){
+    h += '<b data-o="' + i + '">' + t.q.o[i] + '</b>';
+  }
+  h += '</div><div class="qr" style="display:none"></div></div>';
+  h += '<div class="tlNav"><button data-ta="list" type="button">回书单</button>' +
+       '<button data-ta="next" class="main" type="button">下一篇</button></div>';
+  h += '<div style="height:6px"></div>';
+  el('taleBody').innerHTML = h;
+  try{ scrollTop('tale'); }catch(eS){}
+}
+function taleHi(k){
+  var box = el('taleBody');
+  if (!box) return;
+  var ls = box.getElementsByClassName('trs'), i;
+  for (i = 0; i < ls.length; i++){
+    ls[i].className = 'trs' + (parseInt(ls[i].getAttribute('data-ts'), 10) === k ? ' on' : '');
+  }
+}
+function taleSpeakAll(){
+  if (!TALECUR) return;
+  TLSPK = 1;
+  var t = TALECUR, i = 0;
+  function step(){
+    if (!TLSPK || i >= t.s.length){ TLSPK = 0; return; }
+    var k = i;
+    i++;
+    taleHi(k);
+    var fired = 0;
+    function nx(){
+      if (fired) return;
+      fired = 1;
+      if (!TLSPK) return;
+      setTimeout(step, 260);
+    }
+    try{ sayOne(t.s[k][1], nx); }catch(e){ nx(); }
+    setTimeout(nx, 9000);
+  }
+  step();
+}
+function taleNext(){
+  var arr = taleListByLv(), i, k = -1;
+  for (i = 0; i < arr.length; i++){ if (TALECUR && arr[i].id === TALECUR.id){ k = i; break; } }
+  if (k < 0 || k + 1 >= arr.length){ try{ toast('这一架读完了，回到书单再挑一本'); }catch(e){} renderTaleList(); TALECUR = null; return; }
+  taleRead(arr[k + 1].id);
+}
+function taleDone(id){
+  if (taleGot(id)) return;
+  if (!S.tale || typeof S.tale !== 'object') S.tale = {};
+  S.tale[id] = 1;
+  try{ saveS(); }catch(e){}
+  try{ addPt(3); }catch(eP){}
+  try{ toast('这篇读完了 +3 积分'); }catch(eT){}
+}
+function taleBind(){
+  var box = el('taleBody');
+  if (!box || box.getAttribute('data-bd') === '1') return;
+  box.setAttribute('data-bd', '1');
+  box.onclick = function(e){
+    var t = e.target || e.srcElement;
+    while (t && t.nodeType === 1 && t !== box){
+      var g = function(n){ return t.getAttribute ? t.getAttribute(n) : null; };
+      if (g('data-tl')){ taleRead(g('data-tl')); return; }
+      if (g('data-ta')){
+        var a = g('data-ta');
+        if (a === 'list'){ TLSPK = 0; TALECUR = null; renderTaleList(); }
+        else if (a === 'next'){ taleNext(); }
+        else if (a === 'all'){ taleSpeakAll(); }
+        else { TLSPK = 0; try{ if (typeof audStop === 'function') audStop(); }catch(eA){} }
+        return;
+      }
+      if (g('data-o') !== null && g('data-o') !== undefined && g('data-o') !== ''){
+        if (!TALECUR) return;
+        var k = parseInt(g('data-o'), 10);
+        var okk = (k === TALECUR.q.a);
+        var wrap = t.parentNode;
+        var bs = wrap.getElementsByTagName('b'), i;
+        for (i = 0; i < bs.length; i++){
+          bs[i].className = '';
+        }
+        t.className = okk ? 'ok' : 'no';
+        if (!okk){
+          for (i = 0; i < bs.length; i++){
+            if (parseInt(bs[i].getAttribute('data-o'), 10) === TALECUR.q.a) bs[i].className = 'ok';
+          }
+        }
+        var qr = wrap.parentNode.getElementsByClassName('qr')[0];
+        if (qr){
+          qr.style.display = 'block';
+          qr.innerHTML = (okk ? '答对啦！' : '再想想～') + TALECUR.q.e;
+        }
+        try{ blip(okk ? 880 : 320, 0.09, 0.14); }catch(eB){}
+        if (okk) taleDone(TALECUR.id);
+        return;
+      }
+      if (g('data-ts') !== null && g('data-ts') !== undefined && g('data-ts') !== ''){
+        if (!TALECUR) return;
+        var tk = parseInt(g('data-ts'), 10);
+        TLSPK = 0;
+        taleHi(tk);
+        try{ sayOne(TALECUR.s[tk][1]); }catch(eS){}
+        return;
+      }
+      t = t.parentNode;
+    }
+  };
+}
+/* ===================== v119.8 听写 ===================== */
+var DICT = [
+  { lv:1, w:['妈妈','马马','妈马','马妈','mā ma'] },
+  { lv:1, w:['老师','老狮','老帅','姥师','lǎo shī'] },
+  { lv:1, w:['学校','学效','穴校','学笑','xué xiào'] },
+  { lv:1, w:['朋友','朋有','棚友','朋右','péng you'] },
+  { lv:1, w:['春天','春田','椿天','纯天','chūn tiān'] },
+  { lv:1, w:['小鸟','小岛','小乌','晓鸟','xiǎo niǎo'] },
+  { lv:1, w:['太阳','大阳','太洋','泰阳','tài yáng'] },
+  { lv:1, w:['白云','白匀','百云','摆云','bái yún'] },
+  { lv:1, w:['花朵','花躲','华朵','花垛','huā duǒ'] },
+  { lv:1, w:['眼睛','眼晴','眼精','演睛','yǎn jing'] },
+  { lv:1, w:['高兴','高姓','搞兴','高幸','gāo xìng'] },
+  { lv:1, w:['早上','澡上','枣上','早尚','zǎo shang'] },
+  { lv:2, w:['认真','认针','任真','认珍','rèn zhēn'] },
+  { lv:2, w:['勇敢','永敢','勇感','涌敢','yǒng gǎn'] },
+  { lv:2, w:['温暖','温暖','温软','温缓','wēn nuǎn'] },
+  { lv:2, w:['观察','观查','关察','观茶','guān chá'] },
+  { lv:2, w:['幸福','兴福','幸幅','杏福','xìng fú'] },
+  { lv:2, w:['珍贵','真贵','珍桂','针贵','zhēn guì'] },
+  { lv:2, w:['忽然','乎然','忽燃','呼然','hū rán'] },
+  { lv:2, w:['满意','满义','蛮意','满忆','mǎn yì'] },
+  { lv:2, w:['努力','奴力','努厉','怒力','nǔ lì'] },
+  { lv:2, w:['整洁','整结','拯洁','整杰','zhěng jié'] },
+  { lv:2, w:['遥远','摇远','姚远','遥院','yáo yuǎn'] },
+  { lv:2, w:['灿烂','灿兰','璨烂','灿滥','càn làn'] },
+  { lv:3, w:['一丝不苟','一丝不狗','一丝不枸','一私不苟','yī sī bù gǒu'] },
+  { lv:3, w:['专心致志','专心至志','专心致至','砖心致志','zhuān xīn zhì zhì'] },
+  { lv:3, w:['全神贯注','全神灌注','全神惯注','全身贯注','quán shén guàn zhù'] },
+  { lv:3, w:['坚持不懈','坚持不谢','坚驰不懈','坚持不邂','jiān chí bù xiè'] },
+  { lv:3, w:['兴高采烈','兴高彩烈','兴高采列','兴高踩烈','xìng gāo cǎi liè'] },
+  { lv:3, w:['无忧无虑','无忧无绿','无优无虑','无忧无虚','wú yōu wú lǜ'] },
+  { lv:3, w:['目不转睛','目不转晴','目不移睛','木不转睛','mù bù zhuǎn jīng'] },
+  { lv:3, w:['恍然大悟','晃然大悟','恍然大误','谎然大悟','huǎng rán dà wù'] },
+  { lv:3, w:['精疲力尽','精疲力劲','精皮力尽','筋疲力劲','jīng pí lì jìn'] },
+  { lv:3, w:['小心翼翼','小心意意','小新翼翼','小心冀冀','xiǎo xīn yì yì'] },
+  { lv:3, w:['川流不息','穿流不息','川流不熄','川留不息','chuān liú bù xī'] },
+  { lv:3, w:['举一反三','举一返三','举一返叁','居一反三','jǔ yī fǎn sān'] }
+];
+var DT = { list: [], i: 0, ok: 0, wrong: [], lock: 0, opts: [] };
+function dShuffle(a){
+  var i, j, t;
+  for (i = a.length - 1; i > 0; i--){
+    j = Math.floor(Math.random() * (i + 1));
+    t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function dictOpen(){
+  try{ dictBind(); }catch(eDB){}
+  show('dict');
+  dictNew();
+}
+function dictNew(){
+  var lv = taleLvNeed(), pool = [], i;
+  for (i = 0; i < DICT.length; i++){ if (DICT[i].lv === lv) pool.push(DICT[i]); }
+  if (pool.length < 6){
+    pool = [];
+    for (i = 0; i < DICT.length; i++){ if (DICT[i].lv <= lv) pool.push(DICT[i]); }
+  }
+  dShuffle(pool);
+  DT.list = pool.slice(0, Math.min(8, pool.length));
+  DT.i = 0; DT.ok = 0; DT.wrong = []; DT.lock = 0; DT.opts = [];
+  dictRender();
+}
+function dictRender(){
+  var box = el('dictBody');
+  if (!box) return;
+  if (DT.i >= DT.list.length){ dictFinish(); return; }
+  var it = DT.list[DT.i], h = '';
+  DT.opts = dShuffle([it.w[0], it.w[1], it.w[2], it.w[3]]);
+  if (el('dictSc')) el('dictSc').innerHTML = (DT.i + 1) + ' / ' + DT.list.length;
+  h += '<div class="diHead"><div class="dh">第 ' + (DT.i + 1) + ' 题 · 听一听，哪个写法是对的？</div>';
+  h += '<div class="dv">答对 ' + DT.ok + ' 题</div>';
+  h += '<div class="diDots">';
+  for (var d2 = 0; d2 < DT.list.length; d2++){
+    var c2 = d2 < DT.i ? 'd' : (d2 === DT.i ? 'c' : '');
+    if (d2 === DT.list.length - 1) c2 += (c2 ? ' ' : '') + 'last';
+    h += '<i class="' + c2 + '"></i>';
+  }
+  h += '</div></div>';
+  h += '<button class="diPlay" id="diPlay" type="button">再听一遍</button>';
+  h += '<div class="diOpts">';
+  for (var i = 0; i < DT.opts.length; i++){
+    h += '<button class="diOpt" data-do="' + i + '" type="button">' + DT.opts[i] + '</button>';
+  }
+  h += '</div>';
+  h += '<div style="text-align:center;font-size:11.5px;color:#93a2b8;margin-top:8px">听不清可以多点几次，不扣分</div>';
+  box.innerHTML = h;
+  try{ scrollTop('dict'); }catch(e){}
+  setTimeout(function(){
+    try{ sayOne(it.w[0]); }catch(e){}
+  }, 260);
+}
+function dictPick(k){
+  if (DT.lock) return;
+  var it = DT.list[DT.i];
+  if (!it) return;
+  var box = el('dictBody');
+  if (!box) return;
+  var bs = box.getElementsByClassName('diOpt'), i, right = -1;
+  for (i = 0; i < bs.length; i++){ if (DT.opts[i] === it.w[0]) right = i; }
+  var ok = (DT.opts[k] === it.w[0]);
+  DT.lock = 1;
+  if (ok){ bs[k].className = 'diOpt ok'; DT.ok++; }
+  else {
+    bs[k].className = 'diOpt no';
+    if (right >= 0) bs[right].className = 'diOpt ok';
+    DT.wrong.push(it.w[0]);
+    try{ blip(300, 0.1, 0.16); }catch(eB){}
+  }
+  setTimeout(function(){
+    DT.lock = 0;
+    DT.i++;
+    dictRender();
+  }, ok ? 780 : 1350);
+}
+function dictFinish(){
+  var box = el('dictBody');
+  if (!box) return;
+  var n = DT.list.length, ok = DT.ok;
+  var rate = n ? Math.round(ok / n * 100) : 0;
+  if (el('dictSc')) el('dictSc').innerHTML = ok + ' / ' + n;
+  var h = '';
+  h += '<div class="tlTop"><div class="tt">这一轮写完了</div>';
+  h += '<div class="ts">答对 ' + ok + ' 题，正确率 ' + rate + '%</div>';
+  h += '<div style="margin-top:10px;font-size:52px;font-weight:900;color:' + (rate >= 80 ? '#0f7a4d' : '#c47a12') + '">' + rate + '%</div>';
+  h += '</div>';
+  h += '<div class="diStat"><div class="ds"><b>' + ok + '</b><span>答对</span></div>' +
+       '<div class="ds"><b>' + (n - ok) + '</b><span>答错</span></div>' +
+       '<div class="ds"><b>' + n + '</b><span>本轮题数</span></div></div>';
+  if (DT.wrong.length){
+    h += '<div class="diWrong">这几个再写一遍：<br><b>' + DT.wrong.join('　') + '</b></div>';
+  } else {
+    h += '<div class="diWrong" style="background:#f0fbf5;border-color:#bfe8d4;color:#15805c">一个都没错，真厉害！</div>';
+  }
+  h += '<button class="diRe" id="dictRe" type="button">再来一轮</button>';
+  h += '<button class="diRe" id="dictHome" type="button" style="background:#fff;color:#5b6d89;border:1px solid #e2eaf7;box-shadow:none;margin-top:10px">回首页</button>';
+  box.innerHTML = h;
+  var add = ok * 2;
+  if (add > 0){ try{ addPt(add); }catch(eP){} }
+  if (!S.dict || typeof S.dict !== 'object') S.dict = { n: 0, best: 0 };
+  S.dict.n = (parseInt(S.dict.n, 10) || 0) + 1;
+  if (rate > (parseInt(S.dict.best, 10) || 0)) S.dict.best = rate;
+  try{ saveS(); }catch(e){}
+  try{ toast('这一轮拿到 ' + add + ' 积分'); }catch(eT){}
+  try{ if (rate >= 80) sayOne('答对 ' + ok + ' 题，真棒！'); }catch(eS){}
+  var rb = el('dictRe');
+  if (rb) rb.onclick = function(){ dictNew(); };
+  var hb = el('dictHome');
+  if (hb) hb.onclick = function(){ show('home'); };
+}
+function dictBind(){
+  var box = el('dictBody');
+  if (!box || box.getAttribute('data-bd') === '1') return;
+  box.setAttribute('data-bd', '1');
+  box.onclick = function(e){
+    var t = e.target || e.srcElement;
+    while (t && t.nodeType === 1 && t !== box){
+      if (t.id === 'diPlay'){
+        var it = DT.list[DT.i];
+        if (it){ try{ sayOne(it.w[0]); }catch(eS){} }
+        return;
+      }
+      var d = t.getAttribute ? t.getAttribute('data-do') : null;
+      if (d !== null && d !== undefined && d !== ''){
+        dictPick(parseInt(d, 10));
+        return;
+      }
+      t = t.parentNode;
+    }
+  };
+}
+/* ===================== v119.8 新入口绑定 ===================== */
+var _cyNewInited = 0;
+function cyNewInit(){
+  if (_cyNewInited) return;
+  _cyNewInited = 1;
+  try{ foBind(); }catch(eF){}
+  var tb = el('taleBtn');
+  if (tb) tb.onclick = function(){ taleOpen(); };
+  var db = el('dictBtn');
+  if (db) db.onclick = function(){ dictOpen(); };
+  var tk = el('taleBack');
+  if (tk) tk.onclick = function(){
+    try{ if (typeof audStop === 'function') audStop(); }catch(eA){}
+    try{ TLSPK = 0; }catch(eT0){}
+    if (TALECUR){ TALECUR = null; renderTaleList(); }
+    else show('home');
+  };
+  try{ taleBind(); }catch(eTB){}
+  try{ dictBind(); }catch(eD){}
+  var dk = el('dictBack');
+  if (dk) dk.onclick = function(){ try{ if (typeof audStop === 'function') audStop(); }catch(eA){} show('home'); };
+}
+function foBallPaint(){
+  var b = el('foBall'), t = el('foTag');
+  if (!b) return;
+  if (FO.run === 1 || FO.run === 2){
+    b.className = 'foBall run';
+    if (t){
+      t.style.display = 'block';
+      t.innerHTML = (FO.run === 2 ? '停' : Math.max(1, Math.ceil(FO.left / 60)) + '分');
+    }
+  } else {
+    b.className = 'foBall';
+    if (t) t.style.display = 'none';
+    if (t) t.innerHTML = '专注';
+  }
+}
+function foRender(){
+  var box = el('foInner');
+  if (!box) return;
+  var f = foGet(), h = '';
+  if (FO.run === 0){
+    var arr = [5, 10, 15, 25], i;
+    h += '<div class="fph">专注沙漏</div>';
+    h += '<div class="fps">选一段时间，把手上的这一件事做完，中途不碰别的。</div>';
+    h += '<div class="foTimes">';
+    for (i = 0; i < arr.length; i++){
+      h += '<b data-fm="' + arr[i] + '"' + (FO.pick === arr[i] ? ' class="on"' : '') + '>' + arr[i] + ' 分钟</b>';
+    }
+    h += '</div>';
+    h += '<button class="foGo" data-fa="go" type="button">开始专注</button>';
+    h += '<div class="foToday">今天已专注 ' + Math.round(f.sec / 60) + ' 分钟 · 完成 ' + f.done + ' 次</div>';
+  } else {
+    var mm = Math.floor(FO.left / 60), ss = FO.left % 60;
+    var tstr = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+    h += '<div class="fph" style="text-align:center">' + (FO.run === 2 ? '暂停中' : '专注中') + '</div>';
+    h += '<div class="foRun">';
+    h += '<div class="frBig">' + tstr + '</div>';
+    h += '<div class="frSub">' + (FO.run === 2 ? '按继续，沙漏才会接着流' : '沙漏在流，别走开呀') + '</div>';
+    h += '<div class="frBtn">';
+    h += '<button data-fa="' + (FO.run === 2 ? 'resume' : 'pause') + '" class="main" type="button">' + (FO.run === 2 ? '继续' : '暂停') + '</button>';
+    h += '<button data-fa="stop" type="button">结束</button>';
+    h += '</div></div>';
+  }
+  box.innerHTML = h;
+  var p = FO.total > 0 ? (FO.left / FO.total) : 1;
+  if (FO.run === 0) foDraw(1); else foDraw(p);
+}
+function foOpen(v){
+  var pn = el('foPanel');
+  if (!pn) return;
+  pn.style.display = v ? 'block' : 'none';
+  if (v) foRender();
+}
+function foTick(){
+  if (FO.run !== 1) return;
+  var left = Math.round((FO.end - Date.now()) / 1000);
+  if (left < 0) left = 0;
+  FO.left = left;
+  foDraw(FO.total > 0 ? left / FO.total : 0);
+  var mm = Math.floor(left / 60), ss = left % 60;
+  var big = el('foInner');
+  if (big){
+    var b2 = big.getElementsByClassName('frBig');
+    if (b2 && b2[0]) b2[0].innerHTML = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+  foBallPaint();
+  if (left <= 5 && left > 0 && FO.lastBeep !== left){
+    FO.lastBeep = left;
+    try{ blip(760, 0.06, 0.14); }catch(eB){}
+  }
+  if (left <= 0) foDone();
+}
+function foStart(){
+  FO.total = FO.pick * 60;
+  FO.left = FO.total;
+  FO.end = Date.now() + FO.left * 1000;
+  FO.run = 1;
+  FO.lastBeep = -1;
+  if (FO.timer) clearInterval(FO.timer);
+  FO.timer = setInterval(foTick, 1000);
+  foTick();
+  foRender();
+  foBallPaint();
+  try{ blip(560, 0.08, 0.16); setTimeout(function(){ blip(780, 0.1, 0.14); }, 130); }catch(eB){}
+}
+function foPause(){
+  if (FO.run !== 1) return;
+  FO.run = 2;
+  var l = Math.round((FO.end - Date.now()) / 1000);
+  FO.left = l > 0 ? l : 0;
+  if (FO.timer){ clearInterval(FO.timer); FO.timer = null; }
+  foRender(); foBallPaint();
+}
+function foResume(){
+  if (FO.run !== 2) return;
+  FO.end = Date.now() + FO.left * 1000;
+  FO.run = 1;
+  FO.lastBeep = -1;
+  FO.timer = setInterval(foTick, 1000);
+  foRender(); foBallPaint();
+}
+function foDone(){
+  if (FO.timer){ clearInterval(FO.timer); FO.timer = null; }
+  var mins = FO.pick;
+  FO.run = 0; FO.left = 0;
+  var f = foGet();
+  f.sec += mins * 60;
+  f.done += 1;
+  foSave();
+  var add = Math.max(3, Math.round(mins / 2));
+  try{ addPt(add); }catch(eP){}
+  try{ toast('专注 ' + mins + ' 分钟，做得很好！+' + add + ' 积分'); }catch(eT){}
+  try{ blip(660, 0.1, 0.15); setTimeout(function(){ blip(880, 0.1, 0.14); }, 120); setTimeout(function(){ blip(1100, 0.14, 0.13); }, 250); }catch(eB){}
+  try{ sayOne('专注完成，真棒！'); }catch(eS){}
+  foDraw(0);
+  foRender(); foBallPaint();
+}
+function foStop(){
+  if (FO.timer){ clearInterval(FO.timer); FO.timer = null; }
+  var used = FO.total - FO.left;
+  FO.run = 0; FO.total = 0; FO.left = 0;
+  if (used >= 60){
+    var f = foGet();
+    f.sec += Math.floor(used / 60) * 60;
+    foSave();
+    try{ toast('这次专注了 ' + Math.floor(used / 60) + ' 分钟'); }catch(eT){}
+  } else {
+    try{ toast('这次没满 1 分钟，下次再来'); }catch(eT){}
+  }
+  foRender(); foBallPaint();
+}
+function foBind(){
+  var b = el('foBall');
+  if (b){
+    b.onclick = function(e){
+      if (e && e.preventDefault) e.preventDefault();
+      var pn = el('foPanel');
+      foOpen(pn && pn.style.display === 'block' ? 0 : 1);
+      if (pn && pn.style.display === 'block'){
+        try{ blip(640, 0.05, 0.1); }catch(eB){}
+      }
+    };
+  }
+  var box = el('foInner');
+  if (box){
+    box.onclick = function(e){
+      var t = e.target || e.srcElement;
+      while (t && t.nodeType === 1 && t !== box){
+        var fm = t.getAttribute && t.getAttribute('data-fm');
+        var fa = t.getAttribute && t.getAttribute('data-fa');
+        if (fm){ FO.pick = parseInt(fm, 10) || 10; foRender(); try{ blip(700, 0.05, 0.1); }catch(eB){} return; }
+        if (fa){
+          if (fa === 'go') foStart();
+          else if (fa === 'pause') foPause();
+          else if (fa === 'resume') foResume();
+          else if (fa === 'stop') foStop();
+          return;
+        }
+        t = t.parentNode;
+      }
+    };
+  }
+  foGet(); foBallPaint(); foDraw(1);
 }
 function greetHome(){
   if (window.__GREETED) return;
