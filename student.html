@@ -3789,7 +3789,7 @@ html[data-perf="low"], html[data-perf="low"] *{-webkit-animation:none!important;
 <style>
 /* ===== v119.12 陆战军棋 ===== */
 .lqWrap{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;width:100%;-webkit-align-self:center;align-self:center;padding:2px 0 0;box-sizing:border-box}
-.lqTop{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:0 6px 10px;font-size:12px;color:rgba(226,236,250,.82)}
+.lqTop{-webkit-flex:0 0 auto;flex:0 0 auto;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:0 6px 10px;font-size:12px;color:rgba(226,236,250,.82)}
 .lqTop b{color:#ffd479;font-weight:700}
 .lqTop span{white-space:nowrap}
 .lqMsg{font-size:12px;color:#9fd0ff;text-align:center;-webkit-flex:1;flex:1;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -5932,7 +5932,7 @@ function clBoot(){
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
 var APP_VER = 'v119.22';
-var APP_BUILD = '202612191620';
+var APP_BUILD = '202612191630';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -10765,8 +10765,8 @@ GMGAMES.chess = {
       var W = boxEl.clientWidth || stageEl.clientWidth || 360;
       if (!(W > 60)) W = 360;
       var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 700;
-      var H = Math.min(vh * 0.72, 760);
-      if (!(H > 200)) H = 420;
+      var H = Math.min(vh * 0.60, 620);
+      if (!(H > 200)) H = 400;
       var u = Math.min((W - 16) / 5, (H - 12) / 12);
       if (!(u > 12)) u = 34;
       boardEl.style.width = Math.round(u * 5) + 'px';
