@@ -3792,6 +3792,10 @@ html[data-perf="low"], html[data-perf="low"] *{-webkit-animation:none!important;
 .lqTop{-webkit-flex:0 0 auto;flex:0 0 auto;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:0 6px 10px;font-size:12px;color:rgba(226,236,250,.82)}
 .lqTop b{color:#ffd479;font-weight:700}
 .lqTop span{white-space:nowrap}
+/* v119.24：全屏后信息条跟棋盘同宽居中，不要甩到屏幕两端 */
+.fxGmMask.on.play .lqWrap{max-width:720px;margin-left:auto;margin-right:auto}
+.fxGmMask.on.play .lqTop{max-width:560px;margin-left:auto;margin-right:auto}
+.fxGmMask.on.play .flyWrap{max-width:760px;margin-left:auto;margin-right:auto}
 .lqMsg{font-size:12px;color:#9fd0ff;text-align:center;-webkit-flex:1;flex:1;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lqBox{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;min-height:0;width:100%;overflow:auto;padding:4px 0}
 .lqBoard{position:relative;background:-webkit-linear-gradient(180deg,#16233a,#0d1624);background:linear-gradient(180deg,#16233a,#0d1624);border-radius:12px;
@@ -5931,8 +5935,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.22';
-var APP_BUILD = '202612191630';
+var APP_VER = 'v119.24';
+var APP_BUILD = '202612201145';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -8337,10 +8341,22 @@ try{
   document.addEventListener('mousedown', audUnlock, true);
   document.addEventListener('keydown', audUnlock, true);
 }catch(e4){}
+/* v119.24：全局发声代次——任何一次新朗读都会作废之前所有排队中的句子，
+   彻底解决「前题答案和后题题干叠着播」「问候语和题目叠着播」 */
+var SPK_G = 0;
+function spkCut(){
+  SPK_G++;
+  try{ seqToken = (typeof seqToken === 'number' ? seqToken : 0) + 1; }catch(e0){ }
+  try{ if (typeof FX !== 'undefined' && FX) FX.sayTk = (FX.sayTk || 0) + 1; }catch(e1){ }
+  return SPK_G;
+}
+function spkAlive(g){ return g === SPK_G; }
 function vsStopAll(){
   VS.tok++;
+  try{ if (VS.pool){ for (var i = 0; i < VS.pool.length; i++){ try{ VS.pool[i].pause(); }catch(eP){} } VS.pool.length = 0; } }catch(eQ){}
   if (VS.el){ try{ VS.el.pause(); }catch(e){} VS.el = null; }
   try{ if (window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+  if (window.__DEV_U){ try{ window.__DEV_U = null; }catch(eD){} }
 }
 /* 设备自带 TTS（最后的兜底）
    v58fix5：iPad 上一句都不读，根子在 iOS 的「必须由手指动作触发」——
@@ -8398,6 +8414,7 @@ function speakDev(txt, cb){
   try{
     if (!window.speechSynthesis){ if (cb) cb(); return; }
     var text = sayNorm(txt);
+    try{ text = pyFix(text); }catch(ePY){}
     if (!text){ if (cb) cb(); return; }
     SPK.tries++;
     var done = false, started = false, tries = 0;
@@ -8711,14 +8728,22 @@ function sayLive(txt, cb){
       a.onerror = function(){ if (!finned){ finErr(); } };
       var p = a.play();
       if (p && p['catch']) p['catch'](function(){ finErr(); });
-      setTimeout(function(){ if (!started && !finned) finErr(); }, 2600);
+      setTimeout(function(){
+        if (finned) return;
+        /* v119.24：音频其实在播（老 iPad 不触发 onplaying），绝不能再念一遍 */
+        try{ if (!a.paused && a.currentTime > 0){ started = 1; return; } }catch(eC){}
+        if (!started) finErr();
+      }, 2600);
     }catch(e){ finErr(); }
 }
 /* 一句动态文本：先试服务端神经语音，失败退设备声。
    v35：加了看门狗——1.1 秒还没出声就先让设备声顶上，绝不让孩子干等。 */
-function sayOne(txt, cb){
+function sayOne(txt, cb, keep){
   txt = String(txt === null || txt === undefined ? '' : txt).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
   if (!txt){ if (cb) cb(); return; }
+  /* keep=1 表示这是朗读序列内部的一句，不能反过来打断自己 */
+  if (!keep){ try{ spkCut(); vsStopAll(); }catch(eK){} }
+  try{ txt = pyFix(txt); }catch(eP2){}
   if (SPK_DIRECT){ speakDev(txt, cb); return; }
   if (VS.el){ try{ VS.el.pause(); }catch(e0){} }
   var u0 = ttsURL(txt);
@@ -8937,7 +8962,7 @@ function speakSeq(list, tk){
     /* v35：当前这句一开播，后面两句同时在后台取，轮到就是秒出声 */
     try{ if (window.cyPrefetch) cyPrefetch([list[i], list[i + 1]]); }catch(eS){}
     /* v19：逐句都走自有语音库，播完接着下一句 */
-    sayOne(txt, function(){ setTimeout(step, 60); });
+    sayOne(txt, function(){ setTimeout(step, 60); }, 1);
   }
   /* 进页面就把整段的头和尾先热起来，第一句也不用等 */
   try{ if (window.cyPrefetch) cyPrefetch([list[0], list[1]]); }catch(eS2){}
@@ -10059,9 +10084,14 @@ function gmFit(){
   var box = mask.getElementsByClassName('fxGmBox')[0];
   if (!box) return;
   var vh = window.innerHeight || document.documentElement.clientHeight || 700;
-  var H = Math.round(vh * 0.92);
-  if (H > 820) H = 820;
-  if (H < 340) H = 340;
+  var playing = /(^|\s)play(\s|$)/.test(mask.className || '');
+  var H;
+  if (playing){ H = vh; }
+  else {
+    H = Math.round(vh * 0.92);
+    if (H > 820) H = 820;
+    if (H < 340) H = 340;
+  }
   box.style.height = H + 'px';
 }
 /* 真正塔陷时才补高，正常浏览器不加多余空白 */
@@ -10101,6 +10131,7 @@ function gmEnd(quiet){
     GM.on = 0; GM.stop = null; GM.g = '';
     try{ saveS(); }catch(e2){}
   }
+  if (el('fxGmMask')) el('fxGmMask').className = 'fxGmMask on';
   gmUnfit();
   if (!quiet){ gmList(); gmRender(); }
 }
@@ -10127,6 +10158,8 @@ function gmEnter(id){
   if (el('fgStat')) el('fgStat').style.display = 'none';
   if (el('fgTip')) el('fgTip').style.display = 'none';
   if (el('fxGmPlay')) el('fxGmPlay').className = 'fgPlay on';
+  if (el('fxGmMask')) el('fxGmMask').className = 'fxGmMask on play';
+  gmFit();
   if (el('fxGmName')) el('fxGmName').innerHTML = g.n;
   if (el('fxGmFoot')) el('fxGmFoot').innerHTML = '';
   if (el('fxGmStage2')) el('fxGmStage2').innerHTML = '';
@@ -10181,8 +10214,12 @@ GMGAMES.fly = {
   start: function(stage, foot){
     var TOT = 57, N = 52;
     var sw = (stage && stage.clientWidth) ? stage.clientWidth : 360;
+    var sh = (stage && stage.clientHeight) ? stage.clientHeight : 600;
     var C = Math.floor((sw - 12) / 14);
-    if (C > 26) C = 26;
+    /* v119.24：全屏后按宽高双向取大，不再固定夹在 26 */
+    var Ch = Math.floor((sh - 116) / 14);
+    if (Ch < C) C = Ch;
+    if (C > 46) C = 46;
     if (C < 18) C = 18;
     var TM = [
       {n: '黄', c: '#f0a92c', s: 0,  rd: {ax: 'y', f: 7, a: 12, b: 7},  base: {x: 9, y: 9}},
@@ -10765,10 +10802,12 @@ GMGAMES.chess = {
       var W = boxEl.clientWidth || stageEl.clientWidth || 360;
       if (!(W > 60)) W = 360;
       var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 700;
-      var H = Math.min(vh * 0.60, 620);
+      var shh = (stageEl && stageEl.clientHeight) ? stageEl.clientHeight : vh;
+      var H = Math.min(shh - 96, vh * 0.78, 900);
       if (!(H > 200)) H = 400;
       var u = Math.min((W - 16) / 5, (H - 12) / 12);
       if (!(u > 12)) u = 34;
+      if (u > 118) u = 118;
       boardEl.style.width = Math.round(u * 5) + 'px';
       boardEl.style.height = Math.round(u * 12) + 'px';
       boardEl.style.fontSize = Math.max(11, Math.round(u * 0.46)) + 'px';
@@ -25587,60 +25626,224 @@ window.CYZX = {
     try { document.addEventListener(ev, unlock, true); } catch (e) { }
   });
 
-  /* ---------- 3. 拼音读法：字母按拼音音来读，不读英文字母名 ---------- */
-  var PY = {
-    'a': '啊', 'o': '喔', 'e': '鹅', 'i': '衣', 'u': '乌', 'v': '迂', 'ü': '迂',
-    'b': '玻', 'p': '坡', 'm': '摸', 'f': '佛', 'd': '得', 't': '特',
-    'n': '讷', 'l': '勒', 'g': '哥', 'k': '科', 'h': '喝', 'j': '鸡',
-    'q': '欺', 'x': '西', 'r': '日', 'z': '资', 'c': '刺', 's': '思',
-    'y': '衣', 'w': '乌', 'zh': '知', 'ch': '吃', 'sh': '诗'
+  /* ===== v119.23 拼音读法：整音节表 + 声调归一 =====
+     之前只认识单字母和 60 来个音节，碰到 māo / shǒu / zhōng 这种
+     完整音节就被拆成单字母读（“摸ā喔”），没拆开的就念成英文。现在按声调查同音字。 */
+  var PY_DIA = { '\u0304': 1, '\u0301': 2, '\u030c': 3, '\u0300': 4 };
+  var PY_CH = {
+    '\u0101':'a','\u00e1':'a','\u01ce':'a','\u00e0':'a','\u014d':'o','\u00f3':'o','\u01d2':'o','\u00f2':'o',
+    '\u0113':'e','\u00e9':'e','\u011b':'e','\u00e8':'e','\u012b':'i','\u00ed':'i','\u01d0':'i','\u00ec':'i',
+    '\u016b':'u','\u00fa':'u','\u01d4':'u','\u00f9':'u','\u01d6':'v','\u01d8':'v','\u01da':'v','\u01dc':'v',
+    '\u00fc':'v','\u0144':'n','\u0148':'n','\u01f9':'n','\u1e3f':'m'
   };
-  /* 常见带调整体音节：去掉声调符号后仍按拼音音节读（如 mā→妈、bǐ→比 的近似读音） */
-  var SYL = {
-    'ba': '八', 'bo': '波', 'bi': '逼', 'bu': '不', 'pa': '趴', 'po': '坡', 'pi': '批', 'pu': '扑',
-    'ma': '妈', 'mo': '摸', 'mi': '咪', 'mu': '木', 'fa': '发', 'fo': '佛', 'fu': '夫',
-    'da': '搭', 'de': '得', 'di': '低', 'du': '都', 'ta': '他', 'te': '特', 'ti': '踢', 'tu': '秃',
-    'na': '拿', 'ne': '讷', 'ni': '妮', 'nu': '奴', 'la': '拉', 'le': '勒', 'li': '哩', 'lu': '噜',
-    'ga': '嘎', 'ge': '哥', 'gu': '姑', 'ka': '咖', 'ke': '科', 'ku': '哭',
-    'ha': '哈', 'he': '喝', 'hu': '呼', 'ji': '鸡', 'ju': '居', 'qi': '七', 'qu': '区', 'xi': '西', 'xu': '虚',
-    'ya': '呀', 'ye': '耶', 'yi': '衣', 'yu': '鱼', 'wa': '哇', 'wo': '窝', 'wu': '乌',
-    'ai': '哀', 'ei': '诶', 'ao': '凹', 'ou': '欧', 'er': '儿'
+  /* 预组合带调字符也要认：shǒu 里的 ǒ 是三声，不是组合符 */
+  var PY_TC = {
+    '\u0101':1,'\u0113':1,'\u012b':1,'\u014d':1,'\u016b':1,'\u01d6':1,
+    '\u00e1':2,'\u00e9':2,'\u00ed':2,'\u00f3':2,'\u00fa':2,'\u01d8':2,
+    '\u01ce':3,'\u011b':3,'\u01d0':3,'\u01d2':3,'\u01d4':3,'\u01da':3,
+    '\u00e0':4,'\u00e8':4,'\u00ec':4,'\u00f2':4,'\u00f9':4,'\u01dc':4
   };
-  function stripTone(s) {
-    var m = { 'ā': 'a', 'á': 'a', 'ǎ': 'a', 'à': 'a', 'ō': 'o', 'ó': 'o', 'ǒ': 'o', 'ò': 'o', 'ē': 'e', 'é': 'e', 'ě': 'e', 'è': 'e', 'ī': 'i', 'í': 'i', 'ǐ': 'i', 'ì': 'i', 'ū': 'u', 'ú': 'u', 'ǔ': 'u', 'ù': 'u', 'ǖ': 'v', 'ǘ': 'v', 'ǚ': 'v', 'ǜ': 'v' };
-    var o = '';
-    for (var i = 0; i < s.length; i++) { o += (m[s.charAt(i)] || s.charAt(i)); }
-    return o;
+  function pyTone(t){
+    var s0 = String(t || ''), i, c;
+    for (i = 0; i < s0.length; i++){
+      c = s0.charAt(i);
+      if (PY_DIA[c]) return PY_DIA[c];
+      if (PY_TC[c]) return PY_TC[c];
+    }
+    return 0;
   }
-  function pyFix(t) {
+  function pyNorm(t){
+    var s0 = String(t === null || t === undefined ? '' : t), o = '', i, c, cc;
+    for (i = 0; i < s0.length; i++){
+      c = s0.charAt(i);
+      cc = c.charCodeAt(0);
+      if (cc >= 0x300 && cc <= 0x36f) continue;
+      if (PY_DIA[c]) continue;
+      o += (PY_CH[c] || c);
+    }
+    return o.toLowerCase();
+  }
+  /* 常用音节优先字（无声调时用，也是字库反查的修正） */
+  var PY_PREF = {
+    a:'啊', ai:'哀', an:'安', ang:'昂', ao:'熬', o:'哦', ou:'欧', e:'鹅', ei:'诶', en:'恩', er:'儿',
+    ba:'八', bai:'白', ban:'班', bang:'帮', bao:'包', bei:'杯', ben:'奔', beng:'崩', bi:'逼', bian:'边', biao:'标', bie:'憋', bin:'宾', bing:'冰', bo:'播', bu:'不',
+    pa:'趴', pai:'拍', pan:'攀', pang:'乓', pao:'抛', pei:'胚', pen:'喷', peng:'砰', pi:'批', pian:'偏', piao:'飘', pie:'瞥', pin:'拼', ping:'乒', po:'坡', pou:'剖', pu:'扑',
+    ma:'妈', mai:'买', man:'满', mang:'忙', mao:'猫', me:'么', mei:'煤', men:'门', meng:'蒙', mi:'咪', mian:'面', miao:'喵', mie:'咩', min:'民', ming:'明', miu:'谬', mo:'摸', mou:'哞', mu:'木',
+    fa:'发', fan:'翻', fang:'方', fei:'飞', fen:'分', feng:'风', fo:'佛', fou:'否', fu:'夫',
+    da:'搭', dai:'呆', dan:'单', dang:'当', dao:'刀', de:'得', dei:'得', deng:'灯', di:'低', dian:'颠', diao:'雕', die:'爹', ding:'丁', diu:'丢', dong:'东', dou:'兜', du:'嘟', duan:'端', dui:'堆', dun:'蹲', duo:'多',
+    ta:'他', tai:'胎', tan:'贪', tang:'汤', tao:'掏', te:'特', teng:'疼', ti:'踢', tian:'天', tiao:'挑', tie:'贴', ting:'听', tong:'通', tou:'偷', tu:'秃', tuan:'湍', tui:'推', tun:'吞', tuo:'拖',
+    na:'拿', nai:'奶', nan:'囡', nang:'囊', nao:'挠', ne:'讯', nei:'馁', nen:'嫩', neng:'能', ni:'妞', nian:'年', niang:'娘', niao:'鸟', nie:'捏', nin:'您', ning:'宁', niu:'妞', nong:'农', nu:'奴', nuan:'暖', nuo:'挪', nv:'女', nve:'虐',
+    la:'拉', lai:'来', lan:'兰', lang:'狼', lao:'捞', le:'勒', lei:'勒', leng:'棱', li:'哩', lia:'俩', lian:'连', liang:'良', liao:'撚', lie:'咧', lin:'林', ling:'零', liu:'溜', long:'龙', lou:'搂', lu:'噜', luan:'乱', lun:'轮', luo:'罗', lv:'吕', lve:'略',
+    ga:'嘶', gai:'该', gan:'干', gang:'刚', gao:'高', ge:'哥', gei:'给', gen:'根', geng:'更', gong:'工', gou:'沟', gu:'姑', gua:'瓜', guai:'乖', guan:'关', guang:'光', gui:'归', gun:'滚', guo:'锅',
+    ka:'咖', kai:'开', kan:'看', kang:'康', kao:'考', ke:'科', ken:'肯', keng:'坑', kong:'空', kou:'扳', ku:'哭', kua:'夸', kuai:'快', kuan:'宽', kuang:'筐', kui:'亏', kun:'昆', kuo:'阔',
+    ha:'哈', hai:'嘿', han:'憨', hang:'夯', hao:'蒿', he:'喝', hei:'黑', hen:'痕', heng:'哼', hong:'轰', hou:'齏', hu:'呼', hua:'花', huai:'怀', huan:'欢', huang:'荒', hui:'灰', hun:'昏', huo:'豁',
+    ji:'鸡', jia:'家', jian:'尖', jiang:'江', jiao:'交', jie:'街', jin:'今', jing:'京', jiong:'窘', jiu:'九', ju:'居', juan:'娟', jue:'决', jun:'军',
+    qi:'七', qia:'掐', qian:'千', qiang:'枪', qiao:'敲', qie:'切', qin:'亲', qing:'青', qiong:'穷', qiu:'秋', qu:'区', quan:'圈', que:'缺', qun:'群',
+    xi:'西', xia:'虾', xian:'先', xiang:'香', xiao:'消', xie:'些', xin:'新', xing:'星', xiong:'兄', xiu:'休', xu:'需', xuan:'宣', xue:'薛', xun:'熏',
+    zha:'扎', zhai:'摘', zhan:'沾', zhang:'张', zhao:'招', zhe:'遮', zhen:'真', zheng:'争', zhi:'知', zhong:'中', zhou:'周', zhu:'猪', zhua:'抓', zhuai:'拽', zhuan:'专', zhuang:'装', zhui:'追', zhun:'准', zhuo:'桌',
+    cha:'叉', chai:'拆', chan:'搀', chang:'昌', chao:'超', che:'车', chen:'抻', cheng:'称', chi:'吃', chong:'冲', chou:'抽', chu:'出', chuai:'揣', chuan:'川', chuang:'窗', chui:'吹', chun:'春', chuo:'戳',
+    sha:'沙', shai:'筛', shan:'山', shang:'商', shao:'烧', she:'奢', shei:'谁', shen:'身', sheng:'生', shi:'诗', shou:'收', shu:'书', shua:'刷', shuai:'摔', shuan:'拴', shuang:'双', shui:'水', shun:'顺', shuo:'说',
+    ran:'然', rang:'嚷', rao:'饶', re:'热', ren:'人', reng:'扔', ri:'日', rong:'荣', rou:'揉', ru:'如', ruan:'软', rui:'蕊', run:'润', ruo:'若',
+    za:'匝', zai:'灾', zan:'簪', zang:'脏', zao:'遭', ze:'则', zei:'贼', zen:'怎', zeng:'增', zi:'资', zong:'宗', zou:'邹', zu:'租', zuan:'钻', zui:'嘴', zun:'尊', zuo:'作',
+    ca:'擦', cai:'猜', can:'餐', cang:'仓', cao:'操', ce:'册', cen:'岑', ceng:'层', ci:'词', cong:'葱', cou:'凑', cu:'粗', cuan:'蹜', cui:'崔', cun:'村', cuo:'搓',
+    sa:'撒', sai:'腮', san:'三', sang:'桑', sao:'扫', se:'涩', sen:'森', seng:'僧', si:'丝', song:'松', sou:'搜', su:'苏', suan:'酸', sui:'虽', sun:'孙', suo:'缩',
+    ya:'呀', yan:'烟', yang:'央', yao:'腰', ye:'耶', yi:'衣', yin:'音', ying:'英', yo:'哟', yong:'拥', you:'优', yu:'迂', yuan:'冤', yue:'约', yun:'晕',
+    wa:'挖', wai:'歪', wan:'弯', wang:'汪', wei:'威', wen:'温', weng:'翁', wo:'窝', wu:'乌'
+  };
+  var PY_L1 = {
+    a:'啊', o:'喔', e:'鹅', i:'衣', u:'乌', v:'迂',
+    b:'玻', p:'坡', m:'摸', f:'佛', d:'得', t:'特',
+    n:'讷', l:'勒', g:'哥', k:'科', h:'喝', j:'鸡',
+    q:'欺', x:'西', r:'日', z:'资', c:'刺', s:'思',
+    y:'衣', w:'乌'
+  };
+  /* 带调精确表：小学低年级常用字，保证声调不错 */
+  var PY_HD = {
+    'mā':'妈','bā':'八','huā':'花','shān':'山','tiān':'天','fēng':'风','chūn':'春',
+    'shū':'书','bēi':'杯','dēng':'灯','gē':'哥','jiā':'家','kāi':'开','shēng':'声',
+    'xīn':'新','yī':'衣','zhōng':'中','sān':'三','qiān':'千','chē':'车','chī':'吃',
+    'fēi':'飞','hēi':'黑','gāo':'高','kōng':'空','dōng':'冬','xīng':'星','guāng':'光',
+    'jiāng':'江','shuāng':'双','xiāng':'香','māo':'猫','tīng':'听','pāi':'拍','sū':'苏',
+    'máo':'毛','yún':'云','tián':'田','niú':'牛','yáng':'羊','chóng':'虫','hé':'河',
+    'lín':'林','mén':'门','rén':'人','shuí':'谁','xué':'学','qiáo':'桥','chéng':'城',
+    'huáng':'黄','lán':'蓝','bái':'白','hóng':'红','qíng':'晴','yuán':'圆','cháng':'长',
+    'liáng':'凉','nián':'年','qián':'钱','tóng':'同','tóu':'头','wán':'完','xián':'闲',
+    'shǒu':'手','kǒu':'口','ěr':'耳','yǎn':'眼','shuǐ':'水','huǒ':'火','cǎo':'草',
+    'niǎo':'鸟','yǔ':'雨','xuě':'雪','gǒu':'狗','hǔ':'虎','shǔ':'鼠','mǎ':'马',
+    'lǐ':'李','nǐ':'你','wǒ':'我','hǎo':'好','xiǎo':'小','zǎo':'早','běn':'本',
+    'bǐ':'笔','dǐng':'顶','guǒ':'果','jiǎo':'脚','liǎn':'脸','měi':'美','sǎn':'伞',
+    'wǎn':'碗','yǐ':'椅','zhǐ':'纸','zuǐ':'嘴','lěng':'冷','nuǎn':'暖','zhǎng':'掌','zhàng':'丈',
+    'dà':'大','shù':'树','yè':'叶','yuè':'月','rì':'日','mù':'木','shì':'是',
+    'zì':'字','huà':'画','kàn':'看','xiào':'笑','lèi':'泪','bèi':'背','cài':'菜',
+    'dàn':'蛋','fàn':'饭','gè':'个','gù':'故','hòu':'后','jiàn':'见','kè':'课',
+    'lì':'力','niàn':'念','qù':'去','rè':'热','shàng':'上','wàng':'望','xià':'下',
+    'yòng':'用','yuǎn':'远','zài':'再','zuò':'坐','ài':'爱','bà':'爸','dì':'弟',
+    'èr':'二','jiào':'叫','kuài':'快','lǜ':'绿','nǚ':'女','lü':'旅','xǔ':'许',
+    'zhī':'知','chī':'吃','shī':'诗','rì':'日','zī':'资',
+    'cī':'词','sī':'丝','yī':'衣','wū':'屋','yú':'鱼','yuè':'月',
+    'yuán':'圆','yīn':'音','yún':'云','yīng':'英','jiǎng':'讲'
+  };
+  /* 自学习：题库/字卡里的 [字,拼音] 对直接注册，保证读题时不会念错 */
+  var PY_LN = {};
+  function pyLearn(ch, py){
     try {
-      /* 带调拼音节（如 mā、bǐ）→ 同音节汉字，保证读成拼音音 */
-      t = t.replace(/([a-zA-Züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]{1,4})/g, function (w) {
-        var base = stripTone(w).toLowerCase();
-        if (/[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/.test(w) && SYL[base]) return SYL[base];
+      ch = String(ch || ''); py = String(py || '');
+      if (!ch || !py) return;
+      var base = pyNorm(py), tn = pyTone(py);
+      if (!base) return;
+      var key = base + '|' + (tn || 0);
+      if (!PY_LN[key]) PY_LN[key] = ch;
+      var k2 = base + '|0';
+      if (!PY_LN[k2]) PY_LN[k2] = ch;
+    } catch (e) { }
+  }
+  window.CY_PY_LEARN = pyLearn;
+  /* 从字库反查：无声调音节 -> 四个声调的同音字 */
+  var PY_T4 = null;
+  function pyT4(){
+    if (PY_T4) return PY_T4;
+    PY_T4 = {};
+    var Z = window.ZPY || (typeof ZPY !== 'undefined' ? ZPY : null);
+    var W = window.ZWI || null;
+    if (W){
+      var cw, it, pw, bw, tw;
+      for (cw in W){
+        if (!W.hasOwnProperty(cw)) continue;
+        it = W[cw]; if (!it) continue;
+        pw = it.py; if (!pw) continue;
+        bw = pyNorm(pw); if (!bw || bw.length > 6) continue;
+        tw = pyTone(pw) || 0;
+        if (!PY_T4[bw]) PY_T4[bw] = {};
+        if (tw && !PY_T4[bw][tw]) PY_T4[bw][tw] = cw;
+        if (!PY_T4[bw][0]) PY_T4[bw][0] = cw;
+      }
+    }
+    if (!Z) return PY_T4;
+    var c, p, base, tn;
+    for (c in Z){
+      if (!Z.hasOwnProperty(c)) continue;
+      p = Z[c]; if (!p) continue;
+      base = pyNorm(p);
+      if (!base || base.length > 6) continue;
+      tn = pyTone(p);
+      if (!tn) tn = 0;
+      if (!PY_T4[base]) PY_T4[base] = {};
+      if (tn && !PY_T4[base][tn]) PY_T4[base][tn] = c;
+      if (!PY_T4[base][0]) PY_T4[base][0] = c;
+    }
+    return PY_T4;
+  }
+  function pyWord(w){
+    var base = pyNorm(w), tn = pyTone(w), T, hit, hk;
+    if (!base) return null;
+    hk = base + '|' + (tn || 0);
+    if (PY_HD[String(w).toLowerCase()]) return PY_HD[String(w).toLowerCase()];
+    if (PY_LN[hk]) return PY_LN[hk];
+    T = pyT4()[base];
+    if (tn && T && T[tn]) return T[tn];
+    if (PY_PREF[base]) {
+      /* 带声调的词优先从字库拿同声调字，字库没有才用优先字 */
+      return PY_PREF[base];
+    }
+    if (T) return T[0] || T[1] || T[2] || T[3] || T[4] || null;
+    return null;
+  }
+  var PY_KEYS = null;
+  function pyKeys(){
+    if (PY_KEYS) return PY_KEYS;
+    var a = [], k, T = pyT4();
+    for (k in PY_PREF) if (PY_PREF.hasOwnProperty(k)) a.push(k);
+    for (k in T) if (T.hasOwnProperty(k) && k.length >= 2) a.push(k);
+    a.sort(function (x, y) { return y.length - x.length; });
+    PY_KEYS = a;
+    return a;
+  }
+  var PY_RE = /[A-Za-z\u00c0-\u024f\u0300-\u036f]+/g;
+  function pyFix(t){
+    t = String(t === null || t === undefined ? '' : t);
+    if (t.indexOf('[[en]]') === 0) return t.slice(6);
+    try {
+      return t.replace(PY_RE, function (w) {
+        /* 全大写（A / B / CD 这类选项标记、缩写）不当拼音念 */
+        if (/^[A-Z]+$/.test(w)) return w;
+        var r = pyWord(w);
+        if (r) return r;
+        /* 连写音节（zhongguo、xuexi）逐个拆；短串不拆，避免把 cm/kg 拆坏 */
+        if (w.length < 4) {
+          if (w.length === 1 && PY_L1[w.toLowerCase()]) return PY_L1[w.toLowerCase()];
+          return w;
+        }
+        var rest = w, out = '', guard = 0, hit = 0, keys = pyKeys(), i, k, seg;
+        while (rest && guard++ < 8) {
+          seg = null;
+          for (i = 0; i < keys.length; i++) {
+            k = keys[i];
+            if (rest.toLowerCase().indexOf(k) === 0) { seg = k; break; }
+          }
+          if (!seg) break;
+          out += (PY_PREF[seg] || '');
+          rest = rest.slice(seg.length);
+          hit++;
+        }
+        if (hit && !rest) return out;
+        if (w.length === 1 && PY_L1[w.toLowerCase()]) return PY_L1[w.toLowerCase()];
         return w;
       });
-      /* zh / ch / sh 两个字母的声母 */
-      t = t.replace(/(^|[^A-Za-z])(zh|ch|sh)(?=[^A-Za-z]|$)/gi, function (m, p1, p2) {
-        return p1 + (PY[p2.toLowerCase()] || p2);
-      });
-      /* 单个字母：按拼音音读，不读字母名 */
-      t = t.replace(/(^|[^A-Za-z])([a-zA-Zü])(?=[^A-Za-z]|$)/g, function (m, p1, p2) {
-        return p1 + (PY[p2.toLowerCase()] || p2);
-      });
-    } catch (e) { }
-    return t;
+    } catch (e) { return t; }
   }
-  window.CY_PY = { fix: pyFix };
+  window.CY_PY = { fix: pyFix, norm: pyNorm, tone: pyTone, word: pyWord };
 
   /* 系统语音通道也走拼音读法 */
   try {
     if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-      var _sp = window.speechSynthesis.speak;
-      window.speechSynthesis.speak = function (u) {
-        try { if (u && u.text) u.text = pyFix(u.text); } catch (e) { }
-        return _sp.call(window.speechSynthesis, u);
-      };
+      if (!window.__cyPyHook) {
+        window.__cyPyHook = 1;
+        var _sp = window.speechSynthesis.speak;
+        window.speechSynthesis.speak = function (u) {
+          try { if (u && u.text) u.text = pyFix(u.text); } catch (e) { }
+          return _sp.call(window.speechSynthesis, u);
+        };
+      }
     }
   } catch (e) { }
 
@@ -27419,6 +27622,29 @@ html.night .foEntry .feGo{color:#9fb6ff}
  background:linear-gradient(168deg,rgba(148,40,40,.58),rgba(104,24,24,.5))!important;
  text-shadow:0 1px 3px rgba(0,0,0,.5)}
 
+/* ===== 拼音注音（v119.24）===== */
+/* 题干里的汉字注音：字大、拼音小、横排在字上方 */
+#fun .pyR{display:inline-block;position:relative;padding-top:.46em;margin:0 .1em;
+ font-size:1.06em;line-height:1.05;letter-spacing:.02em;
+ background:-webkit-linear-gradient(180deg,rgba(255,214,120,.14),rgba(255,214,120,0)) ;
+ border-radius:10px}
+#fun .pyR rt{display:block;position:absolute;left:0;right:0;top:-.08em;
+ font-size:.44em;font-weight:700;line-height:1;letter-spacing:.04em;
+ color:#ffd98a;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+#fun .pyR i.pyT{display:block;position:absolute;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);
+ top:-.42em;font-style:normal;font-size:.42em;font-weight:800;line-height:1;
+ color:#ffd98a;letter-spacing:.03em;text-shadow:0 2px 8px rgba(0,0,0,.55);white-space:nowrap}
+#fun .pyR.hl{background:none}
+/* 拼音选项：字母间距拉开、声调符号高亮，一眼能认出是拼音而不是单词 */
+#fun .fOpts button.pyOpt{font-size:1.24em!important;letter-spacing:.09em;font-weight:800!important;
+ font-family:"Segoe UI","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif!important;
+ color:#ffe9b8!important;padding-top:20px!important}
+#fun .fOpts button.pyOpt em{font-style:normal;color:#ffc247;
+ text-shadow:0 0 14px rgba(255,196,71,.55)}
+#fun .fOpts button.pyOpt s{position:absolute;left:50%;top:5px;-webkit-transform:translateX(-50%);transform:translateX(-50%);
+ text-decoration:none;font-size:10px;letter-spacing:.16em;font-weight:700;
+ color:rgba(255,222,150,.72);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+#fun .fOpts button.pyOpt{position:relative}
 /* 玩法卡图标：提亮 + 同色光晕 */
 .fm[data-m="car"] em{background:-webkit-linear-gradient(150deg,rgba(255,172,104,.62),rgba(224,96,38,.26))!important;
  background:linear-gradient(150deg,rgba(255,172,104,.62),rgba(224,96,38,.26))!important;
@@ -27656,6 +27882,14 @@ html.night .foEntry .feGo{color:#9fb6ff}
   -webkit-animation:gmIn .26s ease both;animation:gmIn .26s ease both}
 @-webkit-keyframes gmIn{0%{-webkit-transform:translateY(14px) scale(.98);opacity:0}100%{-webkit-transform:none;opacity:1}}
 @keyframes gmIn{0%{transform:translateY(14px) scale(.98);opacity:0}100%{transform:none;opacity:1}}
+/* v119.24：玩游戏时真全屏，不再是中间一张小卡片 */
+.fxGmMask.on.play{-webkit-box-align:stretch;align-items:stretch;-webkit-box-pack:start;justify-content:flex-start;
+  background:#070a10}
+.fxGmMask.on.play .fxGmBox{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;border:0;
+  padding:10px 10px 8px;box-shadow:none;-webkit-animation:none;animation:none;
+  background:radial-gradient(130% 90% at 50% 0%,#162033 0%,#0b1018 55%,#070a10 100%)}
+.fxGmMask.on.play .fgHead b{font-size:17px}
+.fxGmMask.on.play .fgPlay{-webkit-box-flex:1;flex:1;min-height:0}
 .fgHead{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;padding:0 2px}
 .fgHead b{font-size:19px;letter-spacing:1.2px;color:#fff}
 .fgHead span{margin-left:10px;font-size:12.5px;color:#9fc4ff;background:rgba(80,140,255,.14);
@@ -27800,6 +28034,11 @@ html.night .foEntry .feGo{color:#9fb6ff}
 .flyMsg{margin:10px 0 0;font-size:13.5px;color:rgba(232,240,252,.8);text-align:center;min-height:19px}
 /* 反应灯 */
 .rlWrap{width:100%;max-width:400px;text-align:center;padding:0 6px;box-sizing:border-box}
+/* v119.24：全屏后九宫格按屏幕放大，不再固定 400 宽 / 80 高 */
+.fxGmMask.on.play .rlWrap{max-width:560px}
+.fxGmMask.on.play .rlCell{padding:7px}
+.fxGmMask.on.play .rlCell .in{height:22vh;max-height:150px;border-radius:22px}
+@media (min-width:900px){.fxGmMask.on.play .rlWrap{max-width:660px}}
 .rlTop{display:-webkit-box;display:flex;-webkit-box-align:baseline;align-items:baseline;
   -webkit-box-pack:center;justify-content:center;margin-bottom:14px;font-size:13px;color:#9aa6b8;
   letter-spacing:.4px}
@@ -28128,13 +28367,22 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
   var FXQ = {
     py:[['猫','māo'],['狗','gǒu'],['花','huā'],['水','shuǐ'],['火','huǒ'],['山','shān'],['田','tián'],
         ['云','yún'],['雨','yǔ'],['风','fēng'],['鸟','niǎo'],['鱼','yú'],['草','cǎo'],['树','shù'],
-        ['书','shū'],['手','shǒu'],['口','kǒu'],['耳','ěr'],['眼','yǎn'],['心','xīn']],
+        ['书','shū'],['手','shǒu'],['口','kǒu'],['耳','ěr'],['眼','yǎn'],['心','xīn'],
+        ['天','tiān'],['人','rén'],['大','dà'],['小','xiǎo'],['上','shàng'],['下','xià'],['中','zhōng'],
+        ['车','chē'],['门','mén'],['日','rì'],['月','yuè'],['木','mù'],['土','tǔ'],['王','wáng'],
+        ['石','shí'],['牛','niú'],['羊','yáng'],['马','mǎ'],['虫','chóng'],['雪','xuě'],
+        ['爸','bà'],['妈','mā'],['弟','dì'],['哥','gē'],['姐','jiě'],['妹','mèi'],
+        ['走','zǒu'],['跑','pǎo'],['跳','tiào'],['飞','fēi'],['看','kàn'],['听','tīng'],['说','shuō'],
+        ['读','dú'],['写','xiě'],['红','hóng'],['黄','huáng'],['蓝','lán'],['绿','lǜ'],['白','bái'],
+        ['黑','hēi'],['学','xué'],['校','xiào'],['老','lǎo'],['师','shī'],['朋','péng'],['友','yǒu'],
+        ['河','hé'],['海','hǎi'],['春','chūn'],['夏','xià'],['秋','qiū'],['冬','dōng'],['桥','qiáo']],
     fy:[['大','小'],['上','下'],['多','少'],['高','低'],['冷','热'],['前','后'],['快','慢'],['黑','白'],
         ['远','近'],['早','晚'],['开','关'],['来','去'],['胖','瘦'],['新','旧'],['轻','重'],['明','暗']],
     jy:[['高兴','快乐'],['漂亮','好看'],['立刻','马上'],['忽然','突然'],['安静','宁静'],['仔细','认真'],
         ['勇敢','英勇'],['明白','清楚'],[' famous','']],
     cy:[['一心一','意'],['三心二','意'],['画蛇添','足'],['守株待','兔'],['亡羊补','牢'],['井底之','蛙'],
-        ['掩耳盗','铃'],['拔苗助','长'],['对牛弹','琴'],['狐假虎','威'],['亡羊补','牢'],['刻舟求','剑']],
+        ['掩耳盗','铃'],['拔苗助','长'],['对牛弹','琴'],['狐假虎','威'],['刻舟求','剑'],
+        ['画龙点','睛'],['锦上添','花'],['雪中送','炭'],['滥竽充','数']],
     gs:[['床前明月光','疑是地上霜'],['白日依山尽','黄河入海流'],['春眠不觉晓','处处闻啼鸟'],
         ['锄禾日当午','汗滴禾下土'],['两个黄鹂鸣翠柳','一行白鹭上青天'],['停车坐爱枫林晚','霜叶红于二月花'],
         ['海内存知己','天涯若比邻'],['欲穷千里目','更上一层楼'],['随风潜入夜','润物细无声'],
@@ -28196,6 +28444,15 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
     for (var i = a.length - 1; i > 0; i--){ var j = fxRnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
+  /* 题库里的 [字,拼音] 全部注册进拼音读法表 */
+  try {
+    var _lk = 0;
+    for (var _i = 0; _i < FXQ.py.length; _i++){
+      if (window.CY_PY_LEARN){ window.CY_PY_LEARN(FXQ.py[_i][0], FXQ.py[_i][1]); _lk++; }
+    }
+    if (window.console && 0) console.log('py learn', _lk);
+  } catch (eL0) { }
+
   function fxOpts(ans, pool){
     var o = [ans], p = fxShuf(pool), i, seen = {};
     seen[String(ans)] = 1;
@@ -28289,8 +28546,9 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
   function fxEnQ(){
     var it = fxPickArr(FXQ.en), other = [], i;
     for (i = 0; i < FXQ.en.length; i++) if (FXQ.en[i][1] !== it[1]) other.push(FXQ.en[i][1]);
+    /* [[en]] 前缀告诉拼音读法模块：这段是英语，原样念，不要当拼音 */
     return {sub:'英语', txt:it[0] + ' 是什么意思？', opts:fxOpts(it[1], other), ans:it[1],
-            say:it[0] + ' 是什么意思'};
+            say:'[[en]]' + it[0] + ' 是什么意思'};
   }
   function fxCsQ(onlyEasy){
     var pool = FXQ.csEasy.concat(onlyEasy ? [] : FXQ.csHard);
@@ -28341,7 +28599,7 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
       try{
         sayOne(t, function(){
           if (done) return; done = 1; clearTimeout(tm); setTimeout(step, gap);
-        });
+        }, 1);
       }catch(e){
         if (!done){ done = 1; clearTimeout(tm); setTimeout(step, gap); }
       }
@@ -28352,6 +28610,8 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
   function fxSpeakQ(){
     var q = FX.q; if (!q) return;
     FX.sayTk = (FX.sayTk || 0) + 1;
+    /* v119.24：上一题的答案 / 选项还在播，先掐掉，再念新题 */
+    try{ vsStopAll(); }catch(eS0){}
     var tk = FX.sayTk, list = [q.say || q.txt], i;
     for (i = 0; i < q.opts.length; i++){
       list.push(FXCN[i] + '，' + String(q.opts[i]));
@@ -28375,11 +28635,35 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
     e.className = 'fMsg' + (st === 1 ? ' ok' : (st === 2 ? ' bad' : ''));
   }
 
+  /* 拼音题要「看得见的发音标注」：汉字上方注音、选项标声调 */
+  function fxPyOf(ch){
+    try{
+      var i;
+      for (i = 0; i < FXQ.py.length; i++) if (FXQ.py[i][0] === ch) return FXQ.py[i][1];
+      if (window.ZPY && ZPY[ch]) return ZPY[ch];
+      if (window.ZWI && ZWI[ch] && ZWI[ch].py) return ZWI[ch].py;
+    }catch(e){}
+    return '';
+  }
+  function fxPyMark(s){
+    return String(s).replace(/([\u0101\u00e1\u01ce\u00e0\u0113\u00e9\u011b\u00e8\u012b\u00ed\u01d0\u00ec\u014d\u00f3\u01d2\u00f2\u016b\u00fa\u01d4\u00f9\u01d6\u01d8\u01da\u01dc\u00fc])/g, '<em>$1</em>');
+  }
   function fxPaintQ(){
-    var q = FX.q, i, os = '';
-    fxEl('fQ').innerHTML = (q.sub ? '<i class="fqSub">' + q.sub + '</i>' : '') + q.txt;
+    var q = FX.q, i, os = '', isPy = (q.sub === '拼音');
+    var head = String(q.txt || '');
+    if (isPy){
+      head = head.replace(/“([^”]{1,3})”/g, function(_, ch){
+        var py = fxPyOf(ch);
+        if (!py) return '“' + ch + '”';
+        return '<span class="pyR">' + ch + '<i class="pyT">' + py + '</i></span>';
+      });
+    }
+    fxEl('fQ').innerHTML = (q.sub ? '<i class="fqSub">' + q.sub + '</i>' : '') + head;
     for (i = 0; i < q.opts.length; i++){
-      os += '<button type="button" data-v="' + q.opts[i] + '">' + q.opts[i] + '</button>';
+      var ov = String(q.opts[i]);
+      var pyo = isPy && /^[A-Za-z\u00c0-\u024f\u0300-\u036f]+$/.test(ov);
+      os += '<button type="button"' + (pyo ? ' class="pyOpt"' : '') + ' data-v="' + ov + '">' +
+            (pyo ? fxPyMark(ov) : ov) + '</button>';
     }
     fxEl('fOpts').innerHTML = os;
     var qi, ob = fxEl('fQ');
@@ -29080,6 +29364,7 @@ html.night #done .act.tiny{color:#93a0b4;border-color:rgba(255,255,255,.14)}
       btn.className = 'bad';
       fxMsg('差一点，时间少 3 秒，正确答案是 ' + fxEsc(String(q.ans)), 2);
       FX.sayTk = (FX.sayTk || 0) + 1;
+      try{ vsStopAll(); }catch(eS1){}
       fxSayList(['答错了，正确答案是 ' + String(q.ans)], 0, FX.sayTk);
       FX.pendDelay = 2100;
       os = fxEl('fOpts').getElementsByTagName('button');
