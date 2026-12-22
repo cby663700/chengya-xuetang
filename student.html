@@ -5935,8 +5935,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.26';
-var APP_BUILD = '202612222010';
+var APP_VER = 'v119.27';
+var APP_BUILD = '202612222130';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -28269,17 +28269,21 @@ body.gmplaying #foBall{display:none!important}
 
 /* 打地鼠 */
 .moWrap{width:100%;max-width:560px;text-align:center;padding:0 6px;-webkit-box-sizing:border-box;box-sizing:border-box}
-.fxGmMask.on.play .moWrap{max-width:620px}
+.fxGmMask.on.play .moWrap{max-width:600px}
 .moTop{display:-webkit-box;display:flex;-webkit-box-align:baseline;align-items:baseline;
   -webkit-box-pack:center;justify-content:center;-webkit-box-lines:multiple;flex-wrap:wrap;
   margin-bottom:12px;font-size:13px;color:#9aa6b8;letter-spacing:.4px}
 .moTop b{font-size:23px;color:#fff;font-weight:800;margin:0 5px;line-height:1}
 .moTop i{margin:0 11px;color:#3f4757;font-style:normal}
-.moGrid{display:-webkit-box;display:flex;-webkit-box-lines:multiple;flex-wrap:wrap}
+.moGrid{display:-webkit-box;display:flex;-webkit-box-lines:multiple;flex-wrap:wrap;
+  padding:16px 12px 10px;border-radius:24px;
+  background:-webkit-radial-gradient(120% 130% at 50% -10%,rgba(46,64,92,.62),rgba(13,18,26,.92) 72%);
+  background:radial-gradient(120% 130% at 50% -10%,rgba(46,64,92,.62),rgba(13,18,26,.92) 72%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.6),0 22px 46px -26px rgba(0,0,0,.95)}
 .moHole{position:relative;width:33.333%;height:96px;padding:5px;-webkit-box-sizing:border-box;
   box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}
-.fxGmMask.on.play .moHole{height:23vh;max-height:150px}
-.moSoil{position:absolute;left:7%;right:7%;bottom:8%;height:30%;border-radius:50%;display:block;z-index:2;
+.fxGmMask.on.play .moHole{height:23vh;max-height:142px}
+.moSoil{position:absolute;left:13%;right:13%;bottom:9%;height:27%;border-radius:50%;display:block;z-index:2;
   background:-webkit-radial-gradient(58% 58% at 50% 46%,#060403,#0c0805 80%);
   background:radial-gradient(58% 58% at 50% 46%,#060403,#0c0805 80%);
   box-shadow:inset 0 2px 6px rgba(0,0,0,.98),inset 0 -1px 0 rgba(255,205,150,.10)}
@@ -28287,7 +28291,7 @@ body.gmplaying #foBall{display:none!important}
   background:-webkit-radial-gradient(120% 150% at 50% 0%,#2b1e10,#120c06 72%);
   background:radial-gradient(120% 150% at 50% 0%,#2b1e10,#120c06 72%);
   box-shadow:0 1px 0 rgba(255,210,160,.10)}
-.moMole{position:absolute;left:27%;right:27%;bottom:8%;height:58%;display:block;z-index:1;
+.moMole{position:absolute;left:30%;right:30%;bottom:9%;height:56%;display:block;z-index:1;
   border-radius:46% 46% 32% 32%;
   background:-webkit-linear-gradient(168deg,#c1936a,#7a5334 58%,#553723);
   background:linear-gradient(168deg,#c1936a,#7a5334 58%,#553723);
