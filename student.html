@@ -3793,8 +3793,8 @@ html[data-perf="low"], html[data-perf="low"] *{-webkit-animation:none!important;
 .lqTop b{color:#ffd479;font-weight:700}
 .lqTop span{white-space:nowrap}
 /* v119.24：全屏后信息条跟棋盘同宽居中，不要甩到屏幕两端 */
-.fxGmMask.on.play .lqWrap{max-width:720px;margin-left:auto;margin-right:auto}
-.fxGmMask.on.play .lqTop{max-width:560px;margin-left:auto;margin-right:auto}
+.fxGmMask.on.play .lqWrap{max-width:1100px;margin-left:auto;margin-right:auto}
+.fxGmMask.on.play .lqTop{max-width:1000px;margin-left:auto;margin-right:auto}
 .fxGmMask.on.play .flyWrap{max-width:760px;margin-left:auto;margin-right:auto}
 .lqMsg{font-size:12px;color:#9fd0ff;text-align:center;-webkit-flex:1;flex:1;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lqBox{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;min-height:0;width:100%;overflow:auto;padding:4px 0}
@@ -3803,7 +3803,7 @@ html[data-perf="low"], html[data-perf="low"] *{-webkit-animation:none!important;
 .lqRail{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .lqRail line{stroke:rgba(255,196,120,.42);stroke-width:.8;stroke-linecap:round}
 .lqRail line.lqMid{stroke:rgba(120,220,255,.5);stroke-width:.9;stroke-dasharray:3 2.4}
-.lqCell{position:absolute;width:20%;height:8.3333%;box-sizing:border-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;z-index:2}
+.lqCell{position:absolute;width:8.3333%;height:20%;box-sizing:border-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;z-index:2}
 .lqCell:before{content:"";position:absolute;left:4%;top:4%;right:4%;bottom:4%;border-radius:5px;pointer-events:none;
   border:1px solid rgba(126,170,235,.15);background:rgba(255,255,255,.012)}
 .lqCell.hos:before{border-radius:50%;border:1px dashed rgba(160,200,255,.52);background:rgba(120,170,255,.10)}
@@ -5935,8 +5935,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.27';
-var APP_BUILD = '202612222130';
+var APP_VER = 'v119.28';
+var APP_BUILD = '202612222235';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -10784,21 +10784,22 @@ GMGAMES.chess = {
 
     /* ---- 画面 ---- */
     function railSvg(){
-      var h = '', rows = [1, 4, 7, 10], q, y, o;
+      /* v119.28：棋盘横过来（12 列 × 5 行），铁路线跟着转 90° */
+      var h = '', cols = [1, 4, 7, 10], q, x, o;
       for (o = -0.8; o < 1; o += 1.6){
-        h += '<line x1="' + (10 + o) + '" y1="10" x2="' + (10 + o) + '" y2="230"></line>';
-        h += '<line x1="' + (90 + o) + '" y1="10" x2="' + (90 + o) + '" y2="230"></line>';
-        for (q = 0; q < rows.length; q++){
-          y = rows[q] * 20 + 10 + o;
-          h += '<line x1="10" y1="' + y + '" x2="90" y2="' + y + '"></line>';
+        h += '<line x1="10" y1="' + (10 + o) + '" x2="230" y2="' + (10 + o) + '"></line>';
+        h += '<line x1="10" y1="' + (90 + o) + '" x2="230" y2="' + (90 + o) + '"></line>';
+        for (q = 0; q < cols.length; q++){
+          x = cols[q] * 20 + 10 + o;
+          h += '<line x1="' + x + '" y1="10" x2="' + x + '" y2="90"></line>';
         }
       }
-      h += '<line class="lqMid" x1="1" y1="120" x2="99" y2="120"></line>';
+      h += '<line class="lqMid" x1="120" y1="2" x2="120" y2="98"></line>';
       return h;
     }
     function draw(){
       if (!boardEl) return;
-      var h = '<svg class="lqRail" viewBox="0 0 100 240" preserveAspectRatio="none" aria-hidden="true">' + railSvg() + '</svg>';
+      var h = '<svg class="lqRail" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true">' + railSvg() + '</svg>';
       var rr, cc, id, p, cls, inner, extra;
       var canMap = {};
       if (!over && turn === 1 && sel >= 0){
@@ -10821,7 +10822,7 @@ GMGAMES.chess = {
             if (p.sd === 2 && over) sc += ' dim';
             inner = '<i class="' + sc + '">' + p.c + '</i>';
           }
-          h += '<div class="' + cls + '" data-i="' + id + '" style="left:' + (cc * 20) + '%;top:' + (rr * (100 / 12)) + '%">' + inner + '</div>';
+          h += '<div class="' + cls + '" data-i="' + id + '" style="left:' + (rr * (100 / 12)) + '%;top:' + (cc * 20) + '%">' + inner + '</div>';
         }
       }
       boardEl.innerHTML = h;
@@ -10836,17 +10837,17 @@ GMGAMES.chess = {
       var W = boxEl.clientWidth || stageEl.clientWidth || 360;
       if (!(W > 60)) W = 360;
       var H = (stageEl && stageEl.clientHeight) ? stageEl.clientHeight : 600;
-      /* v125：棋盘区 = 顶部信息条 + 棋盘 + 底部按钮，先把两头减掉再算可用高度，
-         并且格子做成「略宽于高」的矩形，竖版 5×12 棋盘才不会挤成一条窄带 */
-      var availH = H - 86;
-      if (!(availH > 240)) availH = 240;
-      var ch = (availH - 6) / 12;
-      var cw = (W - 14) / 5;
-      if (cw > ch * 1.66) cw = ch * 1.66;
+      /* v119.28：棋盘横过来，12 列 × 5 行，按列宽/行高分别算，格子接近正方 */
+      var availH = H - 100;
+      if (!(availH > 150)) availH = 150;
+      var cw = (W - 14) / 12;
+      var ch = (availH - 6) / 5;
+      if (ch > cw * 1.3) ch = cw * 1.3;
+      if (cw > ch * 1.9) cw = ch * 1.9;
       var u = Math.min(cw, ch);
-      boardEl.style.width = Math.round(cw * 5) + 'px';
-      boardEl.style.height = Math.round(ch * 12) + 'px';
-      boardEl.style.fontSize = Math.max(11, Math.round(u * 0.48)) + 'px';
+      boardEl.style.width = Math.round(cw * 12) + 'px';
+      boardEl.style.height = Math.round(ch * 5) + 'px';
+      boardEl.style.fontSize = Math.max(11, Math.round(u * 0.44)) + 'px';
     }
     function redrawCell(){
       draw();
@@ -10926,6 +10927,7 @@ GMGAMES.chess = {
     draw();
     tim(function(){ fitBoard(); }, 60);
     tim(function(){ fitBoard(); }, 320);
+    tim(function(){ fitBoard(); }, 900);
     var onRz = function(){ fitBoard(); };
     try{ window.addEventListener('resize', onRz, false); }catch(eR){}
     return function(){
