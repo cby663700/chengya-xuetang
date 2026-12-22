@@ -5935,8 +5935,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.24';
-var APP_BUILD = '202612201145';
+var APP_VER = 'v119.26';
+var APP_BUILD = '202612222010';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -10030,12 +10030,16 @@ function gmLeftTxt(){
 var GMI = {
   fly: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3.4"/><circle cx="7.6" cy="7.9" r="1.15"/><circle cx="16.4" cy="16.3" r="1.15"/><circle cx="12" cy="12" r="1.15"/><path d="M7.6 7.9h3.2"/><path d="M12 12v4.3"/></g></svg>',
   chess: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.4"/><path d="M6.4 20.4c.6-3.5 2.9-5.3 5.6-5.3s5 1.8 5.6 5.3"/><path d="M12 4.8V3"/></g></svg>',
-  refl: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="3.4" width="7" height="7" rx="2"/><rect x="13.6" y="3.4" width="7" height="7" rx="2"/><rect x="3.4" y="13.6" width="7" height="7" rx="2"/><path d="M17.1 14.4v5.2M14.5 17h5.2"/></g></svg>'
+  refl: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="3.4" width="7" height="7" rx="2"/><rect x="13.6" y="3.4" width="7" height="7" rx="2"/><rect x="3.4" y="13.6" width="7" height="7" rx="2"/><path d="M17.1 14.4v5.2M14.5 17h5.2"/></g></svg>',
+  mole: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2c3.3 0 5.6 2.2 5.6 5.4 0 3.7-2.6 6.3-5.6 6.3s-5.6-2.6-5.6-6.3c0-3.2 2.3-5.4 5.6-5.4z"/><path d="M9.6 9.2h.02M14.4 9.2h.02"/><path d="M12 11.4v1.1"/><path d="M3.4 18.6h17.2"/></g></svg>',
+  time: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.2" r="7.2"/><path d="M12 9.4v3.8l2.6 1.6"/><path d="M9.6 2.6h4.8"/><path d="M12 2.8v2.6"/></g></svg>'
 };
 var GMG = [
   {id:'fly', n:'飞行棋', d:'掷骰子绕跑道，撞上事件格会加速或后退', c:'#ffcf7a'},
   {id:'chess', n:'陆战军棋', d:'5×12 真实棋盘，铁路、行营、大本营全按规则', c:'#ff9aa2'},
-  {id:'refl', n:'反应灯', d:'九宫格亮灯，30 秒看谁手快', c:'#9fc4ff'}
+  {id:'refl', n:'反应灯', d:'九宫格亮灯，30 秒看谁手快', c:'#9fc4ff'},
+  {id:'mole', n:'打地鼠', d:'地鼠冒头就拍，30 秒看能打中几只', c:'#ffb37a'},
+  {id:'time', n:'快手反应', d:'灯变绿立刻点，5 轮测出反应秒数', c:'#8ef0c8'}
 ];
 function gmBlock(){
   var c = gmCfg(), l = gmLeftSec();
@@ -10102,11 +10106,35 @@ function gmFixIfFlat(){
   if (h >= 170) return;
   gmFit();
 }
+function gmBody(on){
+  var b = document.body;
+  if (!b) return;
+  var c = ' ' + (b.className || '') + ' ';
+  if (on){
+    if (c.indexOf(' gmplaying ') < 0) b.className = (b.className ? b.className + ' ' : '') + 'gmplaying';
+  } else {
+    b.className = c.replace(' gmplaying ', ' ').replace(/^\s+|\s+$/g, '');
+  }
+}
 function gmUnfit(){
   var mask = el('fxGmMask');
   if (!mask) return;
   var box = mask.getElementsByClassName('fxGmBox')[0];
   if (box) box.style.height = '';
+}
+/* v125：老 iPad / 老 WebView 里给 div 只挂 onclick 有时收不到手指点击，
+   这里同时挂 touchstart + click，用时间锁去重，保证点一下就有反应 */
+function bindTap(node, fn){
+  if (!node) return;
+  var lock = 0;
+  function go(ev){
+    var t = new Date().getTime();
+    if (t - lock < 240) return;
+    lock = t;
+    fn(node, ev);
+  }
+  node.onclick = go;
+  node.ontouchstart = go;
 }
 function gmList(){
   if (el('fxGmList')) el('fxGmList').style.display = '';
@@ -10116,6 +10144,7 @@ function gmList(){
 }
 function gmOpen(){
   gmUnfit();
+  gmBody(1);
   if (el('fxGmMask')) el('fxGmMask').className = 'fxGmMask on';
   gmList();
   gmRender();
@@ -10139,6 +10168,7 @@ function gmClose(){
   gmEnd(1);
   gmUnfit();
   if (el('fxGmMask')) el('fxGmMask').className = 'fxGmMask';
+  gmBody(0);
   gmRender();
 }
 function gmEnter(id){
@@ -10159,6 +10189,7 @@ function gmEnter(id){
   if (el('fgTip')) el('fgTip').style.display = 'none';
   if (el('fxGmPlay')) el('fxGmPlay').className = 'fgPlay on';
   if (el('fxGmMask')) el('fxGmMask').className = 'fxGmMask on play';
+  gmBody(1);   /* v125：悬浮刷新球别压在游戏上 */
   gmFit();
   if (el('fxGmName')) el('fxGmName').innerHTML = g.n;
   if (el('fxGmFoot')) el('fxGmFoot').innerHTML = '';
@@ -10215,12 +10246,15 @@ GMGAMES.fly = {
     var TOT = 57, N = 52;
     var sw = (stage && stage.clientWidth) ? stage.clientWidth : 360;
     var sh = (stage && stage.clientHeight) ? stage.clientHeight : 600;
-    var C = Math.floor((sw - 12) / 14);
-    /* v119.24：全屏后按宽高双向取大，不再固定夹在 26 */
-    var Ch = Math.floor((sh - 116) / 14);
-    if (Ch < C) C = Ch;
+    var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 700;
+    /* v125：竖屏时骰子条压在棋盘下方，会吃掉约 120px，必须一起算；
+       横屏短屏（手机横过来）时骰子条挪到右边，不再占高度，棋盘就能铺满 */
+    var sideBar = (vh <= 620 && sw > sh);
+    var reserve = sideBar ? 8 : 122;
+    var maxSide = Math.min(sw - 8, sh - reserve);
+    var C = Math.floor(maxSide / 14);
     if (C > 46) C = 46;
-    if (C < 18) C = 18;
+    if (C < 10) C = 10;
     var TM = [
       {n: '黄', c: '#f0a92c', s: 0,  rd: {ax: 'y', f: 7, a: 12, b: 7},  base: {x: 9, y: 9}},
       {n: '蓝', c: '#3f7fdc', s: 13, rd: {ax: 'x', f: 7, a: 1, b: 6},  base: {x: 1, y: 9}},
@@ -10801,16 +10835,18 @@ GMGAMES.chess = {
       if (!boxEl) return;
       var W = boxEl.clientWidth || stageEl.clientWidth || 360;
       if (!(W > 60)) W = 360;
-      var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 700;
-      var shh = (stageEl && stageEl.clientHeight) ? stageEl.clientHeight : vh;
-      var H = Math.min(shh - 96, vh * 0.78, 900);
-      if (!(H > 200)) H = 400;
-      var u = Math.min((W - 16) / 5, (H - 12) / 12);
-      if (!(u > 12)) u = 34;
-      if (u > 118) u = 118;
-      boardEl.style.width = Math.round(u * 5) + 'px';
-      boardEl.style.height = Math.round(u * 12) + 'px';
-      boardEl.style.fontSize = Math.max(11, Math.round(u * 0.46)) + 'px';
+      var H = (stageEl && stageEl.clientHeight) ? stageEl.clientHeight : 600;
+      /* v125：棋盘区 = 顶部信息条 + 棋盘 + 底部按钮，先把两头减掉再算可用高度，
+         并且格子做成「略宽于高」的矩形，竖版 5×12 棋盘才不会挤成一条窄带 */
+      var availH = H - 86;
+      if (!(availH > 240)) availH = 240;
+      var ch = (availH - 6) / 12;
+      var cw = (W - 14) / 5;
+      if (cw > ch * 1.66) cw = ch * 1.66;
+      var u = Math.min(cw, ch);
+      boardEl.style.width = Math.round(cw * 5) + 'px';
+      boardEl.style.height = Math.round(ch * 12) + 'px';
+      boardEl.style.fontSize = Math.max(11, Math.round(u * 0.48)) + 'px';
     }
     function redrawCell(){
       draw();
@@ -10871,7 +10907,7 @@ GMGAMES.chess = {
     foeEl = document.getElementById('lqFoe');
     if (foot) foot.innerHTML = '';
     if (boardEl){
-      boardEl.onclick = function(ev){
+      bindTap(boardEl, function(node, ev){
         ev = ev || window.event;
         var t = ev.target || ev.srcElement;
         while (t && t !== boardEl && !t.getAttribute('data-i')) t = t.parentNode;
@@ -10879,7 +10915,7 @@ GMGAMES.chess = {
         var id = parseInt(t.getAttribute('data-i'), 10);
         if (isNaN(id)) return;
         onCell(id);
-      };
+      });
     }
     if (rsEl) rsEl.onclick = function(){ if (busy) return; newGame(); draw(); msg('重新布阵完成，开始！'); };
     window.__LQ = {
@@ -10900,14 +10936,16 @@ GMGAMES.chess = {
   }
 };
 
-/* ---- 反应灯 ---- */
+/* ---- 反应灯（v125：亮灯响应 + 点空也有反馈） ---- */
 GMGAMES.refl = {
   start: function(stage, foot){
-    var T = {sc:0, t:30, idx:-1, tk:null, tick:null, over:0, cells:null};
+    var T = {sc:0, miss:0, t:30, idx:-1, tk:null, tick:null, over:0, cells:null};
     stage.innerHTML = '<div class="rlWrap">' +
       '<div class="rlTop"><span>点中</span><b id="rlSc">0</b><i>|</i>' +
+      '<span>点空</span><b id="rlMs">0</b><i>|</i>' +
       '<span>还剩</span><b id="rlT">30</b><span>秒</span></div>' +
-      '<div class="rlGrid" id="rlGrid"></div></div>';
+      '<div class="rlGrid" id="rlGrid"></div>' +
+      '<div class="rlHint" id="rlHint">亮哪块就点哪块，点空不扣分</div></div>';
     var grid = document.getElementById('rlGrid'), j, c;
     for (j = 0; j < 9; j++){
       c = document.createElement('div');
@@ -10925,24 +10963,30 @@ GMGAMES.refl = {
       T.allOff();
       T.idx = Math.floor(Math.random() * 9);
       T.cells[T.idx].className = 'rlCell on';
-      var gap = 900 - T.sc * 24;
-      if (gap < 430) gap = 430;
+      var gap = 1000 - T.sc * 24;
+      if (gap < 460) gap = 460;
       T.tk = setTimeout(T.next, gap);
     };
-    T.hit = function(node){
-      if (T.over) return;
+    T.tap = function(node){
+      if (T.over || !node) return;
       var idx = parseInt(node.getAttribute('data-i'), 10);
-      if (idx !== T.idx) return;
-      T.sc++;
-      if (el('rlSc')) el('rlSc').innerHTML = T.sc;
-      node.className = 'rlCell hit';
-      T.idx = -1;
-      clearTimeout(T.tk);
-      T.tk = setTimeout(T.next, 160);
+      if (T.idx < 0) return;                        /* 刚点中，下一盏还没亮 */
+      if (idx === T.idx){
+        T.sc++;
+        if (el('rlSc')) el('rlSc').innerHTML = T.sc;
+        node.className = 'rlCell hit';
+        if (el('rlHint')) el('rlHint').innerHTML = T.sc > 0 && T.miss === 0 ? '手真快' : '好眼力';
+        T.idx = -1;
+        clearTimeout(T.tk);
+        T.tk = setTimeout(T.next, 170);
+      } else {
+        T.miss++;
+        if (el('rlMs')) el('rlMs').innerHTML = T.miss;
+        node.className = 'rlCell no';
+        setTimeout(function(){ if (node.className === 'rlCell no') node.className = 'rlCell'; }, 250);
+      }
     };
-    for (j = 0; j < T.cells.length; j++){
-      T.cells[j].onclick = function(){ T.hit(this); };
-    }
+    for (j = 0; j < T.cells.length; j++) bindTap(T.cells[j], T.tap);
     T.finish = function(){
       if (T.over) return;
       T.over = 1;
@@ -10956,12 +11000,12 @@ GMGAMES.refl = {
         try{ saveS(); }catch(eB){}
       }
       stage.innerHTML = '<div class="rlRes"><span>30 秒点中</span><b>' + T.sc + '</b>' +
-        (isNew ? '<em>新纪录！</em>' : ('<em>最好成绩 ' + best + '</em>')) + '</div>';
+        '<em>点空 ' + T.miss + ' 次' + (isNew ? ' · 新纪录！' : (best ? (' · 最好成绩 ' + best) : '')) + '</em></div>';
       foot.innerHTML = '<button id="gmAgain">再玩一局</button><button class="sec" id="gmBack">返回</button>';
       if (el('gmAgain')) el('gmAgain').onclick = function(){ gmRestart(); };
       if (el('gmBack')) el('gmBack').onclick = function(){ gmEnd(); };
     };
-    T.next();
+    T.tk = setTimeout(T.next, 800);              /* 先给孩子一眼看清九宫格 */
     T.tick = setInterval(function(){
       if (T.over) return;
       T.t--;
@@ -10969,6 +11013,159 @@ GMGAMES.refl = {
       if (T.t <= 0) T.finish();
     }, 1000);
     return function(){ T.over = 1; clearTimeout(T.tk); clearInterval(T.tick); };
+  }
+};
+
+/* ---- 打地鼠（v125 新玩法）：地鼠随机冒头，拍中得分，慢一步就缩回去 ---- */
+GMGAMES.mole = {
+  start: function(stage, foot){
+    var T = {sc:0, miss:0, t:30, over:0, tk:null, tick:null, holes:[]};
+    stage.innerHTML = '<div class="moWrap">' +
+      '<div class="moTop"><span>打中</span><b id="moSc">0</b><i>|</i>' +
+      '<span>漏掉</span><b id="moMs">0</b><i>|</i>' +
+      '<span>还剩</span><b id="moT">30</b><span>秒</span></div>' +
+      '<div class="moGrid" id="moGrid"></div>' +
+      '<div class="moHint" id="moHint">地鼠冒头就拍它，拍空不扣分</div></div>';
+    var grid = document.getElementById('moGrid'), j, h;
+    for (j = 0; j < 9; j++){
+      h = document.createElement('div');
+      h.className = 'moHole';
+      h.setAttribute('data-i', String(j));
+      h.innerHTML = '<span class="moSoil"></span><i class="moMole"><s></s><s></s><u></u><b></b><b></b><em></em></i><span class="moPop">+1</span>';
+      grid.appendChild(h);
+      T.holes.push(h);
+    }
+    T.spawn = function(){
+      if (T.over) return;
+      var free = [], q;
+      for (q = 0; q < T.holes.length; q++){
+        if (!/(^|\s)up(\s|$)/.test(T.holes[q].className)) free.push(T.holes[q]);
+      }
+      if (free.length){
+        var node = free[Math.floor(Math.random() * free.length)];
+        node.className = 'moHole up';
+        var life = 1150 - Math.min(520, T.sc * 24);
+        if (life < 640) life = 640;
+        setTimeout(function(){
+          if (T.over) return;
+          if (/(^|\s)up(\s|$)/.test(node.className)){
+            node.className = 'moHole';
+            T.miss++;
+            if (el('moMs')) el('moMs').innerHTML = T.miss;
+          }
+        }, life);
+      }
+      var gap = 780 - Math.min(340, T.sc * 16);
+      if (gap < 400) gap = 400;
+      T.tk = setTimeout(T.spawn, gap);
+    };
+    T.tap = function(node){
+      if (T.over || !node) return;
+      if (!/(^|\s)up(\s|$)/.test(node.className)) return;
+      T.sc++;
+      if (el('moSc')) el('moSc').innerHTML = T.sc;
+      node.className = 'moHole hit';
+      if (el('moHint')) el('moHint').innerHTML = T.sc >= 12 ? '越打越准了' : '拍中了';
+      setTimeout(function(){ if (node.className === 'moHole hit') node.className = 'moHole'; }, 420);
+    };
+    for (j = 0; j < T.holes.length; j++) bindTap(T.holes[j], T.tap);
+    T.finish = function(){
+      if (T.over) return;
+      T.over = 1;
+      clearTimeout(T.tk); clearInterval(T.tick);
+      var best = parseInt((S.gmBest && S.gmBest.mole) || 0, 10) || 0;
+      var isNew = T.sc > best;
+      if (isNew){
+        S.gmBest = S.gmBest || {};
+        S.gmBest.mole = T.sc;
+        try{ saveS(); }catch(eB){}
+      }
+      stage.innerHTML = '<div class="rlRes"><span>30 秒打中</span><b>' + T.sc + '</b>' +
+        '<em>漏掉 ' + T.miss + ' 只' + (isNew ? ' · 新纪录！' : (best ? (' · 最好成绩 ' + best) : '')) + '</em></div>';
+      foot.innerHTML = '<button id="gmAgain">再玩一局</button><button class="sec" id="gmBack">返回</button>';
+      if (el('gmAgain')) el('gmAgain').onclick = function(){ gmRestart(); };
+      if (el('gmBack')) el('gmBack').onclick = function(){ gmEnd(); };
+    };
+    T.spawn();
+    T.tick = setInterval(function(){
+      if (T.over) return;
+      T.t--;
+      if (el('moT')) el('moT').innerHTML = T.t > 0 ? T.t : 0;
+      if (T.t <= 0) T.finish();
+    }, 1000);
+    return function(){ T.over = 1; clearTimeout(T.tk); clearInterval(T.tick); };
+  }
+};
+
+/* ---- 快手反应（v125 新玩法）：红灯别动，绿灯立刻点，5 轮取平均毫秒 ---- */
+GMGAMES.time = {
+  start: function(stage, foot){
+    var T = {rd:0, res:[], state:'wait', t0:0, tk:null, over:0};
+    stage.innerHTML = '<div class="tmWrap">' +
+      '<div class="tmTop">第 <b id="tmRd">1</b> / 5 轮</div>' +
+      '<div class="tmPad wait" id="tmPad"><span id="tmTxt">稳住</span><i id="tmSub">灯变绿再点</i></div>' +
+      '<div class="tmHint">一共 5 轮，最后算平均反应时间</div></div>';
+    var pad = document.getElementById('tmPad');
+    function paint(cls, txt, sub){
+      if (!pad) return;
+      pad.className = 'tmPad ' + cls;
+      if (el('tmTxt')) el('tmTxt').innerHTML = txt;
+      if (el('tmSub')) el('tmSub').innerHTML = sub || '';
+    }
+    T.round = function(){
+      if (T.over) return;
+      T.rd++;
+      if (T.rd > 5){ T.finish(); return; }
+      if (el('tmRd')) el('tmRd').innerHTML = T.rd;
+      T.state = 'wait';
+      paint('wait', '稳住', '灯变绿再点');
+      var wait = 1100 + Math.floor(Math.random() * 2100);
+      T.tk = setTimeout(function(){
+        if (T.over) return;
+        T.state = 'go';
+        T.t0 = new Date().getTime();
+        paint('go', '点！', '');
+      }, wait);
+    };
+    T.tap = function(){
+      if (T.over) return;
+      if (T.state === 'go'){
+        var ms = new Date().getTime() - T.t0;
+        T.res.push(ms);
+        T.state = 'done';
+        paint('done', ms + '<em class="u">毫秒</em>',
+          ms <= 280 ? '眼睛和手都很稳' : (ms <= 450 ? '很不错，再快点' : '这轮慢了点'));
+        T.tk = setTimeout(T.round, 1150);
+      } else if (T.state === 'wait'){
+        T.state = 'done';
+        paint('early', '太早了', '等灯变绿再点，这轮重来');
+        T.rd--;
+        T.tk = setTimeout(T.round, 1200);
+      }
+    };
+    bindTap(pad, T.tap);
+    T.finish = function(){
+      if (T.over) return;
+      T.over = 1;
+      clearTimeout(T.tk);
+      var n = T.res.length, sum = 0, i, fast = 99999;
+      for (i = 0; i < n; i++){ sum += T.res[i]; if (T.res[i] < fast) fast = T.res[i]; }
+      var avg = n ? Math.round(sum / n) : 0;
+      var oldB = parseInt((S.gmBest && S.gmBest.time) || 0, 10) || 0;
+      var isNew = avg > 0 && (!oldB || avg < oldB);
+      if (isNew){
+        S.gmBest = S.gmBest || {};
+        S.gmBest.time = avg;
+        try{ saveS(); }catch(eB){}
+      }
+      stage.innerHTML = '<div class="rlRes"><span>平均反应</span><b>' + (avg || '--') + '<em class="u">毫秒</em></b>' +
+        '<em>最快 ' + (n ? fast : '--') + ' 毫秒' + (isNew ? ' · 新纪录！' : (oldB ? (' · 最好 ' + oldB + ' 毫秒') : '')) + '</em></div>';
+      foot.innerHTML = '<button id="gmAgain">再来一局</button><button class="sec" id="gmBack">返回</button>';
+      if (el('gmAgain')) el('gmAgain').onclick = function(){ gmRestart(); };
+      if (el('gmBack')) el('gmBack').onclick = function(){ gmEnd(); };
+    };
+    T.round();
+    return function(){ T.over = 1; clearTimeout(T.tk); };
   }
 };
 
@@ -27427,6 +27624,8 @@ html.night .foEntry .feGo{color:#9fb6ff}
 }
 
 #cyReBtn.gone{display:none!important}
+body.gmplaying #cyReBtn{display:none!important}
+body.gmplaying #foBall{display:none!important}
 
 /* v118：语文/英语长题干自动缩字号，避免一行挤爆 */
 .fQ.fQm{font-size:30px!important;letter-spacing:1px!important;line-height:1.35}
@@ -28057,6 +28256,106 @@ html.night .foEntry .feGo{color:#9fb6ff}
 .rlRes b{display:block;font-size:34px;color:#fff;font-weight:800;letter-spacing:1px}
 .rlRes span{display:block;margin-top:6px;font-size:13px;color:#9aa6b8}
 .rlRes em{display:block;margin-top:4px;font-size:12.5px;color:#ffcf7a;font-style:normal}
+/* ===== v125 反应灯补丁 + 打地鼠 + 快手反应 ===== */
+.rlTop{-webkit-box-lines:multiple;flex-wrap:wrap}
+.rlCell{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+.rlCell.on .in{-webkit-animation:rlPulse .55s ease-in-out infinite alternate;animation:rlPulse .55s ease-in-out infinite alternate}
+@-webkit-keyframes rlPulse{0%{-webkit-transform:scale(.96)}100%{-webkit-transform:scale(1.03)}}
+@keyframes rlPulse{0%{transform:scale(.96)}100%{transform:scale(1.03)}}
+.rlCell.no .in{background:radial-gradient(circle at 50% 38%,#ffb0a6,#c8382a);
+  border-color:rgba(255,170,160,.75);box-shadow:0 0 16px rgba(220,70,60,.7)}
+.rlHint,.moHint,.tmHint{margin-top:12px;font-size:12.5px;color:rgba(198,214,236,.62);letter-spacing:.4px;min-height:18px}
+.rlRes b em.u{display:inline;font-size:13px;color:#9aa6b8;font-style:normal;letter-spacing:0;margin-left:4px}
+
+/* 打地鼠 */
+.moWrap{width:100%;max-width:560px;text-align:center;padding:0 6px;-webkit-box-sizing:border-box;box-sizing:border-box}
+.fxGmMask.on.play .moWrap{max-width:620px}
+.moTop{display:-webkit-box;display:flex;-webkit-box-align:baseline;align-items:baseline;
+  -webkit-box-pack:center;justify-content:center;-webkit-box-lines:multiple;flex-wrap:wrap;
+  margin-bottom:12px;font-size:13px;color:#9aa6b8;letter-spacing:.4px}
+.moTop b{font-size:23px;color:#fff;font-weight:800;margin:0 5px;line-height:1}
+.moTop i{margin:0 11px;color:#3f4757;font-style:normal}
+.moGrid{display:-webkit-box;display:flex;-webkit-box-lines:multiple;flex-wrap:wrap}
+.moHole{position:relative;width:33.333%;height:96px;padding:5px;-webkit-box-sizing:border-box;
+  box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+.fxGmMask.on.play .moHole{height:23vh;max-height:150px}
+.moSoil{position:absolute;left:7%;right:7%;bottom:8%;height:30%;border-radius:50%;display:block;z-index:2;
+  background:-webkit-radial-gradient(58% 58% at 50% 46%,#060403,#0c0805 80%);
+  background:radial-gradient(58% 58% at 50% 46%,#060403,#0c0805 80%);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.98),inset 0 -1px 0 rgba(255,205,150,.10)}
+.moHole:before{content:"";position:absolute;left:5%;right:5%;bottom:4%;height:40%;border-radius:50%;display:block;
+  background:-webkit-radial-gradient(120% 150% at 50% 0%,#2b1e10,#120c06 72%);
+  background:radial-gradient(120% 150% at 50% 0%,#2b1e10,#120c06 72%);
+  box-shadow:0 1px 0 rgba(255,210,160,.10)}
+.moMole{position:absolute;left:27%;right:27%;bottom:8%;height:58%;display:block;z-index:1;
+  border-radius:46% 46% 32% 32%;
+  background:-webkit-linear-gradient(168deg,#c1936a,#7a5334 58%,#553723);
+  background:linear-gradient(168deg,#c1936a,#7a5334 58%,#553723);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.32),inset 0 -6px 10px rgba(0,0,0,.35),0 8px 14px -6px rgba(0,0,0,.75);
+  -webkit-transform:translateY(135%) scale(.62);transform:translateY(135%) scale(.62);opacity:0;
+  -webkit-transition:-webkit-transform .17s cubic-bezier(.2,1.5,.5,1),opacity .14s ease;
+  transition:transform .17s cubic-bezier(.2,1.5,.5,1),opacity .14s ease}
+.moHole.up .moMole{-webkit-transform:translateY(0) scale(1);transform:translateY(0) scale(1);opacity:1}
+.moMole s{position:absolute;top:-6%;width:27%;height:27%;border-radius:50%;display:block;
+  background:-webkit-linear-gradient(180deg,#b98a5f,#7a5334);background:linear-gradient(180deg,#b98a5f,#7a5334);
+  box-shadow:inset 0 -3px 4px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.14)}
+.moMole s:nth-of-type(1){left:0}
+.moMole s:nth-of-type(2){right:0}
+.moMole u{position:absolute;left:24%;right:24%;top:38%;height:33%;border-radius:50%;display:block;
+  background:rgba(255,228,202,.34)}
+.moMole b{position:absolute;top:21%;width:15%;height:15%;border-radius:50%;display:block;
+  background:-webkit-radial-gradient(35% 30% at 40% 35%,#4a3a2a,#100a05 78%);
+  background:radial-gradient(35% 30% at 40% 35%,#4a3a2a,#100a05 78%)}
+.moMole b:nth-of-type(1){left:24%}
+.moMole b:nth-of-type(2){right:24%}
+.moMole em{position:absolute;left:50%;top:44%;width:18%;height:12%;margin-left:-9%;border-radius:50%;
+  background:#f3a9a4;display:block;box-shadow:inset 0 -1px 2px rgba(150,40,40,.45)}
+.moHole.hit .moMole{-webkit-transform:translateY(20%) scale(1.08,.8);transform:translateY(20%) scale(1.08,.8);
+  -webkit-filter:brightness(1.45);filter:brightness(1.45)}
+.moPop{position:absolute;left:0;right:0;bottom:62%;font-size:15px;font-weight:800;color:#ffd479;
+  text-shadow:0 2px 10px rgba(255,180,60,.75);opacity:0;pointer-events:none;display:block}
+.moHole.hit .moPop{opacity:1;-webkit-animation:moPop .52s ease-out;animation:moPop .52s ease-out}
+@-webkit-keyframes moPop{0%{-webkit-transform:translateY(8px) scale(.7);opacity:0}30%{opacity:1}100%{-webkit-transform:translateY(-18px) scale(1.1);opacity:0}}
+@keyframes moPop{0%{transform:translateY(8px) scale(.7);opacity:0}30%{opacity:1}100%{transform:translateY(-18px) scale(1.1);opacity:0}}
+
+/* 快手反应 */
+.tmWrap{width:100%;max-width:520px;text-align:center;padding:0 8px;-webkit-box-sizing:border-box;box-sizing:border-box}
+.tmTop{font-size:13px;color:#9aa6b8;letter-spacing:.6px;margin-bottom:14px}
+.tmTop b{color:#fff;font-size:16px;font-weight:800}
+.tmPad{position:relative;width:100%;height:46vh;min-height:200px;max-height:340px;border-radius:26px;
+  display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;
+  -webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;
+  border:1px solid rgba(255,255,255,.1);cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0);
+  background:-webkit-linear-gradient(170deg,#1c2740,#0d1420);background:linear-gradient(170deg,#1c2740,#0d1420);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 22px 44px -26px rgba(0,0,0,.9);
+  -webkit-transition:background .16s ease,box-shadow .16s ease;transition:background .16s ease,box-shadow .16s ease}
+.tmPad span{font-size:44px;font-weight:800;color:#e9f1ff;line-height:1;letter-spacing:2px}
+.tmPad i{display:block;margin-top:12px;font-size:13px;color:rgba(190,208,232,.7);font-style:normal;letter-spacing:.6px}
+.tmPad span em.u{display:inline;font-size:14px;font-style:normal;color:rgba(210,225,245,.75);margin-left:6px;letter-spacing:0}
+.tmPad.go{background:-webkit-radial-gradient(58% 52% at 50% 38%,#63f7b4,#1cb87a 56%,#0a8154);
+  background:radial-gradient(58% 52% at 50% 38%,#63f7b4,#1cb87a 56%,#0a8154);
+  box-shadow:0 0 0 3px rgba(62,227,154,.34),0 0 62px rgba(40,210,150,.5),inset 0 2px 0 rgba(255,255,255,.36)}
+.tmPad.go span{color:#03251a;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.tmPad.go i{color:rgba(4,40,26,.72)}
+.tmPad:after{content:"";position:absolute;left:7%;right:7%;top:7%;bottom:7%;border-radius:20px;
+  border:1px solid rgba(255,255,255,.10);pointer-events:none;display:block}
+.tmPad.early{background:-webkit-linear-gradient(170deg,#ff8f80,#b93425);background:linear-gradient(170deg,#ff8f80,#b93425)}
+.tmPad.done{background:-webkit-linear-gradient(170deg,#25344f,#121a28);background:linear-gradient(170deg,#25344f,#121a28)}
+/* 横屏短屏：飞行棋骰子条挪到棋盘右边，棋盘才能铺满屏幕 */
+@media (orientation:landscape) and (max-height:620px){
+  .fxGmMask.on.play .flyWrap{-webkit-flex-direction:row;flex-direction:row;
+    -webkit-align-items:flex-start;align-items:flex-start;-webkit-justify-content:center;justify-content:center}
+  .fxGmMask.on.play .flyBar{width:auto;-webkit-box-flex:0;-webkit-flex:0 0 130px;flex:0 0 130px;
+    margin:0 0 0 14px;padding-top:4px}
+  .fxGmMask.on.play .flyTeams{-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
+    -webkit-align-items:flex-start;align-items:flex-start;margin:0 0 10px}
+  .fxGmMask.on.play .flyTeams .ft{margin:0 0 6px}
+  .fxGmMask.on.play .flyDice{width:112px;height:46px;line-height:44px;font-size:20px}
+  .fxGmMask.on.play .flyMsg{max-width:130px;font-size:12.5px;min-height:34px}
+  .fxGmMask.on.play .tmPad{height:62vh;max-height:none}
+  .fxGmMask.on.play .moHole{height:30vh;max-height:none}
+  .fxGmMask.on.play .rlCell .in{height:24vh;max-height:none}
+}
 @media (max-width:520px){
   .rlCell .in{height:66px}
   .fgCard .ct b{font-size:14.5px}
