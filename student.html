@@ -2427,7 +2427,7 @@ html.night .tbbar{background:-webkit-linear-gradient(top,rgba(11,18,32,0),rgba(1
  -webkit-animation:cvdot 2.4s infinite;animation:cvdot 2.4s infinite}
 @-webkit-keyframes cvdot{0%,100%{opacity:.35}50%{opacity:1}}
 @keyframes cvdot{0%,100%{opacity:.35}50%{opacity:1}}
-@media (orientation:portrait){
+@media (orientation:portrait) and (max-width:560px){
  #cover{background:#ffffff}
  #cover .cvwrap:before,#cover .cvwrap:after{display:none}
  #cover .cvimg{background-image:url(img/q/59b3b4bd56bd.jpg);
@@ -2934,7 +2934,7 @@ body{background:#eef2f9;color:#101828;
  to{opacity:1;-webkit-transform:none;transform:none}}
 @keyframes v36up{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
 
-@media (orientation:portrait){
+@media (orientation:portrait) and (max-width:560px){
  #cover{background:#0a1020}
  #cover .cvwrap{-webkit-align-items:flex-end;align-items:flex-end}
  #cover .cvwrap:before,#cover .cvwrap:after{display:block}
@@ -6044,8 +6044,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.31';
-var APP_BUILD = '202612251930';
+var APP_VER = 'v119.33';
+var APP_BUILD = '202612252140';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -25545,8 +25545,8 @@ html.night #litGame .gopts button{background:#232c42}
       if (tip) {
         if (E.best) { tip.style.display = 'none'; }
         else {
-          tip.style.display = 'block';
-          tip.innerHTML = '🔇 本机暂未探到声音，点这里重试（或检查静音键/音量）';
+          tip.style.display = 'none'; void tip.offsetWidth; tip.style.display = 'block';
+          tip.innerHTML = '没探到声音，点这里重试（或检查静音键/音量）';
           tip.onclick = function () { E.ready = 0; probe(); };
         }
       }
@@ -25670,12 +25670,12 @@ html.night #litGame .gopts button{background:#232c42}
       b.onclick = function () {
         E.ready = 0;
         var tip = el('cyaudtip');
-        if (tip) { tip.style.display = 'block'; tip.innerHTML = '正在自检：本地库 / 在线语音 / 系统语音…'; tip.onclick = null; }
+        if (tip) { tip.style.display = 'none'; void tip.offsetWidth; tip.style.display = 'block'; tip.innerHTML = '正在自检：本地库 / 在线语音 / 系统语音…'; tip.onclick = null; }
         probe(function (best) {
           var n = { file: '本地真人库', live: '在线真人语音', dev: '系统语音' };
-          var t = best ? ('✅ 出声通道：' + (n[best] || best)) : '⚠️ 三条通道都没出声，请检查静音键与音量';
+          var t = best ? ('出声通道：' + (n[best] || best)) : '三条通道都没出声，请检查静音键与音量';
           var tip2 = el('cyaudtip');
-          if (tip2) { tip2.style.display = 'block'; tip2.innerHTML = t; }
+          if (tip2) { tip2.style.display = 'none'; void tip2.offsetWidth; tip2.style.display = 'block'; tip2.innerHTML = t; }
           say('现在用的是' + (n[best] || '系统') + '，一二三四五');
         });
       };
@@ -26326,7 +26326,7 @@ window.CYZX = {
       say(t, 1);
       try {
         var tip = el('cyaudtip');
-        if (tip) { tip.style.display = 'block'; tip.innerHTML = '🔊 正在朗读：' + t.substring(0, 26) + (t.length > 26 ? '…' : ''); tip.onclick = function () { tip.style.display = 'none'; }; }
+        if (tip) { tip.style.display = 'none'; void tip.offsetWidth; tip.style.display = 'block'; tip.innerHTML = '正在朗读：' + t.substring(0, 26) + (t.length > 26 ? '…' : ''); tip.onclick = function () { tip.style.display = 'none'; }; }
       } catch (e2) { }
     };
     document.body.appendChild(btn);
@@ -28891,6 +28891,129 @@ html.night .gwChip{background-color:#1b2433;background-image:-webkit-linear-grad
 html.night .gwChip.sm{background-color:#182131;color:#b9c6dd}
 html.night .gwChip.on{background-color:#f2793a;color:#fff}
 html.night .gwChip.on em{color:rgba(255,255,255,.8)}
+
+/* v119.32 平板适配：封面不再套用手机版"文字压底"版式；沙漏球避开分页栏与卡片箭头 */
+@media (min-width:561px){
+  #home #wdEntry{padding-right:70px !important}
+  .foBall{right:22px !important;bottom:104px !important}
+}
+@media (max-width:560px){
+  .foBall{bottom:88px !important}
+}
+
+/* v119.32：封面上不挂沙漏球，避免压住「开始今天的学习」主按钮 */
+#cover.on ~ #foBall{display:none !important}
+
+/* ============ v119.33 声音提示改浮丸 + 每日一句放大 + 成长馆重做视觉 ============ */
+/* 1) 声音检测提示：从顶部横条改成底部小浮丸，6 秒自动淡出，不再压内容 */
+#cyaudtip{position:fixed !important;left:50% !important;top:auto !important;
+  bottom:calc(152px + env(safe-area-inset-bottom,0px)) !important;
+  -webkit-transform:translateX(-50%) !important;transform:translateX(-50%) !important;
+  max-width:82vw !important;padding:7px 14px !important;border-radius:999px !important;
+  font-size:11.5px !important;line-height:1.4 !important;letter-spacing:.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  pointer-events:auto !important;border:1px solid rgba(20,32,52,.08) !important;
+  -webkit-box-shadow:0 14px 30px -22px rgba(10,18,34,.75) !important;
+  box-shadow:0 14px 30px -22px rgba(10,18,34,.75) !important;
+  -webkit-animation:audPill 6s ease forwards;animation:audPill 6s ease forwards}
+@-webkit-keyframes audPill{0%{opacity:0}6%{opacity:1}82%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes audPill{0%{opacity:0}6%{opacity:1}82%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media (min-width:561px){#cyaudtip{bottom:calc(196px + env(safe-area-inset-bottom,0px)) !important}}
+html.night #cyaudtip{background:rgba(28,36,52,.96) !important;color:#ffd7ab !important;border-color:rgba(255,255,255,.10) !important}
+
+/* 2) 首页「今日一句」：放大成一张正经的引句卡 */
+.dayCard{padding:15px 16px 14px !important;border-radius:20px !important;margin:2px 0 14px !important;min-height:96px}
+.dcTx{padding-left:8px !important}
+.dcKick{font-size:10px !important;letter-spacing:3.2px !important;color:#a9711c !important;display:-webkit-flex !important;display:flex !important;-webkit-align-items:center;align-items:center}
+.dcKick em{margin-left:auto !important;letter-spacing:.6px !important;font-size:10.5px !important;color:#bb8a44 !important;font-weight:800}
+.dcQ{margin-top:7px !important;font-size:20px !important;line-height:1.52 !important;font-weight:700 !important;
+  color:#2a2114 !important;letter-spacing:.4px !important;-webkit-line-clamp:2 !important}
+.dcSpk{-webkit-flex:0 0 38px !important;flex:0 0 38px !important;width:38px !important;height:38px !important;border-radius:13px !important}
+.dcSpk svg{width:19px !important;height:19px !important}
+.dcGo{font-size:20px !important;margin-left:6px !important}
+@media (max-width:420px){.dcQ{font-size:18px !important;line-height:1.5 !important}}
+@media (max-height:700px){
+  .dayCard{padding:11px 13px !important;min-height:0 !important;margin-bottom:10px !important}
+  .dcQ{font-size:17px !important;margin-top:4px !important}
+}
+html.night .dcQ{color:#f6ead2 !important}
+
+/* 3) 成长馆：换掉橙色胶囊与楷体，改成「墨色 + 细线 + 大字」的干净版 */
+#grow{background:#f7f8fb}
+#grow .wrap{max-width:660px}
+.gwChip{-webkit-flex:0 0 auto;flex:0 0 auto;margin:0 0 0 6px;padding:8px 13px;border-radius:10px;
+  border:1px solid transparent;background:transparent;color:#5b6478;font-size:12.5px;font-weight:700;
+  letter-spacing:.2px;white-space:nowrap;-webkit-transition:background .18s,color .18s;transition:background .18s,color .18s}
+.gwChip:first-child{margin-left:0}
+.gwChip em{margin-left:5px;font-size:10px;font-weight:600;color:#a6adbb;letter-spacing:0}
+.gwChip.on{background:#17233b;color:#fff;border-color:#17233b}
+.gwChip.on em{color:rgba(255,255,255,.62)}
+#gwChips{background:#eceff5;border-radius:14px;padding:5px 6px 5px 5px;margin-bottom:10px;
+  display:-webkit-flex !important;display:flex !important;
+  -webkit-flex-wrap:nowrap !important;flex-wrap:nowrap !important;
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  -webkit-mask-image:-webkit-linear-gradient(left,#000 0,#000 90%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to right,#000 0,#000 90%,rgba(0,0,0,0) 100%)}
+#gwChips::-webkit-scrollbar{height:0}
+.gwChip.sm{padding:6px 11px;font-size:11.5px;border-radius:8px;background:#f7f8fb;border:1px solid rgba(23,35,59,.06);color:#4b5567;margin-left:6px}
+.gwChip.sm.on{background:#e8f0ff;border-color:#c9dcff;color:#2b5bd7}
+.gwChip.sm.on em{color:#7f9dd6}
+.gwSubRow{background:transparent;padding:0;overflow-x:auto;margin-bottom:12px}
+.gwCard{background:#fff;border:1px solid #e9edf4;border-radius:24px;padding:22px 22px 18px;
+  -webkit-box-shadow:0 24px 50px -40px rgba(16,28,50,.5);box-shadow:0 24px 50px -40px rgba(16,28,50,.5)}
+.gwCard:before{display:none}
+.gwCard .wdTop,.gwCard .gwT,.gwCard .gwLb,.gwCard .gwP{padding-left:0}
+.gwCard .wdTop{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding-bottom:14px;
+  border-bottom:1px solid #f0f2f7;margin-bottom:16px}
+.gwCard .wdNo{font-size:10.5px;font-weight:800;letter-spacing:2.4px;color:#a8b0bf}
+.gwBadge{margin-left:10px;padding:3px 9px;border-radius:7px;font-size:10.5px;font-weight:800;letter-spacing:.4px;
+  color:#3f5d9e;background:#eef3fd}
+.gwSpk{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#f4f6fa;color:#465272;border:0}
+.gwSpk svg{width:17px;height:17px;stroke-width:1.9}
+.gwT{font-family:inherit;font-size:23px;line-height:1.42;font-weight:800;color:#131c2e;letter-spacing:.2px}
+.gwLb{margin:20px 0 7px;font-size:10px;font-weight:800;letter-spacing:3.4px;color:#9aa4b6}
+.gwP{font-size:16px;line-height:1.95;color:#2c3648;letter-spacing:.1px}
+.gwP.q{padding:14px 16px;border-radius:14px;border:0;background:#f2f7f4;color:#1e4433;font-weight:700;
+  font-size:16px;line-height:1.85}
+.gwP.warn{padding:13px 15px 13px 16px;border-radius:14px;border:0;background:#fff6ef;color:#6b3a22;
+  font-size:15px;line-height:1.8;font-weight:500}
+.gwP.warn:before{left:0;top:14px;bottom:14px;width:3px;background:#ff9a5c}
+.gwCard.fq{background:#fffdf9;border-color:#f1e7d6}
+.gwCard.fq:before,.gwCard.fq:after{display:block}
+.gwCard.fq:after{right:16px;top:0;font-size:110px;color:rgba(198,152,84,.14)}
+.gwCard.fq .gwT{font-family:"Songti SC","STSong","Kaiti SC",serif;font-size:27px;line-height:1.62;font-weight:600;
+  color:#2b2317;text-align:left;padding-top:6px}
+.gwDate{margin-top:14px;text-align:left;font-size:10.5px;color:#b08a55;letter-spacing:2.2px}
+.gwCv{margin-top:22px;padding-top:16px;border-top:1px solid #f0f2f7}
+.gwBtn{border:0;background:#f4f6fa;color:#39445c;font-size:13.5px;font-weight:700;padding:12px 0;border-radius:12px}
+.gwBtn svg{stroke-width:1.9}
+.gwBtn.main{background:#17233b;color:#fff;box-shadow:none;
+  -webkit-box-shadow:0 16px 30px -20px rgba(16,28,50,.9);box-shadow:0 16px 30px -20px rgba(16,28,50,.9)}
+.gwHint{margin:14px 4px 0;font-size:11px;line-height:1.7;color:#98a1b2;text-align:left}
+html.night #grow{background:#0d1420}
+html.night #gwChips{background:rgba(255,255,255,.055)}
+html.night .gwChip{color:#98a4ba}
+html.night .gwChip.on{background:#e9eefb;color:#16223a;border-color:#e9eefb}
+html.night .gwChip.on em{color:rgba(22,34,58,.55)}
+html.night .gwChip.sm{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08);color:#9fadc4}
+html.night .gwChip.sm.on{background:rgba(66,116,235,.22);border-color:rgba(110,150,245,.35);color:#bcd4ff}
+html.night .gwCard{background:#151d2b;border-color:rgba(255,255,255,.07)}
+html.night .gwCard .wdTop{border-bottom-color:rgba(255,255,255,.07)}
+html.night .gwCard .wdNo{color:#66738a}
+html.night .gwBadge{background:rgba(90,130,220,.18);color:#a8c2f2}
+html.night .gwSpk{background:rgba(255,255,255,.06);color:#9fb0cc}
+html.night .gwT{color:#eef3fb}
+html.night .gwLb{color:#78859c}
+html.night .gwP{color:#d3dcec}
+html.night .gwP.q{background:rgba(46,86,70,.42);color:#d5f2e4}
+html.night .gwP.warn{background:rgba(255,150,90,.10);color:#ffd0b6}
+html.night .gwCard.fq{background:#191c22;border-color:rgba(220,180,120,.20)}
+html.night .gwCard.fq .gwT{color:#f5e8ce}
+html.night .gwDate{color:#a98a5c}
+html.night .gwCv{border-top-color:rgba(255,255,255,.07)}
+html.night .gwBtn{background:rgba(255,255,255,.06);color:#c6d2e6}
+html.night .gwBtn.main{background:#e9eefb;color:#16223a}
+html.night .gwHint{color:#77839a}
 </style>
 <script>
 /* v113.5：首页专属双色图标，替换原来的 1.9px 细线图标 */
