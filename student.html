@@ -6044,8 +6044,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.36';
-var APP_BUILD = '202612252330';
+var APP_VER = 'v119.37';
+var APP_BUILD = '202612252355';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -29070,6 +29070,24 @@ html.night .gwHint{color:#77839a}
   .tbbar{padding:10px 10px 12px !important}
   .tbbar button{margin:0 3px !important;padding:12px 10px !important;font-size:15px !important;min-height:50px !important;border-radius:15px !important}
   .tbbar button.main{font-size:16px !important;padding:12px 8px !important}
+}
+
+/* 6) 横屏矮屏（手机横过来）：首屏尽量放下「开始练习」 */
+@media (orientation:landscape) and (max-height:520px){
+  .hero .hb{padding:0 0 2px !important}
+  .hero .ava{width:44px !important;height:44px !important;border-radius:14px !important}
+  .hero .hi{font-size:17px !important;line-height:1.25 !important}
+  .hero .sm{font-size:11.5px !important;margin-top:1px !important}
+  .hero .kidsw{margin-top:3px !important;padding:3px 9px !important;font-size:11px !important}
+  .hero .hrank{margin-top:7px !important;padding:7px 11px !important}
+  .hero .hrNum{font-size:22px !important}
+  .hero .hstats{margin-top:7px !important;gap:8px !important}
+  .hero .hs{padding:6px 8px !important}
+  .hero .hs b{font-size:17px !important;line-height:1.15 !important}
+  .hero .hs span{font-size:10.5px !important}
+  .hero .goalcard{margin-top:7px !important;padding:8px 10px !important}
+  .hero .medals{margin-top:6px !important;gap:6px !important}
+  .hero .medals>*{padding:5px 6px !important}
 }
 </style>
 <script>
