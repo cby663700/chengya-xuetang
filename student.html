@@ -4429,6 +4429,18 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
         </div>
       </div>
 
+<!-- v119.30：今日一句（每天更换，可朗读） -->
+<button class="dayCard" id="dayCard" type="button">
+  <span class="dcTx">
+    <span class="dcKick">今日一句<em id="dcDate">&#8212;</em></span>
+    <span class="dcQ" id="dcQ">正在翻开今天这句话…</span>
+  </span>
+  <span class="dcSpk" id="dcSpk" role="button" aria-label="读一遍" tabindex="0">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6h3.2L12 5.8v12.4L7.2 14.4H4z" fill="none"/><path d="M15.2 9.4a3.7 3.7 0 010 5.2"/><path d="M17.6 6.8a7.4 7.4 0 010 10.4"/></svg>
+  </span>
+  <span class="dcGo" aria-hidden="true">&#8250;</span>
+</button>
+
       <!-- v78：识字卡 + 本周测验合并成一行（左右各占一半） -->
       <div id="cyRow2" style="display:flex;gap:10px;align-items:stretch;margin:0 0 12px">
       <button class="litEntry" id="tileLit" type="button" style="flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;box-sizing:border-box;border:0;border-radius:16px;padding:11px 12px;background:linear-gradient(135deg,#eef4ff,#f8f0ff);box-shadow:0 8px 22px rgba(80,110,190,.14);text-align:left;cursor:pointer;font-family:inherit">
@@ -4678,6 +4690,42 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
   </div></div>
 </section>
 
+
+<!-- ================= 成长馆（v119.30：每日一句 / 万物运转 / 会思考 / 不做软柿子 / 学长寄语） ================= -->
+<section class="screen" id="grow">
+  <div class="bar"><div class="r">
+    <button class="back" id="gwBack">&#8249; 返回</button>
+    <div class="ttl">成长馆</div>
+    <div class="wdCnt" id="gwCnt">1 / 43</div>
+  </div></div>
+  <div class="scroll"><div class="wrap">
+    <div class="wdCatRow" id="gwChips"></div>
+    <div class="gwCard" id="gwCard">
+      <div class="wdTop">
+        <span class="wdNo" id="gwNo">NO.001</span>
+        <span class="gwBadge" id="gwBadge">万物运转</span>
+        <button class="gwSpk" id="gwSpk" type="button" aria-label="读一遍">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6h3.2L12 5.8v12.4L7.2 14.4H4z"/><path d="M15.2 9.4a3.7 3.7 0 010 5.2"/><path d="M17.6 6.8a7.4 7.4 0 010 10.4"/></svg>
+        </button>
+      </div>
+      <div class="gwT" id="gwT">正在打开…</div>
+      <div class="gwDate" id="gwDate" style="display:none"></div>
+      <div class="gwLb" id="gwLbA">原 理</div>
+      <div class="gwP" id="gwA"></div>
+      <div class="gwLb" id="gwLbB">生活里</div>
+      <div class="gwP" id="gwB"></div>
+      <div class="gwCv">
+        <button class="gwBtn" id="gwPrev" type="button">&#8249; 上一条</button>
+        <button class="gwBtn" id="gwHear" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6h3.2L12 5.8v12.4L7.2 14.4H4z"/><path d="M15.2 9.4a3.7 3.7 0 010 5.2"/><path d="M17.6 6.8a7.4 7.4 0 010 10.4"/></svg>听一遍</button>
+        <button class="gwBtn main" id="gwNext" type="button">下一条 &#8250;</button>
+      </div>
+    </div>
+    <div class="gwHint" id="gwHint">每天一句，一年三百六十五句；万物运转 43 个、会思考 25 个、不做软柿子 30 个、学长寄语 40 句。</div>
+    <div style="height:14px"></div>
+  </div></div>
+</section>
+
 <!-- ================= 今日作业（v34 孩子端） ================= -->
 <section class="screen" id="hwday">
   <div class="bar"><div class="r">
@@ -4866,6 +4914,10 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
     <div style="width:74px"></div>
   </div></div>
   <div class="scroll"><div class="wrap">
+    <div class="studyTip">
+      <span class="stTx"><b>课本同步 · 人教版</b>跟着课本一课一课走，练字和课文都在这里</span>
+      <button type="button" id="stGoGrow">去成长馆</button>
+    </div>
     <div class="stages" id="stageRow"></div>
     <div class="tabs vols" id="volRow"></div>
     <div class="tabs" id="verRow" style="display:none"></div>
@@ -5991,8 +6043,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.29';
-var APP_BUILD = '202612251145';
+var APP_VER = 'v119.30';
+var APP_BUILD = '202612251610';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -28662,6 +28714,161 @@ html.night .wdCnt{color:#9aa8bf}
   .wdAns.on{max-height:200px;overflow:auto}
   .wdNav{margin-top:8px}
 }
+
+/* ===================== v119.30 每日一句 + 成长馆 ===================== */
+/* 首页「今日一句」：一条窄金卡，放在 hero 下面第一位，不挤掉开始练习 */
+.dayCard{position:relative;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+  width:100%;margin:2px 0 12px;padding:11px 13px;border:0;border-radius:18px;cursor:pointer;
+  text-align:left;font-family:inherit;overflow:hidden;-webkit-box-sizing:border-box;box-sizing:border-box;
+  background:-webkit-linear-gradient(120deg,#fff8e6,#fff3dc 52%,#fdeaf0);
+  background:linear-gradient(120deg,#fff8e6,#fff3dc 52%,#fdeaf0);
+  -webkit-box-shadow:0 14px 30px -22px rgba(150,110,40,.85),inset 0 1px 0 #fff;
+  box-shadow:0 14px 30px -22px rgba(150,110,40,.85),inset 0 1px 0 #fff}
+.dayCard:active{-webkit-transform:scale(.985);transform:scale(.985)}
+.dayCard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:-webkit-linear-gradient(180deg,#ffca5c,#ff8f3c);background:linear-gradient(180deg,#ffca5c,#ff8f3c)}
+.dayCard:after{content:"";position:absolute;right:-24px;top:-40px;width:120px;height:120px;border-radius:50%;pointer-events:none;
+  background:-webkit-radial-gradient(50% 50% at 50% 50%,rgba(255,176,80,.22),rgba(255,176,80,0) 70%);
+  background:radial-gradient(50% 50% at 50% 50%,rgba(255,176,80,.22),rgba(255,176,80,0) 70%)}
+.dcTx{position:relative;z-index:1;-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0;padding-left:6px}
+.dcKick{display:block;font-size:10px;font-weight:900;letter-spacing:2.4px;color:#b07a1e}
+.dcKick em{font-style:normal;margin-left:6px;letter-spacing:.4px;color:#be8b3c;font-weight:700}
+.dcQ{display:block;margin-top:2px;font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:16.5px;
+  line-height:1.4;font-weight:700;color:#2a2318;letter-spacing:.3px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dcSpk{position:relative;z-index:1;-webkit-flex:0 0 34px;flex:0 0 34px;width:34px;height:34px;margin-left:8px;
+  border:0;border-radius:12px;padding:0;cursor:pointer;background:#fff;color:#c1801f;
+  -webkit-box-shadow:0 6px 14px -8px rgba(150,110,40,.9);box-shadow:0 6px 14px -8px rgba(150,110,40,.9);
+  display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.dcSpk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dcGo{position:relative;z-index:1;-webkit-flex:0 0 auto;flex:0 0 auto;margin-left:4px;font-size:18px;color:#c9a978;line-height:1}
+
+/* 成长馆页面 */
+#grow .wrap{max-width:680px}
+.gwChip{-webkit-flex:0 0 auto;flex:0 0 auto;margin:0 3px 7px;padding:7px 12px;border-radius:11px;
+  border:1px solid rgba(120,140,190,.18);background:#fff;color:#4a5570;font-size:12px;font-weight:800;
+  font-family:inherit;cursor:pointer;white-space:nowrap}
+.gwChip em{margin-left:5px;font-style:normal;font-size:10.5px;font-weight:700;color:#98a3bb}
+.gwChip.on{background:-webkit-linear-gradient(135deg,#f0a53a,#f2793a);background:linear-gradient(135deg,#f0a53a,#f2793a);
+  border-color:transparent;color:#fff;-webkit-box-shadow:0 8px 18px -10px rgba(242,121,58,.9);
+  box-shadow:0 8px 18px -10px rgba(242,121,58,.9)}
+.gwChip.on em{color:rgba(255,255,255,.78)}
+.gwCard{position:relative;background:#fff;border:1px solid rgba(120,140,190,.14);border-radius:22px;
+  padding:18px 17px 15px;-webkit-box-sizing:border-box;box-sizing:border-box;
+  -webkit-box-shadow:0 22px 46px -32px rgba(30,44,80,.62),inset 0 1px 0 #fff;
+  box-shadow:0 22px 46px -32px rgba(30,44,80,.62),inset 0 1px 0 #fff}
+.gwCard.fq{padding:22px 20px 18px;background:-webkit-linear-gradient(160deg,#fffdf7,#fff7ea);
+  background:linear-gradient(160deg,#fffdf7,#fff7ea);border-color:rgba(210,170,110,.28)}
+.gwT{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:21px;line-height:1.5;font-weight:700;color:#172034;
+  letter-spacing:.3px;word-break:break-word}
+.gwCard.fq .gwT{font-size:25px;line-height:1.62;text-align:center;color:#3a2c14}
+.gwDate{margin-top:8px;text-align:center;font-size:11.5px;color:#b08a55;letter-spacing:1.4px}
+.gwLb{margin:15px 0 5px;font-size:10.5px;font-weight:900;letter-spacing:3px;color:#8d9ab4}
+.gwP{font-size:15.5px;line-height:1.78;color:#2c3a52}
+.gwP.q{position:relative;padding:11px 13px;border-radius:14px;color:#1f3a2c;
+  background:-webkit-linear-gradient(160deg,#eefaf1,#e8f5ff);background:linear-gradient(160deg,#eefaf1,#e8f5ff);
+  border:1px solid rgba(80,170,130,.18);font-size:16px;font-weight:700;line-height:1.7}
+.gwCv{display:-webkit-flex;display:flex;margin-top:16px}
+.gwBtn{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;padding:11px 0;border-radius:13px;font-family:inherit;
+  font-size:13.5px;font-weight:800;cursor:pointer;border:1px solid rgba(120,140,190,.2);
+  background:#f7f9ff;color:#3d4a66;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center;white-space:nowrap}
+.gwBtn+.gwBtn{margin-left:8px}
+.gwBtn:active{-webkit-transform:scale(.98);transform:scale(.98)}
+.gwBtn.main{background:-webkit-linear-gradient(135deg,#f0a53a,#f2793a);background:linear-gradient(135deg,#f0a53a,#f2793a);
+  border:0;color:#fff;-webkit-box-shadow:0 12px 24px -14px rgba(242,121,58,.95);
+  box-shadow:0 12px 24px -14px rgba(242,121,58,.95)}
+.gwBtn svg{width:16px;height:16px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+.gwSpk{margin-left:auto;width:34px;height:34px;border:0;border-radius:11px;background:#fff7e8;color:#c1801f;
+  cursor:pointer;padding:0;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center}
+.gwSpk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gwHint{margin:11px 3px 0;font-size:11.5px;line-height:1.65;color:#8a97ae;text-align:center}
+.gwBadge{margin-left:8px;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:800;color:#a4691a;background:#fff2da}
+/* 学一学里的去向提示 */
+.studyTip{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:0 0 12px;
+  padding:11px 13px;border-radius:16px;border:1px dashed rgba(210,150,60,.4);
+  background:-webkit-linear-gradient(120deg,#fffaf0,#fff4e6);background:linear-gradient(120deg,#fffaf0,#fff4e6)}
+.studyTip .stTx{-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0;font-size:12px;line-height:1.5;color:#8a6a33}
+.studyTip .stTx b{display:block;font-size:13.5px;color:#6b4a12;margin-bottom:2px}
+.studyTip button{-webkit-flex:0 0 auto;flex:0 0 auto;margin-left:10px;padding:8px 12px;border:0;border-radius:11px;
+  font-family:inherit;font-size:12.5px;font-weight:800;color:#fff;cursor:pointer;white-space:nowrap;
+  background:-webkit-linear-gradient(135deg,#f0a53a,#f2793a);background:linear-gradient(135deg,#f0a53a,#f2793a)}
+/* 夜间 */
+html.night .dayCard{background:-webkit-linear-gradient(120deg,#2a2419,#262031 58%,#221d2b);
+  background:linear-gradient(120deg,#2a2419,#262031 58%,#221d2b);
+  -webkit-box-shadow:0 16px 34px -26px #000,inset 0 1px 0 rgba(255,255,255,.06);
+  box-shadow:0 16px 34px -26px #000,inset 0 1px 0 rgba(255,255,255,.06)}
+html.night .dcKick{color:#dfae62}
+html.night .dcQ{color:#f4ead6}
+html.night .dcSpk{background:rgba(255,255,255,.09);color:#f0c274}
+html.night .gwChip{background-image:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.05));
+  border-color:rgba(255,255,255,.12);color:#c3cee2}
+html.night .gwChip em{color:#8b96ab}
+html.night .gwChip.on{background:-webkit-linear-gradient(135deg,#f0a53a,#f2793a);background:linear-gradient(135deg,#f0a53a,#f2793a);color:#fff}
+html.night .gwCard{background:rgba(23,29,43,.94);border-color:rgba(255,255,255,.08)}
+html.night .gwCard.fq{background:-webkit-linear-gradient(160deg,#25271f,#1e2233);background:linear-gradient(160deg,#25271f,#1e2233);border-color:rgba(220,180,110,.22)}
+html.night .gwT{color:#eef3fb}
+html.night .gwCard.fq .gwT{color:#f6e7c8}
+html.night .gwDate{color:#b3925f}
+html.night .gwLb{color:#8fa0bd}
+html.night .gwP{color:#dbe6f7}
+html.night .gwP.q{background:rgba(46,74,66,.5);border-color:rgba(120,220,180,.16);color:#d9f6e8}
+html.night .gwBtn{background-image:linear-gradient(#222b3d,#1b2232);color:#cfdaee;border-color:rgba(255,255,255,.12)}
+html.night .gwBtn.main{background:-webkit-linear-gradient(135deg,#f0a53a,#f2793a);background:linear-gradient(135deg,#f0a53a,#f2793a);color:#fff}
+html.night .gwSpk{background:rgba(255,196,120,.14);color:#ffcf8a}
+html.night .gwHint{color:#7d8aa0}
+html.night .gwBadge{background:rgba(255,196,120,.16);color:#ffcf8a}
+html.night .studyTip{background:rgba(255,196,120,.08);border-color:rgba(220,180,110,.26)}
+html.night .studyTip .stTx{color:#b9a887}
+html.night .studyTip .stTx b{color:#f0d3a0}
+@media (max-width:420px){
+  .dcQ{font-size:15.5px}
+  .gwT{font-size:19px}
+  .gwCard.fq .gwT{font-size:22px}
+  .gwBtn{font-size:12.5px}
+  .gwBtn svg{display:none}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .gwT{font-size:17px;line-height:1.4}
+  .gwP{font-size:14px;line-height:1.62}
+}
+/* v119.30 精修：引号水印、标题分隔线、强调线 */
+.gwCard:before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:3px;border-radius:3px;
+  background:-webkit-linear-gradient(180deg,rgba(240,165,58,.9),rgba(242,121,58,.25));
+  background:linear-gradient(180deg,rgba(240,165,58,.9),rgba(242,121,58,.25))}
+.gwCard.fq:before{background:none}
+.gwCard.fq:after{content:"\201C";position:absolute;right:14px;top:2px;font-family:Georgia,"Times New Roman",serif;
+  font-size:96px;line-height:1;color:rgba(214,164,90,.16);pointer-events:none}
+.gwCard .wdTop{padding-left:7px}
+.gwCard .gwT{padding-left:7px}
+.gwCard .gwLb,.gwCard .gwP{padding-left:7px}
+.gwCard.fq .gwT{padding-left:0}
+.gwCard.fq .gwDate{padding-left:0}
+.gwDiv{height:1px;margin:12px 0 2px 7px;background:-webkit-linear-gradient(90deg,rgba(120,140,190,.22),rgba(120,140,190,0));
+  background:linear-gradient(90deg,rgba(120,140,190,.22),rgba(120,140,190,0))}
+html.night .gwDiv{background-image:linear-gradient(90deg,rgba(255,255,255,.14),rgba(255,255,255,0))}
+html.night .gwCard:before{background:-webkit-linear-gradient(180deg,rgba(240,165,58,.75),rgba(242,121,58,.16));
+  background:linear-gradient(180deg,rgba(240,165,58,.75),rgba(242,121,58,.16))}
+html.night .gwCard.fq:before{background:none}
+html.night .gwCard.fq:after{color:rgba(230,190,120,.14)}
+
+@media (min-width:600px){
+  #grow .gwCard{border-radius:24px}
+  .dayCard{max-width:680px;margin-left:auto;margin-right:auto}
+}
+/* v119.30：矮屏（≤700px 高，如 iPhone SE）用更紧凑的一句条，并收起首页奖杯行，
+   保证「开始练习」仍在第一屏 */
+@media (max-height:700px){
+  .dayCard{padding:8px 12px;margin:2px 0 9px;border-radius:16px}
+  .dcKick{font-size:9.5px;letter-spacing:2px}
+  .dcQ{font-size:15px;margin-top:1px;-webkit-line-clamp:1}
+  .dcSpk{-webkit-flex:0 0 30px;flex:0 0 30px;width:30px;height:30px;border-radius:10px}
+  .dcSpk svg{width:16px;height:16px}
+  .medals{display:none}
+  .goalcard{margin-bottom:8px}
+}
 </style>
 <script>
 /* v113.5：首页专属双色图标，替换原来的 1.9px 细线图标 */
@@ -31255,6 +31462,223 @@ function wdBindHome(){
   try{ wdCounts(); }catch(e2){}
 }
 try{ wdInitData(); }catch(eWD9){}
+</script>
+<script>
+/* ===================== v119.30 每日一句 + 成长馆 ===================== */
+var GW_DAY = "今天多背一个词，明天就少卡一次。~你现在的努力，是给以后的自己攒底气。~别怕慢，怕停。~写错的字，多写三遍就听话了。~书读一遍是别人的，读三遍才是自己的。~上课听懂的，回家再讲一遍，才是真懂。~不会就问，问一次省半小时。~今天不想做的事，做完才不惦记。~写字慢一点，卷面就干净一点。~错题不是敌人，是提醒。~每天二十分钟，比周末补一天管用。~把大目标切成小任务，一口一口吃。~你不需要一次全对，只需要每次都比上次好。~认真听课的十分钟，胜过回家补的一小时。~先做完，再做好。~习惯是悄悄长出来的，坚持三十天就看得见。~读书不是为了考第一，是为了有得选。~今天的难题，是明天的常识。~眼睛离书一尺，脊背离桌一拳。~不会的题先圈起来，别耗在一道题上。~读题读三遍，胜过做完改三遍。~写作业前先看一遍今天学了什么。~你的字，就是你的第二张脸。~早睡的孩子，脑子转得更快。~算错了不可怕，怕的是不知道为什么错。~一道题想通了，一类题都会了。~每天记住一个“为什么”，一年就是三百多个。~不懂装懂，最后吃亏的是自己。~会做的题做对，就是本事。~每天给自己留十分钟，安静地想事情。~声音大一点读，记得更牢。~先复习再写作业，速度能快一半。~你可以不会，但不可以不试。~小事认真做，大事才敢交给你。~把“我不会”改成“我还没学会”。~每一次举手，都是一次练习勇敢。~读书的时候，别急着翻页。~一天一页，一年三百六十五页。~分数会过去，习惯会留下。~慢是快的第一步。~今天的事今天完，明天才有空。~别人夸你聪明，你多想想自己哪里用功了。~被批评不是被否定，是被指了一条近路。~不会的题抄一遍，胜过看十遍。~把书桌收拾干净，脑子也跟着清楚。~每一次重写，都是把字写进手里。~学习像存钱，一天一点，急不来。~你能坚持的那件事，会成为你的强项。~做题的时候，先看清问的是什么。~认认真真写十分钟，好过磨蹭一小时。~不懂的字查字典，比问人记得牢。~会背不等于会用，会用才算学会。~每天读一段出声，胆子也大了。~上课往前坐一排，注意力就多一分。~你的进步，只有你自己最清楚。~今天比昨天多做一道题，就是赢。~写字的时候，心要跟着手走。~错了一次，记住一次，就不会错第二次。~书要一页一页读，路要一步一步走。~先想清楚再下笔，橡皮就省了。~学不会的时候，换个方法再试一次。~把问题写下来，问题就小了一半。~认真听别人说话，也是一种学习。~不做完不罢休的劲头，最值钱。~让你难受的题，才是让你长本事的题。~多问一个为什么，就多懂一层。~把今天学会的，教给弟弟妹妹。~你的时间花在哪里，哪里就会开花。~读书让人心里有底。~遇到难的先跳过去，回头再收拾它。~写作业的时候，手机放远一点。~会做的认真做，不会的老实问。~每天进步一点点，一年就是一大截。~自己的书包自己收，自己的事自己担。~不跟别人比快，跟自己比稳。~听懂不算完，会讲才算会。~把课本读厚，再把课本读薄。~一次只做一件事，心就静了。~写错的字，是自己给自己留的记号。~早读十分钟，一天都清醒。~想一想再答，比抢着答更有底气。~把不会的题收集起来，一周看一次。~知识是攒出来的，不是背出来的。~别人玩的时候你在读，差距就是这么来的。~老师讲的重点，就藏在重复的那句话里。~不用羡慕别人，他有他的路。~每天整理一次错题，比刷十套卷子有用。~会休息的人，才会学习。~做事有条理，做题就不乱。~把字写端正，是给自己看的。~你不是笨，你只是练得少。~安静地读完一本书，是一种本事。~记住的知识会忘，练出来的本事不会。~今天欠下的，明天要还两倍。~读出声，耳朵也在帮你记。~不懂就问，是最省时间的聪明。~写作文先列三句话，就不怕写不出来。~你的努力，别人看不见，但成绩看得见。~一次只改一个坏习惯。~做题慢一点，检查快一点。~把书读成自己的话，才算读懂。~会的东西要常用，不然会生锈。~上课记三个关键词，回家就好复习。~先弄懂，再记牢，最后才是快。~认真做完一件事的感觉，比玩更痛快。~不逃避，难的事就变小了。~每天问自己：今天学了什么新东西。~写字的时候坐正，字就直了。~把时间用在刀刃上。~一天一点，水滴石穿。~学会自己检查，比等别人检查强。~别人的方法可以学，但不能照搬。~读书要动笔，不动笔等于没读。~把“要我学”变成“我要学”。~习惯好的人，运气都不会差。~你今天多读的一段，明天就多懂一句。~难题做不出来，先看看例题。~把简单的事做到极致，就不简单。~心里有目标，脚步就不会乱。~读书是最便宜的远行。~遇到挫折，先喘口气再想办法。~越不想做的事，越要先做。~把自己会的讲清楚，才算真会。~每天进步一点点，不用急。~好记性不如烂笔头。~写下今天的一件事，明天就有回忆。~书里的话，用一次就记住了。~慢下来的思考，比快的重复有用。~先把自己的事做好，再去帮别人。~认真听讲，是最省力的学习。~你的每一次坚持，都在给你加分。~做题先审题，别急着算。~不会的时候，回到课本找答案。~把今天的错，变成明天的对。~读书让人不慌。~一天读完一页，一年就是一本。~写完作业再玩，玩得更踏实。~上课不懂的地方，下课就问。~把字写小一点，格子就够用了。~多读几遍，意思就出来了。~自己整理的书桌，找东西最快。~学习不是比谁快，是比谁扎实。~你今天的耐心，会变成明天的成绩。~每天给自己一句鼓励。~把不会的记下来，慢慢地就少了。~做题要动脑，抄答案没用。~每一次认真，都是一次投资。~学会安排时间，就不慌了。~读书的时候，读到自己身上。~不懂的字，多写几遍。~把一件事做完，比做十件事开头强。~你的努力，时间都记得。~今天多练五分钟，明天少错三道题。~先听懂，再记笔记。~有疑问就留个记号，回头问。~安静的时候，脑子最好用。~读书是给自己攒本事。~每天读一点，年底就多一本。~把会的教给别人，自己更牢。~写作业的时候，把心放在作业上。~遇到不会的，先猜一猜再验证。~做错题不可怕，不改才可怕。~读书要读出声音，也要读出意思。~你的坚持，别人看得见。~一次专心做一件事。~把难题当成对手，赢一次就上瘾。~今天的辛苦，是明天的轻松。~课上四十分钟，胜过课外四小时。~写下目标，就不容易跑偏。~每做完一页，给自己打个勾。~多问一句，就多懂一点。~坐得端正，写得认真。~学会自己检查作业。~读书破万卷，下笔如有神。~别人帮你一次，你要自己会第二次。~把不会的变成会的，就是进步。~每天读十页，一个月就是三百页。~先把老师讲的弄懂，再去做题。~写字要一笔一画，做事要一步一步。~你可以慢，但不可以乱。~认认真真做完，心里最舒坦。~把时间花在不会的地方。~读书是最划算的事。~今天学会的，明天还要用。~自己思考出来的答案，最不容易忘。~做题像爬山，一步一步来。~把心静下来，题就简单了。~每天问一个问题，一年多三百多个答案。~写错的字，都是老师留给你的提示。~把知识点讲给自己听。~第一遍读通，第二遍读懂。~先苦后甜，学习也是这样。~每天比昨天多懂一点。~你的每一分努力，都在长本事。~做事要有始有终。~读书的时候，把手机放远。~学会自己想办法，比等人帮忙快。~把不会的弄懂，就是最大的收获。~一天一点，积少成多。~心里有事，说出来就轻了。~做题前先深呼吸，心就稳了。~把今天学的，讲给妈妈听。~读书让人心里亮堂。~不怕慢，只怕站。~遇到问题，先自己试三次。~每天整理一下书包和心情。~写字的时候，想着给谁看。~认真是一种能力。~学会复习，比多做题有用。~读书的人，眼里有光。~把目标写在看得见的地方。~你今天的努力，是给未来的礼物。~做题认真一点，分数就稳一点。~不懂的地方，圈出来问。~每天读一段，声音越来越好听。~把书当成朋友，它就不难了。~今天的题，明天就是熟题。~学会等待，也学会坚持。~慢一点，稳一点，进步快一点。~读书的时候要动脑，不要只动眼。~把大问题拆成小问题。~每一次练习，都是在给考试存钱。~你可以不完美，但要认真。~好习惯是一天一天攒的。~把不会的写在便利贴上，贴在桌前。~读书要有笔记，也要有想法。~做题的时候，先想再做。~每天给自己十分钟复习。~认真听，认真写，认真想。~把简单的事做好，就是了不起。~心里有数，做题不慌。~每天多读一页书，就多一点底气。~你的努力，会带你到更远的地方。~先弄明白，再去记。~把知识用起来，才不会忘。~读书让人安静，也让人有力气。~一天一进步，一年一大步。~做题像做事，要认真。~把不会的问明白，心里就踏实。~学会计划，就不慌。~写字的时候，腰要直。~每次认真，都是在给未来铺路。~读书是最快长大的方式。~把今天不懂的，明天弄懂。~你的时间，值得花在有意义的事上。~先做该做的，再做想做的。~把错题当成老师。~每天读一点，日子就有滋味。~做题的时候别急，急了容易错。~学会自己判断，不要只听别人说。~读书的人，越走越远。~把小事做细，大事不难。~今天多读一句，明天多说一句。~每一次练习，都是给自己加分。~不懂就问，不丢人。~写字如做人，一笔一画。~把知识记在心里，比记在纸上牢。~读书时想一想：这和我有什么关系。~每天给自己一个微笑。~先完成，再完美。~把不会的弄会，就是成长。~做事要专心，玩也要专心。~书里的世界，比游戏更宽。~今天多学一点，明天少求人。~做完再看答案。~学会坚持，比学会聪明更重要。~读书的时候，读出自己的想法。~把心放在书上，书就放心里了。~一天认真一小时，一年就是三百六十小时。~你的每一分认真，都会被记住。~先想清楚，再动手。~把不会的记下来，就不会一直不会。~读书能让人变得有底气。~做题要有耐心，答案才会来。~学会自己总结，比抄笔记强。~写字慢一点，出错就少一点。~每一次坚持都算数。~把书读活，别读死。~读书是给自己开路。~先弄懂再做，做了才懂。~每天读一段，一年读一本。~把难点标出来，集中攻。~做事有顺序，就不乱。~读书的时候，心里要静。~今天学一点，明天会一点。~你的坚持，会变成你的样子。~课堂上的问题，别留到明天。~把课本读熟，考试不怕。~学习就像种树，慢慢长。~每天整理一次书桌，脑子也整齐。~读书让人不孤单。~把不会的题抄下来，一周解决它。~做题要认真，检查要仔细。~学会安排，就很轻松。~写字的时候，别着急。~每一次努力，都是在攒运气。~读书让人看得远。~把精力放在重要的事上。~今天的事，今天做完。~先理解，再记忆。~读书的时候，多问几个为什么。~把不会的问到会。~每天读一点，心就宽一点。~做题像做人，要诚实。~学会自己做决定。~写字端正，人也端正。~把知识讲出来，才是自己的。~读书是最长久的投资。~先做难的，再做简单的。~每天进步一点点，就很好。~你的未来，藏在今天的努力里。~不懂的，问三遍也不多。~把每一次失败，当成一次提醒。~读书的声音，最好听。~做题别慌，一步一步来。~学会对自己有耐心。~写字要稳，做事要稳。~把今天过好，就是了不起。~读书让人心里有底，脚下有路。~读书让人说话有分量。~先读完，再评判。~每天读一页，一年三百六十五页的路。~你今天的自律，是明天的自由。~把问题想清楚，答案就出来了。~做题时把题目读两遍，比自己猜一遍强。~学会把复杂的事说简单。~写字之前，先想好写什么。~每一次复习，都是把知识钉牢。~读书不是任务，是给自己长本事。~今天多问一句，明天少错一题。~把时间用在成长上。~你可以犯错，但要记住错在哪。~读书让人心里有光。~先做该做的。~遇到难题，先找已知条件。~把每次作业当成一次小考。~读书是一辈子的习惯。~学会欣赏别人的好。~写字慢，是为了写得对。~今天的坚持，是明天的底气。~读书让人不怕将来。~把不会的问到会，把会的做对。~做题前列个思路，写起来就顺。~学会控制自己的脾气。~写字的时候，手要稳，心要静。~读书是最好的休息。~先想三秒，再开口。~每天读一点，遇到事就不慌。~你的努力，会替你说话。~把好的句子抄下来。~做题要细心，做人要用心。~读书让人变得温和。~先做好眼前这一步。~每天给自己定一个小目标。~学会说“我再想想”。~写字认真的人，做事也认真。~读书是与聪明人聊天。~把今天学到的，用到明天。~先弄懂一个，再弄懂下一个。~每天读一段，说话就有底气。~你的每一次抬头看黑板，都在长本事。~不懂的，别憋着。~把每一件小事做好。~读书的人，运气不会太差。~先做，再说难。".split("~");
+var GW_SCI = "齿轮|两个齿轮咬在一起，齿数少的一转圈，齿数多的跟着慢慢转，力气却变大了|自行车、钟表、榨汁机里都有~杠杆|一根杆子垫个支点，短的那头用力，长的那头就抬得动重东西|跷跷板、开瓶器、撬石头的铁棍~滑轮|绳子绕过轮子，把东西往上提，定滑轮改方向，动滑轮省力|升旗的绳子、塔吊、窗帘轨道~斜面|同样的高度，走坡比直接爬省力，只是路程更长|盘山公路、轮椅坡道、螺丝的螺纹~轮轴|大轮带小轴，转起来更省力，方向盘越大越轻|车门把手、水龙头、自行车脚踏~弹簧|压下去会弹回来，是它把力气先存起来再放出去|圆珠笔、弹簧秤、床垫~凸轮|转一圈，凸起的部分把杆子顶一下，转的变成上下动|汽车发动机的气门、缝纫机~连杆|一根杆子把“转圈”变成“来回推”|自行车脚踏、蒸汽机火车轮~活塞|在圆筒里来回推，把气体压紧再放开|打气筒、汽车发动机、注射器~蒸汽机|烧水变成蒸汽，蒸汽把活塞顶出去，机器就转了|最早的火车和工厂~内燃机|汽油在气缸里点着，爆一下推一次活塞，力气很大|汽车、摩托车~电动机|通电的线圈在磁场里被推着转|电风扇、洗衣机、电动车~发电机|线圈在磁场里转，就生出电来|水电站、风力发电机~变压器|把电压升高或降低，电才能远距离送又不烧坏东西|路边的电线杆上的箱子~电梯|钢缆挂在曳引轮上，一边轿厢一边配重，电机只需克服重量差|高楼里的升降梯~自动扶梯|台阶装在链条上，链条带着整排台阶一起循环转|商场、地铁站~自行车|脚踩踏板带动链条，链条带动后轮，人省了力|最省力的代步工具之一~链条|一节一节扣起来，能把力量从远处传过来|自行车、摩托车、工厂流水线~变速器|用不同大小的齿轮搭配，让车又有劲又快|汽车挡位、山地车变速~差速器|转弯时内外轮走的距离不一样，它让两边轮子各转各的|汽车后桥~刹车|用摩擦把动能变成热，车就慢下来了|碟刹、鼓刹、自行车闸皮~安全带|撞车时把人拉住，不让人往前飞|上车就要系，后排也要~安全气囊|撞击感应器点火，气体瞬间把气囊吹起来接住人|和气囊一起用的必须是安全带~冰箱|把热量从箱子里搬到箱子外，里面就冷了|背后的散热网是热的~空调|把屋里的热搬到屋外，屋里就凉快了|室外机吹的是热风~洗衣机|滚筒转起来，衣服互相搓，脏东西被水带走|波轮和滚筒两种~微波炉|让水分子快速振动，摩擦生热，食物从里往外热|不能放金属~吸尘器|风机把空气抽走，形成负压，灰尘被吸进来|滤网要常清~抽水马桶|水箱放水，水面高差把脏东西冲进弯管，弯管存水挡住臭气|那个存水弯是关键~水龙头|拧阀芯，开口变大水就大|陶瓷阀芯拧起来最顺~弹簧锁|钥匙的齿把一排小弹子顶到同一高度，锁芯才转得动|挂锁、门锁~拉链|两排齿被滑块咬合在一起，一拉就开|外套、书包~缝纫机|针上下扎，底线和面线在布里打个结|扎得又快又匀~钟摆|摆一次用的时间几乎一样长，所以能计时|老式挂钟~石英表|石英通电每秒振动三万多次，数它就知道时间|电子表~指南针|小磁针跟着地球磁场转，一头指北|野外辨方向~望远镜|两片透镜把远处的东西放大|看月亮、看鸟~显微镜|两片透镜把很小的东西放大几百倍|看细胞、看水滴里的小虫~高铁|车头尖、车身轻、跑在平直钢轨上，阻力小就能快|时速三百公里~飞机机翼|上表面弯、下表面平，空气走得快压力小，把飞机托起来|起飞时要够快~螺旋桨|斜着切空气，边转边往后推，船和飞机就往前走|电风扇也是这个理~火箭|往后喷气，气把火箭往前推，真空中也能飞|要带氧气，不能靠空气~潜艇|往水舱里放水就下沉，压进空气把水挤出去就上浮|靠浮力控制深度".split("~");
+var GW_LOG = "以偏概全|我遇到两个爱插队的人，所以这个城市的人都没规矩|两个人代表不了几百万人，先看统计再下结论~偷换概念|你说“要爱护小动物”，对方说“那你怎么还吃猪肉”|把“爱护”偷换成“不吃”，先问清这个词在这里是什么意思~诉诸权威|这是书法家说的，所以他讲的数学一定对|名气在别的领域不算数，要看证据~诉诸情感|你不帮我就是不喜欢我|喜不喜欢和该不该做是两件事~非黑即白|你不是站在我这边，就是站在他那边|还有第三种：只站在事实这边~滑坡|今天不写作业，以后就会变乞丐|中间跳了太多步，每一步都要有证据~人身攻击|他成绩差，所以他说的一定是错的|话对不对，看理由，不看人~循环论证|好书就是好看的书，好看就是因为书好|绕回自己，等于什么都没证明~错误类比|小鸟会飞，人也有翅膀的形状，所以人也能飞|像不等于同，关键差别要说清~稻草人|你说“少玩一会儿手机”，他答“那你的意思是不许我用手机”|先把对方的话原样复述一遍再反驳~从众|大家都这么说，那肯定对|人多不等于对，历史上大家一起错的事很多~以先后为因果|我吃了这颗糖，第二天下雨了，糖招来了雨|先后发生不等于互相引起~预设结论|你为什么不承认自己错了|“你错了”还没证明，先别回答这个问题~模糊定义|要多运动，才算健康|“多”是多少？不说清就没法判断~双标|我迟到是堵车，你迟到就是不守时|同样的行为用两套标准，先统一标准~虚假两难|要么现在给我买，要么就是不爱我|把选项只留两个，是最常见的套路~以结果论对错|他赢了，所以他一定是对的|赢可能靠运气，对错要看过程~诉诸传统|祖祖辈辈都这么做，所以肯定没错|老做法也可能是老错误~数量即正确|十个人都说是三个，那答案就是三个|数人数不能改答案，数一数才知道~混淆相关与因果|冰淇淋卖得多的时候溺水也多，所以冰淇淋危险|两件事一起变，不一定谁引起谁（真正原因是天热）~转移话题|说不过就提“你怎么不管他”|跑题了，把话拉回原来的问题~诉诸无知|没人证明没有外星人，所以一定有|没证据不等于反面成立~乞题|他一定是好人，因为他不会做坏事|把要证明的当成理由~合成谬误|每个零件都很轻，所以整架飞机很轻|拼在一起是另一回事~分解谬误|这个队很强，所以每个队员都很强|整体强不等于每个人都强".split("~");
+var GW_BRV = "被起了难听的外号|“我不喜欢这个称呼，请叫我的名字。”|说清界限，不用吵，说完就走~被推了一把|“不要推我。”然后退开一步，告诉老师|先保护身体，再让大人知道~文具被抢|“这是我的，请还给我。”不追不抢，找老师要|追着抢容易受伤，说清归属更有效~被要求抄作业|“作业我可以讲给你，但不能给你抄。”|讲一遍是帮忙，抄一遍是害人~被逼着分享|“这个我现在还想自己玩，等下可以一起。”|分享要自愿，不愿意可以说~被孤立不带你玩|“我可以加入吗？”被拒绝就去找别的伙伴|一次被拒绝不等于没人喜欢你~被嘲笑口音或长相|“你可以说我，但别用这种话。”|把话挡回去，不必证明自己~被冤枉做了坏事|“不是我做的，我可以把当时的情况说清楚。”|说事实，不说气话~被威胁“你敢告状试试”|“我要告诉老师和爸爸妈妈，这不是告状。”|安全的事必须让大人知道~被人故意绊倒|大声说“不要这样”，然后报告老师|让周围人听见，比你默默忍着有用~朋友让你做危险的事|“这个我不做，太危险了。”|真朋友不会拿你的安全试~有人说“不给你就绝交”|“那我们做不成朋友，我也不会给。”|用绝交威胁你的人，本来就不是好朋友~被当众批评|先听完，再问“我可以解释一下吗？”|不当场吵，事后说清~被插队|“请到后面排队。”声音大一点，让旁边人听到|规则说出口，就有力量~被碰了不该碰的地方|立刻大声说“不可以”，马上告诉爸爸妈妈|身体的隐私部位，谁都不能碰~被人拍了照片要发出去|“删掉，不许发。”立刻告诉家长|越快说，越容易处理~接到陌生人的电话问家里情况|“我不能告诉你，我让爸爸妈妈接。”|不透露家里信息~被人跟着走|走进人多的地方或店铺，找穿工作服的人|不要往偏僻处跑~网上有人要你的照片|“不给。”截图保存，告诉家长|网上的要求，一律先告诉大人~被同学拉着一起嘲笑别人|“我不参与。”然后离开|不加入，就是站在被欺负的人那边~自己说错了话|“刚才那句话我说错了，对不起。”|认错不丢人，能改才是本事~想拒绝又怕伤感情|“我很想帮你，但这件事我做不到。”|拒绝的是事，不是人~被安排做不想做的事|“我可以做这个，但那个我不行。”|给一个能做到的，守住做不到的~被人一直追问隐私|“这个我不想说。”重复一遍，不再解释|重复同一句，比解释更有用~被人当面说“你真笨”|“我不笨，我只是还没学会。”|把评价挡回去，不接这个标签~需要帮忙时不敢开口|“我需要帮忙，可以帮我一下吗？”|开口是最快解决问题的方法~被大人误解了|“我知道您生气，但我想把经过说一遍。”|先接住情绪，再说事实~看到别人被欺负|不要一个人冲上去，去叫老师或大人|保护自己，才能真正帮到别人~心里难受说不出|找一个信任的大人，说“我最近很难受”|说出来，事情就小了一半~想做但不敢试|“我先试一次，做不好也没关系。”|勇气是一次一次练出来的".split("~");
+var GW_SED = "把每天的一小时真正用进去，比周末补十小时有用|时间不是长度，是密度~错题本不是抄题本，写清“我当时怎么想错的”才有用|记录思路，不记录答案~上课听不懂就举手，别把问题带回家|问题当天解决，成本最低~先做完再做好，磨蹭比做错更消耗人|完成是第一步~每天固定时间学习，久了就不需要意志力|习惯替你用力~读书要出声，耳朵会帮你记第二遍|多一个通道，多一层记忆~把大目标写下来，再拆成今天能做完的三件事|拆小才动得起来~不跟别人比进度，跟自己比昨天|比较对象选错了会很痛苦~考试前睡好，比多刷一套卷子划算|脑子清醒才有分~不会的题先跳过，别在一道题上崩掉整场|分数是总分游戏~写字工整，卷面分是白送的|最便宜的加分~把课本读三遍：读懂、读熟、读薄|三遍各有各的用处~练习要限时，不然永远慢|速度是练出来的~错一次记一次，同一个坑不踩第二回|重复犯错最亏~把知识点讲给别人听，讲不通就是没懂|输出检验输入~每天留十分钟发呆，脑子需要空转|休息也是学习的一部分~早起十分钟，一天都不慌|从容从早晨开始~书包自己收，作业自己查|自己的事自己负责~被批评时先听完，别急着辩解|听清楚才知道改什么~找一个比你强一点的伙伴，一起往前跑|同伴决定速度~把手机放在另一个房间|环境比意志力可靠~每次考完先复盘，再难过|难过不产出信息~把“我不行”换成“我还没练够”|换一句话，换一种活法~坚持一件小事三年，它会变成你的标签|长期主义~遇到瓶颈别换方向，先挖深一点|很多放弃发生在快突破时~身体是本钱，每天动一动|运动让大脑更好用~睡眠不足时，学什么都记不住|别拿睡眠换时间~把目标告诉一个人，你就多了一个监督者|公开承诺更有效~看不懂就查，不要猜|猜出来的知识会还回去~一天只改一个坏习惯|一次改太多会反弹~写作业前先复习五分钟|复习让作业快一半~给每科准备一个薄本子，只记不会的|越薄越有用~读书时拿支笔，划重点也写疑问|动笔才读得进~把时间花在不会的地方，别重复做会的|这是提分最快的地方~学会拒绝，才守得住自己的时间|边界感是能力~情绪来了先离开现场，十分钟后再谈|冷静比赢更重要~每年读几本“没用”的书，眼界会变宽|功利的书读不出格局~允许自己做得不好，但不允许不做|开始比完美重要~把今天过扎实，未来自然会来|焦虑多半来自空转~错过的题不复习，下次还会错在同一处|复盘比刷题便宜".split("~");
+var GW = { tab: 0, i: [0, 0, 0, 0, 0], bound: 0 };
+var GW_TAB = ['今日一句', '万物运转', '会思考', '不做软柿子', '学长寄语'];
+var GW_LB = [
+  ['', ''],
+  ['原 理', '生活里'],
+  ['有人这么说', '怎么破'],
+  ['你可以这样说', '为什么管用'],
+  ['这句话的意思', '怎么用']
+];
+function gwTodayIdx(){
+  var d = new Date();
+  var y = d.getFullYear();
+  var st = new Date(y, 0, 1).getTime();
+  var now = new Date(y, d.getMonth(), d.getDate()).getTime();
+  var doy = Math.round((now - st) / 86400000) + 1;
+  var off = (y % 7) * 31;
+  var n = GW_DAY.length || 365;
+  return (doy - 1 + off) % n;
+}
+function gwPick(){
+  var t = GW.tab, arr, rec;
+  if (t === 0){
+    var q = GW_DAY[gwTodayIdx()] || '每天读一句，心里就有光。';
+    return { n: 'DAY ' + gwTodayIdx() + 1, t: '今日一句', title: q, a: '', b: '', fq: 1 };
+  }
+  if (t === 1) arr = GW_SCI;
+  else if (t === 2) arr = GW_LOG;
+  else if (t === 3) arr = GW_BRV;
+  else arr = GW_SED;
+  var i = GW.i[t];
+  if (i < 0) i = 0;
+  if (i >= arr.length) i = arr.length - 1;
+  GW.i[t] = i;
+  var p = String(arr[i] || '').split('|');
+  return { n: 'NO.' + (i + 1 < 10 ? '00' : (i + 1 < 100 ? '0' : '')) + (i + 1), t: GW_TAB[t], title: p[0], a: p[1] || '', b: p[2] || '', fq: 0 };
+}
+function gwPaint(){
+  var g = gwPick();
+  var cn = el('gwCard'), tt = el('gwT'), aa = el('gwA'), bb = el('gwB');
+  var la = el('gwLbA'), lb = el('gwLbB'), dt = el('gwDate');
+  var no = el('gwNo'), bd = el('gwBadge'), cnt = el('gwCnt');
+  if (cn) cn.className = 'gwCard' + (g.fq ? ' fq' : '');
+  if (tt) tt.innerHTML = gwEsc(g.title);
+  if (no) no.innerHTML = g.fq ? ('第 ' + (gwTodayIdx() + 1) + ' 句') : g.n;
+  if (bd) bd.innerHTML = g.t;
+  var lbp = GW_LB[GW.tab] || ['原 理', '生活里'];
+  if (la) la.innerHTML = lbp[0];
+  if (lb) lb.innerHTML = lbp[1];
+  if (aa) aa.innerHTML = gwEsc(g.a);
+  if (bb) bb.innerHTML = gwEsc(g.b);
+  if (aa) aa.className = 'gwP' + (GW.tab === 3 ? ' q' : '');
+  if (aa) aa.style.display = g.a ? '' : 'none';
+  if (bb) bb.style.display = g.b ? '' : 'none';
+  if (la) la.style.display = g.a ? '' : 'none';
+  if (lb) lb.style.display = g.b ? '' : 'none';
+  if (dt){
+    if (g.fq){ dt.style.display = ''; dt.innerHTML = gwDateTx(); }
+    else dt.style.display = 'none';
+  }
+  var pv = el('gwPrev'), nx = el('gwNext');
+  if (GW.tab === 0){
+    if (pv) pv.style.display = 'none';
+    if (nx){ nx.style.display = ''; nx.innerHTML = '去逛成长馆 &#8250;'; }
+    if (cnt) cnt.innerHTML = '今日';
+  } else {
+    var len = (GW.tab === 1 ? GW_SCI : GW.tab === 2 ? GW_LOG : GW.tab === 3 ? GW_BRV : GW_SED).length;
+    if (pv){ pv.style.display = ''; pv.innerHTML = '&#8249; 上一条'; }
+    if (nx){ nx.style.display = ''; nx.innerHTML = '下一条 &#8250;'; }
+    if (cnt) cnt.innerHTML = (GW.i[GW.tab] + 1) + ' / ' + len;
+  }
+  gwChips();
+}
+function gwChips(){
+  var row = el('gwChips');
+  if (!row) return;
+  var h = '', k;
+  for (k = 0; k < GW_TAB.length; k++){
+    h += '<button class="gwChip' + (k === GW.tab ? ' on' : '') + '" type="button" data-t="' + k + '">' + GW_TAB[k] + '<em>' + gwLen(k) + '</em></button>';
+  }
+  row.innerHTML = h;
+}
+function gwLen(k){
+  if (k === 0) return '365';
+  if (k === 1) return GW_SCI.length;
+  if (k === 2) return GW_LOG.length;
+  if (k === 3) return GW_BRV.length;
+  return GW_SED.length;
+}
+function gwDateTx(){
+  var d = new Date();
+  return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · 每天换一句';
+}
+function gwEsc(s){
+  return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function gwStop(){
+  try{ spkCut(); }catch(e1){}
+  try{ vsStopAll(); }catch(e2){}
+  try{ stopSpeak(); }catch(e3){}
+}
+function gwSay(){
+  var g = gwPick();
+  gwStop();
+  var seq = [];
+  if (g.fq){ seq.push(g.title); }
+  else{
+    seq.push(g.title);
+    if (g.a) seq.push(g.a);
+    if (g.b) seq.push(g.b);
+  }
+  var k = 0;
+  function step(){
+    if (k >= seq.length) return;
+    var tx = seq[k]; k++;
+    try{ sayOne(tx, step, 1); }catch(e){ step(); }
+  }
+  step();
+}
+function gwGo(k){
+  GW.tab = k;
+  gwStop();
+  gwPaint();
+  try{ scrollTop('grow'); }catch(e){}
+}
+function gwStep(d){
+  if (GW.tab === 0){ if (d > 0) gwGo(1); return; }
+  var len = gwLen(GW.tab);
+  var i = GW.i[GW.tab] + d;
+  if (i < 0) i = len - 1;
+  if (i >= len) i = 0;
+  GW.i[GW.tab] = i;
+  gwStop();
+  gwPaint();
+}
+function gwBind(){
+  if (GW.bound) return;
+  GW.bound = 1;
+  var b = el('gwBack');
+  if (b) b.onclick = function(){ gwStop(); show('home'); };
+  var pv = el('gwPrev');
+  if (pv) pv.onclick = function(){ gwStep(-1); };
+  var nx = el('gwNext');
+  if (nx) nx.onclick = function(){ gwStep(1); };
+  var hr = el('gwHear');
+  if (hr) hr.onclick = function(){ gwSay(); };
+  var sp = el('gwSpk');
+  if (sp) sp.onclick = function(){ gwSay(); };
+  var row = el('gwChips');
+  if (row) row.onclick = function(ev){
+    ev = ev || window.event;
+    var t = ev.target || ev.srcElement;
+    while (t && t !== row && !(t.getAttribute && t.getAttribute('data-t'))) t = t.parentNode;
+    if (!t || t === row) return;
+    var k = parseInt(t.getAttribute('data-t'), 10);
+    if (isNaN(k)) return;
+    gwGo(k);
+  };
+}
+function gwOpen(k){
+  gwBind();
+  if (typeof k === 'number') GW.tab = k;
+  show('grow');
+  gwPaint();
+  try{ scrollTop('grow'); }catch(e){}
+}
+/* 首页「今日一句」 */
+function dayPaint(){
+  var q = el('dcQ'), d = el('dcDate');
+  var tx = GW_DAY[gwTodayIdx()] || '每天读一句，心里就有光。';
+  if (q) q.innerHTML = gwEsc(tx);
+  if (d){
+    var dt = new Date();
+    d.innerHTML = (dt.getMonth() + 1) + '月' + dt.getDate() + '日';
+  }
+}
+function daySay(){
+  var tx = GW_DAY[gwTodayIdx()] || '';
+  if (!tx) return;
+  gwStop();
+  try{ sayOne(tx, null); }catch(e){}
+}
+function gwBindHome(){
+  var c = el('dayCard');
+  if (!c) return;
+  c.onclick = function(ev){
+    ev = ev || window.event;
+    var tg = ev.target || ev.srcElement;
+    var spk = el('dcSpk');
+    var hit = 0, t = tg;
+    while (t && t !== c){ if (t === spk){ hit = 1; break; } t = t.parentNode; }
+    if (hit){ if (ev.stopPropagation) ev.stopPropagation(); daySay(); return; }
+    gwOpen(0);
+  };
+}
+try{ dayPaint(); }catch(eDP){}
+try{ gwBind(); }catch(eGB){}
+try{ gwBindHome(); }catch(eGH){}
+try{
+  var _gwShow0 = window.show;
+  window.show = function(id){
+    _gwShow0(id);
+    try{
+      if (id === 'home'){ dayPaint(); gwBindHome(); }
+      else if (id === 'grow'){ gwBind(); gwPaint(); }
+      else if (id === 'study'){ var gs = el('stGoGrow'); if (gs) gs.onclick = function(){ gwOpen(1); }; }
+    }catch(eS){}
+  };
+}catch(eWrap){}
+
 </script>
 </body>
 </html>
