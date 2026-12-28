@@ -6044,8 +6044,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v123.00';
-var APP_BUILD = '202612282006';
+var APP_VER = 'v124.00';
+var APP_BUILD = '202612282221';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -32304,5 +32304,413 @@ try{
   }
 })();
 
+/* === V124_IA_JS_START === */
+/* v124 学习机式 IA：宽屏左导航、手机首页底栏、任务优先卡。
+   不改动原有按钮 ID/onclick/数据逻辑，只做导航外壳与入口聚合。 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function clickId(id) { var n = $(id); if (n) { n.click(); return true; } return false; }
+
+  var ICONS = {
+    home: '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>',
+    study: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>',
+    practice: '<svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 8h14"/><path d="M7 8l-3 7a4 4 0 0 0 8 0z"/><path d="M17 8l3 7a4 4 0 0 1-8 0z"/></svg>',
+    homework: '<svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M9.5 12h5M9.5 16h5"/></svg>',
+    report: '<svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>',
+    rank: '<svg viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/></svg>',
+    fun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>',
+    parent: '<svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>',
+    me: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+    tools: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>',
+    menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+  };
+
+  var RAIL = [
+    { group: '学习任务' },
+    { id: 'home', label: '首页', icon: 'home' },
+    { id: 'study', label: '学一学', icon: 'study' },
+    { id: 'practice', label: '今日练习', icon: 'practice' },
+    { id: 'homework', label: '今日作业', icon: 'homework' },
+    { group: '学情与成长' },
+    { id: 'report', label: '学习报告', icon: 'report' },
+    { id: 'rank', label: '排行榜', icon: 'rank' },
+    { id: 'fun', label: '趣味练习', icon: 'fun' },
+    { group: '管理' },
+    { id: 'parent', label: '家长中心', icon: 'parent' }
+  ];
+
+  var TABS = [
+    { id: 'home', label: '首页', icon: 'home' },
+    { id: 'study', label: '学习', icon: 'study' },
+    { id: 'practice', label: '练习', icon: 'practice' },
+    { id: 'homework', label: '作业', icon: 'homework' },
+    { id: 'tools', label: '工具', icon: 'tools' },
+    { id: 'me', label: '我的', icon: 'me' }
+  ];
+
+  function navButton(item, mobile) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = mobile ? 'cyTabBtn' : 'cyNavBtn';
+    b.setAttribute('data-nav', item.id);
+    b.innerHTML = ICONS[item.icon] + '<span>' + item.label + '</span>';
+    b.onclick = function () { go(item.id); };
+    return b;
+  }
+
+  function buildRail() {
+    if ($('cyRail')) return;
+    var rail = document.createElement('aside');
+    rail.id = 'cyRail';
+    rail.className = 'cyRail';
+    var html = '<div class="cyRailBrand"><div class="cyLogo">芽</div><div class="cyBrandTx"><b>橙芽学堂</b><span>今天也有新进步</span></div></div>';
+    html += '<div class="cyRailScroll" id="cyRailScroll">';
+    for (var i = 0; i < RAIL.length; i++) {
+      var it = RAIL[i];
+      if (it.group) html += '<div class="cyRailGroup">' + it.group + '</div>';
+      else html += '<button type="button" class="cyNavBtn" data-nav="' + it.id + '">' + ICONS[it.icon] + '<span>' + it.label + '</span></button>';
+    }
+    html += '</div><div class="cyRailFoot">人教版 · 学习任务驱动</div>';
+    rail.innerHTML = html;
+    document.body.appendChild(rail);
+    var btns = rail.querySelectorAll('[data-nav]');
+    for (var j = 0; j < btns.length; j++) {
+      (function (btn) {
+        btn.onclick = function () { go(btn.getAttribute('data-nav')); };
+      })(btns[j]);
+    }
+  }
+
+  function buildTabs() {
+    if ($('cyTabBar')) return;
+    var bar = document.createElement('nav');
+    bar.id = 'cyTabBar';
+    bar.className = 'cyTabBar';
+    var list = document.createElement('div');
+    list.className = 'cyTabList';
+    for (var i = 0; i < TABS.length; i++) list.appendChild(navButton(TABS[i], true));
+    bar.appendChild(list);
+    document.body.appendChild(bar);
+  }
+
+  function moveHomePager() {
+    var hp = $('hpBar'), rail = $('cyRail');
+    if (!hp || !rail || hp.parentNode === rail) return;
+    if (window.innerWidth >= 768) rail.appendChild(hp);
+  }
+
+  function currentHomePage() {
+    var sc = document.querySelector('#home .scroll');
+    if (!sc || !sc.clientWidth) return 0;
+    return sc.scrollLeft > sc.clientWidth * 0.5 ? 1 : 0;
+  }
+
+  function go(name) {
+    if (name === 'home') { if (typeof show === 'function') show('home'); return; }
+    if (name === 'study') {
+      if (typeof openStudy === 'function') { try { openStudy(''); return; } catch (e) {} }
+      clickId('learnBtn'); return;
+    }
+    if (name === 'practice') { clickId('startBtn'); return; }
+    if (name === 'homework') {
+      if (typeof openHwDay === 'function') { try { openHwDay(); return; } catch (e) {} }
+      if (!clickId('hwCardNew')) clickId('tileHwDay');
+      return;
+    }
+    if (name === 'report') { clickId('tileReport'); return; }
+    if (name === 'rank') { if (typeof rkOpen === 'function') { rkOpen(); return; } clickId('tileRank'); return; }
+    if (name === 'fun') { if (typeof openGames === 'function') { openGames(); return; } clickId('playBtn'); return; }
+    if (name === 'parent') { if (typeof openParent === 'function') { openParent(); return; } clickId('tileParent'); return; }
+    if (name === 'tools') {
+      if (typeof hpGo === 'function') { try { hpGo(1); return; } catch (e) {} }
+      clickId('hpNext');
+      return;
+    }
+    if (name === 'me') { clickId('tileProfile'); return; }
+  }
+
+  var ACTIVE_MAP = {
+    home: 'home', study: 'study', unit: 'study',
+    quiz: 'practice', drill: 'practice', pick: 'practice', done: 'practice', wrong: 'practice',
+    hwday: 'homework', report: 'report', rank: 'rank',
+    fun: 'fun', games: 'fun', game: 'fun',
+    parent: 'parent', profile: 'me'
+  };
+
+  function paintHomePagerActive() {
+    if (!$('home') || $('home').className.indexOf('on') < 0) return;
+    var key = currentHomePage() === 1 ? 'tools' : 'home';
+    var nodes = document.querySelectorAll('[data-nav]');
+    for (var i = 0; i < nodes.length; i++) {
+      var on = nodes[i].getAttribute('data-nav') === key;
+      nodes[i].className = nodes[i].className.replace(/\bactive\b/g, '').trim() + (on ? ' active' : '');
+    }
+  }
+
+  function setActive(id) {
+    var key = ACTIVE_MAP[id] || 'home';
+    var nodes = document.querySelectorAll('[data-nav]');
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].getAttribute('data-nav') === key) nodes[i].className = nodes[i].className.replace(/\bactive\b/g, '').trim() + ' active';
+      else nodes[i].className = nodes[i].className.replace(/\bactive\b/g, '').trim();
+    }
+  }
+
+  function ensureTaskCard() {
+    var host = document.querySelector('#hp1 .hpIn');
+    if (!host || $('cyTask')) return;
+    var card = document.createElement('section');
+    card.className = 'cyTask';
+    card.id = 'cyTask';
+    card.innerHTML =
+      '<div class="cyTaskTop"><span class="cyTaskKick">今日学习任务</span>' +
+        '<span class="cyTaskIcons">' +
+          '<button type="button" class="cyTaskIcon" id="cyTaskRefresh" aria-label="刷新首页">' + ICONS.refresh + '</button>' +
+          '<button type="button" class="cyTaskIcon" id="cyTaskMenu" aria-label="更多工具">' + ICONS.menu + '</button>' +
+        '</span></div>' +
+      '<h2 class="cyTaskTitle">先完成今天的练习</h2>' +
+      '<p class="cyTaskSub" id="cyTaskSub">完成练习后，系统会自动记录掌握情况和需要复习的错题。</p>' +
+      '<div class="cyTaskProgress"><i id="cyTaskFill"></i></div>' +
+      '<div class="cyTaskActions">' +
+        '<button type="button" class="cyTaskBtn primary" id="cyTaskPractice">继续练习</button>' +
+        '<button type="button" class="cyTaskBtn ghost" id="cyTaskStudy">先学一学</button>' +
+      '</div>';
+    host.insertBefore(card, host.firstChild);
+    $('cyTaskPractice').onclick = function () { clickId('startBtn'); };
+    $('cyTaskStudy').onclick = function () {
+      if (typeof openStudy === 'function') { try { openStudy(''); return; } catch (e) {} }
+      clickId('learnBtn');
+    };
+    $('cyTaskRefresh').onclick = function () { clickId('hpRefresh'); };
+    $('cyTaskMenu').onclick = function () { clickId('hpMenu'); };
+    renderTask();
+  }
+
+  function renderTask() {
+    var card = $('cyTask');
+    if (!card) return;
+    var sub = $('cyTaskSub');
+    var fill = $('cyTaskFill');
+    var goal = $('goalTx');
+    var hw = $('hwCardSub');
+    var goalText = goal ? goal.textContent.replace(/\s+/g, ' ').trim() : '';
+    var hwText = hw ? hw.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (hwText && hwText.length > 1 && hwText.indexOf('点击') < 0) sub.textContent = hwText;
+    else if (goalText) sub.textContent = '今日目标：' + goalText + '。完成后会自动记录学情和错题。';
+    else sub.textContent = '完成练习后，系统会自动记录掌握情况和需要复习的错题。';
+
+    var pct = 0;
+    if (fill && fill.style && fill.style.width) {
+      var m = String(fill.style.width).match(/([\d.]+)%/);
+      if (m) pct = parseFloat(m[1]);
+    }
+    if (!pct && goalText) {
+      var fm = goalText.match(/(\d+)\s*\/\s*(\d+)/);
+      if (fm && parseFloat(fm[2]) > 0) pct = Math.min(100, Math.round(parseFloat(fm[1]) / parseFloat(fm[2]) * 100));
+    }
+    if (fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+
+  function onShow(id) {
+    var body = document.body;
+    body.classList.remove('cy-home', 'cy-app', 'cy-cover');
+    if (id === 'cover') { body.classList.add('cy-cover'); }
+    else {
+      body.classList.add('cy-app');
+      if (id === 'home') body.classList.add('cy-home');
+    }
+    setActive(id);
+    if (id === 'home') {
+      ensureTaskCard();
+      setTimeout(renderTask, 80);
+      setTimeout(renderTask, 500);
+    }
+  }
+
+  function init() {
+    buildRail();
+    buildTabs();
+    moveHomePager();
+    window.addEventListener('resize', moveHomePager);
+    var current = document.querySelector('.screen.on');
+    onShow(current ? current.id : 'home');
+    setInterval(function () {
+      var home = $('home');
+      if (home && home.className.indexOf('on') >= 0) {
+        renderTask();
+        paintHomePagerActive();
+      }
+    }, 1200);
+  }
+
+  var originalShow = window.show;
+  if (typeof originalShow === 'function') {
+    window.show = function (id) {
+      var ret = originalShow.apply(this, arguments);
+      try { onShow(id); } catch (e) {}
+      return ret;
+    };
+  } else {
+    window.addEventListener('load', function () {
+      if (typeof show === 'function') {
+        var os = show;
+        window.show = function (id) { var r = os.apply(this, arguments); try { onShow(id); } catch (e) {} return r; };
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* === V124_IA_JS_END === */
 </script>
+<style id="v124-final-css">
+/* v124 学习机式任务流 + 宽屏应用导航。老 WebView：只用 flex/position，不用 grid/变量。 */
+#cyRail{
+  display:none;
+  position:fixed;left:0;top:0;bottom:0;width:214px;z-index:80;
+  background:#f7faff;border-right:1px solid #dce7fb;
+  -webkit-box-shadow:10px 0 30px -24px rgba(30,64,175,.55);
+  box-shadow:10px 0 30px -24px rgba(30,64,175,.55);
+  -webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
+}
+.cyRailBrand{
+  padding:20px 18px 14px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+}
+.cyLogo{
+  width:38px;height:38px;border-radius:13px;background:#2f7cf6;color:#fff;
+  display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+  font-size:18px;font-weight:900;margin-right:10px;
+  -webkit-box-shadow:0 10px 20px -10px rgba(47,124,246,.8);box-shadow:0 10px 20px -10px rgba(47,124,246,.8);
+}
+.cyBrandTx b{display:block;font-size:16px;color:#172a4d;line-height:1.2}
+.cyBrandTx span{display:block;font-size:10.5px;color:#71809f;margin-top:3px}
+.cyRailScroll{-webkit-box-flex:1;flex:1;min-height:0;padding:6px 12px 10px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.cyRailGroup{font-size:10.5px;color:#8a98b5;font-weight:800;letter-spacing:.8px;padding:12px 10px 6px}
+.cyNavBtn{
+  width:100%;border:0;background:transparent;color:#52627f;border-radius:14px;
+  min-height:44px;padding:8px 10px;margin:0 0 4px;display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;text-align:left;font-family:inherit;
+  font-size:14px;font-weight:750;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.cyNavBtn svg{width:20px;height:20px;margin-right:10px;-webkit-flex:0 0 20px;flex:0 0 20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cyNavBtn:active{background:#e8f0ff}
+.cyNavBtn.active{background:#fff;color:#2456d6;-webkit-box-shadow:0 10px 22px -16px rgba(36,86,214,.9);box-shadow:0 10px 22px -16px rgba(36,86,214,.9)}
+.cyNavBtn.active:before{content:"";width:4px;height:20px;border-radius:4px;background:#2f7cf6;margin-left:-10px;margin-right:8px}
+.cyRailFoot{margin-top:auto;padding:12px 18px 16px;font-size:10px;line-height:1.5;color:#8a98b5}
+
+/* 手机底部导航：只在首页主任务流出现，答题/弹窗页隐藏，避免压操作条。 */
+#cyTabBar{
+  display:none;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));height:62px;z-index:75;
+  background:rgba(255,255,255,.97);border:1px solid #dce7fb;border-radius:22px;
+  -webkit-box-shadow:0 16px 38px -22px rgba(23,42,77,.65);box-shadow:0 16px 38px -22px rgba(23,42,77,.65);
+}
+.cyTabList{height:100%;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.cyTabBtn{
+  -webkit-box-flex:1;flex:1;border:0;background:transparent;height:100%;padding:7px 2px 5px;
+  display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
+  -webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+  color:#8492ad;font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.cyTabBtn svg{width:21px;height:21px;margin-bottom:3px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cyTabBtn.active{color:#2456d6}
+
+/* 首页任务卡 */
+.cyTask{
+  position:relative;overflow:hidden;border-radius:24px;padding:18px 18px 16px;margin:0 0 14px;
+  color:#fff;background:-webkit-linear-gradient(135deg,#1e3a8a 0%,#14265e 100%);
+  background:linear-gradient(135deg,#1e3a8a 0%,#14265e 100%);
+  -webkit-box-shadow:0 20px 38px -24px rgba(20,38,94,.95);box-shadow:0 20px 38px -24px rgba(20,38,94,.95);
+}
+.cyTask:before,.cyTask:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.cyTask:before{width:150px;height:150px;right:-54px;top:-72px}
+.cyTask:after{width:104px;height:104px;right:58px;bottom:-70px;background:rgba(77,163,255,.16)}
+.cyTaskTop{position:relative;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:6px}
+.cyTaskKick{font-size:11px;letter-spacing:1px;color:#a9c7ff;font-weight:800}
+.cyTaskIcons{margin-left:auto;display:-webkit-flex;display:flex}
+.cyTaskIcon{
+  width:32px;height:32px;margin-left:7px;border-radius:11px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.10);color:#dce9ff;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+}
+.cyTaskIcon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cyTaskTitle{position:relative;font-size:21px;line-height:1.3;font-weight:900;margin:0 0 6px}
+.cyTaskSub{position:relative;font-size:12.5px;line-height:1.55;color:#d6e4ff;margin:0 0 13px}
+.cyTaskProgress{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin:0 0 14px}
+.cyTaskProgress i{display:block;height:100%;width:0;border-radius:99px;background:-webkit-linear-gradient(90deg,#4da3ff,#8ed0ff);background:linear-gradient(90deg,#4da3ff,#8ed0ff);-webkit-transition:width .45s ease;transition:width .45s ease}
+.cyTaskActions{position:relative;display:-webkit-flex;display:flex;margin:0 -5px}
+.cyTaskBtn{
+  -webkit-box-flex:1;flex:1;margin:0 5px;min-height:42px;border:0;border-radius:15px;
+  font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;
+  display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
+}
+.cyTaskBtn.primary{background:#fff;color:#1d4ed8;-webkit-box-shadow:0 10px 20px -14px rgba(255,255,255,.9);box-shadow:0 10px 20px -14px rgba(255,255,255,.9)}
+.cyTaskBtn.ghost{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.cyTaskBtn:active{-webkit-transform:scale(.98);transform:scale(.98)}
+
+@media (min-width:768px){
+  #cyRail{display:-webkit-flex;display:flex}
+  #cyTabBar{display:none !important}
+  .screen{left:214px !important}
+  #cover{left:0 !important}
+  #home .wrap{max-width:1080px}
+  #home .cyTask{padding:22px 24px 20px;margin-bottom:18px}
+  #home .cyTaskTitle{font-size:25px}
+  #home .cyTaskSub{font-size:13.5px}
+  body.cy-app #home .hpage{padding-bottom:112px !important}
+  #cyaudtip{bottom:calc(96px + env(safe-area-inset-bottom,0px)) !important}
+  #cyRail #hpBar{
+    position:static !important;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;
+    -webkit-transform:none !important;transform:none !important;width:auto !important;max-width:none !important;
+    margin:0 12px 12px !important;padding:5px 7px !important;border-radius:17px !important;
+    -webkit-box-shadow:0 10px 24px -18px rgba(15,35,80,.8) !important;box-shadow:0 10px 24px -18px rgba(15,35,80,.8) !important;
+  }
+  #cyRail #hpBar .hpArrow,#cyRail #hpBar .hpMini{width:30px;height:30px;line-height:26px}
+  #cyRail #hpBar .hpTab{height:30px;font-size:12px;padding:0 10px}
+}
+@media (min-width:1280px){
+  #cyRail{width:232px}
+  .screen{left:232px !important}
+  #home .wrap{max-width:1160px}
+}
+@media (min-width:768px) and (max-height:760px){
+  #cyRail{width:196px}
+  .screen{left:196px !important}
+  .cyRailBrand{padding:14px 14px 10px}
+  .cyLogo{width:34px;height:34px;border-radius:11px;font-size:16px}
+  .cyRailScroll{padding:2px 9px 10px}
+  .cyRailGroup{padding:9px 9px 4px}
+  .cyNavBtn{min-height:40px;padding:6px 9px;margin-bottom:3px;font-size:13px}
+  .cyNavBtn svg{width:18px;height:18px;margin-right:8px;-webkit-flex-basis:18px;flex-basis:18px}
+  .cyRailFoot{display:none}
+  #home .cyTask{padding:16px 20px 14px;margin-bottom:12px}
+  #home .cyTaskTitle{font-size:22px}
+  #home .cyTaskSub{margin-bottom:10px}
+  #home .cyTaskProgress{margin-bottom:10px}
+  #home .cyTaskBtn{min-height:38px}
+}
+@media (max-width:767px){
+  body.cy-home #cyTabBar{display:block}
+  body.cy-home #home .hpage{padding-bottom:96px !important}
+  body.cy-home #hp1{padding-bottom:104px !important}
+  body.cy-home #hp2{padding-bottom:118px !important}
+  body.cy-home #hpBar{display:none !important}
+  body.cy-home .foBall{bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
+  .cyTaskTitle{font-size:19px}
+  #cyaudtip{bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important;max-width:86vw !important}
+}
+@media (max-width:360px){
+  .cyTask{padding:15px 14px 13px;border-radius:20px}
+  .cyTaskTitle{font-size:17px}
+  .cyTaskBtn{font-size:13px;min-height:40px}
+  .cyTabBtn{font-size:9.5px}
+}
+
+
+#hp1 .dayCard,#home .dayCard{opacity:1 !important}
+#dcQ,#home .dcQ{color:#3b2a13 !important;opacity:1 !important;-webkit-text-fill-color:#3b2a13 !important}
+#cyRail #hpBar .hpTab{white-space:nowrap}
+
+</style>
 </body></html>
