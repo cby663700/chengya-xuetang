@@ -6044,8 +6044,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v122.00';
-var APP_BUILD = '202612281948';
+var APP_VER = 'v123.00';
+var APP_BUILD = '202612282006';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -17578,7 +17578,8 @@ function upFloatSync(){
   var notify = (typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify;
   var snooze = S.ver.snooze || 0;
   var force = !!S.ver.force;
-  var show = verHasNew() && (force || (notify && S.ver.skip !== S.ver.newV &&
+  var manual = !!(S.ver.manualShow && (new Date().getTime() - S.ver.manualShow < 60000));
+  var show = verHasNew() && (force || manual || (notify && S.ver.skip !== S.ver.newV &&
              !(snooze && new Date().getTime() < snooze)));
   if (show && el('ufVer')) el('ufVer').innerHTML = S.ver.newV;
   var title = el('ufTitle');
@@ -17645,11 +17646,15 @@ function checkUpdate(manual){
       saveS();
       if (el('verState')) el('verState').innerHTML = (S.ver.force ? '需要立即更新到 ' : '有新版本 ') + d.ver + '（上次查：' + verAgo() + '）';
       var notify = (typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify;
-      if (S.ver.force || (notify && S.ver.skip !== d.ver)) showUpFloat(d);
+      /* 用户主动点“检查更新”时，即使之前关过通知或跳过旧版本，也要明确展示结果。 */
+      var shouldShow = S.ver.force || manual || (notify && S.ver.skip !== d.ver);
+      if (manual) S.ver.manualShow = new Date().getTime();
+      if (shouldShow) showUpFloat(d);
     } else {
       S.ver.newV = '';
       S.ver.newB = 0;
       S.ver.force = 0;
+      S.ver.manualShow = 0;
       saveS();
       if (el('verState')) el('verState').innerHTML = '已是最新 ' + cur + '（上次查：' + verAgo() + '）';
       hideUpBar(); hideUpFloat();
@@ -17671,19 +17676,20 @@ if (el('verCheck')) el('verCheck').onclick = function(){ checkUpdate(true); };
 if (el('verGo')) el('verGo').onclick = verGo;
 if (el('upGo')) el('upGo').onclick = verGo;
 if (el('ufGo')) el('ufGo').onclick = verGo;
-if (el('ufX')) el('ufX').onclick = function(){ hideUpFloat(); };
+if (el('ufX')) el('ufX').onclick = function(){ S.ver.manualShow = 0; hideUpFloat(); };
 if (el('ufLater')) el('ufLater').onclick = function(){
-  S.ver.snooze = new Date().getTime() + 86400000; saveS(); hideUpFloat();
+  S.ver.snooze = new Date().getTime() + 86400000; S.ver.manualShow = 0; saveS(); hideUpFloat();
   if (el('verState')) el('verState').innerHTML = '有新版本 ' + (S.ver.newV || '') + '，明天再提醒你';
   toast('明天再提醒');
 };
 if (el('ufSkip')) el('ufSkip').onclick = function(){
-  S.ver.skip = S.ver.newV || ''; saveS(); hideUpFloat();
+  S.ver.skip = S.ver.newV || ''; S.ver.manualShow = 0; saveS(); hideUpFloat();
   if (el('verState')) el('verState').innerHTML = '已跳过 ' + (S.ver.skip || '') + '，下次出新版再提醒';
   toast('这版先跳过');
 };
 if (el('upLater')) el('upLater').onclick = function(){
   S.ver.skip = S.ver.newV || '';
+  S.ver.manualShow = 0;
   saveS();
   hideUpBar();
   hideUpFloat();
