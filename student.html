@@ -4647,7 +4647,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 
 <!-- v45：有新版本时首页顶部浮一条，写清楚怎么更新，能关掉 -->
 <div id="upFloat">
-  <div class="ufh"><b>有新版本<i id="ufVer">v45</i></b><span class="ufx" id="ufX" title="关掉">&#215;</span></div>
+  <div class="ufh"><b><span id="ufTitle">有新版本</span><i id="ufVer">v45</i></b><span class="ufx" id="ufX" title="关掉">&#215;</span></div>
   <div class="ufs" id="ufSteps">更新就三步：<b>①</b> 点下面「现在更新」；<b>②</b> 等页面自己刷新一次，大约几秒；<b>③</b> 回到首页看到版本号变了就是装好了。作业和成绩不会丢。</div>
   <div class="ufa"><span class="ufgo" id="ufGo">立即更新</span><span class="ufl" id="ufLater">明天再说</span><span class="ufl" id="ufSkip">跳过这版</span></div>
 </div>
@@ -6044,8 +6044,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v121.00';
-var APP_BUILD = '202612281714';
+var APP_VER = 'v122.00';
+var APP_BUILD = '202612281948';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -17484,6 +17484,33 @@ function hideUpBar(){
   var b = el('upBar');
   if (b) b.className = 'uptipbar';
 }
+function cyClearUpdateShell(done){
+  var left = 2, finished = false;
+  function finish(){
+    if (finished) return;
+    finished = true;
+    try{ if (typeof done === 'function') done(); }catch(e){}
+  }
+  function oneDone(){ if (--left <= 0) finish(); }
+  try{
+    if (window.caches && caches.keys){
+      caches.keys().then(function(ks){
+        return Promise.all(ks.filter(function(k){
+          return String(k).indexOf('cy-core') === 0 || String(k).indexOf('cy-page') === 0;
+        }).map(function(k){ return caches.delete(k); }));
+      }).then(oneDone)['catch'](oneDone);
+    } else oneDone();
+  }catch(e){ oneDone(); }
+  try{
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+      navigator.serviceWorker.getRegistrations().then(function(rs){
+        return Promise.all(rs.map(function(r){ return r.unregister(); }));
+      }).then(oneDone)['catch'](oneDone);
+    } else oneDone();
+  }catch(e){ oneDone(); }
+  /* 老 WebView 若 Promise 卡住，最多等 2.5 秒，不能让更新按钮一直转圈。 */
+  setTimeout(finish, 2500);
+}
 function verGo(){
   if (!S.ver || !S.ver.newV){ toast('已经是最新的了'); return; }
   var d = devInfo();
@@ -17494,13 +17521,19 @@ function verGo(){
   if (d.apk){
     try{ location.href = 'http://127.0.0.1:8099/'; return; }catch(e){}
   }
-  try{ location.href = location.pathname + '?v=' + encodeURIComponent(S.ver.newV) + '&t=' + new Date().getTime(); return; }catch(e2){}
-  location.reload();
+  var target = location.pathname + '?v=' + encodeURIComponent(S.ver.newV) + '&t=' + new Date().getTime();
+  /* 旧 Service Worker 可能用 ignoreSearch 命中旧页面；更新前只清外壳缓存，保留语音缓存。 */
+  cyClearUpdateShell(function(){
+    try{ location.replace(target); }catch(e2){
+      try{ location.href = target; }catch(e3){ location.reload(); }
+    }
+  });
 }
 /* ===== v45：更新检测改成读同目录的 app_ver.json =====
    以前只问家里电脑的 /api/ver，网页端挂在 GitHub 上时永远问不到，所以从来没亮过。
    现在先读 app_ver.json（跟页面同一份托管），读不到再退回本地服务。 */
-var VER_GAP = 15 * 86400000;   /* 半个月自动查一次 */
+var VER_GAP = 15 * 86400000;   /* 旧逻辑保留：历史上半个月才查一次 */
+var VER_COLD_GAP = 10 * 60 * 1000; /* 冷启动/回前台最多 10 分钟查一次，避免旧设备长期不弹更新 */
 function verFetch(cb){
   var cur = (S.ver && S.ver.cur) || APP_VER;
   var done = 0;
@@ -17511,7 +17544,7 @@ function verFetch(cb){
   }
   try{
     if (!window.fetch){ viaApi(); return; }
-    fetch('app_ver.json?t=' + new Date().getTime(), { cache: 'no-store' }).then(function(r){
+    fetch('app_ver.json?fresh=1&t=' + new Date().getTime(), { cache: 'no-store' }).then(function(r){
       return r.json();
     }).then(function(d){
       if (d && d.ver) back(d); else viaApi();
@@ -17544,16 +17577,32 @@ function upFloatSync(){
   var onHome = !!(home && String(home.className).indexOf('on') >= 0);
   var notify = (typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify;
   var snooze = S.ver.snooze || 0;
-  var show = verHasNew() && notify && S.ver.skip !== S.ver.newV &&
-             !(snooze && new Date().getTime() < snooze);
+  var force = !!S.ver.force;
+  var show = verHasNew() && (force || (notify && S.ver.skip !== S.ver.newV &&
+             !(snooze && new Date().getTime() < snooze)));
   if (show && el('ufVer')) el('ufVer').innerHTML = S.ver.newV;
+  var title = el('ufTitle');
+  if (title) title.innerHTML = force ? '需要立即更新' : '有新版本';
+  var x = el('ufX'), later = el('ufLater'), skip = el('ufSkip');
+  if (x) x.style.display = force ? 'none' : '';
+  if (later) later.style.display = force ? 'none' : '';
+  if (skip) skip.style.display = force ? 'none' : '';
   f.className = show ? 'on' : '';
 }
 function hideUpFloat(){ var f = el('upFloat'); if (f) f.className = ''; }
 function showUpFloat(d){
   if (el('ufVer')) el('ufVer').innerHTML = (d && d.ver) ? d.ver : (S.ver.newV || '');
+  var force = !!(d && d.force) || !!S.ver.force;
+  var title = el('ufTitle');
+  if (title) title.innerHTML = force ? '需要立即更新' : '有新版本';
+  var x = el('ufX'), later = el('ufLater'), skip = el('ufSkip');
+  if (x) x.style.display = force ? 'none' : '';
+  if (later) later.style.display = force ? 'none' : '';
+  if (skip) skip.style.display = force ? 'none' : '';
   if (el('ufSteps')){
-    var s = '更新就三步：<b>①</b> 点下面「现在更新」；<b>②</b> 等页面自己刷新一次，大约几秒；<b>③</b> 回到首页看到版本号变了，就是装好了。作业和成绩不会丢。';
+    var s = force
+      ? '当前版本需要立即更新：<b>①</b> 点下面「立即更新」；<b>②</b> 等页面自动刷新；<b>③</b> 回到首页确认版本号已变化。作业和成绩不会丢。'
+      : '更新就三步：<b>①</b> 点下面「现在更新」；<b>②</b> 等页面自己刷新一次，大约几秒；<b>③</b> 回到首页看到版本号变了，就是装好了。作业和成绩不会丢。';
     if (d && d.notes) s += '<br><span style="opacity:.78">这次改了啥：' + String(d.notes).slice(0, 90) + '…</span>';
     el('ufSteps').innerHTML = s;
   }
@@ -17587,12 +17636,20 @@ function checkUpdate(manual){
       S.ver.newV = d.ver;
       S.ver.newB = d.bld || 0;
       S.ver.notes = d.notes || '';
+      S.ver.force = d.force ? 1 : 0;
+      if (S.ver.force){
+        /* 强制更新不能被“明天再说/跳过这版”挡住；用户仍可点更新，但不能长期忽略。 */
+        S.ver.skip = '';
+        S.ver.snooze = 0;
+      }
       saveS();
-      if (el('verState')) el('verState').innerHTML = '有新版本 ' + d.ver + '（上次查：' + verAgo() + '）';
-      if (((typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify) && S.ver.skip !== d.ver) showUpFloat(d);
+      if (el('verState')) el('verState').innerHTML = (S.ver.force ? '需要立即更新到 ' : '有新版本 ') + d.ver + '（上次查：' + verAgo() + '）';
+      var notify = (typeof S.ver.notify === 'undefined') ? 1 : S.ver.notify;
+      if (S.ver.force || (notify && S.ver.skip !== d.ver)) showUpFloat(d);
     } else {
       S.ver.newV = '';
       S.ver.newB = 0;
+      S.ver.force = 0;
       saveS();
       if (el('verState')) el('verState').innerHTML = '已是最新 ' + cur + '（上次查：' + verAgo() + '）';
       hideUpBar(); hideUpFloat();
@@ -17602,11 +17659,12 @@ function checkUpdate(manual){
   });
 }
 /* 启动时：距上次超过半个月才自动查，平时直接用上次的结果决定按钮亮不亮 */
-function verMaybeCheck(){
+function verMaybeCheck(manual){
   if (!S.ver) S.ver = {cur:APP_VER};
   verPaint();
   var last = S.ver.last || 0;
-  if (!last || (new Date().getTime() - last) > VER_GAP) checkUpdate(false);
+  var gap = manual ? 0 : VER_COLD_GAP;
+  if (!last || (new Date().getTime() - last) > gap) checkUpdate(false);
   else if (verHasNew()) upFloatSync();
 }
 if (el('verCheck')) el('verCheck').onclick = function(){ checkUpdate(true); };
@@ -17723,6 +17781,11 @@ setTimeout(function(){ try{ focusApply(); }catch(e){} }, 900);
 setTimeout(function(){ try{ verMaybeCheck(); focusRefreshUI(); lockBind(); lockRender(); }catch(e){} }, 2600);
 setInterval(function(){ try{ focusTick(); }catch(e){} }, 1000);
 setInterval(function(){ try{ if (focusOn()) checkUpdate(false); }catch(e){} }, (window.__CY_SLOW ? 180000 : 30000));
+/* 平板长时间切后台后，回到前台也要尽快发现新版；节流由 verMaybeCheck 控制。 */
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden){ try{ verMaybeCheck(false); }catch(e){} }
+}, false);
+window.addEventListener('focus', function(){ try{ verMaybeCheck(false); }catch(e){} }, false);
 el('lockPin').onkeydown = function(e){
   var k = e.keyCode || e.which;
   if (k === 13){ tryUnlock(); }
