@@ -4444,7 +4444,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
       <!-- v78：识字卡 + 本周测验合并成一行（左右各占一半） -->
       <div id="cyRow2" style="display:flex;gap:10px;align-items:stretch;margin:0 0 12px">
       <button class="litEntry" id="tileLit" type="button" style="flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;box-sizing:border-box;border:0;border-radius:16px;padding:11px 12px;background:linear-gradient(135deg,#eef4ff,#f8f0ff);box-shadow:0 8px 22px rgba(80,110,190,.14);text-align:left;cursor:pointer;font-family:inherit">
-        <span style="flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 3px 10px rgba(80,110,190,.14)">&#128214;</span>
+        <span style="flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(80,110,190,.14)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3d7fe0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg></span>
         <span style="flex:1 1 auto;min-width:0">
           <b style="display:block;font-size:14.5px;color:#1e2c45;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">今日识字卡</b>
           <span style="display:block;font-size:11px;color:#6b7c96;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">6 字 · 拼音 · 组词</span>
@@ -4457,7 +4457,7 @@ html.night #cyReBtn{background:-webkit-linear-gradient(145deg,#3f5aa8,#22409c 48
 
       <!-- v31：每周测验入口。没做的时候是红的，点一下就开始；做完变灰，显示成绩和下周重点 -->
       <div class="wkbar" id="wkBar" style="display:none;flex:1 1 0;min-width:0;margin:0">
-        <span class="wi" style="flex:0 0 auto">&#128197;</span>
+        <span class="wi" style="flex:0 0 auto;display:flex;align-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17a673" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg></span>
         <div style="min-width:0">
           <div class="wt" id="wkT">本周测验</div>
           <div class="wd" id="wkD">12 道综合题</div>
@@ -6044,8 +6044,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v119.37';
-var APP_BUILD = '202612252355';
+var APP_VER = 'v121.00';
+var APP_BUILD = '202612281714';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -29089,6 +29089,183 @@ html.night .gwHint{color:#77839a}
   .hero .medals{margin-top:6px !important;gap:6px !important}
   .hero .medals>*{padding:5px 6px !important}
 }
+
+/* ============ v120 童趣糖果主题（第一批：全局令牌 + 首页） ============ */
+:root{
+  --c-bg:#fdf6ea; --c-ink:#4a3520; --c-sub:#a9916f; --c-line:#f3e7d3;
+  --c-orange:#ff8a3d; --c-orange-d:#f5701f; --c-blue:#4aa8ff; --c-green:#2fce93;
+  --c-yellow:#ffc53d; --c-purple:#9b7bff; --c-red:#ff6b6b;
+  --c-card:#ffffff; --c-r-lg:26px; --c-r-md:20px; --c-r-sm:15px;
+  --c-shadow:0 16px 34px -22px rgba(150,100,40,.55);
+}
+html,body{background:var(--c-bg)!important;color:var(--c-ink)!important;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif!important;}
+/* 通用卡片 */
+.card,.hero,.dayCard,.sync,.qcard,.foEntry,.miniCard,.wdEntry,.goalcard,
+.hstats .hs,.litEntry,.wkbar,.lanbar,.taskcard{
+  border-radius:var(--c-r-lg)!important;}
+.card{box-shadow:var(--c-shadow)!important;border:1px solid var(--c-line)!important;}
+/* 主按钮：活力橙柔和渐变 + 大圆角 */
+.big,button.primary,.btn-primary,.submitBtn,#startBtn{
+  background:-webkit-linear-gradient(135deg,#ffb347,#ff8a3d)!important;
+  background:linear-gradient(135deg,#ffb347,#ff8a3d)!important;
+  color:#fff!important;border:0!important;border-radius:20px!important;
+  box-shadow:0 16px 30px -14px rgba(255,138,61,.95)!important;
+  font-weight:900!important;letter-spacing:.5px;}
+.big:active,#startBtn:active{ -webkit-transform:scale(.985);transform:scale(.985);}
+/* 首页顶部问候 */
+.hero{background:var(--c-card)!important;border:1px solid var(--c-line)!important;
+  box-shadow:var(--c-shadow)!important;padding:16px 16px 14px!important;}
+.hero .hi{color:var(--c-ink)!important;font-weight:900!important;}
+.hero .sm{color:var(--c-sub)!important;font-weight:700!important;}
+.ava{background:-webkit-linear-gradient(140deg,#ffb347,#ff8a3d)!important;
+  background:linear-gradient(140deg,#ffb347,#ff8a3d)!important;color:#fff!important;
+  border-radius:17px!important;box-shadow:0 10px 18px -10px rgba(255,138,61,.9)!important;}
+.kidsw{background:#fff3e2!important;color:var(--c-orange-d)!important;border:1px solid #ffe0bd!important;
+  border-radius:99px!important;font-weight:800!important;}
+.hnight{background:#fff3e2!important;border-radius:14px!important;}
+/* 排名卡 */
+.hrank{background:#fff8ee!important;border:1px solid #f6e6cf!important;border-radius:20px!important;}
+.hrScore .hrTrack{stroke:#f0e0c8!important;}
+.hrR .hrTag{background:#fff1dd!important;color:var(--c-orange-d)!important;border-radius:9px!important;}
+.hrR .hrTag.loc{background:#e8f3ff!important;color:#2f86e6!important;}
+.hrR b{color:var(--c-ink)!important;}
+.hrMeta,.hrNext{color:var(--c-sub)!important;}
+/* 三宫格数据 */
+.hstats .hs{background:#fff!important;border:1px solid var(--c-line)!important;
+  box-shadow:0 12px 24px -20px rgba(150,100,40,.7)!important;border-radius:18px!important;}
+.hstats .hs b{color:var(--c-ink)!important;font-weight:900!important;}
+.hstats .hs span{color:var(--c-sub)!important;font-weight:700!important;}
+/* 小目标 */
+.goalcard{background:#fff!important;border:1px solid var(--c-line)!important;}
+.goalcard .gt{color:var(--c-ink)!important;font-weight:900!important;}
+.goalcard .gt em{color:var(--c-orange-d)!important;font-weight:900!important;}
+.gtrack{background:#f3e7d3!important;border-radius:99px!important;}
+.gfill{background:-webkit-linear-gradient(90deg,#ffc53d,#ff8a3d)!important;
+  background:linear-gradient(90deg,#ffc53d,#ff8a3d)!important;border-radius:99px!important;}
+.medals .md{background:#fbf3e6!important;border:1px solid var(--c-line)!important;border-radius:14px!important;}
+/* 每日一句：奶油黄 */
+.dayCard{background:linear-gradient(135deg,#fff6df,#ffefd2)!important;
+  border:1px solid #f6e2b8!important;box-shadow:0 16px 30px -22px rgba(180,130,40,.8)!important;}
+.dayCard .dcKick{color:#c08420!important;font-weight:900!important;}
+.dayCard .dcKick em{color:#d3a55a!important;}
+.dayCard .dcQ{color:#4a3520!important;font-weight:800!important;}
+.dcSpk{background:#ffe6b8!important;color:#c08420!important;border-radius:14px!important;}
+/* 识字/周测行 */
+.litEntry{background:linear-gradient(135deg,#eaf3ff,#f4edff)!important;border-radius:20px!important;
+  box-shadow:0 14px 28px -20px rgba(90,110,200,.8)!important;}
+.wkbar{background:linear-gradient(135deg,#e9fbf4,#e4f4ff)!important;border-radius:20px!important;}
+/* 闯关 / 专注力 */
+.qcard,.foEntry{background:#fff!important;border:1px solid var(--c-line)!important;
+  box-shadow:0 16px 32px -24px rgba(150,100,40,.75)!important;}
+#funBtn .qIco{background:#fff1dd!important;color:var(--c-orange)!important;border-radius:16px!important;}
+#focusBtn .feIco{background:#e8f3ff!important;color:var(--c-blue)!important;border-radius:16px!important;}
+.qcard .qTx b,.foEntry .feTx b{color:var(--c-ink)!important;font-weight:900!important;}
+.qcard .qTx span,.foEntry .feTx span{color:var(--c-sub)!important;font-weight:600!important;}
+.qPill{background:#fff3e2!important;color:var(--c-orange-d)!important;border-radius:99px!important;font-weight:800!important;}
+.qGo,.feGo{color:var(--c-orange-d)!important;font-weight:900!important;}
+/* 今日作业/故事屋/听写 */
+.miniCard{background:#fff!important;border:1px solid var(--c-line)!important;
+  box-shadow:0 14px 28px -22px rgba(150,100,40,.7)!important;border-radius:22px!important;}
+.miniCard .mcIco{border-radius:16px!important;}
+.miniCard.t1 .mcIco{background:#f1ebff!important;color:var(--c-purple)!important;}
+.miniCard.t2 .mcIco{background:#e8f3ff!important;color:var(--c-blue)!important;}
+.miniCard.t3 .mcIco{background:#e3f8ef!important;color:var(--c-green)!important;}
+.miniCard b{color:var(--c-ink)!important;font-weight:900!important;}
+.miniCard span{color:var(--c-sub)!important;font-weight:600!important;}
+/* 奇思妙想 */
+.wdEntry{background:linear-gradient(135deg,#f4edff,#e9f2ff)!important;border:1px solid #e6dcff!important;
+  box-shadow:0 16px 32px -24px rgba(120,90,200,.8)!important;}
+.weTitle{color:var(--c-ink)!important;font-weight:900!important;}
+.weKick{color:var(--c-purple)!important;font-weight:900!important;}
+.weSub{color:#8a7aa8!important;}
+/* 通用分段/标签（成长馆墨色保持，这里只做圆角统一） */
+.chip,.tab{border-radius:99px!important;font-weight:800!important;}
+/* 底部导航若为固定条：糖果白 */
+.dockBar,.bottomNav,.tabbar{background:rgba(255,255,255,.94)!important;
+  border-top:1px solid var(--c-line)!important;}
+.dockBar .on,.bottomNav .on,.tabbar .on{color:var(--c-orange)!important;}
+/* 弹窗/输入/按钮 */
+.modal,.sheet,.pop,.dialog{border-radius:26px!important;}
+input,textarea,select{border-radius:14px!important;border-color:var(--c-line)!important;}
+.ghost2,.btn-ghost{background:#fbf3e6!important;color:var(--c-ink)!important;border:1px solid var(--c-line)!important;
+  border-radius:16px!important;font-weight:800!important;}
+/* 夜间模式：暖棕深底 */
+body.night,body.dark,.night body{background:#241a10!important;color:#f3e6d2!important;}
+/* ===== v121 老旧平板/低性能设备动画降级层 =====
+   原则：只保留 opacity/transform 反馈，去掉模糊、粒子、长动画、
+   持续阴影变化和 layout 属性动画；不影响功能与最终状态。 */
+html[data-perf="low"] *,
+html[data-perf="low"] *::before,
+html[data-perf="low"] *::after {
+  animation-duration: .16s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .12s !important;
+  scroll-behavior: auto !important;
+  will-change: auto !important;
+}
+html[data-perf="low"] .amb,
+html[data-perf="low"] .confetti,
+html[data-perf="low"] .confetti i,
+html[data-perf="low"] .particle,
+html[data-perf="low"] .spark,
+html[data-perf="low"] .shine,
+html[data-perf="low"] .sheen {
+  display: none !important;
+}
+html[data-perf="low"] .dockBar,
+html[data-perf="low"] .bottomNav,
+html[data-perf="low"] .tabbar,
+html[data-perf="low"] .modal,
+html[data-perf="low"] .sheet,
+html[data-perf="low"] .pop,
+html[data-perf="low"] .dialog,
+html[data-perf="low"] .mask {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-perf="low"] .dockBar,
+html[data-perf="low"] .bottomNav,
+html[data-perf="low"] .tabbar {
+  background: #fff !important;
+}
+html[data-perf="low"] .hero,
+html[data-perf="low"] .task,
+html[data-perf="low"] .qcard,
+html[data-perf="low"] .card,
+html[data-perf="low"] .sheet,
+html[data-perf="low"] .modal,
+html[data-perf="low"] .stat,
+html[data-perf="low"] .miniCard,
+html[data-perf="low"] .wkbar,
+html[data-perf="low"] .litEntry {
+  box-shadow: 0 8px 20px -16px rgba(23,52,132,.45) !important;
+}
+/* 进度条在低配设备上直接到终态，避免 width 持续触发布局 */
+html[data-perf="low"] .meter i,
+html[data-perf="low"] .qprog i,
+html[data-perf="low"] .progress i {
+  transition: none !important;
+}
+/* 系统开启“减少动态效果”时同样收敛 */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-perf="high"]) *,
+  html:not([data-perf="high"]) *::before,
+  html:not([data-perf="high"]) *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html:not([data-perf="high"]) .amb,
+  html:not([data-perf="high"]) .confetti,
+  html:not([data-perf="high"]) .particle,
+  html:not([data-perf="high"]) .spark,
+  html:not([data-perf="high"]) .shine {
+    display: none !important;
+  }
+}
+
 </style>
 <script>
 /* v113.5：首页专属双色图标，替换原来的 1.9px 细线图标 */
@@ -31954,5 +32131,109 @@ try{
   }
   setInterval(tick,500);
 })();
+
+/* ===== v121 老旧平板性能档位 =====
+   1) 静态设备特征：内存/CPU/Android 大版本；
+   2) 运行时帧率：加载完成后采样，持续低帧则降级一次；
+   3) 暴露 cyMotion，后续答题/转场动画统一走它。
+   只改 data-perf 和动画参数，不碰题目、档案、网络与业务状态。 */
+(function () {
+  try {
+    var doc = document.documentElement;
+    var ua = navigator.userAgent || '';
+    var mem = navigator.deviceMemory || 0;
+    var cores = navigator.hardwareConcurrency || 0;
+    var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var low = reduced;
+
+    if (mem && mem <= 3) low = true;
+    if (cores && cores <= 4 && /Android/i.test(ua)) low = true;
+    if (/Android\s+[5-7](?:\.|\s|;)/i.test(ua)) low = true;
+    if (/Android\s+8(?:\.|\s|;)/i.test(ua) && (!mem || mem <= 4)) low = true;
+    /* iOS 9 老 iPad/iPhone：不支持现代网格间距、毛玻璃等部分特性，先收动画与模糊 */
+    if (/iPhone OS 9_|iPad; CPU OS 9_/i.test(ua)) low = true;
+
+    function setLow(reason) {
+      if (doc.getAttribute('data-perf') === 'low') return;
+      doc.setAttribute('data-perf', 'low');
+      window.CY_PERF = window.CY_PERF || {};
+      window.CY_PERF.low = true;
+      window.CY_PERF.reason = reason || 'runtime';
+      try { window.dispatchEvent(new CustomEvent('cy:perf-low', { detail: { reason: reason } })); } catch (e) {}
+    }
+
+    doc.setAttribute('data-perf', low ? 'low' : 'high');
+    window.CY_PERF = { low: low, reduced: reduced, reason: low ? 'device' : '', fps: null };
+
+    function sampleFps() {
+      if (low || !window.requestAnimationFrame) return;
+      var frames = 0, longFrames = 0, last = performance.now(), start = last;
+      function tick(now) {
+        var dt = now - last;
+        last = now;
+        frames++;
+        if (dt > 42) longFrames++;
+        if (now - start >= 2400 || frames >= 150) {
+          var fps = frames / ((now - start) / 1000);
+          window.CY_PERF.fps = Math.round(fps);
+          if (fps < 30 || longFrames >= 24) setLow('fps:' + Math.round(fps) + '/long:' + longFrames);
+          return;
+        }
+        requestAnimationFrame(tick);
+      }
+      setTimeout(function () { requestAnimationFrame(tick); }, 1200);
+    }
+    if (document.readyState === 'complete') sampleFps();
+    else window.addEventListener('load', function () { setTimeout(sampleFps, 500); });
+
+    /* 统一动画入口：低配时缩短时长、去掉昂贵属性，保留终态。 */
+    var EXPENSIVE = ['filter', 'backdropFilter', 'boxShadow', 'background', 'backgroundImage', 'borderRadius'];
+    function cheapKeyframes(kfs) {
+      if (!Array.isArray(kfs)) return kfs;
+      return kfs.map(function (kf) {
+        var out = {};
+        Object.keys(kf).forEach(function (key) {
+          if (key === 'offset' || key === 'opacity' || key === 'transform' || key === 'width' || key === 'height') {
+            out[key] = kf[key];
+          }
+        });
+        return out;
+      });
+    }
+    window.cyMotion = {
+      isLow: function () { return doc.getAttribute('data-perf') === 'low'; },
+      play: function (el, keyframes, options) {
+        if (!el) return null;
+        options = options || {};
+        var isLow = doc.getAttribute('data-perf') === 'low';
+        var opts = Object.assign({ duration: 420, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }, options);
+        if (isLow) {
+          opts.duration = Math.min(opts.duration || 420, 140);
+          opts.easing = 'ease-out';
+          keyframes = cheapKeyframes(keyframes);
+        }
+        if (!el.animate) {
+          if (options.onFinish) setTimeout(options.onFinish, opts.duration || 0);
+          return null;
+        }
+        try {
+          var anim = el.animate(keyframes, opts);
+          if (options.onFinish) anim.onfinish = options.onFinish;
+          return anim;
+        } catch (e) {
+          if (options.onFinish) options.onFinish();
+          return null;
+        }
+      },
+      /* 粒子数量：高配由调用方传基础数，低配强制 0 */
+      particles: function (base) {
+        return doc.getAttribute('data-perf') === 'low' ? 0 : (base || 12);
+      }
+    };
+  } catch (e) {
+    try { document.documentElement.setAttribute('data-perf', 'high'); } catch (_) {}
+  }
+})();
+
 </script>
 </body></html>
