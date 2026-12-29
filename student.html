@@ -6044,8 +6044,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v125.00';
-var APP_BUILD = '202612291132';
+var APP_VER = 'v127.00';
+var APP_BUILD = '202612291246';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -32786,8 +32786,66 @@ body.cy-essay #cyReHint{display:none !important}
   .ceBook,.ceChip,.ceUseBtn{transition:none}
 }
 
+/* v126 家长导入正文、我的素材、详情阅读 */
+.ceHeroActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.cePrimary,.ceGhost,.ceDanger{appearance:none;-webkit-appearance:none;border-radius:13px;padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid transparent}
+.cePrimary{background:#2f7cf6;color:#fff;box-shadow:0 8px 18px rgba(47,124,246,.22)}
+.ceGhost{background:#fff;color:#2456d6;border-color:#cfe0ff}
+.ceDanger{background:#fff;color:#d64550;border-color:#f3c6ca}
+.ceMineList{display:flex;flex-wrap:wrap;margin:0 -8px}
+.ceMineCard{width:calc(50% - 16px);margin:0 8px 14px;background:#fff;border:1px solid #e2eaf6;border-radius:20px;padding:16px;box-shadow:0 10px 26px rgba(31,58,108,.07);cursor:pointer;display:flex;flex-direction:column}
+.ceMineTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ceMineCat{background:#eaf3ff;color:#2456d6;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800}
+.ceMineGrade{color:#7b8ba6;font-size:11px;font-weight:700}
+.ceMineTitle{margin:0 0 8px;color:#18325e;font-size:16px;line-height:1.4;font-weight:800}
+.ceMineExcerpt{margin:0 0 12px;color:#5d6e8b;font-size:13px;line-height:1.75;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ceMineFoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ceMineDate{color:#93a1b8;font-size:11px}
+.ceMineOps{display:flex;gap:7px}
+.ceMiniBtn{border:1px solid #d8e3f3;background:#f8fbff;color:#31507e;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer}
+.ceMiniBtn.del{color:#c9404a;border-color:#f0c9cd;background:#fff7f7}
+.ceMineEmpty{width:100%;padding:26px 18px;text-align:center;color:#7b8ba6;background:#fff;border:1px dashed #cbd8ea;border-radius:18px;font-size:13px;line-height:1.8}
+.ceModalMask{display:none;position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:20000;background:rgba(15,23,42,.48);padding:18px;overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+.ceModalMask.on{display:block}
+.ceModal{max-width:760px;max-height:calc(100vh - 36px);overflow-y:auto;margin:18px auto;background:#fff;border-radius:24px;padding:22px;box-shadow:0 24px 70px rgba(15,23,42,.28);box-sizing:border-box}
+.ceModalHead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.ceModalHead h3{margin:0;color:#17346b;font-size:20px;line-height:1.35}
+.ceModalClose{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:#eef3fa;color:#667998;font-size:22px;line-height:34px;text-align:center;cursor:pointer}
+.ceModal p{color:#5d6e8b;font-size:13px;line-height:1.75;margin:8px 0}
+.ceField{margin:14px 0}
+.ceField label{display:block;color:#31507e;font-size:13px;font-weight:800;margin-bottom:7px}
+.ceField input[type=text],.ceField input[type=password],.ceField select,.ceField textarea{width:100%;box-sizing:border-box;border:1px solid #d6e2f4;border-radius:14px;background:#fff;padding:11px 13px;color:#203456;font-size:14px;outline:none;-webkit-appearance:none}
+.ceField textarea{min-height:190px;line-height:1.7;resize:vertical}
+.ceField input:focus,.ceField select:focus,.ceField textarea:focus{border-color:#4da3ff;box-shadow:0 0 0 3px rgba(77,163,255,.13)}
+.ceRow{display:flex;flex-wrap:wrap;gap:12px}
+.ceRow .ceField{flex:1;min-width:180px}
+.ceFileBox{border:1px dashed #b9cff2;background:#f7fbff;border-radius:16px;padding:16px;text-align:center}
+.ceFileBox b{display:block;margin-bottom:4px}
+.ceFileBox input{display:block;max-width:100%;margin:10px auto 0}
+.ceFormat{max-height:150px;overflow:auto;background:#f6f8fc;border:1px solid #e1e8f3;border-radius:14px;padding:12px 14px;color:#526584;font-size:12px;line-height:1.8;white-space:pre-wrap;word-break:break-all}
+.ceMsg{display:none;margin-top:12px;border-radius:13px;padding:11px 13px;font-size:13px;line-height:1.7}
+.ceMsg.ok{display:block;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.ceMsg.err{display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.ceModalActions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
+.ceDetailMeta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.ceDetailContent{white-space:pre-wrap;word-break:break-word;color:#263b5e;font-size:15px;line-height:1.95;background:#f8fbff;border:1px solid #e1eaf7;border-radius:16px;padding:16px}
+.ceDetailOps{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ceSourceBadge{display:inline-flex;align-items:center;border-radius:999px;background:#eef5ff;color:#2456d6;padding:4px 9px;font-size:11px;font-weight:800}
+.ceMineCard .ceMineTitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ceMineOps .ceMiniBtn:disabled{opacity:.5}
+.ceDetailMeta .ceSourceBadge,.ceDetailMeta .ceMineCat,.ceDetailMeta .ceMineGrade{margin:0}
+.ceDetailMeta .ceTag{margin:0}
+.ceImportHint{display:block;margin-top:8px;color:#6d7f9e;font-size:12px;line-height:1.6}
+@media (max-width:767px){
+  .ceModalMask{padding:0}
+  .ceModal{margin:0;border-radius:22px 22px 0 0;min-height:72vh;padding:19px 16px 28px}
+  .ceMineCard{width:100%}
+  .ceModalActions .cePrimary,.ceModalActions .ceGhost,.ceModalActions .ceDanger{flex:1}
+  .ceHeroActions .cePrimary,.ceHeroActions .ceGhost{flex:1 1 140px;min-height:44px}
+}
+
 </style>
-<!-- ================= v125 作文积累：书目 + 仿写方法 ================= -->
+<!-- ================= v125/v127 作文积累：家长导入正文 + 书目信息 + 仿写方法 ================= -->
 <section class="screen" id="essay">
   <div class="bar"><div class="r">
     <button class="back" id="essayBack" type="button">&#8249; 返回</button>
@@ -32796,27 +32854,39 @@ body.cy-essay #cyReHint{display:none !important}
   </div></div>
   <div class="scroll"><div class="wrap ceWrap">
     <div class="ceHero">
-      <span class="ceKicker">语文 · 写作素材</span>
-      <h2>把好句子，变成自己的写法</h2>
-      <p>先读准、再拆结构、最后换进自己的真实经历。这里先放入《笔尖生花》系列资料入口和通用仿写方法；书内正文、课程与手账内容需取得授权或由家长导入后再开放。</p>
+      <span class="ceKicker">语文 · 书内素材与仿写</span>
+      <h2>把书里的句子，变成自己的写法</h2>
+      <p>这里优先显示家长导入的书内正文、词语和金句；只放封面和书目介绍不能代替内容。未取得授权的原书正文不会由系统自动复制，可由家长把已购买、已授权或自编的资料导入本机。</p>
+      <div class="ceHeroActions">
+        <button class="cePrimary" id="essayImportOpen" type="button">导入书内内容</button>
+        <button class="ceGhost" id="essayTemplate" type="button">下载CSV模板</button>
+        <button class="ceGhost" id="essayExport" type="button">导出素材备份</button>
+      </div>
     </div>
 
     <div class="ceSearchRow">
       <div class="ceSearchBox">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        <input id="essaySearch" type="search" placeholder="搜书名、金句、词语、写人、写景…" autocomplete="off">
+        <input id="essaySearch" type="search" placeholder="搜书内句子、词语、标题、标签…" autocomplete="off">
         <button class="ceClear" id="essayClear" type="button" aria-label="清空搜索">×</button>
       </div>
     </div>
     <div class="ceChips" id="essayChips">
       <button class="ceChip active" type="button" data-cat="all">全部</button>
+      <button class="ceChip" type="button" data-cat="mine">我的素材</button>
       <button class="ceChip" type="button" data-cat="jinju">作文金句</button>
       <button class="ceChip" type="button" data-cat="words">高分词语</button>
       <button class="ceChip" type="button" data-cat="write">仿写方法</button>
     </div>
 
+    <div class="ceSectionTitle" id="essayMineTitle">
+      <h3>书内正文 / 我的素材</h3>
+      <span id="essayMineCount"></span>
+    </div>
+    <div class="ceMineList" id="essayMineList"></div>
+
     <div class="ceSectionTitle" id="essayBookTitle">
-      <h3>推荐资料</h3>
+      <h3>书目信息</h3>
       <span id="essayBookCount"></span>
     </div>
     <div class="ceBookList" id="essayBooks"></div>
@@ -32829,15 +32899,106 @@ body.cy-essay #cyReHint{display:none !important}
     <div class="ceEmpty" id="essayEmpty">没有找到匹配内容，换个词试试，例如“写人”“词语”“比喻”。</div>
 
     <div class="ceNotice">
-      <b>资料边界：</b>当前展示的是书目信息、封面和通用学习方法，不复制书内 1200 例金句、5000 词正文或课程内容。若家长已购买并取得授权，可把对应文本、音频或图片导入到本机资料包，再按年级和主题整理。
-      <div><button class="ceImport" id="essayImport" type="button">提交导入需求</button></div>
+      <b>内容版权与导入说明：</b>当前应用不复制《笔尖生花》1200 例金句、5000 词正文、题目、音频或课程内容。家长可导入自己购买并取得使用授权的书页文字、TXT/CSV/JSON 资料，或孩子自己整理的素材；资料按当前档案保存在本机浏览器中，可导出 JSON 备份。
+      <div><button class="ceImport" id="essayImport" type="button">查看导入格式</button></div>
     </div>
   </div></div>
 </section>
 
+<div class="ceModalMask" id="essayImportMask" role="dialog" aria-modal="true" aria-label="导入作文素材">
+  <div class="ceModal">
+    <div class="ceModalHead">
+      <h3>导入书内内容</h3>
+      <button class="ceModalClose" id="essayImportClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <p>可一次粘贴多条，也可选择 TXT、CSV、JSON 文件。TXT 按空行或每行拆分；CSV 第一行需要表头；JSON 支持数组或包含 <b>items/materials/data</b> 的对象。</p>
+
+    <div class="ceRow">
+      <div class="ceField">
+        <label for="ceImpSource">来源书目</label>
+        <select id="ceImpSource">
+          <option value="jinju">作文超燃金句 1200 例</option>
+          <option value="words">作文妙语连珠 5000 词</option>
+          <option value="custom">其他书 / 家长自编</option>
+        </select>
+      </div>
+      <div class="ceField">
+        <label for="ceImpCat">分类</label>
+        <select id="ceImpCat">
+          <option value="jinju">金句</option>
+          <option value="words">词语</option>
+          <option value="write">仿写方法</option>
+          <option value="other">其他素材</option>
+        </select>
+      </div>
+      <div class="ceField">
+        <label for="ceImpGrade">年级</label>
+        <select id="ceImpGrade">
+          <option value="通用">通用</option>
+          <option value="一年级">一年级</option>
+          <option value="二年级">二年级</option>
+          <option value="三年级">三年级</option>
+          <option value="四年级">四年级</option>
+          <option value="五年级">五年级</option>
+          <option value="六年级">六年级</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ceField">
+      <label for="ceImpTags">标签（用逗号、空格或顿号分隔）</label>
+      <input id="ceImpTags" type="text" placeholder="例如：写人, 开头, 比喻">
+    </div>
+
+    <div class="ceField">
+      <label for="ceImpTitle">单条标题（可选；批量导入时可留空）</label>
+      <input id="ceImpTitle" type="text" placeholder="例如：写人动作描写">
+    </div>
+
+    <div class="ceField">
+      <label for="ceImpContent">正文内容</label>
+      <textarea id="ceImpContent" placeholder="把书内文字、词语表或自己整理的句子粘贴到这里。多条之间可用空行隔开。"></textarea>
+    </div>
+
+    <div class="ceFileBox">
+      <b>或选择文件：</b>TXT / CSV / JSON
+      <input id="ceImpFile" type="file" accept=".txt,.csv,.json,text/plain,text/csv,application/json">
+      <div class="ceFormat" id="ceFormat">CSV 表头示例：
+title,category,grade,tags,content
+写人短句,jinju,三年级,写人;动作,他弯下腰，轻轻把书捡起来。
+
+JSON 示例：
+[
+  {"title":"写人短句","category":"jinju","grade":"三年级","tags":["写人","动作"],"content":"他弯下腰，轻轻把书捡起来。"}
+]</div>
+    </div>
+
+    <div class="ceMsg" id="ceImpMsg"></div>
+    <div class="ceModalActions">
+      <button class="ceGhost" id="ceImpCancel" type="button">取消</button>
+      <button class="cePrimary" id="ceImpSave" type="button">导入并保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="ceModalMask" id="essayDetailMask" role="dialog" aria-modal="true" aria-label="素材详情">
+  <div class="ceModal">
+    <div class="ceModalHead">
+      <h3 id="ceDetailTitle">素材详情</h3>
+      <button class="ceModalClose" id="ceDetailClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="ceDetailMeta" id="ceDetailMeta"></div>
+    <div class="ceDetailContent" id="ceDetailContent"></div>
+    <div class="ceDetailOps">
+      <button class="cePrimary" id="ceDetailSpeak" type="button">朗读</button>
+      <button class="ceGhost" id="ceDetailCopy" type="button">复制正文</button>
+      <button class="ceDanger" id="ceDetailDelete" type="button">删除</button>
+    </div>
+  </div>
+</div>
 <script id="v125-essay-js">
-/* v125 作文积累入口：首页工具 + 专项训练 + 搜索筛选。
-   只放公开书目信息、封面和通用方法；不内置未授权的书内正文。 */
+/* v125/v127 作文积累：家长导入书内正文 + 搜索/朗读/详情/导出。
+   不内置未授权的 1200 例金句、5000 词正文；只保存家长导入或自编内容。 */
 (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -32845,6 +33006,49 @@ body.cy-essay #cyReHint{display:none !important}
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function fid() {
+    try {
+      if (typeof fidNow === 'function') {
+        var f = fidNow();
+        if (f) return String(f);
+      }
+      if (typeof S !== 'undefined' && S && S.fid) return String(S.fid);
+    } catch (e) {}
+    return 'local';
+  }
+  function storageKey() { return 'cy_essay_materials_v1_' + fid(); }
+  function uid() {
+    return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function nowText() {
+    var d = new Date();
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function splitTags(v) {
+    return String(v || '').split(/[,，;；、\s]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function normCat(v) {
+    var s = String(v || '').toLowerCase();
+    if (/词|成语|妙语|word/.test(s)) return 'words';
+    if (/方法|仿写|技巧|write|method/.test(s)) return 'write';
+    if (/金句|好句|句子|句|jinju|sentence/.test(s)) return 'jinju';
+    return 'other';
+  }
+  function normSource(v) {
+    var s = String(v || '');
+    if (/5000|妙语|连珠|词语/.test(s)) return 'words';
+    if (/1200|金句|超燃/.test(s)) return 'jinju';
+    if (/jinju/.test(s.toLowerCase())) return 'jinju';
+    if (/words|miao/.test(s.toLowerCase())) return 'words';
+    return 'custom';
+  }
+  var CAT_LABEL = { jinju: '金句', words: '词语', write: '仿写方法', other: '素材' };
+  var SOURCE_LABEL = {
+    jinju: '作文超燃金句 1200 例',
+    words: '作文妙语连珠 5000 词',
+    custom: '其他书 / 家长自编'
+  };
 
   var BOOKS = [
     {
@@ -32855,7 +33059,7 @@ body.cy-essay #cyReHint{display:none !important}
       title: '作文超燃金句 1200 例',
       desc: '按写人、记事、写景、状物等常见习作场景积累句子。建议先朗读、拆结构，再结合自己的真实经历仿写。',
       tags: ['作文金句', '1200例', '小学通用'],
-      count: '金句素材',
+      count: '书目信息',
       keywords: '作文 金句 好句 开头 结尾 写人 记事 写景 状物 仿写 1200'
     },
     {
@@ -32866,7 +33070,7 @@ body.cy-essay #cyReHint{display:none !important}
       title: '作文妙语连珠 5000 词',
       desc: '用于积累高分词语、成语和描写词。词语不要只背解释，要放进自己的句子里，理解使用场景后再用。',
       tags: ['高分词语', '5000词', '小学通用'],
-      count: '词语积累',
+      count: '书目信息',
       keywords: '作文 词语 成语 好词 妙语 描写 动作 心情 景物 5000'
     }
   ];
@@ -32910,8 +33114,156 @@ body.cy-essay #cyReHint{display:none !important}
     }
   ];
 
-  var state = { cat: 'all', q: '' };
+  var state = { cat: 'all', q: '', bound: false };
   var returnTo = 'home';
+  var materials = [];
+  var detailId = null;
+  var pendingFile = null;
+
+  function loadMaterials() {
+    try {
+      var raw = localStorage.getItem(storageKey());
+      var arr = raw ? JSON.parse(raw) : [];
+      materials = Array.isArray(arr) ? arr.filter(function (x) { return x && x.content; }) : [];
+    } catch (e) { materials = []; }
+  }
+  function saveMaterials() {
+    try { localStorage.setItem(storageKey(), JSON.stringify(materials)); }
+    catch (e) { showImportMsg('保存失败：本机存储空间可能已满，请先导出备份后删除部分旧素材。', true); }
+  }
+  function normalizeItem(raw, meta) {
+    raw = raw || {};
+    meta = meta || {};
+    var content = String(raw.content || raw.text || raw.body || raw.句子 || raw.正文 || raw.内容 || '').trim();
+    var title = String(raw.title || raw.name || raw.标题 || raw.word || raw.词语 || '').trim();
+    if (!title && content) title = content.replace(/\s+/g, ' ').slice(0, 24);
+    if (!content && title) content = title;
+    if (!content) return null;
+    var cat = normCat(raw.category || raw.cat || raw.分类 || meta.cat);
+    var source = normSource(raw.source || raw.book || raw.来源 || raw.书名 || meta.source);
+    var grade = String(raw.grade || raw.年级 || meta.grade || '通用').trim() || '通用';
+    var tags = Array.isArray(raw.tags) ? raw.tags : splitTags(raw.tags || raw.tag || raw.标签 || raw.keywords || meta.tags);
+    tags = tags.map(function (x) { return String(x).trim(); }).filter(Boolean).slice(0, 12);
+    return {
+      id: raw.id || uid(),
+      title: title || '未命名素材',
+      content: content,
+      cat: cat,
+      source: source,
+      grade: grade,
+      tags: tags,
+      createdAt: raw.createdAt || Date.now(),
+      updatedAt: Date.now()
+    };
+  }
+  function dedupeKey(x) {
+    return String(x.source || '') + '|' + String(x.content || '').replace(/\s+/g, '').toLowerCase();
+  }
+  function addItems(list, meta) {
+    var existing = {};
+    materials.forEach(function (x) { existing[dedupeKey(x)] = true; });
+    var added = 0, skipped = 0;
+    list.forEach(function (raw) {
+      var item = normalizeItem(raw, meta);
+      if (!item) { skipped++; return; }
+      var key = dedupeKey(item);
+      if (existing[key]) { skipped++; return; }
+      existing[key] = true;
+      materials.unshift(item);
+      added++;
+    });
+    saveMaterials();
+    return { added: added, skipped: skipped };
+  }
+
+  function splitText(text, meta) {
+    text = String(text || '').replace(/^﻿/, '').trim();
+    if (!text) return [];
+    var title = (meta && meta.title || '').trim();
+    if (title) return [{ title: title, content: text }];
+    var blocks = text.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (blocks.length <= 1) {
+      blocks = text.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    }
+    return blocks.map(function (block) { return { content: block }; });
+  }
+
+  function parseCSV(text) {
+    var rows = [], row = [], cur = '', inQ = false;
+    text = String(text || '').replace(/^﻿/, '');
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = false;
+        } else cur += c;
+      } else if (c === '"') inQ = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (c === '\r') { /* skip */ }
+      else cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    if (!rows.length) return [];
+    var header = rows[0].map(function (h) { return String(h || '').trim().toLowerCase(); });
+    var hasHeader = header.some(function (h) { return /title|name|content|text|body|标题|名称|正文|内容|句子|词语/.test(h); });
+    var out = [];
+    for (var r = hasHeader ? 1 : 0; r < rows.length; r++) {
+      var cells = rows[r];
+      if (!cells || !cells.some(function (x) { return String(x || '').trim(); })) continue;
+      var obj = {};
+      if (hasHeader) {
+        header.forEach(function (h, idx) { obj[h] = cells[idx] || ''; });
+      } else {
+        obj.content = cells[0] || '';
+        obj.title = cells[1] || '';
+        obj.category = cells[2] || '';
+        obj.grade = cells[3] || '';
+        obj.tags = cells[4] || '';
+      }
+      out.push(obj);
+    }
+    return out;
+  }
+  function parseJSON(text) {
+    var data = JSON.parse(String(text || '').replace(/^﻿/, ''));
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.items)) return data.items;
+    if (data && Array.isArray(data.materials)) return data.materials;
+    if (data && Array.isArray(data.data)) return data.data;
+    if (data && typeof data === 'object') return [data];
+    return [];
+  }
+  function parseFileText(file, text) {
+    var name = String(file && file.name || '').toLowerCase();
+    if (name.indexOf('.json') >= 0) return parseJSON(text);
+    if (name.indexOf('.csv') >= 0) return parseCSV(text);
+    return splitText(text, {});
+  }
+  function readFileText(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('未选择文件')); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var buf = reader.result;
+        var text = '';
+        try {
+          if (typeof TextDecoder !== 'undefined') {
+            try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+            catch (e) {
+              try { text = new TextDecoder('gbk').decode(buf); } catch (e2) { text = new TextDecoder('utf-8').decode(buf); }
+            }
+          } else {
+            text = String(reader.result || '');
+          }
+        } catch (e) { text = String(reader.result || ''); }
+        resolve(text);
+      };
+      reader.onerror = function () { reject(reader.error || new Error('文件读取失败')); };
+      reader.readAsArrayBuffer(file);
+    });
+  }
 
   function bookCard(d) {
     return '<article class="ceBook" data-cat="' + d.cat + '" data-keywords="' + esc(d.keywords) + '">' +
@@ -32925,17 +33277,65 @@ body.cy-essay #cyReHint{display:none !important}
         '<button class="ceUseBtn" type="button" data-scroll-methods>看使用方法</button></div>' +
       '</div></article>';
   }
-
   function methodCard(m) {
     var lis = m.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     return '<article class="ceMethod" data-cat="' + m.cat + '" data-keywords="' + esc(m.title + ' ' + m.desc + ' ' + m.steps.join(' ')) + '">' +
       '<h4>' + esc(m.title) + '</h4><p>' + esc(m.desc) + '</p><ol>' + lis + '</ol></article>';
   }
+  function materialCard(x) {
+    var excerpt = String(x.content || '').replace(/\s+/g, ' ');
+    return '<article class="ceMineCard" data-id="' + esc(x.id) + '" role="button" tabindex="0" aria-label="查看素材详情">' +
+      '<div class="ceMineTop">' +
+        '<span class="ceMineCat">' + esc(CAT_LABEL[x.cat] || '素材') + '</span>' +
+        '<span class="ceSourceBadge">' + esc(SOURCE_LABEL[x.source] || '其他资料') + '</span>' +
+        '<span class="ceMineGrade">' + esc(x.grade || '通用') + '</span>' +
+      '</div>' +
+      '<h4 class="ceMineTitle">' + esc(x.title) + '</h4>' +
+      '<p class="ceMineExcerpt">' + esc(excerpt) + '</p>' +
+      '<div class="ceMineFoot"><span class="ceMineDate">' + esc(nowText()) + '</span>' +
+        '<div class="ceMineOps">' +
+          '<button class="ceMiniBtn" type="button" data-action="speak" data-id="' + esc(x.id) + '">朗读</button>' +
+          '<button class="ceMiniBtn" type="button" data-action="detail" data-id="' + esc(x.id) + '">详情</button>' +
+          '<button class="ceMiniBtn del" type="button" data-action="delete" data-id="' + esc(x.id) + '">删除</button>' +
+        '</div>' +
+      '</div></article>';
+  }
+
+  function matchMaterial(x, q) {
+    if (!q) return true;
+    return [x.title, x.content, x.source, x.grade, (x.tags || []).join(' '), CAT_LABEL[x.cat]].join(' ').toLowerCase().indexOf(q) >= 0;
+  }
+  function visibleMaterials() {
+    var q = state.q.trim().toLowerCase();
+    return materials.filter(function (x) {
+      if (state.cat === 'mine') return matchMaterial(x, q);
+      if (state.cat === 'all') return matchMaterial(x, q);
+      return x.cat === state.cat && matchMaterial(x, q);
+    });
+  }
+  function renderMine(list) {
+    var host = $('essayMineList');
+    if (!host) return;
+    list = list || visibleMaterials();
+    if (!materials.length) {
+      host.innerHTML = '<div class="ceMineEmpty">还没有书内正文。点上方“导入书内内容”，可粘贴文字或选择 TXT/CSV/JSON 文件；导入后会显示在这里，而不是只显示封面。</div>';
+    } else if (!list.length) {
+      host.innerHTML = '<div class="ceMineEmpty">当前筛选下没有素材，换个分类或关键词试试。</div>';
+    } else {
+      host.innerHTML = list.map(materialCard).join('');
+    }
+    if ($('essayMineCount')) $('essayMineCount').textContent = materials.length ? (list.length + ' / ' + materials.length + ' 条') : '';
+  }
 
   function applyFilter() {
     var q = state.q.trim().toLowerCase();
-    var visibleBooks = 0;
-    var visibleMethods = 0;
+    var visibleBooks = 0, visibleMethods = 0;
+    var mineList = visibleMaterials();
+    var showMineBlock = state.cat === 'all' || state.cat === 'mine' || state.cat === 'jinju' || state.cat === 'words' || state.cat === 'write';
+    if ($('essayMineTitle')) $('essayMineTitle').style.display = showMineBlock ? '' : 'none';
+    if ($('essayMineList')) $('essayMineList').style.display = showMineBlock ? '' : 'none';
+    renderMine(mineList);
+
     var nodes = document.querySelectorAll('#essayBooks .ceBook');
     for (var i = 0; i < nodes.length; i++) {
       var d = BOOKS[i] || {};
@@ -32960,7 +33360,7 @@ body.cy-essay #cyReHint{display:none !important}
       var showBook = state.cat === 'all' || state.cat === 'jinju' || state.cat === 'words';
       $('essayBookTitle').style.display = showBook ? '' : 'none';
       $('essayBooks').style.display = showBook ? '' : 'none';
-      if ($('essayBookCount')) $('essayBookCount').textContent = showBook ? visibleBooks + ' 本资料' : '';
+      if ($('essayBookCount')) $('essayBookCount').textContent = showBook ? visibleBooks + ' 本书目' : '';
     }
     if ($('essayMethodTitle')) {
       var showMethod = state.cat === 'all' || state.cat === 'write';
@@ -32968,7 +33368,7 @@ body.cy-essay #cyReHint{display:none !important}
       $('essayMethods').style.display = showMethod ? '' : 'none';
     }
     if ($('essayEmpty')) {
-      var any = visibleBooks + visibleMethods > 0;
+      var any = mineList.length + visibleBooks + visibleMethods > 0;
       $('essayEmpty').style.display = any ? 'none' : 'block';
     }
     if ($('essayClear')) $('essayClear').style.display = q ? 'block' : 'none';
@@ -32985,9 +33385,92 @@ body.cy-essay #cyReHint{display:none !important}
     }, 0);
   }
 
+  function openModal(id) {
+    var el = $(id);
+    if (!el) return;
+    if (el.parentNode !== document.body) document.body.appendChild(el);
+    el.scrollTop = 0;
+    el.classList.add('on');
+  }
+  function closeModal(id) { var el = $(id); if (el) el.classList.remove('on'); }
+  function showImportMsg(text, isErr) {
+    var el = $('ceImpMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'ceMsg ' + (isErr ? 'err' : 'ok');
+    setTimeout(function () { try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 60);
+  }
+  function speakText(text) {
+    text = String(text || '');
+    if (!text) return;
+    try {
+      if (typeof speak === 'function') { speak(text); return; }
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-CN'; u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { alert('已复制正文'); }).catch(function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); alert('已复制正文'); } catch (e) { alert('复制失败，请长按正文手动选择'); }
+    document.body.removeChild(ta);
+  }
+  function openDetail(id) {
+    var x = materials.filter(function (m) { return m.id === id; })[0];
+    if (!x) return;
+    detailId = id;
+    $('ceDetailTitle').textContent = x.title;
+    $('ceDetailMeta').innerHTML =
+      '<span class="ceMineCat">' + esc(CAT_LABEL[x.cat] || '素材') + '</span>' +
+      '<span class="ceSourceBadge">' + esc(SOURCE_LABEL[x.source] || '其他资料') + '</span>' +
+      '<span class="ceMineGrade">' + esc(x.grade || '通用') + '</span>' +
+      (x.tags || []).map(function (t) { return '<span class="ceTag">' + esc(t) + '</span>'; }).join('');
+    $('ceDetailContent').textContent = x.content;
+    openModal('essayDetailMask');
+  }
+  function deleteMaterial(id) {
+    var x = materials.filter(function (m) { return m.id === id; })[0];
+    if (!x) return;
+    if (!window.confirm('确定删除这条素材吗？此操作只影响当前档案的本机导入内容。')) return;
+    materials = materials.filter(function (m) { return m.id !== id; });
+    saveMaterials(); applyFilter(); closeModal('essayDetailMask');
+  }
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime || 'application/octet-stream;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+  }
+  function exportBackup() {
+    if (!materials.length) { alert('还没有可导出的导入素材。'); return; }
+    var payload = { app: 'chengya-essay-materials', version: 1, fid: fid(), exportedAt: new Date().toISOString(), items: materials };
+    downloadBlob(JSON.stringify(payload, null, 2), '作文素材备份_' + fid() + '_' + nowText() + '.json', 'application/json;charset=utf-8');
+  }
+  function downloadTemplate() {
+    var csv = 'title,category,grade,tags,content\r\n' +
+      '写人动作短句,jinju,三年级,写人;动作,他弯下腰，轻轻把散落的书一本本捡起来。\r\n' +
+      '动作词语,words,三年级,动作;描写,俯身拾起；小心翼翼；整理书页\r\n' +
+      '仿写方法,write,三年级,仿写;写人,先写一个连续动作，再写自己看到后的想法。\r\n';
+    downloadBlob('﻿' + csv, '作文素材导入模板.csv', 'text/csv;charset=utf-8');
+  }
+
   window.openEssay = function (from) {
     returnTo = from || 'home';
     document.body.classList.add('cy-essay');
+    try { bindPage(); } catch (e) { console.error('essay bind failed', e); }
     if (typeof show === 'function') show('essay');
     try { if (typeof scrollTop === 'function') scrollTop('essay'); } catch (e) {}
     paintNav();
@@ -33008,6 +33491,14 @@ body.cy-essay #cyReHint{display:none !important}
     };
   }
 
+  function onEvent(el, type, fn) {
+    if (!el) return;
+    var key = '__cyEssayBound_' + type;
+    if (el[key]) return;
+    el[key] = true;
+    el.addEventListener(type, fn);
+  }
+
   function bindPage() {
     var back = $('essayBack');
     if (back) back.onclick = function () {
@@ -33023,9 +33514,7 @@ body.cy-essay #cyReHint{display:none !important}
     };
 
     var search = $('essaySearch');
-    if (search) {
-      search.addEventListener('input', function () { state.q = search.value; applyFilter(); });
-    }
+    if (search) onEvent(search, 'input', function () { state.q = search.value; applyFilter(); });
     var clear = $('essayClear');
     if (clear) clear.onclick = function () {
       state.q = '';
@@ -33034,7 +33523,7 @@ body.cy-essay #cyReHint{display:none !important}
     };
 
     var chips = $('essayChips');
-    if (chips) chips.addEventListener('click', function (ev) {
+    if (chips) onEvent(chips, 'click', function (ev) {
       var t = ev.target || ev.srcElement;
       while (t && t !== chips && !(t.getAttribute && t.getAttribute('data-cat'))) t = t.parentNode;
       if (!t || t === chips) return;
@@ -33046,7 +33535,7 @@ body.cy-essay #cyReHint{display:none !important}
     });
 
     var books = $('essayBooks');
-    if (books) books.addEventListener('click', function (ev) {
+    if (books) onEvent(books, 'click', function (ev) {
       var t = ev.target || ev.srcElement;
       if (t && t.getAttribute && t.getAttribute('data-scroll-methods') !== null) {
         var target = $('essayMethodTitle');
@@ -33054,10 +33543,99 @@ body.cy-essay #cyReHint{display:none !important}
       }
     });
 
-    var imp = $('essayImport');
-    if (imp) imp.onclick = function () {
-      if (typeof show === 'function') show('fbPage');
+    var mineList = $('essayMineList');
+    if (mineList) onEvent(mineList, 'click', function (ev) {
+      var t = ev.target || ev.srcElement;
+      var btn = t && t.closest ? t.closest('[data-action]') : null;
+      if (btn) {
+        var id = btn.getAttribute('data-id');
+        var action = btn.getAttribute('data-action');
+        if (action === 'speak') speakText((materials.filter(function (m) { return m.id === id; })[0] || {}).content);
+        if (action === 'detail') openDetail(id);
+        if (action === 'delete') deleteMaterial(id);
+        return;
+      }
+      var card = t && t.closest ? t.closest('.ceMineCard') : null;
+      if (card) openDetail(card.getAttribute('data-id'));
+    });
+    if (mineList) onEvent(mineList, 'keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      var card = ev.target && ev.target.closest ? ev.target.closest('.ceMineCard') : null;
+      if (card) { ev.preventDefault(); openDetail(card.getAttribute('data-id')); }
+    });
+
+    $('essayImportOpen').onclick = function () {
+      $('ceImpMsg').className = 'ceMsg'; $('ceImpMsg').textContent = '';
+      openModal('essayImportMask');
     };
+    $('essayImport').onclick = function () {
+      $('ceImpMsg').className = 'ceMsg'; $('ceImpMsg').textContent = '';
+      openModal('essayImportMask');
+    };
+    $('essayImportClose').onclick = function () { closeModal('essayImportMask'); };
+    $('ceImpCancel').onclick = function () { closeModal('essayImportMask'); };
+    onEvent($('essayImportMask'), 'click', function (e) { if (e.target === this) closeModal('essayImportMask'); });
+
+    onEvent($('ceImpFile'), 'change', function (e) {
+      pendingFile = e.target.files && e.target.files[0] ? e.target.files[0] : null;
+      if (!pendingFile) return;
+      readFileText(pendingFile).then(function (text) {
+        $('ceImpContent').value = text;
+        showImportMsg('已读取「' + pendingFile.name + '」，点击“导入并保存”即可。');
+      }).catch(function (err) { showImportMsg('文件读取失败：' + (err.message || err), true); });
+    });
+
+    $('ceImpSave').onclick = function () {
+      var meta = {
+        source: $('ceImpSource').value,
+        cat: $('ceImpCat').value,
+        grade: $('ceImpGrade').value,
+        tags: splitTags($('ceImpTags').value),
+        title: $('ceImpTitle').value.trim()
+      };
+      var text = $('ceImpContent').value;
+      var jobs = [];
+      if (pendingFile) {
+        jobs = readFileText(pendingFile).then(function (fileText) {
+          if (pendingFile.name.toLowerCase().match(/\.(json|csv)$/)) return parseFileText(pendingFile, fileText);
+          return splitText(fileText, meta);
+        });
+      } else {
+        jobs = Promise.resolve(splitText(text, meta));
+      }
+      jobs.then(function (items) {
+        if (!items.length) { showImportMsg('没有识别到有效内容。请检查正文，或使用 TXT/CSV/JSON 模板。', true); return; }
+        var r = addItems(items, meta);
+        applyFilter();
+        showImportMsg('导入完成：新增 ' + r.added + ' 条，跳过重复或空内容 ' + r.skipped + ' 条。');
+        $('ceImpContent').value = ''; $('ceImpTitle').value = ''; $('ceImpFile').value = ''; pendingFile = null;
+      }).catch(function (err) {
+        showImportMsg('导入失败：' + (err.message || err), true);
+      });
+    };
+
+    var exportBtn = $('essayExport');
+    if (exportBtn) exportBtn.onclick = exportBackup;
+    var templateBtn = $('essayTemplate');
+    if (templateBtn) templateBtn.onclick = downloadTemplate;
+
+    var detailClose = $('ceDetailClose');
+    if (detailClose) detailClose.onclick = function () { closeModal('essayDetailMask'); };
+    var detailMask = $('essayDetailMask');
+    if (detailMask) onEvent(detailMask, 'click', function (e) { if (e.target === this) closeModal('essayDetailMask'); });
+    var detailSpeak = $('ceDetailSpeak');
+    if (detailSpeak) detailSpeak.onclick = function () {
+      var x = materials.filter(function (m) { return m.id === detailId; })[0];
+      if (x) speakText(x.content);
+    };
+    var detailCopy = $('ceDetailCopy');
+    if (detailCopy) detailCopy.onclick = function () {
+      var x = materials.filter(function (m) { return m.id === detailId; })[0];
+      if (x) copyText(x.content);
+    };
+    var detailDelete = $('ceDetailDelete');
+    if (detailDelete) detailDelete.onclick = function () { deleteMaterial(detailId); };
+    state.bound = true;
   }
 
   function addHomeEntry() {
@@ -33068,7 +33646,7 @@ body.cy-essay #cyReHint{display:none !important}
     tile.id = 'essayEntry';
     tile.innerHTML =
       '<span class="ti"><span class="tIco ceTileIco" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7.5A2.5 2.5 0 0 0 5 17z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H19"/><path d="M8.5 8.5h7M8.5 11.5h5"/></svg></span>' +
-      '<span class="ttx"><b>作文积累</b><span>金句 · 词语 · 仿写方法</span></span><span class="tGo">&#8250;</span></span>';
+      '<span class="ttx"><b>作文积累</b><span>书内素材 · 金句词语 · 仿写</span></span><span class="tGo">&#8250;</span></span>';
     host.parentNode.insertBefore(tile, host.nextSibling);
     tile.onclick = function () { try { window.openEssay('home'); } catch (e) {} };
   }
@@ -33079,7 +33657,7 @@ body.cy-essay #cyReHint{display:none !important}
         id: 'essay',
         ic: '文',
         n: '作文积累',
-        d: '金句、高分词语、仿写方法与课本习作',
+        d: '书内金句、高分词语、仿写方法与课本习作',
         c: 'linear-gradient(135deg,#2f7cf6,#4da3ff)'
       });
     }
@@ -33100,6 +33678,7 @@ body.cy-essay #cyReHint{display:none !important}
 
   function init() {
     if (!$('essayBooks')) return;
+    loadMaterials();
     $('essayBooks').innerHTML = BOOKS.map(bookCard).join('');
     $('essayMethods').innerHTML = METHODS.map(methodCard).join('');
     applyFilter();
@@ -33108,10 +33687,394 @@ body.cy-essay #cyReHint{display:none !important}
     patchZx();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') onEvent(document, 'DOMContentLoaded', init);
   else init();
 })();
 
 </script>
 <!-- V125_ESSAY_END -->
+
+
+
+
+
+
+<!-- V126_DASHBOARD_START -->
+<style id="v126-dashboard-css">
+/* v126 首页仪表盘：不再沿用旧大卡片纵向堆叠。
+   兼容旧 WebView：flex、纯色/轻渐变、短过渡，不使用 grid/backdrop-filter。 */
+#cyDash{display:none;max-width:1120px;margin:0 auto;padding:18px 16px 128px;position:relative;z-index:2}
+body.cy-home #cyDash{display:block}
+body.cy-home #home .wrap.v36h{display:none !important}
+body.cy-home #home #hpBar,
+body.cy-home #cyRail #hpBar{display:none !important}
+body.cy-home #foBall{display:none !important}
+body.cy-legacy #cyDash{display:none !important}
+body.cy-legacy #home .wrap.v36h{display:block !important}
+body.cy-legacy #home #hpBar,
+body.cy-legacy #cyRail #hpBar{display:flex !important}
+body.cy-legacy #foBall{display:flex !important}
+#cyLegacyBack{display:none;position:fixed;left:14px;bottom:92px;z-index:9800;border:0;border-radius:16px;background:#17346b;color:#fff;padding:11px 16px;font-size:13px;font-weight:800;box-shadow:0 12px 26px -14px rgba(23,52,107,.9);cursor:pointer}
+body.cy-legacy #cyLegacyBack{display:block}
+
+.cyDTop{display:flex;align-items:center;gap:13px;margin:2px 2px 14px}
+.cyDAva{width:52px;height:52px;border-radius:18px;background:-webkit-linear-gradient(145deg,#5aa0ff,#2f7cf6);background:linear-gradient(145deg,#5aa0ff,#2f7cf6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:900;box-shadow:0 12px 22px -12px rgba(47,124,246,.9)}
+.cyDHiBox{flex:1;min-width:0}
+.cyDHiBox h2{margin:0;color:#17346b;font-size:23px;line-height:1.25;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cyDHiBox p{margin:4px 0 0;color:#6d7f9e;font-size:13px;line-height:1.4}
+.cyDDate{flex:0 0 auto;border:1px solid #d8e6fb;background:#fff;color:#31507e;border-radius:15px;padding:9px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+
+.cyDHero{position:relative;overflow:hidden;border-radius:28px;padding:24px 24px 22px;margin-bottom:14px;color:#17346b;background:-webkit-linear-gradient(135deg,#eaf4ff 0%,#f8fbff 58%,#fff6e8 100%);background:linear-gradient(135deg,#eaf4ff 0%,#f8fbff 58%,#fff6e8 100%);border:1px solid #dbe9ff;box-shadow:0 18px 42px -28px rgba(31,74,150,.55)}
+.cyDHero:after{content:"";position:absolute;right:-70px;top:-90px;width:230px;height:230px;border-radius:50%;background:rgba(77,163,255,.16);pointer-events:none}
+.cyDHero:before{content:"";position:absolute;right:72px;bottom:-100px;width:170px;height:170px;border-radius:50%;background:rgba(255,184,77,.18);pointer-events:none}
+.cyDHeroInner{position:relative;z-index:1;max-width:650px}
+.cyDKick{display:inline-block;border-radius:999px;background:#fff;color:#2456d6;padding:5px 11px;font-size:12px;font-weight:900;box-shadow:0 7px 16px -12px rgba(36,86,214,.8)}
+.cyDHero h3{margin:12px 0 7px;font-size:27px;line-height:1.25;font-weight:900;letter-spacing:-.2px}
+.cyDHero p{margin:0 0 15px;color:#5d6f8d;font-size:14px;line-height:1.7}
+.cyDProgress{height:10px;border-radius:99px;background:#dce8fa;overflow:hidden;margin:0 0 15px}
+.cyDProgress i{display:block;height:100%;width:0;border-radius:99px;background:-webkit-linear-gradient(90deg,#2f7cf6,#55c7ff);background:linear-gradient(90deg,#2f7cf6,#55c7ff);transition:width .5s ease}
+.cyDActions{display:flex;flex-wrap:wrap;gap:10px}
+.cyDBtn{border:0;border-radius:16px;min-height:48px;padding:0 22px;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cyDBtn.primary{color:#fff;background:#2f7cf6;box-shadow:0 14px 26px -14px rgba(47,124,246,.95)}
+.cyDBtn.secondary{color:#2456d6;background:#fff;border:1px solid #d4e3fb}
+.cyDBtn:active{transform:scale(.98)}
+.cyDHeroArt{position:absolute;right:28px;top:50%;width:132px;height:132px;margin-top:-66px;z-index:0;opacity:.95}
+
+.cyDStats{display:flex;gap:10px;margin:0 0 18px}
+.cyDStat{flex:1;min-width:0;background:#fff;border:1px solid #e3ecf8;border-radius:20px;padding:14px 12px;text-align:center;box-shadow:0 10px 24px -22px rgba(31,58,108,.7)}
+.cyDStat b{display:block;color:#17346b;font-size:22px;line-height:1.15;font-weight:900}
+.cyDStat span{display:block;margin-top:4px;color:#7888a3;font-size:12px;font-weight:700}
+
+.cyDSection{margin:0 0 18px}
+.cyDHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 3px 11px}
+.cyDHead h3{margin:0;color:#17346b;font-size:18px;font-weight:900}
+.cyDHead span{color:#8a98b2;font-size:12px;font-weight:700}
+.cyDMore{border:0;background:transparent;color:#2f7cf6;font-size:13px;font-weight:900;padding:6px 8px;cursor:pointer}
+.cyDGrid{display:flex;flex-wrap:wrap;margin:0 -6px}
+.cyDCard{position:relative;width:calc(33.333% - 12px);margin:0 6px 12px;min-height:112px;border:1px solid #e4ecf8;border-radius:22px;background:#fff;padding:15px 14px;cursor:pointer;box-shadow:0 12px 26px -23px rgba(31,58,108,.8);text-align:left;font-family:inherit;color:#17346b;transition:transform .16s ease,box-shadow .16s ease}
+.cyDCard:active{transform:scale(.975);box-shadow:0 8px 18px -18px rgba(31,58,108,.9)}
+.cyDIcon{width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.cyDIcon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cyDCard b{display:block;font-size:15px;line-height:1.3;font-weight:900}
+.cyDCard small{display:block;margin-top:4px;color:#7a89a4;font-size:11.5px;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cyDCard .cyDGo{position:absolute;right:13px;top:14px;color:#b2bfd3;font-size:18px;font-weight:900}
+.cyDTool{width:calc(25% - 12px);min-height:96px;text-align:center;padding:14px 8px 12px}
+.cyDTool .cyDIcon{margin:0 auto 8px;width:42px;height:42px;border-radius:14px}
+.cyDTool b{font-size:13px}
+.cyDTool small{display:none}
+.cyDQuote{display:flex;align-items:center;gap:12px;background:#fff8e8;border:1px solid #f7e4b8;border-radius:20px;padding:14px 16px;margin-top:2px;cursor:pointer}
+.cyDQuoteIco{flex:0 0 38px;width:38px;height:38px;border-radius:13px;background:#ffe8ad;color:#b7791f;display:flex;align-items:center;justify-content:center}
+.cyDQuoteIco svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cyDQuoteTx{flex:1;min-width:0}
+.cyDQuoteTx span{display:block;color:#a8741a;font-size:11px;font-weight:900;margin-bottom:3px}
+.cyDQuoteTx b{display:block;color:#5f451b;font-size:14px;line-height:1.55;font-weight:800}
+
+/* 底部导航放大：图标、文字、点击区域和安全区都增加 */
+#cyTabBar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:76px;border-radius:26px;border:1px solid #d9e6fb;box-shadow:0 18px 42px -24px rgba(23,42,77,.75)}
+.cyTabBtn{padding:8px 2px 7px;font-size:12.5px;line-height:1.15}
+.cyTabBtn svg{width:25px;height:25px;margin-bottom:4px}
+.cyTabBtn.active{color:#2456d6}
+.cyTabBtn.active svg{margin-bottom:2px;width:34px;height:34px;padding:5px;box-sizing:border-box;background:#e8f1ff;border-radius:14px}
+body.cy-home #home .hpage{padding-bottom:142px !important}
+body.cy-home #cyDash{padding-bottom:142px}
+
+@media (min-width:768px){
+  #cyDash{padding:24px 28px 38px;max-width:1160px}
+  .cyDTop{margin-bottom:18px}
+  .cyDAva{width:58px;height:58px;border-radius:20px;font-size:26px}
+  .cyDHiBox h2{font-size:27px}
+  .cyDHero{padding:30px 34px;border-radius:32px;margin-bottom:18px}
+  .cyDHero h3{font-size:32px}
+  .cyDHero p{font-size:15px;max-width:680px}
+  .cyDHeroArt{width:168px;height:168px;margin-top:-84px;right:44px}
+  .cyDStats{gap:14px;margin-bottom:22px}
+  .cyDStat{padding:18px 14px;border-radius:24px}
+  .cyDStat b{font-size:27px}
+  .cyDSection{margin-bottom:24px}
+  .cyDHead h3{font-size:21px}
+  .cyDGrid{margin:0 -7px}
+  .cyDCard{width:calc(25% - 14px);margin:0 7px 14px;min-height:128px;padding:18px}
+  .cyDIcon{width:48px;height:48px;border-radius:17px}
+  .cyDIcon svg{width:26px;height:26px}
+  .cyDCard b{font-size:16px}
+  .cyDCard small{font-size:12px}
+  .cyDTool{width:calc(16.666% - 14px);min-height:108px}
+  .cyDTool b{font-size:13.5px}
+  .cyDTool small{display:block;white-space:normal}
+}
+@media (min-width:1280px){
+  #cyDash{max-width:1240px}
+}
+@media (max-width:430px){
+  #cyDash{padding:14px 12px 132px}
+  .cyDTop{gap:10px}
+  .cyDAva{width:46px;height:46px;border-radius:16px;font-size:20px}
+  .cyDHiBox h2{font-size:20px}
+  .cyDHiBox p{font-size:12px}
+  .cyDDate{padding:8px 10px;font-size:11px}
+  .cyDHero{padding:20px 18px;border-radius:24px}
+  .cyDHero h3{font-size:23px}
+  .cyDHero p{font-size:13px}
+  .cyDHeroArt{display:none}
+  .cyDBtn{min-height:46px;padding:0 18px;font-size:14px}
+  .cyDStat b{font-size:19px}
+  .cyDStat span{font-size:11px}
+  .cyDCard{width:calc(50% - 12px);min-height:106px;padding:14px}
+  .cyDTool{width:calc(25% - 12px);min-height:92px;padding:13px 6px}
+  .cyDTool b{font-size:12px}
+  .cyDIcon{width:38px;height:38px;border-radius:13px}
+  .cyDIcon svg{width:21px;height:21px}
+  #cyTabBar{height:72px}
+  .cyTabBtn{font-size:12px}
+  .cyTabBtn svg{width:24px;height:24px}
+}
+@media (max-width:360px){
+  .cyDTool{width:calc(25% - 10px);margin:0 5px 10px}
+  .cyDGrid{margin:0 -5px}
+  .cyDTop{flex-wrap:wrap}
+  .cyDDate{margin-left:58px;margin-top:-4px}
+}
+@media (prefers-reduced-motion:reduce){
+  .cyDCard,.cyDBtn,.cyDProgress i{transition:none}
+}
+
+/* v126 全尺寸溢出兜底：新首页是纵向仪表盘，不能沿用旧两页横向滑动容器的 overflow-y:hidden。 */
+body.cy-home #home .scroll{
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch;
+  scroll-snap-type:none !important;
+}
+body.cy-home #cyDash{width:100%;max-width:1120px;box-sizing:border-box}
+body.cy-home #home .hpage{height:auto !important;min-height:100%}
+
+/* 宽屏左导航：relative 页面只改 left 会保留 100% 宽度并向右溢出，统一用 margin+width 收窄。 */
+@media (min-width:768px){
+  :root{--cy-rail-w:214px}
+  #cyRail{width:var(--cy-rail-w)}
+  .screen{
+    left:0 !important;
+    right:auto !important;
+    width:calc(100% - var(--cy-rail-w)) !important;
+    margin-left:var(--cy-rail-w) !important;
+  }
+  #cover{left:0 !important;right:0 !important;width:100% !important;margin-left:0 !important}
+  #cyDash{max-width:1160px}
+}
+@media (min-width:1280px){
+  :root{--cy-rail-w:232px}
+  #cyRail{width:var(--cy-rail-w)}
+  #cyDash{max-width:1240px}
+}
+@media (min-width:768px) and (max-height:760px){
+  :root{--cy-rail-w:196px}
+  #cyRail{width:var(--cy-rail-w)}
+}
+@media (max-width:360px){
+  .cyDTop{flex-wrap:nowrap}
+  .cyDHiBox h2{font-size:18px}
+  .cyDDate{margin-left:0;margin-top:0;padding:7px 8px;font-size:10.5px}
+}
+/* 平板竖屏被左导航占去宽度后，作文双列横卡会压成窄条；中窄宽屏改为单列宽卡。 */
+@media (min-width:768px) and (max-width:980px){
+  #essay .ceWrap{max-width:720px}
+  .ceBook{width:100%;padding:18px}
+  .ceCover{flex-basis:128px;width:128px;height:190px;margin-right:18px}
+  .ceBookInfo h4{font-size:18px}
+  .ceMethod{width:100%}
+}
+
+</style>
+<script id="v126-dashboard-js">
+/* v126 首页仪表盘：只做展示层和入口代理，不改动原有业务节点、数据与事件。 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function txt(id) { var e = $(id); return e ? String(e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function setText(id, v) { var e = $(id); if (e) e.textContent = v; }
+  function clickId(id) { var e = $(id); if (e) { e.click(); return true; } return false; }
+
+  var I = {
+    practice: '<svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 8h14"/><path d="M7 8l-3 7a4 4 0 0 0 8 0z"/><path d="M17 8l3 7a4 4 0 0 1-8 0z"/></svg>',
+    study: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>',
+    hw: '<svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M9.5 12h5M9.5 16h4"/></svg>',
+    essay: '<svg viewBox="0 0 24 24"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7.5A2.5 2.5 0 0 0 5 17z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H19"/><path d="M8.5 8.5h7M8.5 11.5h5"/></svg>',
+    zx: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',
+    wrong: '<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M7 7l1-3h8l1 3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></svg>',
+    table: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg>',
+    pen: '<svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L8 21H3v-5z"/><path d="M12.5 6.5l5 5"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+    dict: '<svg viewBox="0 0 24 24"><path d="M4 6h9M4 11h7"/><path d="M15.5 4.5 19 8l-8.5 8.5H7v-3.5z"/><path d="M4 19h16"/></svg>',
+    story: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2 2 0 0 1 6 3.5h5.5V20H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5.5V20H18a2 2 0 0 1 2 1.5z"/></svg>',
+    gift: '<svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8S10.5 4 8 4.5 8.5 8 12 8zM12 8s1.5-4 4-3.5S15.5 8 12 8z"/></svg>',
+    report: '<svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>',
+    parent: '<svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>',
+    focus: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',
+    quote: '<svg viewBox="0 0 24 24"><path d="M7 7h5v5c0 3-1.8 4.8-4.5 5.5"/><path d="M14 7h5v5c0 3-1.8 4.8-4.5 5.5"/></svg>',
+    art: '<svg viewBox="0 0 160 160" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="124" cy="38" r="18" fill="#FFE2A3" stroke="none"/><circle cx="35" cy="118" r="12" fill="#BFE0FF" stroke="none"/><path d="M38 58c18-12 36-12 54 0v62c-18-12-36-12-54 0z" fill="#fff" stroke="#7FB2F7" stroke-width="4"/><path d="M92 58c18-12 36-12 54 0v62c-18-12-36-12-54 0z" fill="#fff" stroke="#7FB2F7" stroke-width="4"/><path d="M92 58v62" stroke="#2F7CF6" stroke-width="4"/><path d="M50 76h22M50 91h18M106 76h22M106 91h18" stroke="#A9C8F8" stroke-width="4"/><path d="M126 104l5 10 11 1.5-8 8 2 11-10-5.5-10 5.5 2-11-8-8 11-1.5z" fill="#FFD36B" stroke="#F0A93B" stroke-width="3"/></svg>'
+  };
+
+  var MAIN = [
+    { id: 'practice', icon: I.practice, color: '#EAF3FF', ink: '#2F7CF6', title: '今日练习', sub: '口算、闯关、错题复习', act: function () { clickId('startBtn'); } },
+    { id: 'study', icon: I.study, color: '#E9FBF4', ink: '#0E9F6E', title: '课本学习', sub: '人教版一课一练', act: function () { if (typeof openStudy === 'function') { try { openStudy(''); return; } catch (e) {} } clickId('learnBtn'); } },
+    { id: 'hw', icon: I.hw, color: '#FFF3E2', ink: '#E8831E', title: '今日作业', sub: '家长布置的任务', act: function () { if (typeof openHwDay === 'function') { try { openHwDay(); return; } catch (e) {} } clickId('hwCardNew') || clickId('tileHwDay'); } },
+    { id: 'essay', icon: I.essay, color: '#F1ECFF', ink: '#7357E8', title: '作文积累', sub: '金句、词语与仿写', act: function () { if (typeof openEssay === 'function') openEssay('home'); } },
+    { id: 'zx', icon: I.zx, color: '#E5FAFD', ink: '#0891B2', title: '专项训练', sub: '拼音、识字、看图说话', act: function () { clickId('zxBtn'); } },
+    { id: 'wrong', icon: I.wrong, color: '#FFF0F2', ink: '#E0475B', title: '错题本', sub: '把错题再练一次', act: function () { clickId('tileWrong'); } }
+  ];
+
+  var TOOLS = [
+    { id: 'table', icon: I.table, color: '#EAF3FF', ink: '#2F7CF6', title: '读表跟读', act: function () { clickId('tableBtn'); } },
+    { id: 'write', icon: I.pen, color: '#E9FBF4', ink: '#0E9F6E', title: '学写字', act: function () { clickId('writeBtn'); } },
+    { id: 'drill', icon: I.bolt, color: '#FFF3E2', ink: '#E8831E', title: '口算题海', act: function () { clickId('drillBtn'); } },
+    { id: 'dict', icon: I.dict, color: '#F1ECFF', ink: '#7357E8', title: '听写', act: function () { clickId('dictBtn'); } },
+    { id: 'focus', icon: I.focus, color: '#FFF3E2', ink: '#E8831E', title: '专注力', act: function () { clickId('focusBtn'); } },
+    { id: 'story', icon: I.story, color: '#E5FAFD', ink: '#0891B2', title: '故事屋', act: function () { clickId('taleBtn'); } },
+    { id: 'gift', icon: I.gift, color: '#FFF0F2', ink: '#E0475B', title: '奖励', act: function () { clickId('rewBtn'); } },
+    { id: 'report', icon: I.report, color: '#EEF6FF', ink: '#2456D6', title: '学习报告', act: function () { clickId('tileReport'); } },
+    { id: 'parent', icon: I.parent, color: '#F2F5FA', ink: '#52627F', title: '家长中心', act: function () { if (typeof openParent === 'function') openParent(); else clickId('tileParent'); } }
+  ];
+
+  function cardHtml(item, tool) {
+    var cls = tool ? 'cyDCard cyDTool' : 'cyDCard';
+    var sub = tool ? '' : '<small>' + item.sub + '</small>';
+    var go = tool ? '' : '<span class="cyDGo">›</span>';
+    return '<button type="button" class="' + cls + '" data-cy-action="' + item.id + '">' +
+      go + '<span class="cyDIcon" style="background:' + item.color + ';color:' + item.ink + '">' + item.icon + '</span>' +
+      '<b>' + item.title + '</b>' + sub + '</button>';
+  }
+
+  function build() {
+    var scroll = document.querySelector('#home .scroll');
+    if (!scroll || $('cyDash')) return;
+    var dash = document.createElement('div');
+    dash.id = 'cyDash';
+    dash.innerHTML =
+      '<header class="cyDTop">' +
+        '<div class="cyDAva" id="cyDAva">芽</div>' +
+        '<div class="cyDHiBox"><h2 id="cyDHi">你好，小朋友</h2><p id="cyDSub">今天也来练一会儿吧</p></div>' +
+        '<div class="cyDDate" id="cyDDate">今天</div>' +
+      '</header>' +
+      '<div class="cyDHero">' +
+        '<div class="cyDHeroInner">' +
+          '<span class="cyDKick">今日学习任务</span>' +
+          '<h3 id="cyDTaskTitle">先完成今天的练习</h3>' +
+          '<p id="cyDTaskSub">完成练习后，系统会自动记录掌握情况和需要复习的错题。</p>' +
+          '<div class="cyDProgress"><i id="cyDProgress"></i></div>' +
+          '<div class="cyDActions">' +
+            '<button class="cyDBtn primary" id="cyDPractice" type="button">继续练习</button>' +
+            '<button class="cyDBtn secondary" id="cyDStudy" type="button">先学一学</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cyDHeroArt" aria-hidden="true">' + I.art + '</div>' +
+      '</div>' +
+      '<div class="cyDStats">' +
+        '<div class="cyDStat"><b id="cyStN">0</b><span>今日题数</span></div>' +
+        '<div class="cyDStat"><b id="cyStA">--</b><span>正确率</span></div>' +
+        '<div class="cyDStat"><b id="cyStD">0</b><span>连续天数</span></div>' +
+      '</div>' +
+      '<div class="cyDSection">' +
+        '<div class="cyDHead"><h3>今天学什么</h3><span>按学习顺序推荐</span></div>' +
+        '<div class="cyDGrid" id="cyDMainGrid">' + MAIN.map(function (x) { return cardHtml(x, false); }).join('') + '</div>' +
+      '</div>' +
+      '<div class="cyDSection">' +
+        '<div class="cyDHead"><h3>常用工具</h3><button class="cyDMore" id="cyDMore" type="button">全部功能</button></div>' +
+        '<div class="cyDGrid" id="cyDToolGrid">' + TOOLS.map(function (x) { return cardHtml(x, true); }).join('') + '</div>' +
+      '</div>' +
+      '<div class="cyDQuote" id="cyDQuote" role="button" tabindex="0">' +
+        '<span class="cyDQuoteIco">' + I.quote + '</span>' +
+        '<span class="cyDQuoteTx"><span>今日一句</span><b id="cyDQuoteTx">正在翻开今天这句话…</b></span>' +
+      '</div>';
+    scroll.insertBefore(dash, scroll.firstChild);
+
+    var back = document.createElement('button');
+    back.id = 'cyLegacyBack';
+    back.type = 'button';
+    back.textContent = '‹ 返回新首页';
+    document.body.appendChild(back);
+
+    dash.addEventListener('click', function (ev) {
+      var t = ev.target || ev.srcElement;
+      while (t && t !== dash && !(t.getAttribute && t.getAttribute('data-cy-action'))) t = t.parentNode;
+      if (!t || t === dash) return;
+      var id = t.getAttribute('data-cy-action');
+      var all = MAIN.concat(TOOLS);
+      for (var i = 0; i < all.length; i++) if (all[i].id === id) { all[i].act(); break; }
+    });
+    $('cyDPractice').onclick = function () { clickId('startBtn'); };
+    $('cyDStudy').onclick = function () {
+      if (typeof openStudy === 'function') { try { openStudy(''); return; } catch (e) {} }
+      clickId('learnBtn');
+    };
+    $('cyDQuote').onclick = function () { clickId('dayCard'); };
+    $('cyDMore').onclick = function () {
+      document.body.classList.add('cy-legacy');
+      try { if (typeof hpGo === 'function') hpGo(0); } catch (e) {}
+      try { if (typeof scrollTop === 'function') scrollTop('home'); } catch (e) {}
+    };
+    back.onclick = function () {
+      document.body.classList.remove('cy-legacy');
+      try { if (typeof scrollTop === 'function') scrollTop('home'); } catch (e) {}
+    };
+  }
+
+  function update() {
+    if (!$('cyDash')) return;
+    var name = txt('hiTx').replace(/^你好[，,：:\s]*/, '');
+    if (!name && typeof S !== 'undefined' && S.child) name = S.child.name || '';
+    if (name) setText('cyDHi', '你好，' + name);
+    setText('cyDAva', name ? name.charAt(0) : '芽');
+    setText('cyDSub', txt('hiSub') || '今天也来练一会儿吧');
+    setText('cyDDate', txt('dcDate') || '今天');
+    setText('cyStN', txt('stN') || '0');
+    setText('cyStA', txt('stA') || '--');
+    setText('cyStD', txt('stD') || '0');
+    setText('cyDQuoteTx', txt('dcQ') || '每天读一句，积累自己的句子。');
+
+    var hw = txt('hwCardSub');
+    var goal = txt('goalTx');
+    if (hw && hw.indexOf('点击') < 0 && hw.length > 1) {
+      setText('cyDTaskTitle', '今天的作业已准备好');
+      setText('cyDTaskSub', hw);
+    } else if (goal) {
+      setText('cyDTaskTitle', '先完成今天的练习');
+      setText('cyDTaskSub', '今日目标：' + goal + '。完成后会自动记录学情和错题。');
+    }
+
+    var pct = 0;
+    var fill = $('goalFill');
+    if (fill && fill.style && fill.style.width) {
+      var m = String(fill.style.width).match(/([\d.]+)%/);
+      if (m) pct = parseFloat(m[1]);
+    }
+    if (!pct && goal) {
+      var fm = goal.match(/(\d+)\s*\/\s*(\d+)/);
+      if (fm && parseFloat(fm[2]) > 0) pct = Math.min(100, Math.round(parseFloat(fm[1]) / parseFloat(fm[2]) * 100));
+    }
+    var bar = $('cyDProgress');
+    if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+
+  var originalShow = window.show;
+  if (typeof originalShow === 'function') {
+    window.show = function (id) {
+      var r = originalShow.apply(this, arguments);
+      if (id !== 'home') document.body.classList.remove('cy-legacy');
+      return r;
+    };
+  }
+
+  function init() {
+    build();
+    update();
+    setInterval(update, 900);
+    setTimeout(update, 500);
+    setTimeout(update, 1600);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+<!-- V126_DASHBOARD_END -->
 </body></html>
