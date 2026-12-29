@@ -6044,8 +6044,8 @@ function clBoot(){
 /* ---------- 存储 ---------- */
 var KEY = 'yaya_quiz_v2';
 /* v36：这份网页自己的版本号。改版就改这一处，更新提示才会跟着消失 */
-var APP_VER = 'v127.00';
-var APP_BUILD = '202612291246';
+var APP_VER = 'v128.00';
+var APP_BUILD = '202612291424';
 var DEF = { child:{name:'', ava:'', grade:''},
             /* v58：档案号。家长自己起的，换设备 / 家长端绑定都靠它认档案 */
             fid:'',
@@ -32864,6 +32864,629 @@ body.cy-essay #cyReHint{display:none !important}
       </div>
     </div>
 
+    <div class="wlModeBar" role="tablist" aria-label="作文学习模式">
+      <button class="wlMode active" id="wlModeWords" type="button" role="tab" aria-selected="true">词语互动训练营</button>
+      <button class="wlMode" id="wlModeMine" type="button" role="tab" aria-selected="false">书内正文与素材</button>
+    </div>
+    <style id="v128-wordlab-css">
+/* v128 词语互动训练营：原生 flex/短动画，兼容旧 WebView */
+.wlModeBar{display:flex;flex-wrap:wrap;margin:14px 0 12px;padding:5px;background:#e8f0ff;border:1px solid #d6e4ff;border-radius:18px}
+.wlMode{flex:1 1 150px;min-height:44px;margin:0;border:0;border-radius:14px;background:transparent;color:#526789;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:background .16s ease,color .16s ease,transform .12s ease}
+.wlMode:active{transform:scale(.98)}
+.wlMode.active{background:#fff;color:#2456d6;box-shadow:0 6px 16px rgba(47,124,246,.16)}
+body.wl-mode-words #essay .ceHero,body.wl-mode-words #essay .ceSearchRow,body.wl-mode-words #essay .ceChips,body.wl-mode-words #essay #essayMineTitle,body.wl-mode-words #essay #essayMineList,body.wl-mode-words #essay #essayBookTitle,body.wl-mode-words #essay #essayBooks,body.wl-mode-words #essay #essayMethodTitle,body.wl-mode-words #essay #essayMethods,body.wl-mode-words #essay #essayEmpty,body.wl-mode-words #essay .ceNotice{display:none!important}
+body.wl-mode-mine #wlPanel{display:none!important}
+.wlPanel{margin:0 0 18px}
+.wlStats{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-bottom:12px}
+.wlStat{flex:1 1 92px;min-width:86px;padding:12px 14px;border:1px solid #e1eaf8;border-radius:18px;background:linear-gradient(135deg,#fff,#f6f9ff);box-shadow:0 10px 24px -22px rgba(31,58,108,.8)}
+.wlStat b{display:block;color:#17346b;font-size:22px;line-height:1.15}
+.wlStat span{display:block;margin-top:3px;color:#7182a1;font-size:12px;font-weight:700}
+.wlReset{flex:0 0 auto;align-self:center;min-height:42px;padding:0 14px;border:1px solid #d6e2f4;border-radius:14px;background:#fff;color:#667998;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}
+.wlCatRow{display:flex;flex-wrap:wrap;margin:0 -4px 14px}
+.wlCat{margin:4px;padding:9px 14px;border:1px solid #d7e4f7;border-radius:999px;background:#fff;color:#415a80;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;transition:background .15s ease,color .15s ease,transform .12s ease}
+.wlCat:active{transform:scale(.97)}
+.wlCat.active{background:#2f7cf6;border-color:#2f7cf6;color:#fff;box-shadow:0 8px 18px -10px rgba(47,124,246,.9)}
+.wlSection{margin:14px 0;padding:18px;border:1px solid #e1eaf8;border-radius:24px;background:#fff;box-shadow:0 16px 38px -30px rgba(31,58,108,.9)}
+.wlSectionHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.wlSectionHead h3{margin:0;color:#17346b;font-size:18px;line-height:1.35}
+.wlSectionHead span{color:#8291ad;font-size:12px;white-space:nowrap}
+.wlGrid{display:flex;flex-wrap:wrap;margin:-6px}
+.wlWord{flex:1 1 210px;min-width:0;margin:6px;padding:15px;border:1px solid #e4ecf8;border-radius:20px;background:linear-gradient(160deg,#fff,#f8fbff);box-shadow:0 12px 28px -25px rgba(31,58,108,.9)}
+.wlWordTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wlWord h4{margin:0;color:#17346b;font-size:22px;line-height:1.25;letter-spacing:.02em}
+.wlPy{margin:4px 0 8px;color:#2f7cf6;font-size:13px;font-weight:700}
+.wlMean{margin:0 0 9px;color:#405574;font-size:14px;line-height:1.65}
+.wlEx{margin:0 0 12px;padding:10px 11px;border-left:3px solid #8db8ff;border-radius:0 12px 12px 0;background:#eef5ff;color:#405574;font-size:13px;line-height:1.7}
+.wlWordOps{display:flex;flex-wrap:wrap;gap:8px}
+.wlMini{min-height:38px;padding:7px 12px;border-radius:12px;border:1px solid #d4e1f5;background:#fff;color:#2456d6;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.wlMini.use{background:#2f7cf6;border-color:#2f7cf6;color:#fff}
+.wlMaster{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;background:#e9f9ef;color:#16804a;font-size:11px;font-weight:800;vertical-align:middle}
+.wlQuiz{margin-top:14px;padding:18px;border:1px solid #d8e6ff;border-radius:24px;background:linear-gradient(155deg,#f7fbff,#edf4ff);box-shadow:0 18px 42px -32px rgba(36,86,214,.9)}
+.wlQuizHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.wlQuizHead h3{margin:0 0 4px;color:#17346b;font-size:18px}
+.wlQuizHead p{margin:0;color:#647797;font-size:13px;line-height:1.6}
+.wlPrimary{min-height:44px;padding:10px 18px;border:0;border-radius:14px;background:#2f7cf6;color:#fff;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 10px 20px -12px rgba(47,124,246,.95);white-space:nowrap}
+.wlPrimary:disabled{opacity:.55;cursor:default}
+.wlGhostBtn{min-height:40px;padding:8px 14px;border:1px solid #cfdef7;border-radius:13px;background:#fff;color:#2456d6;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.wlProgress{height:8px;margin:0 0 14px;border-radius:99px;background:#dbe7fa;overflow:hidden}
+.wlProgress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4da3ff,#2456d6);transition:width .25s ease}
+.wlQMeta{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px;color:#6b7d9c;font-size:12px;font-weight:800}
+.wlPrompt{margin:0 0 14px;color:#17346b;font-size:17px;line-height:1.75;font-weight:800}
+.wlPrompt .wlBlank{display:inline-block;min-width:72px;border-bottom:3px solid #2f7cf6;text-align:center;color:#2456d6}
+.wlOptions{display:flex;flex-wrap:wrap;margin:-5px}
+.wlOption{flex:1 1 150px;min-height:46px;margin:5px;padding:10px 13px;border:1px solid #d5e2f6;border-radius:15px;background:#fff;color:#263b5e;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;text-align:left;transition:background .15s ease,border-color .15s ease,transform .12s ease}
+.wlOption:active{transform:scale(.98)}
+.wlOption.correct{background:#e9f9ef;border-color:#75d79d;color:#147344}
+.wlOption.wrong{background:#fff0f1;border-color:#f3a3ad;color:#b42336}
+.wlChunks{display:flex;flex-wrap:wrap;margin:-5px 0 12px;min-height:52px;padding:10px;border:1px dashed #b9cff2;border-radius:16px;background:rgba(255,255,255,.7)}
+.wlChunk{margin:5px;padding:9px 12px;border:1px solid #cfe0fb;border-radius:12px;background:#fff;color:#2456d6;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+.wlAnswerLine{margin:8px 0 12px;padding:12px;border-radius:14px;background:#fff;border:1px solid #dce8fa;color:#263b5e;font-size:15px;line-height:1.8}
+.wlSentence{width:100%;min-height:104px;box-sizing:border-box;margin:0 0 10px;padding:13px;border:1px solid #cfdef7;border-radius:16px;background:#fff;color:#203456;font-size:15px;line-height:1.7;resize:vertical;outline:none;font-family:inherit}
+.wlSentence:focus{border-color:#4da3ff;box-shadow:0 0 0 3px rgba(77,163,255,.14)}
+.wlFeedback{display:none;margin:12px 0;padding:12px 14px;border-radius:15px;font-size:14px;line-height:1.75}
+.wlFeedback.show{display:block}
+.wlFeedback.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}
+.wlFeedback.no{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}
+.wlFeedback b{display:block;margin-bottom:4px}
+.wlActions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.wlResult{text-align:center;padding:18px 10px}
+.wlResult .wlBig{font-size:34px;color:#2456d6;font-weight:900;line-height:1.2}
+.wlResult p{color:#5d6e8b;font-size:14px;line-height:1.7}
+.wlHint{margin-top:8px;color:#7182a1;font-size:12px;line-height:1.6}
+@media (max-width:767px){
+  .wlSection,.wlQuiz{padding:15px 13px;border-radius:20px}
+  .wlWord{flex-basis:calc(50% - 12px);padding:13px}
+  .wlWord h4{font-size:19px}
+  .wlQuizHead{display:block}
+  .wlQuizHead .wlPrimary{margin-top:10px;width:100%}
+  .wlOption{flex-basis:100%}
+  .wlStats .wlStat{flex-basis:calc(33.333% - 8px);min-width:0}
+  .wlReset{width:100%}
+}
+@media (max-width:360px){
+  .wlWord{flex-basis:100%}
+  .wlMode{flex-basis:100%}
+}
+
+</style>
+<div class="wlPanel" id="wlPanel">
+  <div class="wlStats">
+    <div class="wlStat"><b id="wlStars">0</b><span>本轮星星</span></div>
+    <div class="wlStat"><b id="wlMastered">0</b><span>已会词语</span></div>
+    <div class="wlStat"><b id="wlWrong">0</b><span>待复习</span></div>
+    <button class="wlReset" id="wlReset" type="button">清空记录</button>
+  </div>
+
+  <div class="wlCatRow" id="wlCats" role="tablist" aria-label="词语主题"></div>
+
+  <div class="wlSection">
+    <div class="wlSectionHead">
+      <h3>点词语，听意思和例句</h3>
+      <span id="wlCatCount"></span>
+    </div>
+    <div class="wlGrid" id="wlGrid"></div>
+  </div>
+
+  <div class="wlQuiz">
+    <div class="wlQuizHead">
+      <div>
+        <h3>词语互动小测</h3>
+        <p>选词填空、连词成句、用词语造句。题目会优先安排还不熟练的词。</p>
+      </div>
+      <button class="wlPrimary" id="wlStart" type="button">开始一轮</button>
+    </div>
+    <div class="wlProgress" aria-hidden="true"><i id="wlProgressBar"></i></div>
+    <div id="wlQuizBody">
+      <div class="wlResult">
+        <div class="wlBig">先选一个主题</div>
+        <p>点“开始一轮”，完成 5 道题。造句时只要用上目标词语、句子完整，就会得到鼓励；本机先检查词语、长度和标点，语义点评需要联网 AI 通道。</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script id="v128-wordlab-js">
+/* v128 原创词语互动训练营。词库、例句和题目均为本应用原创整理，不复制书内正文。 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fid() {
+    try {
+      if (typeof fidNow === 'function') {
+        var f = fidNow();
+        if (f) return String(f);
+      }
+      if (typeof S !== 'undefined' && S && S.fid) return String(S.fid);
+    } catch (e) {}
+    return 'local';
+  }
+  function storageKey() { return 'cy_wordlab_v1_' + fid(); }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function normText(s) {
+    return String(s || '').replace(/[\s，。！？；：、,.!?;:"“”‘’'（）()\[\]【】]/g, '');
+  }
+  function speak(text) {
+    text = String(text || '');
+    if (!text) return;
+    try {
+      if (typeof window.speak === 'function') { window.speak(text); return; }
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-CN'; u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+  }
+
+  var CATS = [
+    { id: 'flower', name: '花草', words: [
+      { w: '五颜六色', py: 'wǔ yán liù sè', mean: '颜色又多又鲜艳。', ex: '花园里的花儿五颜六色，像铺开了一块彩色的地毯。' },
+      { w: '花红柳绿', py: 'huā hóng liǔ lǜ', mean: '春天花木繁茂、色彩鲜艳。', ex: '春天的公园花红柳绿，到处都是明亮的颜色。' },
+      { w: '含苞待放', py: 'hán bāo dài fàng', mean: '花苞快要开放。', ex: '荷叶间的荷花含苞待放，像害羞的小姑娘。' },
+      { w: '亭亭玉立', py: 'tíng tíng yù lì', mean: '形容花木挺拔美丽。', ex: '白杨树亭亭玉立在小路两旁。' },
+      { w: '清香扑鼻', py: 'qīng xiāng pū bí', mean: '香味迎面飘来。', ex: '走进桂花园，清香扑鼻，我忍不住深吸一口气。' },
+      { w: '繁花似锦', py: 'fán huā sì jǐn', mean: '许多花像锦绣一样美丽。', ex: '春天的花坛繁花似锦，小朋友们都舍不得离开。' },
+      { w: '绿草如茵', py: 'lǜ cǎo rú yīn', mean: '草地像绿色的垫子一样柔软。', ex: '操场边的草地绿草如茵，我们可以在上面做游戏。' },
+      { w: '姹紫嫣红', py: 'chà zǐ yān hóng', mean: '各种颜色的花娇艳美丽。', ex: '节日的广场姹紫嫣红，充满了欢乐的气氛。' }
+    ]},
+    { id: 'spring', name: '春天', words: [
+      { w: '春暖花开', py: 'chūn nuǎn huā kāi', mean: '春天气候温暖，花儿开放。', ex: '春暖花开的时候，我们一起去郊外寻找春天。' },
+      { w: '万物复苏', py: 'wàn wù fù sū', mean: '一切事物都恢复了生机。', ex: '春风吹过，万物复苏，小草从土里探出了头。' },
+      { w: '春风拂面', py: 'chūn fēng fú miàn', mean: '春风轻轻吹过脸颊。', ex: '我沿着小河散步，春风拂面，心里很舒服。' },
+      { w: '柳绿花红', py: 'liǔ lǜ huā hóng', mean: '柳树变绿，花儿开放，形容春景美丽。', ex: '柳绿花红的小河边，传来了小朋友的笑声。' },
+      { w: '生机盎然', py: 'shēng jī àng rán', mean: '充满生命力。', ex: '雨后的菜园生机盎然，叶子上还挂着水珠。' },
+      { w: '百花争艳', py: 'bǎi huā zhēng yàn', mean: '各种花儿竞相开放。', ex: '公园里百花争艳，每一朵都想展示自己的美丽。' },
+      { w: '细雨如丝', py: 'xì yǔ rú sī', mean: '雨像细丝一样又细又密。', ex: '细雨如丝，落在嫩绿的叶子上。' },
+      { w: '春色满园', py: 'chūn sè mǎn yuán', mean: '满园都是春天的景色。', ex: '推开院门，春色满园，桃花已经开满枝头。' }
+    ]},
+    { id: 'weather', name: '天气', words: [
+      { w: '晴空万里', py: 'qíng kōng wàn lǐ', mean: '天空晴朗，没有云彩。', ex: '今天晴空万里，正适合去公园散步。' },
+      { w: '乌云密布', py: 'wū yún mì bù', mean: '黑云很多，预示快要下雨。', ex: '天空突然乌云密布，我们赶紧跑回教室。' },
+      { w: '骄阳似火', py: 'jiāo yáng sì huǒ', mean: '太阳像火一样炎热。', ex: '盛夏的中午骄阳似火，小狗也躲在树荫下。' },
+      { w: '和风细雨', py: 'hé fēng xì yǔ', mean: '温和的风和细小的雨。', ex: '和风细雨落在田野里，麦苗喝饱了水。' },
+      { w: '电闪雷鸣', py: 'diàn shǎn léi míng', mean: '闪电和雷声同时出现。', ex: '窗外电闪雷鸣，我关上窗户继续看书。' },
+      { w: '云雾缭绕', py: 'yún wù liáo rào', mean: '云雾环绕在山间。', ex: '远处的山峰云雾缭绕，像一幅淡淡的水墨画。' },
+      { w: '秋高气爽', py: 'qiū gāo qì shuǎng', mean: '秋天天空晴朗，天气凉爽。', ex: '秋高气爽的日子里，我们一起去爬山。' },
+      { w: '冰天雪地', py: 'bīng tiān xuě dì', mean: '冰雪覆盖，非常寒冷。', ex: '北方的冬天冰天雪地，孩子们在雪地里堆雪人。' }
+    ]},
+    { id: 'landscape', name: '山水', words: [
+      { w: '山清水秀', py: 'shān qīng shuǐ xiù', mean: '山水景色清秀美丽。', ex: '我的家乡山清水秀，吸引了许多游客。' },
+      { w: '青山连绵', py: 'qīng shān lián mián', mean: '绿色的山一座接着一座。', ex: '站在山顶望去，青山连绵，一直延伸到天边。' },
+      { w: '碧水荡漾', py: 'bì shuǐ dàng yàng', mean: '碧绿的水波轻轻晃动。', ex: '小船划过湖面，碧水荡漾，映出岸边的柳树。' },
+      { w: '波光粼粼', py: 'bō guāng lín lín', mean: '水波在阳光下闪闪发光。', ex: '阳光照在河面上，波光粼粼，像撒了一把碎金子。' },
+      { w: '层峦叠嶂', py: 'céng luán dié zhàng', mean: '山峰一层连着一层，十分险峻。', ex: '远处层峦叠嶂，云雾把山峰藏了起来。' },
+      { w: '潺潺流水', py: 'chán chán liú shuǐ', mean: '溪水慢慢流动的声音。', ex: '山脚下潺潺流水，我们蹲在旁边看小鱼。' },
+      { w: '湖光山色', py: 'hú guāng shān sè', mean: '湖上的风光和山中的景色。', ex: '湖光山色连在一起，像一幅美丽的画。' },
+      { w: '奇峰怪石', py: 'qí fēng guài shí', mean: '奇特的山峰和石头。', ex: '景区里奇峰怪石很多，每一块都有自己的名字。' }
+    ]},
+    { id: 'action', name: '动作', words: [
+      { w: '小心翼翼', py: 'xiǎo xīn yì yì', mean: '举动十分谨慎，不敢马虎。', ex: '我小心翼翼地把易碎的杯子放进盒子里。' },
+      { w: '东张西望', py: 'dōng zhāng xī wàng', mean: '到处看，寻找什么。', ex: '小明在车站东张西望，等着妈妈来接他。' },
+      { w: '津津有味', py: 'jīn jīn yǒu wèi', mean: '形容看得或吃得很有味道。', ex: '弟弟捧着故事书，看得津津有味。' },
+      { w: '健步如飞', py: 'jiàn bù rú fēi', mean: '脚步快得像飞一样。', ex: '爷爷每天早晨锻炼，走起路来健步如飞。' },
+      { w: '手忙脚乱', py: 'shǒu máng jiǎo luàn', mean: '做事慌张，没有条理。', ex: '闹钟响晚了，我手忙脚乱地穿衣服。' },
+      { w: '目不转睛', py: 'mù bù zhuǎn jīng', mean: '眼睛一直看着，注意力很集中。', ex: '同学们目不转睛地看着老师做实验。' },
+      { w: '大步流星', py: 'dà bù liú xīng', mean: '步子迈得大，走得很快。', ex: '听到上课铃，我大步流星地跑回教室。' },
+      { w: '轻轻放下', py: 'qīng qīng fàng xià', mean: '动作很轻地把东西放好。', ex: '我把刚摘的花轻轻放下，怕碰坏了花瓣。' }
+    ]},
+    { id: 'mood', name: '心情', words: [
+      { w: '兴高采烈', py: 'xìng gāo cǎi liè', mean: '兴致高，情绪热烈。', ex: '同学们兴高采烈地参加运动会。' },
+      { w: '眉开眼笑', py: 'méi kāi yǎn xiào', mean: '高兴得眉眼都带着笑。', ex: '奶奶收到我的贺卡，眉开眼笑。' },
+      { w: '忐忑不安', py: 'tǎn tè bù ān', mean: '心里不安定，担心害怕。', ex: '等待考试成绩时，我心里忐忑不安。' },
+      { w: '喜出望外', py: 'xǐ chū wàng wài', mean: '遇到意外的好事而特别高兴。', ex: '看到爸爸提前回家，我喜出望外。' },
+      { w: '垂头丧气', py: 'chuí tóu sàng qì', mean: '失意时低着头，没有精神。', ex: '比赛输了，他垂头丧气地坐在长椅上。' },
+      { w: '心急如焚', py: 'xīn jí rú fén', mean: '心里急得像着了火。', ex: '放学时下起大雨，我心急如焚地等妈妈。' },
+      { w: '心花怒放', py: 'xīn huā nù fàng', mean: '高兴得像花开一样。', ex: '听到获奖的消息，我心花怒放。' },
+      { w: '感动不已', py: 'gǎn dòng bù yǐ', mean: '心里非常感动。', ex: '看到老师冒雨送我回家，我感动不已。' }
+    ]},
+    { id: 'school', name: '校园', words: [
+      { w: '书声琅琅', py: 'shū shēng láng láng', mean: '读书声响亮而整齐。', ex: '早晨的校园书声琅琅，充满了活力。' },
+      { w: '窗明几净', py: 'chuāng míng jī jìng', mean: '窗户明亮，桌子干净。', ex: '我们把教室打扫得窗明几净。' },
+      { w: '井然有序', py: 'jǐng rán yǒu xù', mean: '整齐而有秩序。', ex: '放学时，同学们井然有序地走出校门。' },
+      { w: '争先恐后', py: 'zhēng xiān kǒng hòu', mean: '争着向前，怕落在后面。', ex: '课堂上，大家争先恐后地举手回答问题。' },
+      { w: '认认真真', py: 'rèn rèn zhēn zhēn', mean: '做事非常认真。', ex: '我认认真真地把作业检查了一遍。' },
+      { w: '欢声笑语', py: 'huān shēng xiào yǔ', mean: '欢乐的笑声和说话声。', ex: '课间的操场上充满了欢声笑语。' },
+      { w: '茁壮成长', py: 'zhuó zhuàng chéng zhǎng', mean: '健康地成长。', ex: '在老师的帮助下，我们茁壮成长。' },
+      { w: '孜孜不倦', py: 'zī zī bù juàn', mean: '勤奋努力，不知疲倦。', ex: '老师孜孜不倦地给我们讲解难题。' }
+    ]},
+    { id: 'life', name: '生活', words: [
+      { w: '干干净净', py: 'gān gān jìng jìng', mean: '没有灰尘和脏东西。', ex: '我把书桌擦得干干净净。' },
+      { w: '整整齐齐', py: 'zhěng zhěng qí qí', mean: '排列或摆放得很整齐。', ex: '书架上的书摆得整整齐齐。' },
+      { w: '热气腾腾', py: 'rè qì téng téng', mean: '热气不断上升。', ex: '妈妈端来一碗热气腾腾的面条。' },
+      { w: '忙忙碌碌', py: 'máng máng lù lù', mean: '不停地做事。', ex: '妈妈在厨房里忙忙碌碌，准备晚饭。' },
+      { w: '井井有条', py: 'jǐng jǐng yǒu tiáo', mean: '整齐有条理。', ex: '我的书包里的学习用品井井有条。' },
+      { w: '喜气洋洋', py: 'xǐ qì yáng yáng', mean: '充满欢喜的气氛。', ex: '春节到了，家里喜气洋洋。' },
+      { w: '其乐融融', py: 'qí lè róng róng', mean: '一家人相处得快乐和睦。', ex: '晚饭时，全家人说说笑笑，其乐融融。' },
+      { w: '依依不舍', py: 'yī yī bù shě', mean: '非常留恋，舍不得离开。', ex: '假期结束时，我依依不舍地离开外婆家。' }
+    ]}
+  ];
+
+  var state = { cat: 'flower', round: [], idx: 0, score: 0, locked: false, current: null, orderPool: [], orderAnswer: [] };
+  var progress = { stars: 0, mastered: {}, wrong: {}, rounds: 0, best: 0 };
+
+  function loadProgress() {
+    try {
+      var raw = localStorage.getItem(storageKey());
+      if (raw) {
+        var j = JSON.parse(raw);
+        if (j && typeof j === 'object') {
+          progress.stars = Number(j.stars) || 0;
+          progress.mastered = j.mastered && typeof j.mastered === 'object' ? j.mastered : {};
+          progress.wrong = j.wrong && typeof j.wrong === 'object' ? j.wrong : {};
+          progress.rounds = Number(j.rounds) || 0;
+          progress.best = Number(j.best) || 0;
+        }
+      }
+    } catch (e) {}
+  }
+  function saveProgress() {
+    try { localStorage.setItem(storageKey(), JSON.stringify(progress)); } catch (e) {}
+  }
+  function allWords() {
+    var a = [];
+    CATS.forEach(function (c) { c.words.forEach(function (w) { w.cat = c.id; w.catName = c.name; a.push(w); }); });
+    return a;
+  }
+  function catWords(id) {
+    for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i].words;
+    return CATS[0].words;
+  }
+  function findWord(w) {
+    var all = allWords();
+    for (var i = 0; i < all.length; i++) if (all[i].w === w) return all[i];
+    return null;
+  }
+  function clauses(ex) {
+    return String(ex).split(/[，。！？；]/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function renderStats() {
+    $('wlStars').textContent = progress.stars;
+    $('wlMastered').textContent = Object.keys(progress.mastered).length;
+    $('wlWrong').textContent = Object.keys(progress.wrong).length;
+  }
+  function renderCats() {
+    var host = $('wlCats');
+    host.innerHTML = CATS.map(function (c) {
+      return '<button class="wlCat' + (c.id === state.cat ? ' active' : '') + '" type="button" data-cat="' + c.id + '" role="tab">' + esc(c.name) + '</button>';
+    }).join('');
+  }
+  function renderWords() {
+    var list = catWords(state.cat);
+    $('wlCatCount').textContent = list.length + ' 个词语';
+    $('wlGrid').innerHTML = list.map(function (x) {
+      var master = progress.mastered[x.w] ? '<span class="wlMaster">已会</span>' : '';
+      return '<article class="wlWord">' +
+        '<div class="wlWordTop"><h4>' + esc(x.w) + master + '</h4></div>' +
+        '<div class="wlPy">' + esc(x.py) + '</div>' +
+        '<p class="wlMean">' + esc(x.mean) + '</p>' +
+        '<p class="wlEx">例：' + esc(x.ex) + '</p>' +
+        '<div class="wlWordOps">' +
+          '<button class="wlMini" type="button" data-action="speak" data-w="' + esc(x.w) + '">朗读</button>' +
+          '<button class="wlMini use" type="button" data-action="use" data-w="' + esc(x.w) + '">用它造句</button>' +
+        '</div></article>';
+    }).join('');
+  }
+
+  function priorityWords(n) {
+    var words = catWords(state.cat).slice();
+    var wrong = words.filter(function (x) { return progress.wrong[x.w]; });
+    var weak = words.filter(function (x) { return !progress.mastered[x.w] && !progress.wrong[x.w]; });
+    var known = words.filter(function (x) { return progress.mastered[x.w] && !progress.wrong[x.w]; });
+    var ordered = shuffle(wrong).concat(shuffle(weak)).concat(shuffle(known));
+    return ordered.slice(0, Math.min(n, ordered.length));
+  }
+  function makeBlank(w) {
+    var pool = allWords().filter(function (x) { return x.w !== w.w; });
+    var same = pool.filter(function (x) { return x.cat === w.cat; });
+    if (same.length < 3) same = pool;
+    var options = shuffle([w].concat(shuffle(same).slice(0, 3)));
+    var ex = w.ex.replace(w.w, '<span class="wlBlank">＿＿</span>');
+    return { type: 'blank', w: w.w, prompt: '选出合适的词语，补全句子：', detail: ex, answer: w.w, options: options.map(function (x) { return x.w; }) };
+  }
+  function makeOrder(w) {
+    var parts = clauses(w.ex);
+    if (parts.length < 2) return makeBlank(w);
+    return { type: 'order', w: w.w, prompt: '把句子的顺序排对：', detail: w.ex, answer: normText(w.ex), parts: parts };
+  }
+  function makeSentence(w) {
+    return { type: 'sentence', w: w.w, prompt: '用“' + w.w + '”写一句完整的话。', detail: '可以先想：谁在什么地方做什么？结果怎样？', answer: w.ex };
+  }
+  function buildRound(overrideW) {
+    if (overrideW) {
+      var one = findWord(overrideW) || catWords(state.cat)[0];
+      return [makeSentence(one)];
+    }
+    var picked = priorityWords(5);
+    var types = ['blank', 'order', 'sentence', 'blank', 'order'];
+    return picked.map(function (w, i) {
+      if (types[i] === 'sentence') return makeSentence(w);
+      if (types[i] === 'order') return makeOrder(w);
+      return makeBlank(w);
+    });
+  }
+
+  function setFeedback(ok, title, text) {
+    var box = $('wlFeedback');
+    if (!box) return;
+    box.className = 'wlFeedback show ' + (ok ? 'ok' : 'no');
+    /* text 由各调用方自行转义；允许例句中的空白占位 HTML。 */
+    box.innerHTML = '<b>' + esc(title) + '</b><div>' + text + '</div>';
+  }
+  function hideFeedback() {
+    var box = $('wlFeedback');
+    if (box) { box.className = 'wlFeedback'; box.innerHTML = ''; }
+  }
+  function updateProgress() {
+    var total = state.round.length || 1;
+    $('wlProgressBar').style.width = Math.round(state.idx / total * 100) + '%';
+  }
+  function renderQuestion() {
+    var q = state.round[state.idx];
+    state.current = q;
+    state.locked = false;
+    state.orderPool = [];
+    state.orderAnswer = [];
+    updateProgress();
+    var host = $('wlQuizBody');
+    var typeName = q.type === 'blank' ? '选词填空' : (q.type === 'order' ? '连词成句' : '造句小测');
+    var html = '<div class="wlQMeta"><span>第 ' + (state.idx + 1) + ' / ' + state.round.length + ' 题 · ' + typeName + '</span><span>目标词：' + esc(q.w) + '</span></div>' +
+      '<p class="wlPrompt">' + q.prompt + '</p>' +
+      '<div class="wlAnswerLine">' + esc(q.detail || '') + '</div>';
+
+    if (q.type === 'blank') {
+      html += '<div class="wlOptions" id="wlOptions">' + q.options.map(function (o) {
+        return '<button class="wlOption" type="button" data-option="' + esc(o) + '">' + esc(o) + '</button>';
+      }).join('') + '</div>';
+    } else if (q.type === 'order') {
+      html += '<div class="wlChunks" id="wlChunks" aria-label="词语片段"></div>' +
+        '<div class="wlAnswerLine" id="wlOrderAnswer">点下面的片段，把句子排好。</div>' +
+        '<div class="wlActions"><button class="wlPrimary" id="wlCheckOrder" type="button">检查顺序</button>' +
+        '<button class="wlGhostBtn" id="wlResetOrder" type="button">重新排</button></div>';
+    } else {
+      html += '<textarea class="wlSentence" id="wlSentence" placeholder="例如：' + esc(q.answer) + '"></textarea>' +
+        '<div class="wlActions"><button class="wlPrimary" id="wlSubmitSentence" type="button">提交造句</button>' +
+        '<button class="wlGhostBtn" id="wlModelSentence" type="button">看例句</button></div>';
+    }
+    html += '<div class="wlFeedback" id="wlFeedback"></div>' +
+      '<div class="wlActions" id="wlNextWrap" style="display:none"><button class="wlPrimary" id="wlNext" type="button">下一题</button></div>';
+    host.innerHTML = html;
+    bindQuestion(q);
+  }
+  function finishCorrect(q, title, extra) {
+    state.locked = true;
+    state.score++;
+    progress.stars++;
+    progress.mastered[q.w] = true;
+    if (progress.wrong[q.w]) delete progress.wrong[q.w];
+    saveProgress(); renderStats();
+    setFeedback(true, title || '答对了', extra || ('你用上了“' + esc(q.w) + '”，句子完整。'));
+    showNext();
+  }
+  function finishWrong(q, text) {
+    state.locked = true;
+    progress.wrong[q.w] = (Number(progress.wrong[q.w]) || 0) + 1;
+    saveProgress(); renderStats();
+    setFeedback(false, '再记一下', text + ' 正确答案：<b>' + esc(q.answer || q.w) + '</b>');
+    showNext();
+  }
+  function showNext() {
+    var wrap = $('wlNextWrap');
+    if (wrap) wrap.style.display = 'flex';
+    var btn = $('wlNext');
+    if (btn) btn.onclick = nextQuestion;
+  }
+  function nextQuestion() {
+    if (state.idx < state.round.length - 1) {
+      state.idx++;
+      renderQuestion();
+    } else {
+      renderResult();
+    }
+  }
+  function renderResult() {
+    progress.rounds++;
+    progress.best = Math.max(progress.best, state.score);
+    saveProgress(); renderStats();
+    updateProgress();
+    var rate = Math.round(state.score / state.round.length * 100);
+    var title = rate >= 80 ? '这一轮很棒！' : (rate >= 60 ? '完成啦，再练一轮会更熟。' : '别着急，先朗读词语和例句。');
+    $('wlQuizBody').innerHTML = '<div class="wlResult">' +
+      '<div class="wlBig">' + state.score + ' / ' + state.round.length + '</div>' +
+      '<h3 style="margin:10px 0 6px;color:#17346b">' + title + '</h3>' +
+      '<p>本轮获得 ' + state.score + ' 颗星。待复习词会优先出现在下一轮。</p>' +
+      '<div class="wlActions" style="justify-content:center"><button class="wlPrimary" id="wlAgain" type="button">再来一轮</button>' +
+      '<button class="wlGhostBtn" id="wlBackWords" type="button">回去看词语</button></div></div>';
+    $('wlAgain').onclick = function () { startRound(); };
+    $('wlBackWords').onclick = function () {
+      var grid = $('wlGrid');
+      if (grid && grid.scrollIntoView) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
+  function bindQuestion(q) {
+    if (q.type === 'blank') {
+      var opts = document.querySelectorAll('#wlOptions .wlOption');
+      for (var i = 0; i < opts.length; i++) {
+        opts[i].onclick = function () {
+          if (state.locked) return;
+          var val = this.getAttribute('data-option');
+          var all = document.querySelectorAll('#wlOptions .wlOption');
+          for (var j = 0; j < all.length; j++) {
+            all[j].disabled = true;
+            if (all[j].getAttribute('data-option') === q.answer) all[j].className += ' correct';
+          }
+          if (val === q.answer) {
+            this.className += ' correct';
+            finishCorrect(q, '选对了', q.detail);
+          } else {
+            this.className += ' wrong';
+            finishWrong(q, '这个词放在这里不太合适。');
+          }
+        };
+      }
+    } else if (q.type === 'order') {
+      state.orderPool = shuffle(q.parts);
+      state.orderAnswer = [];
+      renderOrder();
+      $('wlCheckOrder').onclick = function () {
+        if (state.locked) return;
+        var joined = state.orderAnswer.join('');
+        if (normText(joined) === q.answer) {
+          finishCorrect(q, '顺序正确', '你把句子排完整了：' + q.answer);
+        } else {
+          setFeedback(false, '顺序还不对', '再看看谁先做什么。正确句子是：<b>' + esc(q.answer) + '</b>');
+          state.locked = true;
+          progress.wrong[q.w] = (Number(progress.wrong[q.w]) || 0) + 1;
+          saveProgress(); renderStats();
+          showNext();
+        }
+      };
+      $('wlResetOrder').onclick = function () {
+        if (state.locked) return;
+        state.orderPool = shuffle(q.parts);
+        state.orderAnswer = [];
+        renderOrder();
+      };
+    } else {
+      var ta = $('wlSentence');
+      ta.focus();
+      $('wlSubmitSentence').onclick = function () {
+        if (state.locked) return;
+        var raw = ta.value || '';
+        var text = normText(raw);
+        if (text.indexOf(q.w) < 0) {
+          setFeedback(false, '还没用上目标词', '句子里要出现“<b>' + esc(q.w) + '</b>”。可以先照例句想一个生活场景。');
+          return;
+        }
+        if (text.length < 6) {
+          setFeedback(false, '句子再写完整一点', '至少写清“谁做什么”，例如“我用' + q.w + '写了一句话”。');
+          return;
+        }
+        state.locked = true;
+        finishCorrect(q, '造句完成', '句子里正确使用了“' + q.w + '”。继续保持完整表达。');
+      };
+      $('wlModelSentence').onclick = function () {
+        setFeedback(false, '参考例句', esc(q.answer) + '<br>可以把里面的人物、地点换成你自己的经历。');
+      };
+    }
+  }
+  function renderOrder() {
+    var pool = $('wlChunks');
+    var ans = $('wlOrderAnswer');
+    if (!pool || !ans) return;
+    pool.innerHTML = state.orderPool.map(function (p, i) {
+      return '<button class="wlChunk" type="button" data-pool="' + i + '">' + esc(p) + '</button>';
+    }).join('');
+    ans.innerHTML = state.orderAnswer.length ? state.orderAnswer.map(function (p, i) {
+      return '<button class="wlChunk" type="button" data-answer="' + i + '">' + esc(p) + '</button>';
+    }).join('') : '点下面的片段，把句子排好。';
+    var poolBtns = pool.querySelectorAll('.wlChunk');
+    for (var i = 0; i < poolBtns.length; i++) {
+      poolBtns[i].onclick = function () {
+        var idx = Number(this.getAttribute('data-pool'));
+        var part = state.orderPool.splice(idx, 1)[0];
+        state.orderAnswer.push(part);
+        renderOrder();
+      };
+    }
+    var ansBtns = ans.querySelectorAll('.wlChunk');
+    for (var j = 0; j < ansBtns.length; j++) {
+      ansBtns[j].onclick = function () {
+        var idx = Number(this.getAttribute('data-answer'));
+        var part = state.orderAnswer.splice(idx, 1)[0];
+        state.orderPool.push(part);
+        renderOrder();
+      };
+    }
+  }
+
+  function startRound(overrideW) {
+    state.round = buildRound(overrideW);
+    state.idx = 0;
+    state.score = 0;
+    $('wlStart').textContent = '重新开始';
+    renderQuestion();
+  }
+
+  function bind() {
+    var cats = $('wlCats');
+    cats.onclick = function (e) {
+      var t = e.target || e.srcElement;
+      while (t && t !== cats && !t.getAttribute('data-cat')) t = t.parentNode;
+      if (!t || t === cats) return;
+      state.cat = t.getAttribute('data-cat');
+      renderCats(); renderWords();
+    };
+    var grid = $('wlGrid');
+    grid.onclick = function (e) {
+      var t = e.target || e.srcElement;
+      var btn = t && t.closest ? t.closest('[data-action]') : null;
+      if (!btn) return;
+      var w = btn.getAttribute('data-w');
+      if (btn.getAttribute('data-action') === 'speak') speak(w);
+      if (btn.getAttribute('data-action') === 'use') {
+        startRound(w);
+        var q = $('wlQuiz');
+        if (q && q.scrollIntoView) q.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+    $('wlStart').onclick = function () { startRound(); };
+    $('wlReset').onclick = function () {
+      if (!window.confirm('清空本机的词语星星、掌握和错词记录？')) return;
+      progress = { stars: 0, mastered: {}, wrong: {}, rounds: 0, best: 0 };
+      saveProgress(); renderStats();
+    };
+    var wordsBtn = $('wlModeWords');
+    var mineBtn = $('wlModeMine');
+    if (wordsBtn) wordsBtn.onclick = function () { setMode('words'); };
+    if (mineBtn) mineBtn.onclick = function () { setMode('mine'); };
+  }
+
+  function setMode(mode) {
+    var body = document.body;
+    var wordsBtn = $('wlModeWords');
+    var mineBtn = $('wlModeMine');
+    if (mode === 'mine') {
+      body.classList.remove('wl-mode-words');
+      body.classList.add('wl-mode-mine');
+      if (mineBtn) { mineBtn.className = 'wlMode active'; mineBtn.setAttribute('aria-selected', 'true'); }
+      if (wordsBtn) { wordsBtn.className = 'wlMode'; wordsBtn.setAttribute('aria-selected', 'false'); }
+    } else {
+      body.classList.remove('wl-mode-mine');
+      body.classList.add('wl-mode-words');
+      if (wordsBtn) { wordsBtn.className = 'wlMode active'; wordsBtn.setAttribute('aria-selected', 'true'); }
+      if (mineBtn) { mineBtn.className = 'wlMode'; mineBtn.setAttribute('aria-selected', 'false'); }
+    }
+  }
+
+  function ensureMode() {
+    if (!document.body.classList.contains('wl-mode-mine')) setMode('words');
+  }
+
+  function init() {
+    if (!$('wlPanel')) return;
+    loadProgress();
+    renderStats(); renderCats(); renderWords(); bind();
+    setMode('words');
+    window.WordLab = { state: state, progress: progress, start: startRound, renderQuestion: renderQuestion, CATS: CATS, setMode: setMode, ensureMode: ensureMode };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+
     <div class="ceSearchRow">
       <div class="ceSearchBox">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -33472,6 +34095,7 @@ JSON 示例：
     document.body.classList.add('cy-essay');
     try { bindPage(); } catch (e) { console.error('essay bind failed', e); }
     if (typeof show === 'function') show('essay');
+    if (window.WordLab && typeof window.WordLab.ensureMode === 'function') window.WordLab.ensureMode();
     try { if (typeof scrollTop === 'function') scrollTop('essay'); } catch (e) {}
     paintNav();
   };
